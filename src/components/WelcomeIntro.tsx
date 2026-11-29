@@ -1,10 +1,12 @@
 // What Home shows instead of empty statistics: to a visitor who has not trained yet (a first visit, or after signing
 // out, when this browser holds no results) it says what the site is, with two phone screenshots, and shows the prices.
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, BookOpen, Check, EyeOff, LogIn, Repeat } from 'lucide-react';
 import { LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import { EBOOKS } from '../utils/ebooks';
+import { loadPieceSprites } from '../utils/forceDark';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
@@ -46,26 +48,73 @@ const BLINDFOLD_STEPS = [
 const MINI_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR';
 const MINI_MATE = 'Qxf7#';
 
-/** A small board for the steps, drawn from a FEN (pieces only; "" for an empty one). */
+const MINI_LIGHT = '#eeeed2';
+const MINI_DARK = '#779656';
+
+/**
+ * A small board for the steps, drawn from a FEN (pieces only; "" for an empty one). Drawn on a canvas like the big
+ * board: Samsung Internet's dark mode darkens CSS squares and turns <img> black pieces white, but leaves a canvas alone.
+ */
 function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
-  const squares: Array<string | null> = [];
-  for (const ch of fen) {
-    if (ch === '/') continue;
-    if (/\d/.test(ch)) for (let i = 0; i < Number(ch); i++) squares.push(null);
-    else squares.push(`${ch === ch.toUpperCase() ? 'w' : 'b'}${ch.toUpperCase()}`);
-  }
-  while (squares.length < 64) squares.push(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [px, setPx] = useState(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const measure = () => setPx(canvas.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !px) return;
+    const squares: Array<string | null> = [];
+    for (const ch of fen) {
+      if (ch === '/') continue;
+      if (/\d/.test(ch)) for (let i = 0; i < Number(ch); i++) squares.push(null);
+      else squares.push(`${ch === ch.toUpperCase() ? 'w' : 'b'}${ch.toUpperCase()}`);
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const size = Math.round(px * dpr);
+    const sq = size / 8;
+    let cancelled = false;
+
+    const draw = (sprites: Map<string, HTMLCanvasElement>) => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx || cancelled) return;
+      canvas.width = size;
+      canvas.height = size;
+      for (let i = 0; i < 64; i++) {
+        const x = (i % 8) * sq;
+        const y = Math.floor(i / 8) * sq;
+        ctx.fillStyle = (Math.floor(i / 8) + (i % 8)) % 2 === 0 ? MINI_LIGHT : MINI_DARK;
+        ctx.fillRect(x, y, sq + 0.5, sq + 0.5);
+        const sprite = squares[i] ? sprites.get(squares[i]!) : undefined;
+        if (sprite) ctx.drawImage(sprite, x, y, sq, sq);
+      }
+    };
+
+    const codes = [...new Set(squares.filter((c): c is string => c !== null))];
+    draw(new Map());
+    if (codes.length > 0) {
+      loadPieceSprites('cburnett', codes, Math.max(24, Math.ceil(sq))).then(draw).catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [fen, px]);
+
   return (
-    <div
-      className={`grid grid-cols-8 w-full max-w-[168px] aspect-square rounded-lg overflow-hidden border border-white/15 shadow-[0_10px_26px_rgba(4,9,20,0.5)] ${faded ? 'opacity-70' : ''}`}
+    <canvas
+      ref={canvasRef}
+      className={`block w-full max-w-[168px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(4,9,20,0.5)] ${faded ? 'opacity-70' : ''}`}
       aria-hidden="true"
-    >
-      {squares.slice(0, 64).map((piece, i) => (
-        <span key={i} className={`aspect-square ${(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? 'bg-[#eeeed2]' : 'bg-[#779656]'}`}>
-          {piece && <img src={`/pieces/cburnett/${piece}.svg`} alt="" width={45} height={45} className="w-full h-full block" />}
-        </span>
-      ))}
-    </div>
+    />
   );
 }
 
