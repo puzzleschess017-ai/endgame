@@ -45,18 +45,11 @@ export function isInfoPath(pathname: string): boolean {
 }
 
 /**
- * Pages that only a signed-in account may use: every training mode (the daily puzzle, Board Editor and Board Analysis stay open to everybody). A visitor who is not signed in
- * sees "Create a free account" there instead of the page, and the server refuses them the puzzles too
- * (see `requireAccount` in server.ts). Lessons, e-books, the board tools, Pricing, Login and the legal pages stay open to everybody.
+ * Pages that only a signed-in account may use: Woodpecker and Blindfold Training. A visitor who is not signed in
+ * sees the page blurred with "Create a free account" over it, and the server refuses them those puzzles too
+ * (see `requireAccount` in server.ts). Every other page is open to everybody.
  */
-export const MEMBERS_ONLY_PATHS: readonly string[] = [
-  '/woodpecker',
-  '/streak',
-  '/survival',
-  '/coordinates',
-  '/blindfold',
-  '/statistics',
-];
+export const MEMBERS_ONLY_PATHS: readonly string[] = ['/woodpecker', '/blindfold'];
 
 export function isMembersOnlyPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';

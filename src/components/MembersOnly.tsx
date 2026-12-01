@@ -1,4 +1,4 @@
-// Every training mode needs an account: a visitor who is not signed in sees the page blurred, with this card over it.
+// Woodpecker and Blindfold Training need an account: a visitor who is not signed in sees the page blurred, with this card over it.
 // The server refuses them the puzzles as well (requireAccount in server.ts), so the card is not the only lock.
 import { useEffect, useRef, type ComponentType } from 'react';
 import { Lock, LogIn, UserPlus } from 'lucide-react';
@@ -24,8 +24,8 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
             {title ? `${title} needs an account` : 'Create a free account to play'}
           </h2>
           <p className="mt-2 text-sm font-medium text-white/80 leading-relaxed">
-            Every training mode on Chess Tactics Guide is for registered players. Creating an account is free and
-            takes a minute, and your results are kept on every device.
+            This training mode is for registered players. Creating an account is free and takes a minute, and your
+            results are kept on every device.
           </p>
         </div>
       </div>
@@ -51,33 +51,46 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
 
 /**
  * Wraps a page so that only a signed-in visitor can use it. Everybody else sees the page itself, blurred and
- * not clickable, with the sign-up card over it (the menu on the left stays usable on big screens).
+ * not clickable, with the sign-up card over it. The menu (the aside[data-site-menu] of the page) is lifted above the blur, so the
+ * visitor can still go to another page (see .members-gate in index.css).
  */
 export function membersOnly(title: string, Page: ComponentType): ComponentType {
   return function MembersOnlyPage() {
     const { session } = useAuth();
     const card = useRef<HTMLDivElement | null>(null);
+    const page = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
-      if (!session) card.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+      if (session) return;
+      card.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+      // The content under the blur can not be reached with the keyboard either (the menu stays reachable).
+      const mains = Array.from(page.current?.querySelectorAll('main') ?? []);
+      const setInert = () => mains.forEach((m) => m.setAttribute('inert', ''));
+      setInert();
+      const later = window.setTimeout(() => {
+        mains.splice(0, mains.length, ...Array.from(page.current?.querySelectorAll('main') ?? []));
+        setInert();
+      }, 500);
+      return () => {
+        window.clearTimeout(later);
+        mains.forEach((m) => m.removeAttribute('inert'));
+      };
     }, [session]);
     if (session) return <Page />;
     return (
-      <>
-        <div inert aria-hidden="true" className="pointer-events-none select-none">
-          <Page />
-        </div>
+      <div ref={page} className="members-gate">
+        <Page />
         <div
           role="dialog"
-          aria-modal="true"
+          aria-modal="false"
           aria-label={`${title} needs an account`}
           data-testid="members-gate"
-          className="fixed inset-0 xl:left-[280px] z-[100] flex items-center justify-center p-4 bg-[#0b1424]/60 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 xl:pl-[296px] bg-[#0b1424]/60 backdrop-blur-md overflow-y-auto"
         >
           <div ref={card} className="w-full max-w-[520px] shadow-[0_16px_44px_rgba(4,9,20,0.6)] rounded-2xl">
             <SignInRequired title={title} compact />
           </div>
         </div>
-      </>
+      </div>
     );
   };
 }

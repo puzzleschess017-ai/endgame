@@ -63,7 +63,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         </p>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Free</h2>
-          <p className="mt-1 text-sm font-medium text-white/60 leading-snug">All the training, with a free account.</p>
+          <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Puzzles without an account; Woodpecker and Blindfold with a free one.</p>
         </div>
         <Points items={FREE_POINTS} tick="bg-white/10 text-white/70" />
         <div className="mt-auto pt-2">{action('free')}</div>

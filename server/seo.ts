@@ -495,7 +495,7 @@ export const PAGES: PageMeta[] = [
   {
     path: '/login',
     title: 'Sign in | Chess Tactics Guide',
-    description: 'Sign in or create a free account to play and keep your chess training results on every device.',
+    description: 'Sign in or create a free account to use Woodpecker and Blindfold Training and keep your results on every device.',
     indexable: false,
     kind: 'app',
     priority: 0.1,
