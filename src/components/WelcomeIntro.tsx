@@ -286,7 +286,7 @@ export default function WelcomeIntro({
           </div>
           {!signedIn && (
             <p className="text-sm font-medium text-white/60">
-              No account is needed to try it. With a free account, your results follow you to every device.
+              Create a free account to start playing. Your results follow you to every device.
             </p>
           )}
         </div>

@@ -43,3 +43,26 @@ export function isInfoPath(pathname: string): boolean {
     path.startsWith('/tactics/')
   );
 }
+
+/**
+ * Pages that only a signed-in account may use: every training mode and board tool. A visitor who is not signed in
+ * sees "Create a free account" there instead of the page, and the server refuses them the puzzles too
+ * (see `requireAccount` in server.ts). Lessons, e-books, Pricing, Login and the legal pages stay open to everybody.
+ */
+export const MEMBERS_ONLY_PATHS: readonly string[] = [
+  '/woodpecker',
+  '/streak',
+  '/survival',
+  '/daily',
+  '/coordinates',
+  '/blindfold',
+  '/statistics',
+  '/editor',
+  '/analysis',
+  '/tablebase',
+];
+
+export function isMembersOnlyPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return MEMBERS_ONLY_PATHS.includes(path);
+}

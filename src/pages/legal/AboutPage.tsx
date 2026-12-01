@@ -63,8 +63,8 @@ export default function AboutPage() {
       </p>
       <h2>Accounts</h2>
       <p>
-        Everything works without an account, and your results stay in your browser. A free account keeps your
-        results on every device and unlocks more training options. Some of the more advanced options are reserved
+        Every training mode needs an account, and creating one is free. A free account keeps your results on
+        every device and unlocks more training options. Some of the more advanced options are reserved
         for Premium, a monthly or yearly subscription that also includes every e-book.
       </p>
       <p>

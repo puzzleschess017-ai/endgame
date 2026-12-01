@@ -15,7 +15,9 @@ export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]
 export const LADDER_MAX_START = 3200;
 
 export async function fetchLadderBatch({ start, step, count }: LadderBatchRequest): Promise<Puzzle[]> {
-  const response = await fetch(`/api/puzzles/ladder?start=${start}&step=${step}&count=${count}`);
+  // The ladder needs an account; loaded here (not at the top) so the tests of this file do not need the auth store.
+  const { authHeaders } = await import('../auth');
+  const response = await fetch(`/api/puzzles/ladder?start=${start}&step=${step}&count=${count}`, { headers: authHeaders() });
   if (!response.ok) {
     let message = `Could not load puzzles (${response.status})`;
     try {

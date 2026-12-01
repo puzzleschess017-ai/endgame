@@ -3,7 +3,6 @@ import { Crown, LogOut, UserRound } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { auth, useAuth } from '../auth';
-import { chooseGuest } from '../auth/guest';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { signOutAndSync, useSyncState } from '../sync';
 import { readSavedUsername } from '../utils/profile';
@@ -25,7 +24,7 @@ export function nextPath(search: string): string {
   return /^\/(?!\/)[A-Za-z0-9/_-]*$/.test(next) ? next : '/';
 }
 
-/** Sign in, create an account, or carry on as a guest; and, for someone signed in, the account. */
+/** Sign in or create an account (needed to play); and, for someone signed in, the account. */
 /**
  * The Login / Create account switch: the chosen tab is tinted and outlined (blue for Login, green for Create account),
  * so it never looks like a second copy of the solid button under the form.
@@ -293,14 +292,9 @@ export default function LoginPage() {
               <span aria-hidden="true">♞</span> Continue with Lichess
             </a>
 
-            <div className="flex flex-col gap-1.5">
-              <a href="/" data-testid="play-as-guest" onClick={chooseGuest} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
-                Play as a guest
-              </a>
-              <p className="text-xs font-medium text-white/60 leading-snug">
-                Guests can use most of the training modes (see Pricing for the limits). Results stay in this browser.
-              </p>
-            </div>
+            <p className="text-xs font-medium text-white/60 leading-snug">
+              Every training mode needs an account. It is free: create one to start playing.
+            </p>
           </div>
         )}
         {signedIn && state.status !== 'loading' && state.tier === 'free' && (
