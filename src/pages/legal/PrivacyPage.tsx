@@ -37,6 +37,12 @@ export default function PrivacyPage() {
         policy. If you decline, nothing from Google is loaded, and if you change your mind later, its cookies are
         removed.
       </p>
+      <p>
+        Separately, the site counts visits itself, without cookies and without Google. For every page you open, your
+        browser sends us the address of the page, its time zone (for example Europe/Berlin) and, for the first page of
+        a visit, the site you came from (for example Instagram). We only keep daily totals per page, source and time
+        zone; no IP address, device details or anything else that could identify you is stored.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <span data-testid="consent-state" className="text-sm font-semibold text-white">
           Your choice: {consent === 'granted' ? 'analytics accepted' : consent === 'denied' ? 'analytics declined' : 'not chosen yet'}

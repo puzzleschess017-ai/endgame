@@ -39,6 +39,24 @@ that exposes the puzzle API and serves the Vite dev server as middleware). Runni
 | `scripts/lib/endgame-rule.mjs` | The material rule that decides what counts as a real endgame (used by both scripts) |
 | `public/` | Piece sets and fonts |
 
+## Visit counter
+
+Besides Google Analytics (only after the visitor accepts cookies), the site counts visits itself, with no cookies:
+every page shown sends a small beacon to `POST /api/hit` (`src/utils/visits.ts`) with the path, the browser's time zone
+and, for the first page of a visit, the referrer or `utm_source`. The server (`server/visits.ts`) drops bots, adds the
+hits up per day, page, source and time zone, and once a minute writes the totals to the Supabase table `site_visits`
+(function `add_site_visits`, in `supabase/schema.sql`). Nothing identifying is kept. It needs `SUPABASE_SERVICE_ROLE_KEY`
+on the server; without it the beacons are ignored.
+
+Visits of today by source (Supabase, SQL Editor):
+
+```sql
+select source, sum(entries) as visits from site_visits
+where day = current_date and source <> 'internal' group by source order by visits desc;
+```
+
+By time zone (roughly the country): replace `source` with `zone`. Add `?utm_source=ig` to a link to tag it yourself.
+
 ## Puzzle selection
 
 Woodpecker has two puzzle types, chosen above the difficulty: *Endgame* (the default) draws only from
