@@ -54,13 +54,15 @@ test('the bot answers with the move of the engine', async () => {
 });
 
 test('a cancelled request gives no move, and the next one still works', async () => {
-  const fake = createFakeEngine({ stepMs: 5 });
+  // The engine never answers the starting position by itself, so the first request waits until it is cancelled.
+  const fake = createFakeEngine({ stepMs: 1, silentFor: ' w KQkq' });
   const bot = new ChessBot(async () => fake, () => 0.99);
   const first = bot.move(START, 8);
-  await new Promise((r) => setTimeout(r, 15));
+  while (!fake.log.some((line) => line.startsWith('go '))) await new Promise((r) => setTimeout(r, 1));
   bot.cancel();
   assert.equal(await first, null);
-  assert.equal(await bot.move(START, 3), 'e2e4');
+  const afterE4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+  assert.equal(await bot.move(afterE4, 3), 'e7e5');
   bot.dispose();
 });
 
