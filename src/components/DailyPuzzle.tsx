@@ -6,21 +6,13 @@ import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
-import { useAuth, authHeaders } from '../auth';
-import { SignInRequired } from './MembersOnly';
 import { finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
 type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
 
-/** Today's puzzle (the same for everybody). Like every training mode it needs an account: a guest sees the sign-up card. */
+/** Today's puzzle (the same for everybody), playable straight away: no account, no setup. */
 export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
-  const { session } = useAuth();
-  if (!session) return <SignInRequired title="The daily puzzle" compact />;
-  return <DailyPuzzleBoard id={id} />;
-}
-
-function DailyPuzzleBoard({ id }: { id: string }) {
   const [appearance] = useAppearance();
   const [day, setDay] = useState<string | null>(null);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
@@ -49,7 +41,7 @@ function DailyPuzzleBoard({ id }: { id: string }) {
   const fetchDaily = useCallback(async () => {
     setPhase('loading');
     try {
-      const res = await fetch('/api/puzzles/daily', { headers: authHeaders() });
+      const res = await fetch('/api/puzzles/daily');
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { day: string; puzzle: Puzzle };
       setDay(data.day);

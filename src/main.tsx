@@ -23,11 +23,11 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
   };
 }
 
-// Training modes need an account (membersOnly); Board Editor, Board Analysis, lessons, e-books, Pricing and the legal pages do not.
+// Training modes need an account (membersOnly); the daily puzzle, Board Editor, Board Analysis, lessons, e-books, Pricing and the legal pages do not.
 const PAGES: Record<string, ComponentType> = {
   '/woodpecker': membersOnly('Woodpecker', lazy(() => import('./App.tsx'))),
   '/coordinates': membersOnly('Coordinate Training', lazy(() => import('./pages/CoordinatesPage.tsx'))),
-  '/daily': membersOnly('The daily puzzle', lazy(() => import('./pages/DailyPage.tsx'))),
+  '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/streak': membersOnly('Puzzle Streak', lazy(() => import('./pages/StreakPage.tsx'))),
   '/survival': membersOnly('Puzzle Survival', lazy(() => import('./pages/SurvivalPage.tsx'))),
   '/blindfold': membersOnly('Blindfold', lazy(() => import('./pages/BlindfoldPage.tsx'))),
