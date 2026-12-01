@@ -6,7 +6,6 @@ import BigScreenOnly from './components/BigScreenOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
-import { reportVisit } from './utils/visits';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
@@ -118,11 +117,6 @@ function App() {
       document.removeEventListener('click', onClick);
     };
   }, []);
-
-  // Our own cookieless visit counter: one beacon per page shown (src/utils/visits.ts).
-  useEffect(() => {
-    reportVisit(where.path);
-  }, [where.path]);
 
   // A new page starts at the top (the first one is already there).
   useLayoutEffect(() => {

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  CalendarDays,
   BookMarked,
   BookOpen,
   Library,
@@ -61,14 +60,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'puzzles',
     label: 'Puzzles',
     items: [
-      {
-        id: 'daily',
-        href: '/daily',
-        label: 'Daily Puzzle',
-        icon: CalendarDays,
-        iconClass: 'text-emerald-300',
-        chipClass: 'bg-emerald-400/15',
-      },
       {
         id: 'woodpecker',
         href: '/woodpecker',
