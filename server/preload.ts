@@ -20,6 +20,7 @@ export type Manifest = Record<string, ManifestEntry>;
 export const ROUTE_SOURCES: Record<string, string> = {
   '/woodpecker': 'src/App.tsx',
   '/coordinates': 'src/pages/CoordinatesPage.tsx',
+  '/daily': 'src/pages/DailyPage.tsx',
   '/streak': 'src/pages/StreakPage.tsx',
   '/survival': 'src/pages/SurvivalPage.tsx',
   '/blindfold': 'src/pages/BlindfoldPage.tsx',

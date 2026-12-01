@@ -43,6 +43,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
+    path: '/daily',
+    title: 'Daily Chess Puzzle: Mate in 2 | Chess Tactics Guide',
+    description: 'A new chess puzzle every day: find the mate in 2. Free, no account needed, the same puzzle for everybody.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/streak',
     title: 'Puzzle Streak | Chess Tactics Guide',
     description: 'Puzzle Streak: solve chess puzzles that get harder one by one. One wrong move ends your streak.',

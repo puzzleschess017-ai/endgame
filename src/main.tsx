@@ -25,6 +25,7 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
 const PAGES: Record<string, ComponentType> = {
   '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
+  '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),

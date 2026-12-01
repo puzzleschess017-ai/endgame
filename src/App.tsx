@@ -150,6 +150,9 @@ export default function App() {
       const now = Date.now();
       const delta = now - lastTickRef.current;
       lastTickRef.current = now;
+      // The clock stops while the tab is hidden (another tab, a minimised window): browsers keep running the
+      // interval about once a second in the background, which would add time nobody spent on the puzzle.
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       if (delta <= 0 || delta > 5000) return;
 
       setSession((prev) => {
