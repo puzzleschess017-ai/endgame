@@ -1,9 +1,8 @@
-// Every training mode needs an account: a visitor who is not signed in gets this card instead of the page.
+// Every training mode needs an account: a visitor who is not signed in sees the page blurred, with this card over it.
 // The server refuses them the puzzles as well (requireAccount in server.ts), so the card is not the only lock.
-import { useEffect, type ComponentType } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { Lock, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
-import AppShell from './AppShell';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 
 function nextParam(): string {
@@ -50,18 +49,35 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
   );
 }
 
-/** Wraps a page so that only a signed-in visitor gets it; everybody else sees the sign-up card in the usual frame. */
+/**
+ * Wraps a page so that only a signed-in visitor can use it. Everybody else sees the page itself, blurred and
+ * not clickable, with the sign-up card over it (the menu on the left stays usable on big screens).
+ */
 export function membersOnly(title: string, Page: ComponentType): ComponentType {
   return function MembersOnlyPage() {
     const { session } = useAuth();
+    const card = useRef<HTMLDivElement | null>(null);
     useEffect(() => {
-      if (!session) document.title = `${title} | Chess Tactics Guide`;
+      if (!session) card.current?.querySelector<HTMLAnchorElement>('a')?.focus();
     }, [session]);
     if (session) return <Page />;
     return (
-      <AppShell>
-        <SignInRequired title={title} />
-      </AppShell>
+      <>
+        <div inert aria-hidden="true" className="pointer-events-none select-none">
+          <Page />
+        </div>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} needs an account`}
+          data-testid="members-gate"
+          className="fixed inset-0 xl:left-[280px] z-[100] flex items-center justify-center p-4 bg-[#0b1424]/60 backdrop-blur-md overflow-y-auto"
+        >
+          <div ref={card} className="w-full max-w-[520px] shadow-[0_16px_44px_rgba(4,9,20,0.6)] rounded-2xl">
+            <SignInRequired title={title} compact />
+          </div>
+        </div>
+      </>
     );
   };
 }
