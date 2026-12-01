@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Key } from 'chessground/types';
 import { ArrowRight, CalendarDays, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import ChessboardPanel from './ChessboardPanel';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
-import { loadDailyResult, saveDailyResult, sideToPlay, type DailyResult } from '../utils/daily';
+import { finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
-type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed';
+// done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
+type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
 
 /** Today's puzzle (the same for everybody), playable straight away: no account, no setup. */
 export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
@@ -16,7 +18,6 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
   const [answer, setAnswer] = useState<string | null>(null);
-  const [earlier, setEarlier] = useState<DailyResult | null>(null);
 
   const onSolved = useCallback(() => {
     setPhase('solved');
@@ -44,9 +45,12 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { day: string; puzzle: Puzzle };
       setDay(data.day);
-      setEarlier(loadDailyResult(data.day));
       setPuzzle(data.puzzle);
       setAnswer(null);
+      if (loadDailyResult(data.day) === 'solved') {
+        setPhase('done');
+        return;
+      }
       setPhase('playing');
       loadPuzzle(data.puzzle);
     } catch {
@@ -59,13 +63,33 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   }, [fetchDaily]);
 
   const retry = () => {
-    if (!puzzle) return;
+    if (!puzzle || (day && loadDailyResult(day) === 'solved')) return;
     setAnswer(null);
     setPhase('playing');
     loadPuzzle(puzzle);
   };
 
   const side = puzzle ? sideToPlay(puzzle.fen) : null;
+  // Someone who solved it already sees the mate on a board that does not move.
+  const solvedBoard = useMemo(() => {
+    if (phase !== 'done' || !puzzle) return null;
+    const end = finalPosition(puzzle.fen, puzzle.moves);
+    return {
+      fen: end.fen,
+      orientation: end.orientation,
+      turnColor: end.check || end.orientation,
+      dests: new Map<Key, Key[]>(),
+      lastMove: end.lastMove as [Key, Key] | undefined,
+      check: end.check,
+      hintArrow: null,
+      viewOnly: true,
+      syncToken: 0,
+      pendingPromotion: null,
+      onUserMove: () => {},
+      onSelectPromotion: () => {},
+      onCancelPromotion: () => {},
+    };
+  }, [phase, puzzle]);
   const dateLabel = day
     ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
     : '';
@@ -78,7 +102,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-6 grid gap-5 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start"
     >
       <div className="w-full max-w-[520px] mx-auto">
-        <ChessboardPanel {...solver.boardProps} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
+        <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
       </div>
 
       <div className="flex flex-col gap-4">
@@ -105,8 +129,15 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {phase === 'playing' && earlier === 'solved' && (
-          <p className="text-sm font-medium text-[#39ff88]">You already solved today&apos;s puzzle. Play it again if you like!</p>
+        {phase === 'done' && (
+          <div className="flex flex-col gap-2" data-testid="daily-done">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
+              <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved today&apos;s puzzle!
+            </p>
+            <p className="text-sm font-medium text-white/70">
+              The next one comes in {untilNextPuzzle(new Date())}. Until then, keep going:
+            </p>
+          </div>
         )}
 
         {phase === 'solved' && (
@@ -114,7 +145,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate! Well done.
             </p>
-            <p className="text-sm font-medium text-white/70">Come back tomorrow for a new one, or keep going now:</p>
+            <p className="text-sm font-medium text-white/70">
+              The next puzzle comes in {untilNextPuzzle(new Date())}. Until then, keep going:
+            </p>
           </div>
         )}
 
@@ -132,9 +165,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {(phase === 'solved' || phase === 'failed') && (
-          <a href="/streak" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
-            More puzzles: Puzzle Streak <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        {(phase === 'solved' || phase === 'failed' || phase === 'done') && (
+          <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
+            Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
       </div>
