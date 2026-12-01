@@ -42,3 +42,32 @@ export function saveDailyResult(day: string, result: DailyResult): void {
 export function sideToPlay(fen: string): 'White' | 'Black' {
   return new Chess(fen).turn() === 'w' ? 'Black' : 'White';
 }
+
+export interface FinalPosition {
+  fen: string;
+  lastMove?: [string, string];
+  /** The side in check (checkmated) at the end, if any. */
+  check: 'white' | 'black' | false;
+  orientation: 'white' | 'black';
+}
+
+/** The position after the whole solution: what someone who already solved the puzzle sees. */
+export function finalPosition(fen: string, moves: string[]): FinalPosition {
+  const chess = new Chess(fen);
+  const orientation = chess.turn() === 'w' ? 'black' : 'white';
+  let last: [string, string] | undefined;
+  for (const uci of moves) {
+    chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] as 'q' | 'r' | 'b' | 'n' | undefined });
+    last = [uci.slice(0, 2), uci.slice(2, 4)];
+  }
+  return { fen: chess.fen(), lastMove: last, check: chess.inCheck() ? (chess.turn() === 'w' ? 'white' : 'black') : false, orientation };
+}
+
+/** "5h 12m" (or "12m") until the next UTC midnight, when the next daily puzzle comes. */
+export function untilNextPuzzle(now: Date): string {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const minutes = Math.max(1, Math.ceil((next - now.getTime()) / 60000));
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
