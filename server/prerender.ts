@@ -112,7 +112,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/daily': {
       h1: 'Daily Chess Puzzle',
-      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free with an account.'],
+      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.'],
       start: { href: '/daily', label: "Solve today's puzzle" },
     },
     '/streak': {

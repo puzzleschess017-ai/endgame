@@ -851,9 +851,8 @@ async function startServer() {
     }
   });
 
-  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free with an account.
-  app.get('/api/puzzles/daily', async (req, res) => {
-    if (!(await requireAccount(req, res))) return;
+  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
+  app.get('/api/puzzles/daily', (_req, res) => {
     try {
       const now = new Date();
       const day = dayKey(now);
@@ -862,7 +861,7 @@ async function startServer() {
         res.status(500).json({ error: 'No daily puzzle available.' });
         return;
       }
-      res.set('Cache-Control', `private, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
+      res.set('Cache-Control', `public, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
       res.json({ day, puzzle: formatPuzzle(row) });
     } catch (err) {
       console.error('Failed to pick the daily puzzle:', err);
