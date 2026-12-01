@@ -140,7 +140,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/analysis': {
       h1: 'Board Analysis',
-      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free with an account.'],
+      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free for everybody, no account needed.'],
       start: { href: '/analysis', label: 'Open the analysis board' },
     },
     '/editor': {
