@@ -112,7 +112,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/daily': {
       h1: 'Daily Chess Puzzle',
-      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free with an account.'],
+      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.'],
       start: { href: '/daily', label: "Solve today's puzzle" },
     },
     '/streak': {
@@ -140,7 +140,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/analysis': {
       h1: 'Board Analysis',
-      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free with an account.'],
+      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free for everybody, no account needed.'],
       start: { href: '/analysis', label: 'Open the analysis board' },
     },
     '/editor': {
