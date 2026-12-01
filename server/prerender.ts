@@ -75,7 +75,7 @@ interface AppText {
 }
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
+const SITE_LINKS = ['/play', '/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -137,6 +137,14 @@ function appTexts(): Record<string, AppText> {
         'There are also drills, such as naming the colour of a square. A free account gets the first levels; Premium opens every level and every drill.',
       ],
       start: { href: '/blindfold', label: 'Start blindfold training' },
+    },
+    '/play': {
+      h1: 'Play Chess vs Computer',
+      paragraphs: [
+        'Play a full game of chess against the computer (the Stockfish engine) in your browser, for free and without an account. Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength, and play White, Black or a random colour.',
+        'You can take back a move, resign, and open the finished game in Board Analysis to see where it was won or lost.',
+      ],
+      start: { href: '/play', label: 'Play against the computer' },
     },
     '/analysis': {
       h1: 'Board Analysis',

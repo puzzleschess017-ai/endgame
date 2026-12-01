@@ -84,6 +84,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/play',
+    title: 'Play Chess vs Computer | Chess Tactics Guide',
+    description:
+      'Play chess against the computer (Stockfish) online for free: 8 levels from beginner to master, play White, Black or a random colour.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/analysis',
     title: 'Board Analysis | Chess Tactics Guide',
     description:

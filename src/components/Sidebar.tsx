@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Bot,
   BookMarked,
   BookOpen,
   Library,
@@ -54,6 +55,16 @@ export const HOME_ITEM: NavItem = {
 
 /** The same page is "Home" for a guest and the "Dashboard" of someone signed in. */
 export const DASHBOARD_ITEM: NavItem = { ...HOME_ITEM, label: 'Dashboard', icon: LayoutDashboard };
+
+/** A game against the computer: right under Home / Dashboard, outside the groups. */
+export const PLAY_ITEM: NavItem = {
+  id: 'play',
+  href: '/play',
+  label: 'Play vs Computer',
+  icon: Bot,
+  iconClass: 'text-[#39ff88]',
+  chipClass: 'bg-[#39ff88]/15',
+};
 
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -187,7 +198,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
 export const MODE_ITEMS: NavItem[] = NAV_GROUPS.filter((g) => g.id === 'puzzles' || g.id === 'training').flatMap((g) => g.items);
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, ...NAV_GROUPS.flatMap((g) => g.items)];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items)];
 
 export const COLLAPSED_STORAGE_KEY = 'ctg_sidebar_collapsed_v1';
 
@@ -338,6 +349,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         >
           <div className="contents xl:block xl:mb-6 nav-home">
             <NavLink item={session ? DASHBOARD_ITEM : HOME_ITEM} active={HOME_ITEM.href === path} />
+            <NavLink item={PLAY_ITEM} active={isActive(PLAY_ITEM, path)} />
           </div>
           {NAV_GROUPS.map((group) => {
             const hasActive = group.items.some((item) => isActive(item, path));
