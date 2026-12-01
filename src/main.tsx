@@ -6,6 +6,7 @@ import BigScreenOnly from './components/BigScreenOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
+import { reportVisit } from './utils/visits';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
@@ -25,6 +26,7 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
 const PAGES: Record<string, ComponentType> = {
   '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
+  '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
@@ -116,6 +118,11 @@ function App() {
       document.removeEventListener('click', onClick);
     };
   }, []);
+
+  // Our own cookieless visit counter: one beacon per page shown (src/utils/visits.ts).
+  useEffect(() => {
+    reportVisit(where.path);
+  }, [where.path]);
 
   // A new page starts at the top (the first one is already there).
   useLayoutEffect(() => {

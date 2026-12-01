@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { parseBlindfoldParams, pickBlindfoldPuzzles } from './server/blindfold.ts';
+import { dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
+import { createVisitCounter, isBot, parseHit, supabaseVisitWriter } from './server/visits.ts';
 import { parseLadderParams, pickLadderPuzzles } from './server/ladder.ts';
 import { EBOOKS, ebookPath, findEbook } from './server/ebooks.ts';
 import {
@@ -501,6 +503,27 @@ async function startServer() {
     res.redirect(302, `/login#lichess=${encodeURIComponent(result.tokenHash)}&next=${encodeURIComponent(flow.next)}`);
   });
 
+  // Our own visit counter (server/visits.ts): no cookies, totals only, written to Supabase once a minute. It needs
+  // SUPABASE_SERVICE_ROLE_KEY and the site_visits table of supabase/schema.sql; without them the beacons are ignored.
+  const visitKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const visits = visitKey ? createVisitCounter({ write: supabaseVisitWriter({ url: supabaseUrl, serviceKey: visitKey }) }) : null;
+  if (!visits) console.log('[visits] SUPABASE_SERVICE_ROLE_KEY is not set: the visit counter is off');
+  const ownHost = new URL(siteUrl).hostname;
+  // The page sends the beacon as text/plain (navigator.sendBeacon), so it needs no CORS preflight.
+  app.post('/api/hit', express.text({ type: '*/*', limit: '2kb' }), (req, res) => {
+    res.status(204).end();
+    if (!visits || isBot(req.header('user-agent'))) return;
+    const purpose = `${req.header('sec-purpose') ?? ''} ${req.header('purpose') ?? ''}`;
+    if (/prefetch|prerender/i.test(purpose)) return;
+    const hit = parseHit(req.body, ownHost);
+    if (hit) visits.add(hit);
+  });
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => {
+      void (visits?.flush() ?? Promise.resolve()).finally(() => process.exit(0));
+    });
+  }
+
   app.use(express.json({ limit: '100kb' }));
 
   // Eagerly initialize and verify database connection
@@ -833,6 +856,24 @@ async function startServer() {
       res.status(500).json({
         error: err instanceof Error ? err.message : 'Failed to build puzzle ladder',
       });
+    }
+  });
+
+  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
+  app.get('/api/puzzles/daily', (_req, res) => {
+    try {
+      const now = new Date();
+      const day = dayKey(now);
+      const row = pickDailyPuzzle(getDb(), day);
+      if (!row) {
+        res.status(500).json({ error: 'No daily puzzle available.' });
+        return;
+      }
+      res.set('Cache-Control', `public, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
+      res.json({ day, puzzle: formatPuzzle(row) });
+    } catch (err) {
+      console.error('Failed to pick the daily puzzle:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to pick the daily puzzle' });
     }
   });
 

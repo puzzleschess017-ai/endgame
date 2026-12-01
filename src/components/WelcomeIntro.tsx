@@ -199,10 +199,10 @@ const GUIDES: Guide[] = [
   },
   {
     id: 'books',
-    title: 'Free chess books',
+    title: 'Chess eBooks with Premium',
     icon: BookOpen,
     tint: 'bg-fuchsia-300/15 text-fuchsia-300',
-    text: 'Seven chess books as PDF files, with diagrams, plans, traps and exercises. They are free to download with Premium, with nothing more to buy.',
+    text: 'Seven chess books as PDF files, with diagrams, plans, traps and exercises. Every book is included with Premium, with nothing more to buy.',
     points: ['Openings, endgames, tactics and checkmate patterns', 'Exercises with solutions', 'Yours to keep'],
     links: [
       { href: '/ebooks', label: 'See the books' },
@@ -238,7 +238,16 @@ function Phone({ shot, className = '' }: { shot: { src: string; alt: string }; c
   );
 }
 
-export default function WelcomeIntro({ signedIn, premium }: { signedIn: boolean; premium: boolean }) {
+export default function WelcomeIntro({
+  signedIn,
+  premium,
+  afterHero,
+}: {
+  signedIn: boolean;
+  premium: boolean;
+  /** Shown right under the introduction (the home page puts the daily puzzle there). */
+  afterHero?: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-10" data-testid="welcome">
       <section className={`${CARD} p-6 sm:p-9 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.2fr_1fr] items-center`}>
@@ -251,8 +260,9 @@ export default function WelcomeIntro({ signedIn, premium }: { signedIn: boolean;
             Chess Tactics Guide is a free training site for tactics and endgames. Solve puzzles from the Lichess database, drill the
             board until you know it by heart, learn the key endgames and openings, and keep track of how you improve.
           </p>
-          <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
-            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
+          {/* On a phone Start training is the one big button; Create account and Login share the row under it. */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap gap-3 pt-1">
+            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} col-span-2 sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             {!signedIn && (
@@ -281,11 +291,14 @@ export default function WelcomeIntro({ signedIn, premium }: { signedIn: boolean;
           )}
         </div>
         {/* Two whole phones, side by side, the left one a little lower: the board and the panel under it show in full. */}
-        <div className="flex justify-center items-start gap-4 sm:gap-5">
+        {/* Hidden on a phone: there the daily puzzle under the introduction is the better first thing to see. */}
+        <div className="hidden sm:flex justify-center items-start gap-4 sm:gap-5">
           <Phone shot={SHOTS.survival} className="w-[44%] max-w-[250px] mt-12" />
           <Phone shot={SHOTS.woodpecker} className="w-[44%] max-w-[250px]" />
         </div>
       </section>
+
+      {afterHero}
 
       <section className="flex flex-col gap-4" aria-label="How the training works" data-testid="welcome-guides">
         <h3 className="text-2xl font-bold text-white tracking-tight">How the training works</h3>

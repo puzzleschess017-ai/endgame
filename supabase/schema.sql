@@ -83,3 +83,38 @@ create table if not exists public.lichess_links (
 
 alter table public.lichess_links enable row level security;
 revoke all on public.lichess_links from anon, authenticated;
+
+-- Visit counter of the site (server/visits.ts): totals per day only, no cookies, no IP address, nothing about a person.
+-- path = page, source = where the visit came from (instagram, youtube, google, direct, internal = a click inside the
+-- site...), zone = time zone of the browser (roughly the country), views = pages shown, entries = visits that started there.
+-- Only the server writes here (with the service role key); nobody can read it from the website.
+create table if not exists public.site_visits (
+  day date not null,
+  path text not null,
+  source text not null,
+  zone text not null,
+  views integer not null default 0,
+  entries integer not null default 0,
+  primary key (day, path, source, zone)
+);
+
+alter table public.site_visits enable row level security;
+revoke all on public.site_visits from anon, authenticated;
+
+create or replace function public.add_site_visits(rows jsonb)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.site_visits (day, path, source, zone, views, entries)
+  select (r->>'day')::date, left(r->>'path', 100), left(r->>'source', 60), left(r->>'zone', 40),
+         greatest(0, (r->>'views')::int), greatest(0, (r->>'entries')::int)
+  from jsonb_array_elements(rows) as r
+  on conflict (day, path, source, zone) do update
+    set views = public.site_visits.views + excluded.views,
+        entries = public.site_visits.entries + excluded.entries;
+$$;
+
+revoke execute on function public.add_site_visits(jsonb) from public, anon, authenticated;
+grant execute on function public.add_site_visits(jsonb) to service_role;

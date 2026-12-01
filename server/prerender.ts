@@ -75,7 +75,7 @@ interface AppText {
 }
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
+const SITE_LINKS = ['/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -109,6 +109,11 @@ function appTexts(): Record<string, AppText> {
         'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). Guests and free accounts get the smaller sets; Premium opens every option.',
       ],
       start: { href: '/woodpecker', label: 'Start a Woodpecker set' },
+    },
+    '/daily': {
+      h1: 'Daily Chess Puzzle',
+      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.'],
+      start: { href: '/daily', label: "Solve today's puzzle" },
     },
     '/streak': {
       h1: 'Puzzle Streak',
