@@ -23,15 +23,15 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
   };
 }
 
-// Training modes need an account (membersOnly); the daily puzzle, Board Editor, Board Analysis, lessons, e-books, Pricing and the legal pages do not.
+// Woodpecker and Blindfold Training need an account (membersOnly); every other page is open to everybody.
 const PAGES: Record<string, ComponentType> = {
   '/woodpecker': membersOnly('Woodpecker', lazy(() => import('./App.tsx'))),
-  '/coordinates': membersOnly('Coordinate Training', lazy(() => import('./pages/CoordinatesPage.tsx'))),
+  '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
-  '/streak': membersOnly('Puzzle Streak', lazy(() => import('./pages/StreakPage.tsx'))),
-  '/survival': membersOnly('Puzzle Survival', lazy(() => import('./pages/SurvivalPage.tsx'))),
+  '/streak': lazy(() => import('./pages/StreakPage.tsx')),
+  '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': membersOnly('Blindfold', lazy(() => import('./pages/BlindfoldPage.tsx'))),
-  '/statistics': membersOnly('Statistics', lazy(() => import('./pages/StatisticsPage.tsx'))),
+  '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
   '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
   '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).

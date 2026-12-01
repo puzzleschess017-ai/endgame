@@ -536,3 +536,13 @@
   .btn-shine,
   .btn-shine::after { animation: none; }
 }
+
+/* A training mode that needs an account (src/components/MembersOnly.tsx): the menu stays above the blur and clickable. */
+.members-gate aside[data-site-menu] {
+  z-index: 101;
+}
+@media (max-width: 1279.98px) {
+  .members-gate aside[data-site-menu] {
+    position: relative;
+  }
+}

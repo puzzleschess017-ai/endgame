@@ -597,9 +597,9 @@ async function startServer() {
     { forget: (id: string) => rawTierOf.forget(id) },
   );
 
-  // Every training mode needs an account: the puzzle endpoints answer a visitor who is not signed in with 401.
+  // Woodpecker (and Blindfold) need an account: their puzzles are refused to a visitor who is not signed in (401).
   // Returns the visitor when they may go on, or null after the refusal has been sent.
-  const SIGN_UP_TO_PLAY = 'Create a free account or sign in to play.';
+  const SIGN_UP_TO_PLAY = 'Create a free account or sign in to use this training mode.';
   async function requireAccount(req: express.Request, res: express.Response) {
     const visitor = await tierOf(req.headers.authorization);
     if (!visitor.ok) {
@@ -827,8 +827,7 @@ async function startServer() {
   });
 
   // Puzzles for Streak and Race: one per rating step, easy first, from every puzzle in the database.
-  app.get('/api/puzzles/ladder', async (req, res) => {
-    if (!(await requireAccount(req, res))) return;
+  app.get('/api/puzzles/ladder', (req, res) => {
     const params = parseLadderParams(req.query);
     if (!params) {
       res.status(400).json({
@@ -931,8 +930,7 @@ async function startServer() {
     res.json(lookup.result);
   });
 
-  app.get('/api/puzzles', async (req, res) => {
-    if (!(await requireAccount(req, res))) return;
+  app.get('/api/puzzles', (req, res) => {
     const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty.toLowerCase() : 'medium';
     if (!VALID_DIFFICULTIES.has(difficulty)) {
       res.status(400).json({ error: 'Invalid difficulty.' });

@@ -293,7 +293,8 @@ export default function LoginPage() {
             </a>
 
             <p className="text-xs font-medium text-white/60 leading-snug">
-              Every training mode needs an account. It is free: create one to start playing.
+              Woodpecker and Blindfold Training need an account. It is free. Puzzle Streak, Puzzle Survival and the
+              other modes can be played without one.
             </p>
           </div>
         )}
