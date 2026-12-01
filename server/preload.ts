@@ -18,6 +18,7 @@ export type Manifest = Record<string, ManifestEntry>;
 
 /** The source file of the page each path loads: the same table as PAGES in src/main.tsx (a test compares the two). */
 export const ROUTE_SOURCES: Record<string, string> = {
+  '/play': 'src/pages/PlayPage.tsx',
   '/woodpecker': 'src/App.tsx',
   '/coordinates': 'src/pages/CoordinatesPage.tsx',
   '/daily': 'src/pages/DailyPage.tsx',

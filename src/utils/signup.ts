@@ -4,6 +4,7 @@
 // say it, and the legal pages are not a place to ask.
 
 const PREFIXES = [
+  '/play',
   '/woodpecker',
   '/streak',
   '/survival',

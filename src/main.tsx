@@ -25,6 +25,7 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
 
 // Woodpecker and Blindfold Training need an account (membersOnly); every other page is open to everybody.
 const PAGES: Record<string, ComponentType> = {
+  '/play': lazy(() => import('./pages/PlayPage.tsx')),
   '/woodpecker': membersOnly('Woodpecker', lazy(() => import('./App.tsx'))),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
