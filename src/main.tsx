@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
 import BigScreenOnly from './components/BigScreenOnly.tsx';
+import { membersOnly } from './components/MembersOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
@@ -22,18 +23,19 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
   };
 }
 
+// Training modes and board tools need an account (membersOnly); lessons, e-books, Pricing and the legal pages do not.
 const PAGES: Record<string, ComponentType> = {
-  '/woodpecker': lazy(() => import('./App.tsx')),
-  '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
-  '/daily': lazy(() => import('./pages/DailyPage.tsx')),
-  '/streak': lazy(() => import('./pages/StreakPage.tsx')),
-  '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
-  '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
-  '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
-  '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
-  '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
+  '/woodpecker': membersOnly('Woodpecker', lazy(() => import('./App.tsx'))),
+  '/coordinates': membersOnly('Coordinate Training', lazy(() => import('./pages/CoordinatesPage.tsx'))),
+  '/daily': membersOnly('The daily puzzle', lazy(() => import('./pages/DailyPage.tsx'))),
+  '/streak': membersOnly('Puzzle Streak', lazy(() => import('./pages/StreakPage.tsx'))),
+  '/survival': membersOnly('Puzzle Survival', lazy(() => import('./pages/SurvivalPage.tsx'))),
+  '/blindfold': membersOnly('Blindfold', lazy(() => import('./pages/BlindfoldPage.tsx'))),
+  '/statistics': membersOnly('Statistics', lazy(() => import('./pages/StatisticsPage.tsx'))),
+  '/editor': membersOnly('Board Editor', bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx')))),
+  '/analysis': membersOnly('Board Analysis', bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx')))),
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).
-  '/tablebase': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
+  '/tablebase': membersOnly('Board Analysis', bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx')))),
   '/login': lazy(() => import('./pages/LoginPage.tsx')),
   '/endgames': lazy(() => import('./pages/theory/EndgameTheoryPage.tsx')),
   '/openings': lazy(() => import('./pages/theory/OpeningTheoryPage.tsx')),

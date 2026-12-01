@@ -597,6 +597,22 @@ async function startServer() {
     { forget: (id: string) => rawTierOf.forget(id) },
   );
 
+  // Every training mode needs an account: the puzzle endpoints answer a visitor who is not signed in with 401.
+  // Returns the visitor when they may go on, or null after the refusal has been sent.
+  const SIGN_UP_TO_PLAY = 'Create a free account or sign in to play.';
+  async function requireAccount(req: express.Request, res: express.Response) {
+    const visitor = await tierOf(req.headers.authorization);
+    if (!visitor.ok) {
+      res.status(visitor.status).json({ error: visitor.error });
+      return null;
+    }
+    if (visitor.tier === 'guest') {
+      res.status(401).json({ error: SIGN_UP_TO_PLAY, needs: 'free' });
+      return null;
+    }
+    return visitor;
+  }
+
   // A signed-in person links their Lichess account to the account they have (their emails may differ). The page asks here with
   // its sign-in token, which is checked, and gets the address of Lichess to go to; the account id travels in the signed cookie.
   app.post('/api/auth/lichess/link', async (req, res) => {
@@ -778,11 +794,8 @@ async function startServer() {
     }
     const { count: rawCount, difficulty, mode } = query;
 
-    const visitor = await tierOf(req.headers.authorization);
-    if (!visitor.ok) {
-      res.status(visitor.status).json({ error: visitor.error });
-      return;
-    }
+    const visitor = await requireAccount(req, res);
+    if (!visitor) return;
     const allowed = checkWoodpecker(visitor.tier, { puzzleCount: rawCount as PuzzleCountOption, difficulty, puzzleMode: mode });
     if (!allowed.ok) {
       res.status(403).json({ error: allowed.reason, needs: allowed.needs });
@@ -814,7 +827,8 @@ async function startServer() {
   });
 
   // Puzzles for Streak and Race: one per rating step, easy first, from every puzzle in the database.
-  app.get('/api/puzzles/ladder', (req, res) => {
+  app.get('/api/puzzles/ladder', async (req, res) => {
+    if (!(await requireAccount(req, res))) return;
     const params = parseLadderParams(req.query);
     if (!params) {
       res.status(400).json({
@@ -837,8 +851,9 @@ async function startServer() {
     }
   });
 
-  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
-  app.get('/api/puzzles/daily', (_req, res) => {
+  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free with an account.
+  app.get('/api/puzzles/daily', async (req, res) => {
+    if (!(await requireAccount(req, res))) return;
     try {
       const now = new Date();
       const day = dayKey(now);
@@ -847,7 +862,7 @@ async function startServer() {
         res.status(500).json({ error: 'No daily puzzle available.' });
         return;
       }
-      res.set('Cache-Control', `public, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
+      res.set('Cache-Control', `private, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
       res.json({ day, puzzle: formatPuzzle(row) });
     } catch (err) {
       console.error('Failed to pick the daily puzzle:', err);
@@ -917,7 +932,8 @@ async function startServer() {
     res.json(lookup.result);
   });
 
-  app.get('/api/puzzles', (req, res) => {
+  app.get('/api/puzzles', async (req, res) => {
+    if (!(await requireAccount(req, res))) return;
     const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty.toLowerCase() : 'medium';
     if (!VALID_DIFFICULTIES.has(difficulty)) {
       res.status(400).json({ error: 'Invalid difficulty.' });

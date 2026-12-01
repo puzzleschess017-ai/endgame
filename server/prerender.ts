@@ -98,7 +98,7 @@ function appTexts(): Record<string, AppText> {
       h1: SITE_NAME,
       paragraphs: [
         'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Survival, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
-        'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. Start as a guest, or sign in to keep your results and statistics on every device.',
+        'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. Create a free account to start, and your results and statistics are kept on every device.',
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
     },
@@ -112,7 +112,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/daily': {
       h1: 'Daily Chess Puzzle',
-      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.'],
+      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free with an account.'],
       start: { href: '/daily', label: "Solve today's puzzle" },
     },
     '/streak': {
@@ -140,7 +140,7 @@ function appTexts(): Record<string, AppText> {
     },
     '/analysis': {
       h1: 'Board Analysis',
-      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free for everybody, no account needed.'],
+      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free with an account.'],
       start: { href: '/analysis', label: 'Open the analysis board' },
     },
     '/editor': {
