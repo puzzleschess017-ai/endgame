@@ -352,7 +352,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
 
               <div className="space-y-1.5">
                 <span className="text-sm font-semibold text-white">Pieces on the board</span>
-                <div className="grid grid-cols-4 gap-1 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+                <div className="grid grid-cols-4 gap-1 bg-[#252e3b] p-1.5 rounded-xl border border-white/10">
                   {RECONSTRUCT_LEVELS.map((level) => (
                     <button
                       key={level}
@@ -372,7 +372,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
 
               <div className="space-y-1.5">
                 <span className="text-sm font-semibold text-white">Memorize time</span>
-                <div className="grid grid-cols-3 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+                <div className="grid grid-cols-3 gap-1.5 bg-[#252e3b] p-1.5 rounded-xl border border-white/10">
                   {RECONSTRUCT_SECONDS.map((seconds) => (
                     <button
                       key={seconds}
@@ -432,9 +432,9 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                         {Math.ceil(msLeft / 1000)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+                    <div className="h-2 rounded-full bg-[#252e3b] overflow-hidden" aria-hidden="true">
                       <div
-                        className="h-full bg-[#39ff88]"
+                        className="h-full bg-[#4ade80]"
                         style={{ width: `${Math.max(0, Math.min(100, (msLeft / (settings.seconds * 1000)) * 100))}%` }}
                       />
                     </div>
@@ -468,10 +468,10 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                             onTouchStart={(e) => startDragFromPalette(code, e)}
                             onClick={() => setTool(code)}
                             style={{ touchAction: 'none' }}
-                            className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                            className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#4ade80] ${
                               tool === code
-                                ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                                : 'bg-[#101b2f] border-white/15 hover:border-white/60'
+                                ? 'bg-[#4ade80]/20 border-[#4ade80]'
+                                : 'bg-[#252e3b] border-white/15 hover:border-white/60'
                             }`}
                           >
                             <img
@@ -526,7 +526,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
               {phase === 'feedback' && outcome && (
                 <div className="flex flex-col gap-3">
                   <p
-                    className={`text-lg font-bold ${outcome.comparison.perfect ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
+                    className={`text-lg font-bold ${outcome.comparison.perfect ? 'text-[#4ade80]' : 'text-[#ff7a7a]'}`}
                     data-testid="status"
                   >
                     {outcome.comparison.perfect
@@ -563,7 +563,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
               <div className="text-center">
                 <h2 className="text-xl font-bold text-white tracking-tight">Round complete</h2>
                 <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
+                  className="text-7xl font-bold text-[#4ade80] leading-none mt-4 tabular-nums"
                   data-testid="final-score"
                 >
                   {result.perfect}/{items.length}
@@ -572,7 +572,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                   positions rebuilt perfectly ({levelDescription(settings.level)})
                 </div>
                 {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
+                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#4ade80]/15 border border-[#4ade80] text-[#4ade80] text-xs font-bold">
                     New best!
                   </div>
                 )}

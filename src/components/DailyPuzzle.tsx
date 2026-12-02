@@ -99,7 +99,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       id={id}
       aria-label="Daily puzzle"
       data-testid="daily-puzzle"
-      className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-6 grid gap-5 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start"
+      className="bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-6 grid gap-5 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start"
     >
       <div className="w-full max-w-[520px] mx-auto">
         <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
@@ -107,7 +107,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
+          <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 text-xs font-bold text-[#4ade80]">
             <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle{dateLabel && ` · ${dateLabel}`}
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -131,7 +131,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {phase === 'done' && (
           <div className="flex flex-col gap-2" data-testid="daily-done">
-            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#4ade80]">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved today&apos;s puzzle!
             </p>
             <p className="text-sm font-medium text-white/70">
@@ -142,7 +142,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {phase === 'solved' && (
           <div className="flex flex-col gap-3" data-testid="daily-solved">
-            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#4ade80]">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate! Well done.
             </p>
             <p className="text-sm font-medium text-white/70">

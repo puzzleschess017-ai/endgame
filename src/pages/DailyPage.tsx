@@ -14,15 +14,15 @@ export default function DailyPage() {
         <DailyPuzzle id="daily" />
         <p className="text-sm font-medium text-white/60">
           Want more?{' '}
-          <a href="/woodpecker" className="underline underline-offset-2 text-white hover:text-[#39ff88]">
+          <a href="/woodpecker" className="underline underline-offset-2 text-white hover:text-[#4ade80]">
             Train with the Woodpecker method
           </a>
           ,{' '}
-          <a href="/blindfold" className="underline underline-offset-2 text-white hover:text-[#39ff88]">
+          <a href="/blindfold" className="underline underline-offset-2 text-white hover:text-[#4ade80]">
             try blindfold mates
           </a>{' '}
           or{' '}
-          <a href="/endgames" className="underline underline-offset-2 text-white hover:text-[#39ff88]">
+          <a href="/endgames" className="underline underline-offset-2 text-white hover:text-[#4ade80]">
             learn the key endgames
           </a>
           .

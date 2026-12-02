@@ -54,7 +54,7 @@ function Points({ items, tick }: { items: string[]; tick: string }) {
 export default function PricingPlans({ action }: { action: (plan: PlanId) => ReactNode }) {
   return (
     <div
-      className="grid gap-3 md:grid-cols-3 items-stretch md:my-7 rounded-3xl bg-[#1a2a47]/80 border border-white/10 shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-3 sm:p-4"
+      className="grid gap-3 md:grid-cols-3 items-stretch md:my-7 rounded-3xl bg-[#303a4a]/80 border border-white/10 shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-3 sm:p-4"
       data-testid="plans"
     >
       <section className="p-4 sm:p-6 flex flex-col gap-4 md:order-1" data-testid="plan-free">
@@ -71,10 +71,10 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
 
       {/* The middle one is the biggest: it stands out of the panel above and below. */}
       <section
-        className="relative rounded-3xl bg-[#070e1c] border border-[#39ff88]/50 ring-1 ring-[#39ff88]/25 shadow-[0_24px_70px_rgba(57,255,136,0.2),0_16px_44px_rgba(4,9,20,0.6)] p-6 sm:p-8 flex flex-col gap-4 order-first md:order-2 md:-my-10 md:py-12"
+        className="relative rounded-3xl bg-[#1b222d] border border-[#4ade80]/50 ring-1 ring-[#4ade80]/25 shadow-[0_24px_70px_rgba(74, 222, 128,0.2),0_16px_44px_rgba(4,9,20,0.6)] p-6 sm:p-8 flex flex-col gap-4 order-first md:order-2 md:-my-10 md:py-12"
         data-testid="plan-monthly"
       >
-        <span className="self-end rounded-full bg-[#39ff88] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#06210f]">
+        <span className="self-end rounded-full bg-[#4ade80] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#06210f]">
           Most popular
         </span>
         <p className="text-5xl sm:text-6xl leading-none font-bold text-white tracking-tight tabular-nums">
@@ -86,12 +86,12 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           </h2>
           <p className="mt-1 text-sm font-semibold text-white/70 leading-snug">Billed every month. Cancel any time.</p>
         </div>
-        <Points items={PREMIUM_POINTS} tick="bg-[#39ff88]/20 text-[#39ff88]" />
+        <Points items={PREMIUM_POINTS} tick="bg-[#4ade80]/20 text-[#4ade80]" />
         <div className="mt-auto pt-2">{action('monthly')}</div>
       </section>
 
       <section className="p-4 sm:p-6 flex flex-col gap-4 md:order-3" data-testid="plan-yearly">
-        <span className="self-start rounded-full bg-[#39ff88] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#06210f]">
+        <span className="self-start rounded-full bg-[#4ade80] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#06210f]">
           Best value · save {yearlySavingPercent()}%
         </span>
         <p className="text-4xl font-bold text-white tracking-tight tabular-nums">

@@ -7,7 +7,7 @@ import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { authHeaders } from '../auth';
 import { formatLongDate, parseSubscription, subscriptionSentence, type SubscriptionInfo } from '../utils/subscription';
 
-const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 const DANGER_BUTTON_CLASS =
   'py-2.5 px-4 rounded-xl bg-[#ff6b5e] hover:bg-[#ff8378] disabled:opacity-60 disabled:cursor-not-allowed text-[#2a0b08] text-sm font-bold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b5e]';
 
@@ -88,7 +88,7 @@ export default function SubscriptionCard() {
 
       {info?.managed && (
         <>
-          <p data-testid="subscription-status" role="status" className={`text-sm font-medium leading-relaxed ${info.cancelScheduled ? 'text-[#39ff88]' : 'text-white/80'}`}>
+          <p data-testid="subscription-status" role="status" className={`text-sm font-medium leading-relaxed ${info.cancelScheduled ? 'text-[#4ade80]' : 'text-white/80'}`}>
             {subscriptionSentence(info)}
           </p>
           {!info.cancelScheduled && !confirming && (
@@ -97,7 +97,7 @@ export default function SubscriptionCard() {
             </button>
           )}
           {!info.cancelScheduled && confirming && (
-            <div data-testid="subscription-confirm" className="flex flex-col gap-3 rounded-xl border border-white/15 bg-[#101b2f] p-4">
+            <div data-testid="subscription-confirm" className="flex flex-col gap-3 rounded-xl border border-white/15 bg-[#252e3b] p-4">
               <p className="text-sm font-medium text-white/85 leading-relaxed">
                 Cancel your subscription? You will not be charged again, and you keep Premium until {endDate}. After that your account goes back to
                 Free; your results and settings stay.

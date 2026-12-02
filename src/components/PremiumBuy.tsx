@@ -74,7 +74,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
   return (
     <div data-testid={`premium-buy-${plan}`} className="flex flex-col gap-2 mt-auto">
       {unlocking ? (
-        <p data-testid="premium-unlocking" role="status" className="text-sm font-bold text-[#39ff88]">
+        <p data-testid="premium-unlocking" role="status" className="text-sm font-bold text-[#4ade80]">
           Payment received. Turning Premium on…
         </p>
       ) : !signedIn ? (

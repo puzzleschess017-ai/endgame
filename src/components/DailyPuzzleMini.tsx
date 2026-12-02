@@ -57,11 +57,11 @@ export default function DailyPuzzleMini() {
     <section aria-label="Puzzle of the day" className="w-full max-w-[300px] flex flex-col gap-1.5" data-testid="daily-mini">
       <a
         href="/daily"
-        className="group flex flex-col gap-1.5 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-lg"
+        className="group flex flex-col gap-1.5 no-underline focus-visible:outline-2 focus-visible:outline-[#4ade80] rounded-lg"
         data-testid="daily-mini-link"
       >
         <span className="text-right text-sm font-semibold text-white/60 group-hover:text-white">Puzzle of the day</span>
-        <span className="block aspect-square w-full rounded-md overflow-hidden bg-[#16233b] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#39ff88]">
+        <span className="block aspect-square w-full rounded-md overflow-hidden bg-[#2a3341] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#4ade80]">
           {state && (
             <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
               {Array.from({ length: 64 }, (_, i) => (
@@ -79,7 +79,7 @@ export default function DailyPuzzleMini() {
           )}
         </span>
         <span className="flex items-center justify-end gap-1.5 text-sm font-semibold text-white/60 group-hover:text-white">
-          {state?.solved && <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#39ff88]" />}
+          {state?.solved && <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#4ade80]" />}
           {state ? (state.solved ? 'Solved today' : `${state.side} to play`) : ' '}
         </span>
       </a>
