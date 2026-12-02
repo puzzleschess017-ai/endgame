@@ -27,6 +27,7 @@ import SoundMenu from './SoundMenu';
 import { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
 import { signUpHref } from '../utils/signup';
+import { isMembersOnlyPath } from '../site';
 
 export interface NavItem {
   id: string;
@@ -382,7 +383,8 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
         {link('/pricing', 'Premium', 'premium', path === '/pricing')}
         {link('/statistics', 'Stats', 'stats', path === '/statistics')}
       </nav>
-      {!signedIn && !showsSignUp && (
+      {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
+      {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
         <a href={signUpHref(path)} className="shrink-0 mb-4 mt-1 flex flex-col items-center gap-1.5 text-[11px] font-semibold text-[#b3bccb] hover:text-white focus-visible:outline-2 focus-visible:outline-[#4ade80] rounded-xl px-2 py-1">
           <span className="w-11 h-11 rounded-full bg-[#4ade80] text-[#19202a] flex items-center justify-center text-2xl font-extrabold leading-none" aria-hidden="true">+</span>
           Sign up
