@@ -79,7 +79,7 @@ export default function HomePage() {
 
   return (
     <AppShell username={username} heading={session ? greeting : undefined} hideAccountBar={!session}>
-      <div className="max-w-[990px] flex flex-col gap-8" data-testid="home">
+      <div className="w-full max-w-[1080px] mx-auto flex flex-col gap-8" data-testid="home">
 
         {!hasTrained ? (
           <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} />
