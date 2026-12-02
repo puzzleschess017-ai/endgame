@@ -102,7 +102,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'training',
-    label: 'Training',
+    label: 'Blindfold',
     items: [
       {
         id: 'coordinates',
