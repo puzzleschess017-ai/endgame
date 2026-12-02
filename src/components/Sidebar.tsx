@@ -264,7 +264,6 @@ const RAIL_ICONS: Record<string, RailIconName> = {
   training: 'training',
   tools: 'tools',
   library: 'library',
-  premium: 'premium',
 };
 
 const RAIL_ITEM_CLASS =
@@ -277,7 +276,7 @@ function railItemState(active: boolean, open = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home, Play and Stats are links; every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home, Play, Premium and Stats are links; every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean; showsSignUp: boolean }) {
@@ -349,7 +348,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/play', 'Play', 'play', path === '/play')}
-        {NAV_GROUPS.map((group) => {
+        {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
           const toggle = (event: MouseEvent<HTMLButtonElement>) => {
@@ -379,6 +378,8 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
             </button>
           );
         })}
+        {/* Premium has one page only, so the icon opens it straight away. */}
+        {link('/pricing', 'Premium', 'premium', path === '/pricing')}
         {link('/statistics', 'Stats', 'stats', path === '/statistics')}
       </nav>
       {!signedIn && !showsSignUp && (
