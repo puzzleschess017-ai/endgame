@@ -27,6 +27,7 @@ import SoundMenu from './SoundMenu';
 import { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
 import { signUpHref } from '../utils/signup';
+import { isMembersOnlyPath } from '../site';
 
 export interface NavItem {
   id: string;
@@ -264,7 +265,6 @@ const RAIL_ICONS: Record<string, RailIconName> = {
   training: 'training',
   tools: 'tools',
   library: 'library',
-  premium: 'premium',
 };
 
 const RAIL_ITEM_CLASS =
@@ -277,7 +277,7 @@ function railItemState(active: boolean, open = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home, Play and Stats are links; every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home, Play, Premium and Stats are links; every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean; showsSignUp: boolean }) {
@@ -349,7 +349,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/play', 'Play', 'play', path === '/play')}
-        {NAV_GROUPS.map((group) => {
+        {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
           const toggle = (event: MouseEvent<HTMLButtonElement>) => {
@@ -379,9 +379,12 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
             </button>
           );
         })}
+        {/* Premium has one page only, so the icon opens it straight away. */}
+        {link('/pricing', 'Premium', 'premium', path === '/pricing')}
         {link('/statistics', 'Stats', 'stats', path === '/statistics')}
       </nav>
-      {!signedIn && !showsSignUp && (
+      {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
+      {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
         <a href={signUpHref(path)} className="shrink-0 mb-4 mt-1 flex flex-col items-center gap-1.5 text-[11px] font-semibold text-[#b3bccb] hover:text-white focus-visible:outline-2 focus-visible:outline-[#4ade80] rounded-xl px-2 py-1">
           <span className="w-11 h-11 rounded-full bg-[#4ade80] text-[#19202a] flex items-center justify-center text-2xl font-extrabold leading-none" aria-hidden="true">+</span>
           Sign up
