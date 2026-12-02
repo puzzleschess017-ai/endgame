@@ -2,18 +2,24 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, CalendarDays, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import ChessboardPanel from './ChessboardPanel';
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import TrainerLayout from './TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
+import { readSavedUsername } from '../utils/profile';
 import { finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
 type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
 
-/** Today's puzzle (the same for everybody), playable straight away: no account, no setup. */
+/**
+ * Today's puzzle (the same for everybody), playable straight away: no account, no setup. Same frame as the
+ * other training modes (TrainerLayout): the board on the left, the panel on the right.
+ */
 export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
-  const [appearance] = useAppearance();
+  const [appearance, setAppearance] = useAppearance();
+  const [username] = useState(() => readSavedUsername());
   const [day, setDay] = useState<string | null>(null);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
@@ -95,22 +101,18 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
     : '';
 
   return (
-    <section
-      id={id}
-      aria-label="Daily puzzle"
-      data-testid="daily-puzzle"
-      className="bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-6 grid gap-5 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start"
-    >
-      <div className="w-full max-w-[520px] mx-auto">
-        <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
-      </div>
-
-      <div className="flex flex-col gap-4">
+    <TrainerLayout
+      username={username}
+      appearance={appearance}
+      onAppearanceChange={setAppearance}
+      board={<ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
+      panel={
+      <section id={id} aria-label="Daily puzzle" data-testid="daily-puzzle" className={CARD_CLASS}>
         <div className="flex flex-col gap-1.5">
           <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 text-xs font-bold text-[#4ade80]">
             <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle{dateLabel && ` · ${dateLabel}`}
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h2 className="text-xl font-bold text-white tracking-tight">
             Mate in 2{side && <span className="text-white/70">, {side} to play</span>}
           </h2>
           <p className="text-sm font-medium text-white/70 leading-relaxed">
@@ -123,7 +125,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         {phase === 'error' && (
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium text-rose-300">The puzzle could not be loaded.</p>
-            <button type="button" onClick={() => void fetchDaily()} className={`${SECONDARY_BUTTON_CLASS} sm:w-auto`}>
+            <button type="button" onClick={() => void fetchDaily()} className={SECONDARY_BUTTON_CLASS}>
               Try again
             </button>
           </div>
@@ -159,18 +161,19 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             <p className="text-sm font-medium text-white/70">
               The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}.
             </p>
-            <button type="button" onClick={retry} className={`${SECONDARY_BUTTON_CLASS} sm:w-auto flex items-center justify-center gap-2`}>
+            <button type="button" onClick={retry} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
             </button>
           </div>
         )}
 
         {(phase === 'solved' || phase === 'failed' || phase === 'done') && (
-          <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
+          <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
             Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
-      </div>
-    </section>
+      </section>
+      }
+    />
   );
 }
