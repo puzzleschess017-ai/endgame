@@ -84,7 +84,7 @@ export function membersOnly(title: string, Page: ComponentType): ComponentType {
           aria-modal="false"
           aria-label={`${title} needs an account`}
           data-testid="members-gate"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 xl:pl-[296px] bg-[#1f2733]/60 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 xl:pl-[120px] bg-[#1f2733]/60 backdrop-blur-md overflow-y-auto"
         >
           <div ref={card} className="w-full max-w-[520px] shadow-[0_16px_44px_rgba(4,9,20,0.6)] rounded-2xl">
             <SignInRequired title={title} compact />
