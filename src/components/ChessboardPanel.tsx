@@ -85,7 +85,7 @@ const ROLE_TO_CODE: Record<string, 'K' | 'Q' | 'R' | 'B' | 'N' | 'P'> = {
   pawn: 'P',
 };
 
-const BOARD_THEME_PALETTES: Record<
+export const BOARD_THEME_PALETTES: Record<
   BoardTheme,
   { light: string; dark: string; lastMove: string; coordLight: string; coordDark: string }
 > = {

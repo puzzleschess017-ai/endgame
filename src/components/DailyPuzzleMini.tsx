@@ -2,13 +2,11 @@
 // today's position (after the opponent's move), who is to play, and a click opens /daily to solve it.
 import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { BOARD_THEME_PALETTES } from './ChessboardPanel';
 import { piecesFromFen } from './DiagramBoard';
+import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { finalPosition, loadDailyResult, sideToPlay } from '../utils/daily';
-
-const LIGHT = '#f0d9b5';
-const DARK = '#b58863';
-const MOVED = 'rgba(155, 199, 0, 0.41)';
 
 interface MiniState {
   fen: string;
@@ -27,6 +25,9 @@ function xy(square: string, flipped: boolean): { x: number; y: number } {
 export default function DailyPuzzleMini() {
   const [state, setState] = useState<MiniState | null>(null);
   const [failed, setFailed] = useState(false);
+  // The same board colours and pieces as Woodpecker and the other training boards.
+  const [appearance] = useAppearance();
+  const palette = BOARD_THEME_PALETTES[appearance.boardTheme] ?? BOARD_THEME_PALETTES.green;
 
   useEffect(() => {
     let active = true;
@@ -65,15 +66,15 @@ export default function DailyPuzzleMini() {
           {state && (
             <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
               {Array.from({ length: 64 }, (_, i) => (
-                <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? LIGHT : DARK} />
+                <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? palette.light : palette.dark} />
               ))}
               {state.lastMove?.map((sq) => {
                 const p = xy(sq, flipped);
-                return <rect key={`m${sq}`} x={p.x} y={p.y} width="1" height="1" fill={MOVED} />;
+                return <rect key={`m${sq}`} x={p.x} y={p.y} width="1" height="1" fill={palette.lastMove} />;
               })}
               {piecesFromFen(state.fen).map((piece) => {
                 const p = xy(piece.square, flipped);
-                return <image key={piece.square} href={`/pieces/cburnett/${piece.code}.svg`} x={p.x} y={p.y} width="1" height="1" />;
+                return <image key={piece.square} href={`/pieces/${appearance.pieceSet}/${piece.code}.svg`} x={p.x} y={p.y} width="1" height="1" />;
               })}
             </svg>
           )}
