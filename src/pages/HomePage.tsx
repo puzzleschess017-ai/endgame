@@ -10,6 +10,7 @@ import { segmentClass } from '../components/panelUi';
 import { dailySeries } from '../utils/activity';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
+import FloatingSocial from '../components/FloatingSocial';
 import { collectOverview } from '../utils/stats';
 import { bestStreakGlowDue, loadBestStreak, loadBestStreakSeen, saveBestStreakSeen } from '../utils/streak';
 
@@ -177,6 +178,7 @@ export default function HomePage() {
           </>
         )}
       </div>
+      <FloatingSocial />
     </AppShell>
   );
 }

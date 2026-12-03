@@ -2,10 +2,13 @@
 // page, put into index.html by the server (the app itself is built in the browser, and not every crawler
 // runs it), plus robots.txt and sitemap.xml.
 
+import { SOCIAL_LINKS } from '../src/site.ts';
+
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
 /** The picture a shared link shows (WhatsApp, Discord, Instagram, X …): 1200×630, made from the site's own look. */
 const SHARE_IMAGE_PATH = '/assets/social-card.png';
+const LOGO_PATH = '/assets/aistudio/chess-tactics-guide-logo.png';
 
 export interface PageMeta {
   path: string;
@@ -566,7 +569,7 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
   const url = siteUrl + (page.path === '/' ? '/' : page.path);
   const data: Record<string, unknown> =
     page.kind === 'website'
-      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url, description: page.description }
+      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url, description: page.description, publisher: { '@id': `${siteUrl}/#organization` } }
       : page.kind === 'article'
         ? {
             '@context': 'https://schema.org',
@@ -604,7 +607,20 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
           publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
         };
   const crumbs = breadcrumb(page, siteUrl);
-  const out = crumbs ? { '@context': 'https://schema.org', '@graph': [{ ...data, '@context': undefined }, crumbs] } : data;
+  // Home also says who is behind the site: its name, logo and accounts elsewhere, so Google can tie them together.
+  const organization =
+    page.path === '/'
+      ? {
+          '@type': 'Organization',
+          '@id': `${siteUrl}/#organization`,
+          name: SITE_NAME,
+          url: siteUrl + '/',
+          logo: siteUrl + LOGO_PATH,
+          sameAs: SOCIAL_LINKS.map((link) => link.href),
+        }
+      : null;
+  const extra = [crumbs, organization].filter((item): item is Record<string, unknown> => item !== null);
+  const out = extra.length ? { '@context': 'https://schema.org', '@graph': [{ ...data, '@context': undefined }, ...extra] } : data;
   // "<" is escaped so the data can never close the script tag.
   return JSON.stringify(out).replace(/</g, '\\u003c');
 }
