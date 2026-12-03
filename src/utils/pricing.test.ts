@@ -22,16 +22,22 @@ describe('pricing table', () => {
   });
   it('follows the access rules: what a plan can pick is what the row says', () => {
     const cycles = find(/Cycles/);
-    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['Up to 3', 'Up to 4', 'Up to 9']);
+    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['1 (trial set)', 'Up to 4', 'Up to 9']);
     const counts = find(/Puzzles in a set/);
-    assert.deepEqual([counts.guest, counts.free, counts.premium], ['Up to 50', 'Up to 100', 'Up to 500']);
+    assert.deepEqual([counts.guest, counts.free, counts.premium], ['10 (trial set)', 'Up to 100', 'Up to 500']);
     assert.equal(ACCESS.premium.woodpecker.counts.at(-1), 500);
     assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard');
     assert.equal(find(/Puzzle types/).free, 'Classic');
     assert.equal(find(/Puzzle types/).premium, 'Classic, Endgame');
   });
+  it('a guest gets one short Blindfold trial round of mates, and no drills', () => {
+    assert.equal(find(/^Rounds/).guest, '1 trial round of 5 puzzles');
+    assert.equal(find(/^Rounds/).free, 'As many as you like');
+    assert.equal(find(/Mate positions/).guest, 'Up to 6 pieces');
+    assert.equal(find(/^Mate in/).guest, '1 move');
+  });
   it('a closed mode is "not included" (false) for a guest and open for the others', () => {
-    for (const label of [/Mate positions/, /Time to memorize/, /^Mate in/, /^Drills/, /Timed drills/]) {
+    for (const label of [/^Drills/, /Timed drills/]) {
       const r = find(label);
       assert.equal(r.guest, false, String(label));
       assert.equal(typeof r.free, 'string', String(label));

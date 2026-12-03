@@ -3,7 +3,6 @@ import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
 import BigScreenOnly from './components/BigScreenOnly.tsx';
-import { membersOnly } from './components/MembersOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
@@ -23,15 +22,15 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
   };
 }
 
-// Woodpecker and Blindfold Training need an account (membersOnly); every other page is open to everybody.
+// Every page is open to everybody. Woodpecker and Blindfold give a guest one trial (utils/guestTrial.ts), then ask for a free account.
 const PAGES: Record<string, ComponentType> = {
   '/play': lazy(() => import('./pages/PlayPage.tsx')),
-  '/woodpecker': membersOnly('Woodpecker', lazy(() => import('./App.tsx'))),
+  '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
-  '/blindfold': membersOnly('Blindfold', lazy(() => import('./pages/BlindfoldPage.tsx'))),
+  '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
   '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
   '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
   '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),

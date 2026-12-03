@@ -9,6 +9,7 @@ import {
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { selectReview, type ReviewItem } from '../utils/review';
+import GuestTrialEnd from './GuestTrialEnd';
 
 interface TrainingSidebarProps {
   session: TrainingSession;
@@ -25,6 +26,8 @@ interface TrainingSidebarProps {
   onStartReview: (items: ReviewItem[]) => void;
   /** Leaves a review for the run it came from: straight into its next cycle (true) or as it was left (false). */
   onResumeAfterReview: (startNext: boolean) => void;
+  /** A guest's trial set: after the first cycle, a free account is needed to go on. */
+  guest?: boolean;
 }
 
 export default function TrainingSidebar({
@@ -40,6 +43,7 @@ export default function TrainingSidebar({
   onRepeatSameSet,
   onStartReview,
   onResumeAfterReview,
+  guest = false,
 }: TrainingSidebarProps) {
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -93,6 +97,14 @@ export default function TrainingSidebar({
 
         <CycleHistoryTable results={session.cycleResults} />
 
+        {guest ? (
+          <GuestTrialEnd
+            path="/woodpecker"
+            cta={`Create a free account for cycle ${nextCycleNum}`}
+            text={`That was your free trial. The Woodpecker Method works by solving the same set again, faster: create a free account to keep this set and your times, and start cycle ${nextCycleNum}.`}
+          />
+        ) : (
+        <>
         <ReviewBox result={latestResult} onStart={onStartReview} midRun />
 
         <button
@@ -104,6 +116,8 @@ export default function TrainingSidebar({
           <span>Start Cycle {nextCycleNum}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
+        </>
+        )}
       </div>
     );
   }

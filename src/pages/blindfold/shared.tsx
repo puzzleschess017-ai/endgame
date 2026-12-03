@@ -126,10 +126,15 @@ export interface BlindfoldModeProps {
  * What a guest sees in place of the Start button: Blindfold looks the same as for everybody, with every
  * choice locked, and a free account opens it.
  */
-export function GuestStart() {
+export function GuestStart({ tried = false }: { tried?: boolean }) {
   const next = encodeURIComponent('/blindfold');
   return (
     <div className="flex flex-col gap-1.5" data-testid="blindfold-guest">
+      {tried && (
+        <p className="text-sm font-semibold text-white/80" data-testid="blindfold-trial-used">
+          You played your free trial round. A free account keeps your results and opens more rounds.
+        </p>
+      )}
       <a
         href={`/login?tab=signup&next=${next}`}
         data-testid="blindfold-create"
@@ -172,3 +177,5 @@ export function OrientationNote({ color }: { color: 'white' | 'black' }) {
     </div>
   );
 }
+
+export { default as GuestTrialEnd } from '../../components/GuestTrialEnd';

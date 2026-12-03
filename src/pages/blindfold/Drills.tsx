@@ -15,7 +15,7 @@ import {
 import TrainerLayout from '../../components/TrainerLayout';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../../components/locks';
 import { useAuth } from '../../auth';
-import { canOpenBlindfold, clampDrill, clampDrillLimit, tierFor, unlockHint } from '../../utils/access';
+import { canPlayDrills, clampDrill, clampDrillLimit, tierFor, unlockHint } from '../../utils/access';
 import { useAppearance } from '../../hooks/useAppearance';
 import {
   DRILL_DURATION_MS,
@@ -164,7 +164,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
   }, [phase, finish]);
 
   const start = useCallback(() => {
-    if (!canOpenBlindfold(tier)) return;
+    if (!canPlayDrills(tier)) return;
     correctRef.current = 0;
     wrongRef.current = 0;
     setCorrect(0);
@@ -245,7 +245,8 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
   }, []);
 
   // The rebuild drill is not a run of quick questions: it has its own page (and its own picker).
-  if (kind === 'reconstruct') {
+  // A guest has no drills (the trial is a mate round): the drills page shows them the sign-up card instead.
+  if (kind === 'reconstruct' && canPlayDrills(tier)) {
     return <Reconstruct username={username} mode={mode} onModeChange={onModeChange} kind={kind} onKindChange={setKind} />;
   }
 
@@ -337,7 +338,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                     : 'No record yet for this drill.'}
               </p>
 
-              {canOpenBlindfold(tier) ? (
+              {canPlayDrills(tier) ? (
                 <button type="button" onClick={start} className={START_BUTTON_CLASS}>
                   Start
                 </button>

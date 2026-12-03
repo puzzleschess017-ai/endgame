@@ -4,6 +4,7 @@
 import { ACCESS, getsEbooksFree, TIERS, type Tier } from './access.ts';
 import { levelDescription } from './blindfold.ts';
 import { drillLabel, drillLimitLabel, DRILL_KINDS } from './drills.ts';
+import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
 
 /** One cell: text, a tick (true) or "not included" (false). */
 export type Cell = string | boolean;
@@ -55,8 +56,9 @@ export function pricingGroups(): PricingGroup[] {
       id: 'woodpecker',
       title: 'Woodpecker Method',
       rows: [
-        row('Cycles per set', (tier) => upTo(ACCESS[tier].woodpecker.cycles)),
-        row('Puzzles in a set', (tier) => upTo(ACCESS[tier].woodpecker.counts)),
+        // A guest's set is a trial: its first cycle only (utils/guestTrial.ts).
+        row('Cycles per set', (tier) => (tier === 'guest' ? '1 (trial set)' : upTo(ACCESS[tier].woodpecker.cycles))),
+        row('Puzzles in a set', (tier) => (tier === 'guest' ? `${upTo(ACCESS.guest.woodpecker.counts)} (trial set)` : upTo(ACCESS[tier].woodpecker.counts))),
         row('Difficulty', (tier) => names(ACCESS[tier].woodpecker.difficulties)),
         row('Puzzle types', (tier) => names(ACCESS[tier].woodpecker.types)),
       ],
@@ -65,6 +67,7 @@ export function pricingGroups(): PricingGroup[] {
       id: 'blindfold',
       title: 'Blindfold Training',
       rows: [
+        row('Rounds', (tier) => (tier === 'guest' ? `1 trial round of ${GUEST_BLINDFOLD_ROUND} puzzles` : 'As many as you like')),
         row('Mate positions', (tier) => {
           const levels = ACCESS[tier].blindfold.levels;
           return levels.length === 0 ? false : capitalize(levelDescription(levels[levels.length - 1]));

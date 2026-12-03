@@ -45,9 +45,10 @@ export interface Access {
 }
 
 export const ACCESS: Record<Tier, Access> = {
+  // A guest gets a trial (utils/guestTrial.ts): one Woodpecker set of 10 puzzles and one short Blindfold round.
   guest: {
-    woodpecker: { cycles: [2, 3], counts: [10, 50], difficulties: ['easy', 'medium'], types: ['classic'] },
-    blindfold: { levels: [], memorize: [], mateIn: [], drills: [], drillLimits: [] },
+    woodpecker: { cycles: [2], counts: [10], difficulties: ['easy', 'medium'], types: ['classic'] },
+    blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
   },
   free: {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
@@ -202,6 +203,11 @@ export function checkBlindfoldDrillLimit(tier: Tier, limit: DrillLimit): Check {
   return ACCESS[tier].blindfold.drillLimits.includes(limit)
     ? { ok: true }
     : refuse(limit === 'endless' ? 'A drill with no time limit' : `A ${drillLimitLabel(limit)} drill`, tierFor((a) => a.blindfold.drillLimits, limit));
+}
+
+/** True when the tier may play some Blindfold drill (a guest's trial is a mate round only). */
+export function canPlayDrills(tier: Tier): boolean {
+  return ACCESS[tier].blindfold.drills.length > 0;
 }
 
 /** True when the tier may open Blindfold at all (some mode of it). */

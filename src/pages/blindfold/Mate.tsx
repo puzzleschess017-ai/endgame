@@ -17,6 +17,7 @@ import TrainerLayout from '../../components/TrainerLayout';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../../components/locks';
 import { authHeaders, useAuth } from '../../auth';
 import { canOpenBlindfold, clampBlindfold, tierFor, unlockHint } from '../../utils/access';
+import { GUEST_BLINDFOLD_ROUND, markTrialUsed, trialUsed } from '../../utils/guestTrial';
 import { useAppearance } from '../../hooks/useAppearance';
 import {
   BLINDFOLD_LEVELS,
@@ -39,7 +40,7 @@ import {
 } from '../../utils/blindfold';
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
-import { GuestStart, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finished';
 
@@ -155,7 +156,13 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     if (phase === 'answer') inputRef.current?.focus();
   }, [phase]);
 
-  const closed = !canOpenBlindfold(tier);
+  // A guest plays one short trial round; after it, a free account opens Blindfold.
+  const isGuest = tier === 'guest';
+  const roundSize = isGuest ? GUEST_BLINDFOLD_ROUND : ROUND_SIZE;
+  const [trialDone, setTrialDone] = useState(() => trialUsed('blindfold'));
+  const closed = !canOpenBlindfold(tier) || (isGuest && trialDone);
+  const isGuestRef = useRef(isGuest);
+  isGuestRef.current = isGuest;
 
   const startRound = useCallback(async () => {
     if (phaseRef.current === 'loading' || closed) return;
@@ -169,7 +176,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     try {
       const round = await fetchBlindfoldRound(
         settingsRef.current.level,
-        ROUND_SIZE,
+        isGuestRef.current ? GUEST_BLINDFOLD_ROUND : ROUND_SIZE,
         fetch,
         authHeaders(),
         settingsRef.current.mateIn,
@@ -188,11 +195,15 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   const finishRound = useCallback(() => {
     const total = itemsRef.current.length;
-    const { best, isNewBest } = saveBlindfoldBest(
-      settingsRef.current.level,
-      correctRef.current,
-      settingsRef.current.mateIn,
-    );
+    // A guest's trial round is shorter than a real one, so it sets no record.
+    const guest = isGuestRef.current;
+    const { best, isNewBest } = guest
+      ? { best: 0, isNewBest: false }
+      : saveBlindfoldBest(settingsRef.current.level, correctRef.current, settingsRef.current.mateIn);
+    if (guest) {
+      markTrialUsed('blindfold');
+      setTrialDone(true);
+    }
     recordActivity({
       mode: 'blindfold',
       ms: Date.now() - roundStartedAtRef.current,
@@ -418,14 +429,18 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               )}
 
+              {!(isGuest && trialDone) && (
               <p className="text-[13px] font-semibold text-white/75 tabular-nums leading-snug">
-                {best > 0
-                  ? `Your best (${longMate ? `mate in ${settings.mateIn}, ` : ''}${levelDescription(settings.level)}): ${best}/${ROUND_SIZE}`
-                  : `A round is ${ROUND_SIZE} puzzles. No record yet for this level.`}
+                {isGuest
+                  ? `Try one round of ${GUEST_BLINDFOLD_ROUND} puzzles, no account needed.`
+                  : best > 0
+                    ? `Your best (${longMate ? `mate in ${settings.mateIn}, ` : ''}${levelDescription(settings.level)}): ${best}/${ROUND_SIZE}`
+                    : `A round is ${ROUND_SIZE} puzzles. No record yet for this level.`}
               </p>
+              )}
 
               {closed ? (
-                <GuestStart />
+                <GuestStart tried={isGuest && trialDone} />
               ) : (
                 <button
                   type="button"
@@ -585,6 +600,13 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   </div>
                 )}
               </div>
+              {isGuest ? (
+                <GuestTrialEnd
+                  path="/blindfold"
+                  text="Create a free account to save your result and keep training: more rounds, up to 7 pieces, and square colour drills."
+                />
+              ) : (
+              <>
               <div className="grid grid-cols-2 gap-2.5">
                 <StatTile label="Level" value={levelLabel(settings.level) === 'Any' ? 'Any' : `≤ ${settings.level}`} />
                 <StatTile label="Best" value={`${result.best}/${ROUND_SIZE}`} tone="good" />
@@ -597,6 +619,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   Change settings
                 </button>
               </div>
+              </>
+              )}
             </div>
           )}
         </>

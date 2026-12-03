@@ -71,3 +71,22 @@ export function untilNextPuzzle(now: Date): string {
   const m = minutes % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
+
+export const DAILY_SHARE_URL = 'https://www.chesstacticsguide.com/daily';
+
+/**
+ * The text "Share" copies after the daily puzzle, like a Wordle result: the date, how it went, and the link.
+ * `firstTry` is true / false when it is known, null when the puzzle was solved earlier and that is not known.
+ */
+export function dailyShareText(day: string, result: DailyResult, firstTry: boolean | null): string {
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const line =
+    result === 'solved'
+      ? firstTry === true
+        ? '✅ Mate in 2, solved on the first try'
+        : firstTry === false
+          ? '✅ Mate in 2, solved after a miss'
+          : '✅ Mate in 2, solved'
+      : '❌ Mate in 2, missed it today';
+  return `♟️ Chess Tactics Guide daily puzzle, ${date}\n${line}\nCan you find it? ${DAILY_SHARE_URL}`;
+}

@@ -286,7 +286,7 @@ export default function WelcomeIntro({
           </div>
           {!signedIn && (
             <p className="text-sm font-medium text-white/60">
-              Woodpecker and Blindfold Training need a free account. With it, your results follow you to every device.
+              Try Woodpecker and Blindfold without an account. A free account keeps your results on every device.
             </p>
           )}
         </div>

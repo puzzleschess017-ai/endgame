@@ -63,7 +63,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         </p>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Free</h2>
-          <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Puzzles without an account; Woodpecker and Blindfold with a free one.</p>
+          <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Puzzles and a Woodpecker and Blindfold trial without an account; more with a free one.</p>
         </div>
         <Points items={FREE_POINTS} tick="bg-white/10 text-white/70" />
         <div className="mt-auto pt-2">{action('free')}</div>
@@ -75,7 +75,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         data-testid="plan-monthly"
       >
         <span className="self-end rounded-full bg-[#4ade80] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#06210f]">
-          Most popular
+          Try it for a month
         </span>
         <p className="text-5xl sm:text-6xl leading-none font-bold text-white tracking-tight tabular-nums">
           {PREMIUM_MONTHLY_LABEL} <span className="text-sm font-semibold text-white/55">/ month</span>
