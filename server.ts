@@ -25,7 +25,8 @@ import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker, getsEbooksF
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
-import { contentFor } from './server/prerender.ts';
+import { contentFor, type DailyToday } from './server/prerender.ts';
+import { sideToPlay } from './src/utils/daily.ts';
 import { preloadTags, readManifest } from './server/preload.ts';
 import {
   FLOW_COOKIE,
@@ -1019,9 +1020,31 @@ async function startServer() {
     // A path the app does not have still shows Home (as before), but with status 404.
     const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
     const manifest = readManifest(distDir);
+    // One address per page: "/tactics/fork/" moves for good to "/tactics/fork" (search engines would count both).
+    app.get('*', (req, res, next) => {
+      if (req.path.length > 1 && req.path.endsWith('/')) {
+        const clean = req.path.replace(/\/+$/, '');
+        if (pageFor(clean)) {
+          res.redirect(301, clean + req.originalUrl.slice(req.path.length));
+          return;
+        }
+      }
+      next();
+    });
+    /** Today's puzzle for the text of /daily, so the page a search engine reads is new every day. */
+    const dailyToday = (): DailyToday | undefined => {
+      try {
+        const day = dayKey(new Date());
+        const row = pickDailyPuzzle(getDb(), day);
+        return row ? { day, side: sideToPlay(row.fen) } : undefined;
+      } catch {
+        return undefined;
+      }
+    };
     app.get('*', (req, res) => {
       const page = pageFor(req.path);
-      res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderPage(template, page, siteUrl, page ? contentFor(req.path) : undefined, preloadTags(manifest, req.path)));
+      const content = page ? contentFor(req.path, req.path === '/daily' ? dailyToday() : undefined) : undefined;
+      res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderPage(template, page, siteUrl, content, preloadTags(manifest, req.path)));
     });
   }
 
