@@ -4,7 +4,8 @@
 
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
-const LOGO_PATH = '/assets/aistudio/chess-tactics-guide-logo.png';
+/** The picture a shared link shows (WhatsApp, Discord, Instagram, X …): 1200×630, made from the site's own look. */
+const SHARE_IMAGE_PATH = '/assets/social-card.png';
 
 export interface PageMeta {
   path: string;
@@ -600,7 +601,7 @@ export function renderPage(template: string, page: PageMeta | undefined, siteUrl
   const title = escapeHtml(page ? page.title : UNKNOWN_TITLE);
   const description = escapeHtml(page ? page.description : 'This page does not exist.');
   const url = page ? siteUrl + (page.path === '/' ? '/' : page.path) : null;
-  const image = siteUrl + LOGO_PATH;
+  const image = siteUrl + SHARE_IMAGE_PATH;
   const robots = page && page.indexable ? 'index, follow' : 'noindex, follow';
 
   const tags = [
@@ -613,7 +614,10 @@ export function renderPage(template: string, page: PageMeta | undefined, siteUrl
     `<meta property="og:description" content="${description}" />`,
     url ? `<meta property="og:url" content="${url}" />` : '',
     `<meta property="og:image" content="${image}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${SITE_NAME}: Train tactics. Every day." />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${image}" />`,

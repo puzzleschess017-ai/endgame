@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { describe, it, test } from 'node:test';
 import { Chess } from 'chess.js';
-import { finalPosition, parseDailyStore, sideToPlay, untilNextPuzzle } from './daily.ts';
+import { dailyShareText, finalPosition, parseDailyStore, sideToPlay, untilNextPuzzle } from './daily.ts';
 
 test('parseDailyStore keeps only well-formed days and results', () => {
   assert.deepEqual(parseDailyStore(null), {});
@@ -31,4 +31,14 @@ test('untilNextPuzzle counts down to the next UTC midnight', () => {
   assert.equal(untilNextPuzzle(new Date('2026-12-01T18:48:00Z')), '5h 12m');
   assert.equal(untilNextPuzzle(new Date('2026-12-01T23:50:00Z')), '10m');
   assert.equal(untilNextPuzzle(new Date('2026-12-01T23:59:59Z')), '1m');
+});
+
+describe('dailyShareText', () => {
+  it('says the date, how it went and links to the puzzle', () => {
+    const text = dailyShareText('2026-12-03', 'solved', true);
+    assert.equal(text, '♟️ Chess Tactics Guide daily puzzle, 3 December\n✅ Mate in 2, solved on the first try\nCan you find it? https://www.chesstacticsguide.com/daily');
+    assert.match(dailyShareText('2026-12-03', 'solved', false), /solved after a miss/);
+    assert.match(dailyShareText('2026-12-03', 'solved', null), /✅ Mate in 2, solved\n/);
+    assert.match(dailyShareText('2026-12-03', 'failed', null), /❌ Mate in 2, missed it today/);
+  });
 });

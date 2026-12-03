@@ -45,11 +45,10 @@ export function isInfoPath(pathname: string): boolean {
 }
 
 /**
- * Pages that only a signed-in account may use: Woodpecker and Blindfold Training. A visitor who is not signed in
- * sees the page blurred with "Create a free account" over it, and the server refuses them those puzzles too
- * (see `requireAccount` in server.ts). Every other page is open to everybody.
+ * Pages that only a signed-in account may use. None at the moment: Woodpecker and Blindfold give a guest one trial
+ * (utils/guestTrial.ts) and ask for a free account after it.
  */
-export const MEMBERS_ONLY_PATHS: readonly string[] = ['/woodpecker', '/blindfold'];
+export const MEMBERS_ONLY_PATHS: readonly string[] = [];
 
 export function isMembersOnlyPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';

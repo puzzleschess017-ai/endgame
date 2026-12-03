@@ -23,6 +23,7 @@ import { createTierLookup } from './server/tier.ts';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from './src/auth/project.ts';
 import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker, getsEbooksFree } from './src/utils/access.ts';
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
+import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
 import { contentFor } from './server/prerender.ts';
 import { preloadTags, readManifest } from './server/preload.ts';
@@ -597,22 +598,6 @@ async function startServer() {
     { forget: (id: string) => rawTierOf.forget(id) },
   );
 
-  // Woodpecker (and Blindfold) need an account: their puzzles are refused to a visitor who is not signed in (401).
-  // Returns the visitor when they may go on, or null after the refusal has been sent.
-  const SIGN_UP_TO_PLAY = 'Create a free account or sign in to use this training mode.';
-  async function requireAccount(req: express.Request, res: express.Response) {
-    const visitor = await tierOf(req.headers.authorization);
-    if (!visitor.ok) {
-      res.status(visitor.status).json({ error: visitor.error });
-      return null;
-    }
-    if (visitor.tier === 'guest') {
-      res.status(401).json({ error: SIGN_UP_TO_PLAY, needs: 'free' });
-      return null;
-    }
-    return visitor;
-  }
-
   // A signed-in person links their Lichess account to the account they have (their emails may differ). The page asks here with
   // its sign-in token, which is checked, and gets the address of Lichess to go to; the account id travels in the signed cookie.
   app.post('/api/auth/lichess/link', async (req, res) => {
@@ -794,8 +779,12 @@ async function startServer() {
     }
     const { count: rawCount, difficulty, mode } = query;
 
-    const visitor = await requireAccount(req, res);
-    if (!visitor) return;
+    // A guest gets the trial set only (10 puzzles, see ACCESS.guest); an account gets what its plan allows.
+    const visitor = await tierOf(req.headers.authorization);
+    if (!visitor.ok) {
+      res.status(visitor.status).json({ error: visitor.error });
+      return;
+    }
     const allowed = checkWoodpecker(visitor.tier, { puzzleCount: rawCount as PuzzleCountOption, difficulty, puzzleMode: mode });
     if (!allowed.ok) {
       res.status(403).json({ error: allowed.reason, needs: allowed.needs });
@@ -890,6 +879,11 @@ async function startServer() {
     const longMate = checkBlindfoldMateIn(visitor.tier, (params.mateIn ?? 1) as MateIn);
     if (!longMate.ok) {
       res.status(403).json({ error: longMate.reason, needs: longMate.needs });
+      return;
+    }
+    // A guest's trial round is short (utils/guestTrial.ts).
+    if (visitor.tier === 'guest' && params.count > GUEST_BLINDFOLD_ROUND) {
+      res.status(401).json({ error: 'Create a free account or sign in to play a full round.', needs: 'free' });
       return;
     }
     try {

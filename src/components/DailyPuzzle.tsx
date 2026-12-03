@@ -8,7 +8,8 @@ import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
-import { finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import ShareButton from './ShareButton';
+import { dailyShareText, finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
 type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
@@ -24,11 +25,16 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
   const [answer, setAnswer] = useState<string | null>(null);
+  // Solved without a miss first (null: solved on an earlier visit, not known).
+  const [firstTry, setFirstTry] = useState<boolean | null>(null);
 
   const onSolved = useCallback(() => {
     setPhase('solved');
     setDay((d) => {
-      if (d) saveDailyResult(d, 'solved');
+      if (d) {
+        setFirstTry(loadDailyResult(d) !== 'failed');
+        saveDailyResult(d, 'solved');
+      }
       return d;
     });
   }, []);
@@ -165,6 +171,10 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
             </button>
           </div>
+        )}
+
+        {day && (phase === 'solved' || phase === 'failed' || phase === 'done') && (
+          <ShareButton text={dailyShareText(day, phase === 'failed' ? 'failed' : 'solved', phase === 'solved' ? firstTry : null)} />
         )}
 
         {(phase === 'solved' || phase === 'failed' || phase === 'done') && (

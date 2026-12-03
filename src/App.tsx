@@ -23,6 +23,7 @@ import { authHeaders, useAuth } from './auth';
 import { checkWoodpecker, defaultWoodpecker } from './utils/access';
 import { playMoveSound } from './utils/sound';
 import { recordFinishedCycles } from './utils/woodpeckerHistory';
+import { markTrialUsed, trialUsed } from './utils/guestTrial';
 import { nextCycle, resumeAfterReview, reviewSession, trimOldAttempts, type ReviewItem } from './utils/review';
 import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
@@ -128,6 +129,15 @@ export default function App() {
       flush();
     };
   }, []);
+
+  // A guest's trial is one set: once its first cycle is done, the next set or cycle needs a free account.
+  const [trialDone, setTrialDone] = useState(() => trialUsed('woodpecker'));
+  useEffect(() => {
+    if (tier === 'guest' && session && session.cycleResults.length > 0 && !trialDone) {
+      markTrialUsed('woodpecker');
+      setTrialDone(true);
+    }
+  }, [tier, session?.cycleResults.length, trialDone]);
 
   // Home shows Woodpecker progress, so every finished cycle is also written to the long-term history.
   useEffect(() => {
@@ -532,6 +542,10 @@ export default function App() {
       setLoadError(allowed.reason);
       return;
     }
+    if (tier === 'guest' && trialUsed('woodpecker')) {
+      setTrialDone(true);
+      return;
+    }
     setLoading(true);
     setLoadError(null);
     try {
@@ -673,6 +687,7 @@ export default function App() {
               loading={loading}
               error={loadError}
               tier={tier}
+              trialUsed={trialDone}
             />
           ) : (
             <TrainingSidebar
@@ -688,6 +703,7 @@ export default function App() {
               onRepeatSameSet={handleRepeatSameSet}
               onStartReview={handleStartReview}
               onResumeAfterReview={handleResumeAfterReview}
+              guest={tier === 'guest'}
             />
           )}
         </>

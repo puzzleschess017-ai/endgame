@@ -6,6 +6,7 @@ import type {
   TrainingConfig,
 } from '../types';
 import { tierFor, unlockHint, type Tier } from '../utils/access';
+import GuestTrialEnd from './GuestTrialEnd';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
 import { SETUP_CARD_CLASS, SETUP_TEXT_CLASS, START_BUTTON_CLASS } from './panelUi';
 import WoodpeckerExplainer from './WoodpeckerExplainer';
@@ -36,6 +37,8 @@ interface SettingsPanelProps {
   error: string | null;
   /** Who is training: decides which choices are open. */
   tier: Tier;
+  /** A guest who has already played the free trial set: the Start button becomes the sign-up card. */
+  trialUsed?: boolean;
 }
 
 export default function SettingsPanel({
@@ -45,6 +48,7 @@ export default function SettingsPanel({
   loading,
   error,
   tier,
+  trialUsed = false,
 }: SettingsPanelProps) {
   const puzzleMode: PuzzleMode = config.puzzleMode ?? 'endgame';
   const locks = useLocks(tier);
@@ -214,14 +218,28 @@ export default function SettingsPanel({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onStart}
-        disabled={loading}
-        className={START_BUTTON_CLASS}
-      >
-        {loading ? `Loading ${puzzleMode === 'classic' ? 'Classic' : 'Endgame'} Set...` : 'Start Training'}
-      </button>
+      {tier === 'guest' && trialUsed ? (
+        <GuestTrialEnd
+          path="/woodpecker"
+          text="You played your free trial set. Create a free account to keep your results, go on to cycle 2 and train with bigger sets."
+        />
+      ) : (
+        <>
+          {tier === 'guest' && (
+            <p className="text-[13px] font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
+              Try one set of 10 puzzles, no account needed. A free account keeps your results and opens cycle 2.
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={loading}
+            className={START_BUTTON_CLASS}
+          >
+            {loading ? `Loading ${puzzleMode === 'classic' ? 'Classic' : 'Endgame'} Set...` : 'Start Training'}
+          </button>
+        </>
+      )}
     </div>
   );
 }

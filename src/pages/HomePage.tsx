@@ -82,9 +82,11 @@ export default function HomePage() {
       <div className="w-full max-w-[1080px] mx-auto flex flex-col gap-8" data-testid="home">
 
         {!hasTrained ? (
-          <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} />
+          <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} afterHero={<DailyPuzzleMini />} />
         ) : (
           <>
+            <DailyPuzzleMini />
+
             <DailyGoalCard log={overview.log} />
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
@@ -174,9 +176,6 @@ export default function HomePage() {
             </section>
           </>
         )}
-
-        {/* Today's puzzle, small, at the bottom of the page: a click opens /daily to solve it. */}
-        <DailyPuzzleMini />
       </div>
     </AppShell>
   );

@@ -98,7 +98,7 @@ function appTexts(): Record<string, AppText> {
       h1: SITE_NAME,
       paragraphs: [
         'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Survival, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
-        'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. Woodpecker needs a free account, which keeps your results and statistics on every device.',
+        'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. You can try a set of 10 puzzles without an account; a free account keeps your results and statistics on every device.',
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
     },
