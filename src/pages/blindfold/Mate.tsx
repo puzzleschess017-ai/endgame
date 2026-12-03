@@ -39,7 +39,7 @@ import {
 } from '../../utils/blindfold';
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
-import { GuestStart, ModeTabs, ViewBoard, type BlindfoldModeProps } from './shared';
+import { GuestStart, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finished';
 
@@ -446,6 +446,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 <StatTile label="Correct" value={String(correct)} tone="good" />
                 <StatTile label="Pieces" value={String(current.position.pieceCount)} />
               </div>
+              <OrientationNote color={current.position.playerColor} />
 
               {phase === 'memorize' && (
                 <div className="flex flex-col gap-4">

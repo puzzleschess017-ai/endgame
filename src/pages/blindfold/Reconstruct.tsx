@@ -35,7 +35,7 @@ import {
   type ReconstructSettings,
 } from '../../utils/reconstruct';
 import { playMoveSound } from '../../utils/sound';
-import { DrillPicker, ModeTabs, ViewBoard, type BlindfoldModeProps } from './shared';
+import { DrillPicker, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'build' | 'feedback' | 'finished';
 type PieceCode = 'wK' | 'wQ' | 'wR' | 'wB' | 'wN' | 'wP' | 'bK' | 'bQ' | 'bR' | 'bB' | 'bN' | 'bP';
@@ -422,6 +422,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                 <StatTile label="Perfect" value={String(perfect)} tone="good" />
                 <StatTile label="Pieces" value={String(piecesToPlace)} />
               </div>
+              <OrientationNote color={current.position.playerColor} />
 
               {phase === 'memorize' && (
                 <div className="flex flex-col gap-4">
