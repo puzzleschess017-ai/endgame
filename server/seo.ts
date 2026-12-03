@@ -548,9 +548,23 @@ export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** "Home > Tactics > The Chess Fork" for a lesson, "Home > Tactics" for an index: Google shows it in the results. */
+function breadcrumb(page: PageMeta, siteUrl: string): Record<string, unknown> | null {
+  const parts = page.path.split('/').filter(Boolean);
+  if (parts.length === 0 || !THEORY_LASTMOD['/' + parts[0]]) return null;
+  const trail: Array<{ name: string; url: string }> = [{ name: SITE_NAME, url: siteUrl + '/' }];
+  const section = PAGES.find((p) => p.path === '/' + parts[0]);
+  if (section) trail.push({ name: section.title.split(' | ')[0], url: siteUrl + section.path });
+  if (parts.length > 1) trail.push({ name: page.title.split(' | ')[0], url: siteUrl + page.path });
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: item.url })),
+  };
+}
+
 function jsonLd(page: PageMeta, siteUrl: string): string {
   const url = siteUrl + (page.path === '/' ? '/' : page.path);
-  const data =
+  const data: Record<string, unknown> =
     page.kind === 'website'
       ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url, description: page.description }
       : page.kind === 'article'
@@ -561,6 +575,8 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
             url,
             mainEntityOfPage: url,
             description: page.description,
+            image: siteUrl + SHARE_IMAGE_PATH,
+            ...(page.lastmod ? { dateModified: page.lastmod } : {}),
             inLanguage: 'en',
             author: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
             publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
@@ -587,8 +603,10 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
         };
+  const crumbs = breadcrumb(page, siteUrl);
+  const out = crumbs ? { '@context': 'https://schema.org', '@graph': [{ ...data, '@context': undefined }, crumbs] } : data;
   // "<" is escaped so the data can never close the script tag.
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return JSON.stringify(out).replace(/</g, '\\u003c');
 }
 
 /**
@@ -639,12 +657,14 @@ export function robotsTxt(siteUrl: string): string {
   return ['User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n');
 }
 
-export function sitemapXml(siteUrl: string): string {
+export function sitemapXml(siteUrl: string, now: Date = new Date()): string {
+  // The daily puzzle changes every day (UTC), so its page is new every day.
+  const today = now.toISOString().slice(0, 10);
   const entries = PAGES.filter((page) => page.indexable)
-    .map(
-      (page) =>
-        `  <url>\n    <loc>${escapeHtml(siteUrl + (page.path === '/' ? '/' : page.path))}</loc>\n${page.lastmod ? `    <lastmod>${page.lastmod}</lastmod>\n` : ''}    <priority>${page.priority.toFixed(1)}</priority>\n  </url>`,
-    )
+    .map((page) => {
+      const lastmod = page.path === '/daily' ? today : page.lastmod;
+      return `  <url>\n    <loc>${escapeHtml(siteUrl + (page.path === '/' ? '/' : page.path))}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <priority>${page.priority.toFixed(1)}</priority>\n  </url>`;
+    })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }

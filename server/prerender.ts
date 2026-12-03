@@ -13,6 +13,7 @@ import { EBOOKS } from '../src/utils/ebooks.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
+import { DAILY_RULES } from './daily.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
 
@@ -70,6 +71,8 @@ interface AppText {
   h1: string;
   paragraphs: string[];
   bullets?: string[];
+  /** More headed sections under the first text (how it works, common questions). */
+  sections?: Array<{ heading: string; paragraphs?: string[]; bullets?: string[] }>;
   /** The link under the text: where to start. */
   start?: { href: string; label: string };
 }
@@ -91,8 +94,19 @@ function pricingBullets(): string[] {
   return bullets;
 }
 
+/** Today's daily puzzle, for the text of /daily. */
+export interface DailyToday {
+  /** "2026-12-03" (UTC) */
+  day: string;
+  side: 'White' | 'Black';
+}
+
+function dailyDate(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
 /** What each page is, in plain words. The numbers come from the same rules as the app (access, pricing), so they can not drift. */
-function appTexts(): Record<string, AppText> {
+function appTexts(daily?: DailyToday): Record<string, AppText> {
   return {
     '/': {
       h1: SITE_NAME,
@@ -106,13 +120,35 @@ function appTexts(): Record<string, AppText> {
       h1: 'Woodpecker Method: Chess Endgame Training',
       paragraphs: [
         'Choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
-        'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). Guests and free accounts get the smaller sets; Premium opens every option.',
+        'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 10 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
+      ],
+      sections: [
+        {
+          heading: 'What is the Woodpecker method?',
+          paragraphs: [
+            'The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen and described by him and Axel Smith in their book The Woodpecker Method (2018). Instead of always solving new puzzles, you solve one fixed set several times, so the patterns become automatic and you spot them at a glance in your own games.',
+          ],
+        },
+        {
+          heading: 'How a Woodpecker set works here',
+          bullets: [
+            'Pick the number of puzzles, the number of cycles, the difficulty and the puzzle type.',
+            'Cycle 1: solve every puzzle carefully. Your time and accuracy are recorded.',
+            'Next cycles: the same puzzles again, trying to be faster without more mistakes.',
+            'After each cycle, review the puzzles you missed or solved slowest.',
+            'Your cycles are saved, so you can see how much faster you got.',
+          ],
+        },
       ],
       start: { href: '/woodpecker', label: 'Start a Woodpecker set' },
     },
     '/daily': {
       h1: 'Daily Chess Puzzle',
-      paragraphs: ['A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.'],
+      paragraphs: [
+        'A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.',
+        ...(daily ? [`Today's puzzle (${dailyDate(daily.day)}): ${daily.side} to play and mate in 2.`] : []),
+        `Every puzzle comes from the open Lichess puzzle database and is a popular mate in 2 rated between ${DAILY_RULES.minRating} and ${DAILY_RULES.maxRating}. A new one comes every day at midnight UTC. When you have solved it, you can share your result.`,
+      ],
       start: { href: '/daily', label: "Solve today's puzzle" },
     },
     '/streak': {
@@ -134,7 +170,24 @@ function appTexts(): Record<string, AppText> {
       h1: 'Blindfold Chess Training',
       paragraphs: [
         'Memorize the position, then the pieces disappear and you find the checkmate without seeing them. You choose how many pieces are on the board, how long you have to memorize and how many moves the mate takes.',
-        'There are also drills, such as naming the colour of a square. A free account gets the first levels; Premium opens every level and every drill.',
+        'There are also drills, such as naming the colour of a square. You can try a round of 5 mate-in-1 puzzles without an account; a free account gets the first levels, and Premium opens every level and every drill.',
+      ],
+      sections: [
+        {
+          heading: 'How blindfold training works',
+          bullets: [
+            'The position is shown for 5, 10 or 20 seconds.',
+            'The pieces vanish and only the empty board is left.',
+            'You type the checkmating move in chess notation, for example Qh7#.',
+            'Mates in 2 or 3 moves: you type your moves one at a time and see the replies.',
+          ],
+        },
+        {
+          heading: 'Why train blindfold?',
+          paragraphs: [
+            'Seeing the board in your head is the skill behind calculating long lines: when you calculate, the pieces on the real board stay where they are and you have to imagine where they go. Blindfold puzzles train exactly that, a little at a time.',
+          ],
+        },
       ],
       start: { href: '/blindfold', label: 'Start blindfold training' },
     },
@@ -155,6 +208,14 @@ function appTexts(): Record<string, AppText> {
       h1: 'Board Editor',
       paragraphs: ['A free chess board editor: set up any position with the pieces you want, copy the FEN, or open the position in Board Analysis to check it with the engine.'],
       start: { href: '/editor', label: 'Open the board editor' },
+    },
+    '/about': {
+      h1: 'About Chess Tactics Guide',
+      paragraphs: [
+        'Chess Tactics Guide is a free place to train chess. It started with one idea, the Woodpecker method: solve the same set of puzzles again and again, a little faster every cycle, until the patterns become automatic.',
+        'The Woodpecker method was developed by the Swedish chess player Hans Tikkanen and described by him and Axel Smith in their book The Woodpecker Method (2018). Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the book.',
+        'The puzzles come from the open Lichess puzzle database, which is released under the CC0 licence.',
+      ],
     },
     '/ebooks': {
       h1: 'eBooks',
@@ -183,15 +244,20 @@ function siteLinks(current: string): string {
 function appHtml(path: string, text: AppText): string {
   const parts = [`<h1>${escapeHtml(text.h1)}</h1>`, ...text.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)];
   if (text.bullets?.length) parts.push(`<ul>${text.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+  for (const section of text.sections ?? []) {
+    parts.push(`<h2>${escapeHtml(section.heading)}</h2>`);
+    for (const paragraph of section.paragraphs ?? []) parts.push(`<p>${escapeHtml(paragraph)}</p>`);
+    if (section.bullets?.length) parts.push(`<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+  }
   if (text.start) parts.push(`<p><a href="${text.start.href}">${escapeHtml(text.start.label)}</a></p>`);
   parts.push(siteLinks(path));
   return parts.join('\n');
 }
 
 /** The text of the page at this path (a training page, an index page or a lesson), or undefined for every other page. */
-export function contentFor(pathname: string): string | undefined {
+export function contentFor(pathname: string, daily?: DailyToday): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
-  const text = appTexts()[path];
+  const text = appTexts(daily)[path];
   if (text) return wrap(appHtml(path, text));
   for (const collection of COLLECTIONS) {
     if (path === collection.base) return wrap(indexHtml(collection));

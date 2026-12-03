@@ -84,7 +84,15 @@ describe('renderPage', () => {
       const html = renderPage(TEMPLATE, page, SITE);
       const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
       assert.ok(match, page.path);
-      const data = JSON.parse(match[1]);
+      const parsed = JSON.parse(match[1]);
+      // Lessons and their index pages carry breadcrumbs too: the page's own entry is the first one of the @graph.
+      const data = parsed['@graph'] ? parsed['@graph'][0] : parsed;
+      if (parsed['@graph']) {
+        assert.equal(parsed['@context'], 'https://schema.org');
+        const crumbs = parsed['@graph'][1];
+        assert.equal(crumbs['@type'], 'BreadcrumbList', page.path);
+        assert.equal(crumbs.itemListElement.at(-1).item, SITE + page.path, page.path);
+      }
       const expected =
         page.kind === 'website'
           ? ['WebSite']
@@ -96,6 +104,21 @@ describe('renderPage', () => {
       assert.ok(expected.includes(data['@type']), page.path);
       assert.ok(String(data.url).startsWith(SITE));
     }
+  });
+  it('gives a lesson breadcrumbs (Home > Tactics > lesson), an image and the day it changed', () => {
+    const html = renderPage(TEMPLATE, pageFor('/tactics/fork')!, SITE);
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+    const [article, crumbs] = parsed['@graph'];
+    assert.equal(article['@type'], 'Article');
+    assert.equal(article.image, `${SITE}/assets/social-card.png`);
+    assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+    assert.deepEqual(
+      crumbs.itemListElement.map((item: { position: number; item: string }) => [item.position, item.item]),
+      [[1, `${SITE}/`], [2, `${SITE}/tactics`], [3, `${SITE}/tactics/fork`]],
+    );
+  });
+  it('the sitemap gives the daily puzzle the day of today', () => {
+    assert.match(sitemapXml(SITE, new Date('2026-12-03T10:00:00Z')), /\/daily<\/loc>\n    <lastmod>2026-12-03<\/lastmod>/);
   });
   it('asks search engines to skip a personal page and gives it no structured data or sitemap entry', () => {
     for (const path of ['/statistics', '/login']) {

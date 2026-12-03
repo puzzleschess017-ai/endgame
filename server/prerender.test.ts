@@ -122,3 +122,16 @@ describe('no flash of the prerendered text', () => {
     assert.ok(!noscript.includes('data-prerendered'));
   });
 });
+
+describe('more text for the main pages', () => {
+  it('names today\'s daily puzzle when the server knows it', () => {
+    const html = contentFor('/daily', { day: '2026-12-03', side: 'Black' })!;
+    assert.match(html, /Today&#39;s puzzle \(3 December 2026\): Black to play and mate in 2\.|Today's puzzle \(3 December 2026\): Black to play and mate in 2\./);
+    assert.ok(!contentFor('/daily')!.includes('Today'));
+  });
+  it('explains the Woodpecker method and Blindfold training under their own headings', () => {
+    assert.match(contentFor('/woodpecker')!, /<h2>What is the Woodpecker method\?<\/h2>/);
+    assert.match(contentFor('/blindfold')!, /<h2>How blindfold training works<\/h2>/);
+    assert.match(contentFor('/about')!, /<h1>About Chess Tactics Guide<\/h1>/);
+  });
+});
