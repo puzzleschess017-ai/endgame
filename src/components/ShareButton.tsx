@@ -1,42 +1,90 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Share2 } from 'lucide-react';
+import { Check, Copy, Share2 } from 'lucide-react';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
+
+/** Copies with a hidden text box: works where the Clipboard API is blocked (in-app browsers, some settings). */
+function copyWithTextarea(text: string): boolean {
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.position = 'fixed';
+  box.style.top = '0';
+  box.style.left = '0';
+  box.style.opacity = '0';
+  document.body.appendChild(box);
+  box.focus();
+  box.select();
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(box);
+  return ok;
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // blocked: try the older way
+  }
+  return copyWithTextarea(text);
+}
 
 /**
  * Shares a short text: the phone's share sheet where there is one (WhatsApp, Instagram, …), else it is copied
- * to the clipboard and the button says so.
+ * to the clipboard and the button says so. If nothing works, the text is shown, selected, to copy by hand.
  */
 export default function ShareButton({ text, label = 'Share result' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [showText, setShowText] = useState(false);
   const timer = useRef<number | null>(null);
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
+  useEffect(() => {
+    if (showText) textRef.current?.select();
+  }, [showText]);
+
+  const flashCopied = () => {
+    setCopied(true);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2500);
+  };
 
   const share = async () => {
-    setFailed(false);
-    const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
-    if (touch && typeof navigator.share === 'function') {
+    const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if (phone && typeof navigator.share === 'function') {
       try {
         await navigator.share({ text });
         return;
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return; // closed the share sheet
+        if (err instanceof DOMException && err.name === 'AbortError') return; // the share sheet was closed
+        // the share sheet is not allowed here: copy instead
       }
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timer.current !== null) window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setFailed(true);
+    if (await copyText(text)) {
+      flashCopied();
+      setShowText(false);
+    } else {
+      setShowText(true);
     }
   };
 
+  const copyOnly = async () => {
+    if (await copyText(text)) flashCopied();
+    else setShowText(true);
+  };
+
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <button
         type="button"
         onClick={() => void share()}
@@ -47,10 +95,24 @@ export default function ShareButton({ text, label = 'Share result' }: { text: st
         {copied ? 'Copied! Paste it anywhere' : label}
       </button>
       <span className="sr-only" aria-live="polite">{copied ? 'Result copied to the clipboard' : ''}</span>
-      {failed && (
-        <p className="text-xs font-medium text-white/70 whitespace-pre-line select-all bg-[#252e3b] rounded-lg p-2.5" data-testid="share-text">
-          {text}
-        </p>
+      {showText && (
+        <div className="flex flex-col gap-1.5" data-testid="share-text">
+          <label htmlFor="share-text-box" className="text-xs font-semibold text-white/70">
+            Copy this and paste it anywhere:
+          </label>
+          <textarea
+            id="share-text-box"
+            ref={textRef}
+            readOnly
+            rows={3}
+            value={text}
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full resize-none rounded-lg bg-[#252e3b] border border-white/10 p-2.5 text-xs font-medium text-white/85"
+          />
+          <button type="button" onClick={() => void copyOnly()} className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white underline underline-offset-4">
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" /> Try copying again
+          </button>
+        </div>
       )}
     </div>
   );
