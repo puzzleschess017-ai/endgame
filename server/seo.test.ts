@@ -89,9 +89,11 @@ describe('renderPage', () => {
       const data = parsed['@graph'] ? parsed['@graph'][0] : parsed;
       if (parsed['@graph']) {
         assert.equal(parsed['@context'], 'https://schema.org');
-        const crumbs = parsed['@graph'][1];
-        assert.equal(crumbs['@type'], 'BreadcrumbList', page.path);
-        assert.equal(crumbs.itemListElement.at(-1).item, SITE + page.path, page.path);
+        const crumbs = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'BreadcrumbList');
+        if (page.path !== '/') {
+          assert.ok(crumbs, page.path);
+          assert.equal(crumbs.itemListElement.at(-1).item, SITE + page.path, page.path);
+        }
       }
       const expected =
         page.kind === 'website'
@@ -116,6 +118,17 @@ describe('renderPage', () => {
       crumbs.itemListElement.map((item: { position: number; item: string }) => [item.position, item.item]),
       [[1, `${SITE}/`], [2, `${SITE}/tactics`], [3, `${SITE}/tactics/fork`]],
     );
+  });
+  it('Home names the organization behind the site, with its logo and its Instagram and YouTube', () => {
+    const html = renderPage(TEMPLATE, pageFor('/')!, SITE);
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+    const [site, org] = parsed['@graph'];
+    assert.equal(site['@type'], 'WebSite');
+    assert.equal(site.publisher['@id'], `${SITE}/#organization`);
+    assert.equal(org['@type'], 'Organization');
+    assert.equal(org['@id'], `${SITE}/#organization`);
+    assert.equal(org.logo, `${SITE}/assets/aistudio/chess-tactics-guide-logo.png`);
+    assert.deepEqual(org.sameAs, ['https://www.instagram.com/chesstacticsguide', 'https://www.youtube.com/@ChessTacticsGuide']);
   });
   it('the sitemap gives the daily puzzle the day of today', () => {
     assert.match(sitemapXml(SITE, new Date('2026-12-03T10:00:00Z')), /\/daily<\/loc>\n    <lastmod>2026-12-03<\/lastmod>/);

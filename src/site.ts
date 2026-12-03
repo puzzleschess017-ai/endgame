@@ -13,6 +13,12 @@ export const REFUND_UPDATED = '27 November 2026';
 /** How many days after the first payment the buyer may ask for the money back (the Terms and Refund pages say it). Renewals are not refunded. */
 export const REFUND_DAYS = 7;
 
+/** The site's own accounts elsewhere: linked in the footer and named in the structured data (Organization sameAs). */
+export const SOCIAL_LINKS = [
+  { href: 'https://www.instagram.com/chesstacticsguide', label: 'Instagram' },
+  { href: 'https://www.youtube.com/@ChessTacticsGuide', label: 'YouTube' },
+] as const;
+
 export const LEGAL_LINKS = [
   { href: '/about', label: 'About' },
   { href: '/privacy', label: 'Privacy' },
