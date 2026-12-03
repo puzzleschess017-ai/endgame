@@ -150,3 +150,25 @@ export function GuestStart() {
     </div>
   );
 }
+
+/** Says which side the player has and which way the board is turned, so nobody has to read the coordinates. */
+export function OrientationNote({ color }: { color: 'white' | 'black' }) {
+  const white = color === 'white';
+  return (
+    <div
+      className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#252e3b] px-3.5 py-2.5"
+      data-testid="orientation-note"
+    >
+      <span
+        aria-hidden="true"
+        className={`h-5 w-5 shrink-0 rounded-full border-2 ${white ? 'bg-white border-white' : 'bg-[#111] border-white/70'}`}
+      />
+      <p className="text-sm font-semibold text-white leading-snug">
+        You play {white ? 'White' : 'Black'}
+        <span className="block text-xs font-medium text-white/70">
+          {white ? 'White at the bottom (rank 1 at the bottom, a-file on the left)' : 'Black at the bottom: the board is turned (rank 8 at the bottom, h-file on the left)'}
+        </span>
+      </p>
+    </div>
+  );
+}
