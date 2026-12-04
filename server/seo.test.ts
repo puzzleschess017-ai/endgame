@@ -51,10 +51,15 @@ describe('cleanSiteUrl', () => {
 });
 
 describe('renderPage', () => {
+  it('keeps one <h1>: the noscript fallback goes when the page has its own text', () => {
+    const html = renderPage(TEMPLATE, pageFor('/streak')!, SITE, '<main><h1>Puzzle Streak</h1></main>');
+    assert.equal(html.match(/<h1>/g)?.length ?? 0, 1);
+    if (TEMPLATE.includes('<noscript>')) assert.ok(renderPage(TEMPLATE, pageFor('/streak')!, SITE).includes('<noscript>'));
+  });
   it('puts the title, description and canonical address of the page in the head', () => {
     const page = pageFor('/streak')!;
     const html = renderPage(TEMPLATE, page, SITE);
-    assert.match(html, /<title>Puzzle Streak \| Chess Tactics Guide<\/title>/);
+    assert.match(html, /<title>Chess Puzzle Streak: How Far Can You Go\? \| Chess Tactics Guide<\/title>/);
     assert.ok(html.includes(`<meta name="description" content="${page.description}" />`));
     assert.ok(html.includes('<link rel="canonical" href="https://example.org/streak" />'));
     assert.ok(html.includes('<meta property="og:url" content="https://example.org/streak" />'));
