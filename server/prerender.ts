@@ -154,11 +154,45 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
     '/streak': {
       h1: 'Puzzle Streak',
       paragraphs: ['Solve chess puzzles that get harder one by one. One wrong move ends your streak, so the aim is to get as far as you can and beat your best streak.'],
+      sections: [
+        {
+          heading: 'How Puzzle Streak works',
+          bullets: [
+            'The first puzzle is easy, rated about 500.',
+            'Every puzzle you solve makes the next one about 40 rating points harder.',
+            'You may skip one puzzle per run.',
+            'One wrong move ends the streak, and your best streak is saved.',
+          ],
+        },
+        {
+          heading: 'Why train with a puzzle streak?',
+          paragraphs: [
+            'With no clock you can take your time and calculate every move, as in a real game. Because the puzzles keep getting harder, every streak ends where your tactical vision ends, and beating your best streak shows that you are improving.',
+          ],
+        },
+      ],
       start: { href: '/streak', label: 'Start a streak' },
     },
     '/survival': {
       h1: 'Puzzle Survival',
       paragraphs: ['Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.'],
+      sections: [
+        {
+          heading: 'How Puzzle Survival works',
+          bullets: [
+            'The first puzzle is easy, rated about 500.',
+            'Every puzzle you solve makes the next one about 25 rating points harder.',
+            'A wrong move costs one of your 3 lives; the run ends when all 3 are gone.',
+            'Your best run is saved, so you can try to beat it.',
+          ],
+        },
+        {
+          heading: 'Survival or Streak?',
+          paragraphs: [
+            'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.',
+          ],
+        },
+      ],
       start: { href: '/survival', label: 'Start a survival run' },
     },
     '/coordinates': {

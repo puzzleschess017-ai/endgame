@@ -134,4 +134,8 @@ describe('more text for the main pages', () => {
     assert.match(contentFor('/blindfold')!, /<h2>How blindfold training works<\/h2>/);
     assert.match(contentFor('/about')!, /<h1>About Chess Tactics Guide<\/h1>/);
   });
+  it('explains how Puzzle Streak and Puzzle Survival work', () => {
+    assert.match(contentFor('/streak')!, /<h2>How Puzzle Streak works<\/h2>/);
+    assert.match(contentFor('/survival')!, /<h2>How Puzzle Survival works<\/h2>/);
+  });
 });

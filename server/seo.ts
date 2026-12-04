@@ -56,24 +56,27 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/streak',
-    title: 'Puzzle Streak | Chess Tactics Guide',
-    description: 'Puzzle Streak: solve chess puzzles that get harder one by one. One wrong move ends your streak.',
+    title: 'Chess Puzzle Streak: How Far Can You Go? | Chess Tactics Guide',
+    description:
+      'Chess puzzle streak: solve tactics puzzles that start easy and get harder with every one you solve. One wrong move ends the run, so beat your best streak.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
   },
   {
     path: '/survival',
-    title: 'Puzzle Survival | Chess Tactics Guide',
-    description: 'Puzzle Survival: solve chess puzzles that get harder one by one. You have 3 lives and no clock; every wrong move costs a life.',
+    title: 'Chess Puzzle Survival: 3 Lives, No Clock | Chess Tactics Guide',
+    description:
+      'Chess puzzle survival: solve tactics puzzles that get harder one by one, with 3 lives and no clock. Every wrong move costs a life. How far can you get?',
     indexable: true,
     kind: 'app',
     priority: 0.8,
   },
   {
     path: '/coordinates',
-    title: 'Chess Coordinates Trainer | Chess Tactics Guide',
-    description: 'Practice chess board coordinates against the clock: click the named square as fast as you can.',
+    title: 'Chess Coordinates Trainer: Learn the Board Fast | Chess Tactics Guide',
+    description:
+      'Learn chess board coordinates against the clock: a square is named, you click it as fast as you can. Makes notation, puzzles and blindfold chess easier.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
@@ -98,7 +101,7 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/analysis',
-    title: 'Board Analysis | Chess Tactics Guide',
+    title: 'Chess Board Analysis With Stockfish | Chess Tactics Guide',
     description:
       'Board analysis: set up or load any chess position, play moves on the board and check them with the Stockfish engine.',
     indexable: true,
@@ -107,7 +110,7 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/editor',
-    title: 'Board Editor | Chess Tactics Guide',
+    title: 'Chess Board Editor: Set Up Any Position (FEN) | Chess Tactics Guide',
     description: 'Free chess board editor: set up any position, then copy the FEN or check it in Board Analysis.',
     indexable: true,
     kind: 'app',
@@ -666,6 +669,8 @@ export function renderPage(template: string, page: PageMeta | undefined, siteUrl
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
     .replace(/\s*<meta\s+(?:name|property)="(?:description|og:title|og:description|og:type|twitter:card)"[^>]*>/gi, '')
     .replace(/<\/head>/i, () => `    ${tags}\n  </head>`)
+    // A page with its own text already has a heading: drop the generic fallback, so the page has one <h1>.
+    .replace(/\s*<noscript>[\s\S]*?<\/noscript>/i, (block) => (content ? '' : block))
     .replace(/<div id="root"><\/div>/, () => `<div id="root">${content ?? ''}</div>`);
 }
 
