@@ -5,6 +5,7 @@ import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, currentPath } from './Sidebar';
 import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import ProfileMenu from './ProfileMenu';
+import PromoBanner from './PromoBanner';
 import SoundMenu from './SoundMenu';
 
 interface AppShellProps {
@@ -28,6 +29,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, ch
     <div className="min-h-screen app-bg text-white xl:flex">
       <Sidebar username={username} />
       <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
+        <PromoBanner path={path} />
         {/* On big screens the account buttons sit at the top right of the page (on small screens they are in the top bar). */}
         <div className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} items-center justify-between gap-4 ${heading ? 'mb-11' : 'mb-2'} min-h-10`} data-testid="topright">
           <div className="min-w-0">{heading}</div>
