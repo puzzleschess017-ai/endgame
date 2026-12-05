@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound } from 'lucide-react';
 import { auth, useAuth } from '../auth';
 import { signOutAndSync } from '../sync';
+import { tr } from '../i18n';
 
 /** A small amber crown, for the names of Premium accounts. */
 export function PremiumCrown({ className = 'w-4 h-4' }: { className?: string }) {
@@ -12,7 +13,7 @@ export function PremiumCrown({ className = 'w-4 h-4' }: { className?: string }) 
 }
 
 const ITEM =
-  'flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white hover:bg-white/5 cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+  'flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white hover:bg-white/5 cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 interface ProfileMenuProps {
   /** The name to show when nobody is signed in (the name saved in this browser). */
@@ -21,9 +22,11 @@ interface ProfileMenuProps {
   align: 'left' | 'right';
   className?: string;
   testId?: string;
+  /** Show the name next to the icon (the bottom row of the left menu); the menu then opens upwards. */
+  showName?: boolean;
 }
 
-export default function ProfileMenu({ guestName, align, className = '', testId = 'sidebar-name' }: ProfileMenuProps) {
+export default function ProfileMenu({ guestName, align, className = '', testId = 'sidebar-name', showName = false }: ProfileMenuProps) {
   const { session, name, tier } = useAuth();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -55,13 +58,14 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
 
   // Only the person icon, like the sign-out and volume buttons next to it.
   const buttonClass =
-    'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white/85 hover:text-[#4ade80] hover:bg-[#2a3341] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+    (showName ? 'h-10 min-w-0 max-w-full px-2 gap-2 justify-start ' : 'w-10 h-10 justify-center shrink-0 ') + 'rounded-xl flex items-center text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  const label = showName ? (session ? name : guestName) || tr('Guest') : '';
   const icon = <UserRound className="w-4 h-4" aria-hidden="true" />;
 
   if (!session) {
     // A guest has no account menu: the icon goes straight to the sign-in page.
     return (
-      <div className={`shrink-0 ${className}`}>
+      <div className={`${showName ? 'min-w-0 flex-1' : 'shrink-0'} ${className}`}>
         <a
           href="/login"
           data-testid={testId}
@@ -70,6 +74,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           className={`${buttonClass} no-underline`}
         >
           {icon}
+          {showName && <span className="truncate text-sm font-semibold text-[#39ff88]">{label}</span>}
         </a>
       </div>
     );
@@ -97,7 +102,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
   };
 
   return (
-    <div ref={box} className={`relative shrink-0 ${className}`}>
+    <div ref={box} className={`relative ${showName ? 'min-w-0 flex-1' : 'shrink-0'} ${className}`}>
       <button
         type="button"
         data-testid={testId}
@@ -109,17 +114,18 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
         className={buttonClass}
       >
         {icon}
+        {showName && <span className="truncate text-sm font-semibold text-[#39ff88]">{label}</span>}
       </button>
 
       {open && (
         <div
           role="menu"
           data-testid="profile-menu"
-          className={`absolute z-50 w-[250px] top-full mt-2 ${align === 'left' ? 'left-0' : 'right-0'} bg-[#2a3341] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.6)] p-2 flex flex-col gap-0.5`}
+          className={`absolute z-50 w-[250px] ${showName ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'left' ? 'left-0' : 'right-0'} bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.6)] p-2 flex flex-col gap-0.5`}
         >
           <div className="flex items-center gap-3 px-3 py-2.5">
-            <span className="w-10 h-10 rounded-full bg-[#4ade80]/15 flex items-center justify-center shrink-0">
-              <UserRound className="w-5 h-5 text-[#4ade80]" aria-hidden="true" />
+            <span className="w-10 h-10 rounded-full bg-[#39ff88]/15 flex items-center justify-center shrink-0">
+              <UserRound className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-bold text-white">
@@ -128,7 +134,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
               </p>
               <p className="text-xs font-medium text-white/60 truncate" data-testid="profile-email">{session.email}</p>
               <p className={`text-xs font-bold ${premium ? 'text-amber-300' : 'text-white/60'}`} data-testid="profile-plan">
-                {premium ? 'Premium' : 'Free plan'}
+                {premium ? 'Premium' : tr('Free plan')}
               </p>
             </div>
           </div>
@@ -137,7 +143,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           {editing ? (
             <form onSubmit={save} className="px-2 py-1.5 flex flex-col gap-2" data-testid="profile-rename-form">
               <label htmlFor="profile-name-input" className="text-xs font-bold text-white/70">
-                Your name
+                {tr('Your name')}
               </label>
               <input
                 id="profile-name-input"
@@ -147,7 +153,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 maxLength={32}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                className="w-full rounded-lg bg-[#252e3b] border border-white/20 focus:border-[#4ade80] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
+                className="w-full rounded-lg bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
               />
               {error && (
                 <p role="alert" data-testid="profile-error" className="text-xs font-semibold text-[#ffd2cc]">
@@ -159,9 +165,9 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                   type="submit"
                   disabled={busy}
                   data-testid="profile-save"
-                  className="flex-1 rounded-lg btn-shine bg-[#4ade80] text-[#06210f] text-sm font-bold py-2 min-h-[40px] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-lg btn-shine bg-[#39ff88] text-[#06210f] text-sm font-bold py-2 min-h-[40px] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
                 >
-                  <Check className="w-4 h-4" aria-hidden="true" /> Save
+                  <Check className="w-4 h-4" aria-hidden="true" /> {tr('Save')}
                 </button>
                 <button
                   type="button"
@@ -171,7 +177,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                   }}
                   className="rounded-lg border border-white/20 text-white/85 text-sm font-semibold px-3 min-h-[40px] cursor-pointer"
                 >
-                  Cancel
+                  {tr('Cancel')}
                 </button>
               </div>
             </form>
@@ -187,15 +193,15 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 setEditing(true);
               }}
             >
-              <Pencil className="w-4 h-4 text-white/60" aria-hidden="true" /> Change name
+              <Pencil className="w-4 h-4 text-white/60" aria-hidden="true" /> {tr('Change name')}
             </button>
           )}
 
           <a role="menuitem" href="/pricing" data-testid="profile-plan-link" className={ITEM}>
-            <Crown className="w-4 h-4 text-amber-300" aria-hidden="true" /> {premium ? 'Your Premium plan' : 'Get Premium'}
+            <Crown className="w-4 h-4 text-amber-300" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
           </a>
           <a role="menuitem" href="/statistics" className={ITEM}>
-            <ChartColumn className="w-4 h-4 text-emerald-400" aria-hidden="true" /> My statistics
+            <ChartColumn className="w-4 h-4 text-emerald-400" aria-hidden="true" /> {tr('My statistics')}
           </a>
           <div className="h-px bg-white/10 my-1" />
           <button
@@ -205,7 +211,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
             className={ITEM}
             onClick={() => void signOutAndSync().then(() => window.location.assign('/'))}
           >
-            <LogOut className="w-4 h-4 text-white/60" aria-hidden="true" /> Sign out
+            <LogOut className="w-4 h-4 text-white/60" aria-hidden="true" /> {tr('Sign out')}
           </button>
         </div>
       )}

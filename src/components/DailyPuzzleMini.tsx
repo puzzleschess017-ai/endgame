@@ -58,15 +58,15 @@ export default function DailyPuzzleMini() {
   return (
     <section
       aria-label="Puzzle of the day"
-      className="w-full bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-5"
+      className="w-full bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-5"
       data-testid="daily-mini"
     >
       <a
         href="/daily"
-        className="group flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 no-underline focus-visible:outline-2 focus-visible:outline-[#4ade80] rounded-xl"
+        className="group flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
         data-testid="daily-mini-link"
       >
-        <span className="block aspect-square w-full max-w-[320px] sm:w-[200px] mx-auto sm:mx-0 shrink-0 rounded-md overflow-hidden bg-[#252e3b] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#4ade80]">
+        <span className="block aspect-square w-full max-w-[320px] sm:w-[200px] mx-auto sm:mx-0 shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#39ff88]">
           {state && (
             <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
               {Array.from({ length: 64 }, (_, i) => (
@@ -84,7 +84,7 @@ export default function DailyPuzzleMini() {
           )}
         </span>
         <span className="flex flex-col gap-2 min-w-0">
-          <span className="self-start rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 text-xs font-bold text-[#4ade80]">
+          <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Puzzle of the day
           </span>
           <span className="text-2xl font-bold text-white tracking-tight">
@@ -94,11 +94,11 @@ export default function DailyPuzzleMini() {
             A new puzzle every day, the same one for everybody. No account needed.
           </span>
           {state?.solved ? (
-            <span className="flex items-center gap-1.5 text-sm font-bold text-[#4ade80]">
+            <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
               <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
             </span>
           ) : (
-            <span className="mt-1 self-start inline-flex items-center gap-2 rounded-xl bg-[#4ade80] px-4 py-2.5 text-sm font-bold text-[#1f2733] group-hover:bg-[#6ee7a0]">
+            <span className="mt-1 self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
               Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </span>
           )}

@@ -47,8 +47,8 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
         data-testid="engine-toggle"
         title={locked ? unlockHint(tier, needs) : undefined}
         onClick={locked ? locks.choose('Engine analysis', needs, () => {}) : () => onToggle(!on)}
-        className={`${locked ? LOCKED_CLASS : ''} flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#4ade80] ${
-          on ? 'border-[#4ade80]/60 bg-[#4ade80]/10' : 'border-white/20 bg-[#252e3b] hover:border-white/50'
+        className={`${locked ? LOCKED_CLASS : ''} flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+          on ? 'border-[#39ff88]/60 bg-[#39ff88]/10' : 'border-white/20 bg-[#101b2f] hover:border-white/50'
         }`}
       >
         <span className="flex items-center gap-2 text-sm font-bold text-white">
@@ -57,7 +57,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
         </span>
         <span
           aria-hidden="true"
-          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-[#4ade80]' : 'bg-white/20'}`}
+          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-[#39ff88]' : 'bg-white/20'}`}
         >
           <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
         </span>
@@ -76,7 +76,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
       )}
 
       {on && !message && (
-        <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#252e3b] p-2.5" data-testid="engine-results" aria-live="polite">
+        <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#101b2f] p-2.5" data-testid="engine-results" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <span data-testid="engine-score" className="text-lg font-bold tabular-nums text-white">
               {top ? formatScore(top) : '…'}
@@ -86,7 +86,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
             </span>
           </div>
           <div
-            className="flex h-2 overflow-hidden rounded-full bg-[#3a3f4a]"
+            className="flex h-2 overflow-hidden rounded-full bg-[#2b2f3a]"
             role="img"
             aria-label={top ? `Evaluation ${formatScore(top)} for White` : 'Evaluation not known yet'}
           >
@@ -105,7 +105,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
                     onMouseLeave={() => onHover(null)}
                     onFocus={() => onHover(line.pv[0])}
                     onBlur={() => onHover(null)}
-                    className="flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left text-xs cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#4ade80]"
+                    className="flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left text-xs cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                   >
                     <span className="w-10 shrink-0 font-bold tabular-nums text-white">{formatScore(line)}</span>
                     <span className="min-w-0 flex-1 truncate font-semibold text-white/85">{numberMoves(fen, san)}</span>

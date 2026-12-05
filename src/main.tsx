@@ -6,6 +6,7 @@ import BigScreenOnly from './components/BigScreenOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
+import { startDomTranslation } from './i18n/dom';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
@@ -49,6 +50,7 @@ const PAGES: Record<string, ComponentType> = {
   '/contact': lazy(() => import('./pages/legal/ContactPage.tsx')),
 };
 
+void startDomTranslation();
 initConsent();  // Google Analytics is loaded only for a visitor who accepted cookies
 
 /** The page for an address. Every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>) is shown by the page of its index; an unknown address shows Home (the server answers it with 404). */

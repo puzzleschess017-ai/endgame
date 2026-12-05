@@ -115,7 +115,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       panel={
       <section id={id} aria-label="Daily puzzle" data-testid="daily-puzzle" className={CARD_CLASS}>
         <div className="flex flex-col gap-1.5">
-          <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 text-xs font-bold text-[#4ade80]">
+          <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle{dateLabel && ` · ${dateLabel}`}
           </span>
           <h2 className="text-xl font-bold text-white tracking-tight">
@@ -139,7 +139,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {phase === 'done' && (
           <div className="flex flex-col gap-2" data-testid="daily-done">
-            <p className="flex items-center gap-2 text-lg font-bold text-[#4ade80]">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved today&apos;s puzzle!
             </p>
             <p className="text-sm font-medium text-white/70">
@@ -150,7 +150,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {phase === 'solved' && (
           <div className="flex flex-col gap-3" data-testid="daily-solved">
-            <p className="flex items-center gap-2 text-lg font-bold text-[#4ade80]">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate! Well done.
             </p>
             <p className="text-sm font-medium text-white/70">

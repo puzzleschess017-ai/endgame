@@ -80,9 +80,9 @@ function sideToMove(fen: string): Side {
 }
 
 const LEVEL_BUTTON_CLASS =
-  'flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer transition-colors min-h-[52px] focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+  'flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer transition-colors min-h-[52px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 const CHOICE_BUTTON_CLASS =
-  'flex-1 rounded-xl border py-2.5 text-sm font-bold cursor-pointer transition-colors min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+  'flex-1 rounded-xl border py-2.5 text-sm font-bold cursor-pointer transition-colors min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 export default function PlayPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -255,8 +255,8 @@ export default function PlayPage() {
   const setupPanel = (
     <div className={COMPACT_CARD_CLASS} data-testid="play-setup">
       <div className="flex items-center gap-2.5">
-        <span className="h-10 w-10 rounded-xl bg-[#4ade80]/15 flex items-center justify-center shrink-0">
-          <Bot className="w-5 h-5 text-[#4ade80]" aria-hidden="true" />
+        <span className="h-10 w-10 rounded-xl bg-[#39ff88]/15 flex items-center justify-center shrink-0">
+          <Bot className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
         </span>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Play vs Computer</h2>
@@ -279,10 +279,10 @@ export default function PlayPage() {
                 aria-checked={on}
                 data-testid={`level-${l.level}`}
                 onClick={() => setLevel(l.level)}
-                className={`${LEVEL_BUTTON_CLASS} ${on ? 'bg-[#4ade80] border-[#4ade80] text-[#252e3b]' : 'bg-[#252e3b] border-white/20 text-white hover:border-white'}`}
+                className={`${LEVEL_BUTTON_CLASS} ${on ? 'bg-[#39ff88] border-[#39ff88] text-[#101b2f]' : 'bg-[#101b2f] border-white/20 text-white hover:border-white'}`}
               >
                 <span className="text-lg font-extrabold leading-none">{l.level}</span>
-                <span className={`text-[11px] font-semibold mt-1 ${on ? 'text-[#252e3b]/75' : 'text-white/55'}`}>~{l.rating}</span>
+                <span className={`text-[11px] font-semibold mt-1 ${on ? 'text-[#101b2f]/75' : 'text-white/55'}`}>~{l.rating}</span>
               </button>
             );
           })}
@@ -310,7 +310,7 @@ export default function PlayPage() {
                 aria-checked={on}
                 data-testid={`color-${value}`}
                 onClick={() => setColor(value)}
-                className={`${CHOICE_BUTTON_CLASS} ${on ? 'bg-[#4ade80] border-[#4ade80] text-[#252e3b]' : 'bg-[#252e3b] border-white/20 text-white hover:border-white'}`}
+                className={`${CHOICE_BUTTON_CLASS} ${on ? 'bg-[#39ff88] border-[#39ff88] text-[#101b2f]' : 'bg-[#101b2f] border-white/20 text-white hover:border-white'}`}
               >
                 {label}
               </button>
@@ -345,7 +345,7 @@ export default function PlayPage() {
             {engineError}
           </p>
         ) : result ? (
-          <p data-testid="play-result" className={`rounded-xl px-3 py-2.5 text-base font-bold ${result.good ? 'bg-[#4ade80]/15 text-[#4ade80]' : 'bg-[#ff7a7a]/12 text-[#ff9a9a]'}`}>
+          <p data-testid="play-result" className={`rounded-xl px-3 py-2.5 text-base font-bold ${result.good ? 'bg-[#39ff88]/15 text-[#39ff88]' : 'bg-[#ff7a7a]/12 text-[#ff9a9a]'}`}>
             {result.text}
           </p>
         ) : (
@@ -366,7 +366,7 @@ export default function PlayPage() {
         )}
       </div>
 
-      <div data-testid="move-list" className="max-h-[120px] min-h-[44px] overflow-y-auto rounded-xl bg-[#252e3b] border border-white/10 p-1.5">
+      <div data-testid="move-list" className="max-h-[120px] min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5">
         {rows.length === 0 ? (
           <p className="px-2 py-1 text-sm font-medium text-white/60">{game.player === 'white' ? 'You start: make your first move.' : 'The computer starts.'}</p>
         ) : (

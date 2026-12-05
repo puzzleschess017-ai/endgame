@@ -7,8 +7,8 @@ const STYLE: Record<string, { icon: typeof Instagram; text: string; ring: string
 };
 
 const PILL =
-  'inline-flex items-center gap-2 rounded-xl border bg-[#1f2733]/95 backdrop-blur px-4 py-2.5 text-sm font-bold no-underline ' +
-  'shadow-[0_8px_24px_rgba(4,9,20,0.5)] transition-colors focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+  'inline-flex items-center gap-2 rounded-xl border bg-[#0b1424]/95 backdrop-blur px-4 py-2.5 text-sm font-bold no-underline ' +
+  'shadow-[0_8px_24px_rgba(4,9,20,0.5)] transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /**
  * Instagram, YouTube and Feedback as buttons in the bottom right corner of Home, on wide screens only (on a phone

@@ -67,9 +67,9 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
     <div
       role="status"
       data-testid="unlock-notice"
-      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#252e3b] border border-[#4ade80]/40 rounded-xl px-3.5 py-2.5"
+      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5"
     >
-      <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#4ade80]" />
+      <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#39ff88]" />
       {signIn ? (
         <span>
           {what} is free once you have an account.{' '}
@@ -99,7 +99,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
  */
 export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountLink?: boolean }) {
   if (tier === 'premium') return null;
-  const focus = 'focus-visible:outline-2 focus-visible:outline-[#4ade80]';
+  const focus = 'focus-visible:outline-2 focus-visible:outline-[#39ff88]';
   if (tier === 'guest' && accountLink) {
     return (
       <div className="grid grid-cols-2 gap-1.5">
