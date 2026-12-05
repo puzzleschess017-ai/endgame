@@ -25,9 +25,10 @@ import ProfileMenu from './ProfileMenu';
 import { signOutAndSync } from '../sync';
 import SoundMenu from './SoundMenu';
 import { useShowsSignUp } from './SignUpPrompt';
-import { RailIcon, type RailIconName } from './RailIcons';
 import { signUpHref } from '../utils/signup';
-import { isMembersOnlyPath } from '../site';
+import { tr } from '../i18n';
+import LanguageSwitcher from './LanguageSwitcher';
+import SiteLinks from './SiteLinks';
 
 export interface NavItem {
   id: string;
@@ -52,8 +53,8 @@ export const HOME_ITEM: NavItem = {
   href: '/',
   label: 'Home',
   icon: House,
-  iconClass: 'text-[#4ade80]',
-  chipClass: 'bg-[#4ade80]/15',
+  iconClass: 'text-[#39ff88]',
+  chipClass: 'bg-[#39ff88]/15',
 };
 
 /** The same page is "Home" for a guest and the "Dashboard" of someone signed in. */
@@ -65,8 +66,8 @@ export const PLAY_ITEM: NavItem = {
   href: '/play',
   label: 'Play vs Computer',
   icon: Bot,
-  iconClass: 'text-[#4ade80]',
-  chipClass: 'bg-[#4ade80]/15',
+  iconClass: 'text-[#39ff88]',
+  chipClass: 'bg-[#39ff88]/15',
 };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -102,7 +103,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'training',
-    label: 'Blindfold',
+    label: 'Training',
     items: [
       {
         id: 'coordinates',
@@ -196,6 +197,20 @@ export const NAV_GROUPS: NavGroup[] = [
       },
     ],
   },
+  {
+    id: 'progress',
+    label: 'Progress',
+    items: [
+      {
+        id: 'statistics',
+        href: '/statistics',
+        label: 'Statistics',
+        icon: ChartColumn,
+        iconClass: 'text-emerald-400',
+        chipClass: 'bg-emerald-500/15',
+      },
+    ],
+  },
 ];
 
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
@@ -243,172 +258,19 @@ function NavLink({ item, active, hideOnPhone }: { item: NavItem; active: boolean
     <a
       href={item.href}
       aria-current={active ? 'page' : undefined}
-      className={`nav-item flex items-center gap-3 px-3 py-1.5 xl:py-1 rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#4ade80] ${
+      className={`nav-item flex items-center gap-3 px-3 py-1.5 xl:py-1 rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
         hideOnPhone ? 'max-sm:hidden' : ''
       } ${
         active
-          ? 'bg-[#4ade80]/12 border-[#4ade80]/40 text-white'
+          ? 'bg-[#39ff88]/12 border-[#39ff88]/40 text-white'
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
       }`}
     >
       <span className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.chipClass}`}>
         <Icon className={`w-[17px] h-[17px] ${item.iconClass}`} aria-hidden="true" />
       </span>
-      {item.label}
+      {tr(item.label)}
     </a>
-  );
-}
-
-/** The icon of each group on the rail. */
-const RAIL_ICONS: Record<string, RailIconName> = {
-  puzzles: 'puzzles',
-  training: 'training',
-  tools: 'tools',
-  library: 'library',
-};
-
-const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center gap-1.5 text-[13px] font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#4ade80]';
-
-function railItemState(active: boolean, open = false): string {
-  if (open) return 'bg-[#2a3341] border-[#4ade80]/55 text-white';
-  if (active) return 'bg-[#2a3341] border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white hover:bg-white/5';
-}
-
-/**
- * The menu of big screens: a narrow rail of big icons. Home, Play, Premium and Stats are links; every other icon is a
- * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
- */
-function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean; showsSignUp: boolean }) {
-  const [open, setOpen] = useState<{ id: string; top: number } | null>(null);
-  const closeTimer = useRef<number | null>(null);
-  const railRef = useRef<HTMLElement | null>(null);
-  const flyRef = useRef<HTMLDivElement | null>(null);
-  const focusFirst = useRef(false);
-
-  const cancelClose = () => {
-    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
-    closeTimer.current = null;
-  };
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimer.current = window.setTimeout(() => setOpen(null), 200);
-  };
-  const show = (id: string, el: HTMLElement) => {
-    cancelClose();
-    setOpen({ id, top: el.getBoundingClientRect().top });
-  };
-  useEffect(() => cancelClose, []);
-
-  // Escape, a click elsewhere or scrolling the page closes the panel.
-  useEffect(() => {
-    if (!open) return;
-    if (focusFirst.current) {
-      focusFirst.current = false;
-      flyRef.current?.querySelector<HTMLElement>('a')?.focus();
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(null);
-      railRef.current?.querySelector<HTMLElement>(`[data-rail-group="${open.id}"]`)?.focus();
-    };
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!railRef.current?.contains(target) && !flyRef.current?.contains(target)) setOpen(null);
-    };
-    const onScroll = () => setOpen(null);
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', onDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [open]);
-
-  const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
-  const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => setOpen(null)}>
-      <RailIcon name={icon} />
-      {label}
-    </a>
-  );
-
-  return (
-    <aside
-      data-site-menu
-      data-testid="menu-rail"
-      ref={railRef}
-      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:h-screen bg-[#19202a] border-r border-white/10"
-    >
-      <a href="/" className="shrink-0 pt-4 pb-3" aria-label="Chess Tactics Guide home">
-        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-14 h-14 object-contain select-none" draggable={false} />
-      </a>
-      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pb-3 [scrollbar-width:none]">
-        {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
-        {link('/play', 'Play', 'play', path === '/play')}
-        {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
-          const active = group.items.some((item) => isActive(item, path));
-          const isOpen = open?.id === group.id;
-          const toggle = (event: MouseEvent<HTMLButtonElement>) => {
-            if (isOpen) return setOpen(null);
-            // Opened with the keyboard (Enter / Space): go into the panel.
-            focusFirst.current = event.detail === 0;
-            show(group.id, event.currentTarget);
-          };
-          return (
-            <button
-              key={group.id}
-              type="button"
-              data-rail-group={group.id}
-              aria-expanded={isOpen}
-              aria-controls={`rail-panel-${group.id}`}
-              aria-haspopup="true"
-              onClick={toggle}
-              onMouseEnter={(event) => show(group.id, event.currentTarget)}
-              onMouseLeave={scheduleClose}
-              onFocus={() => {
-                if (open && open.id !== group.id) setOpen(null);
-              }}
-              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
-            >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} />
-              {group.label}
-            </button>
-          );
-        })}
-        {/* Premium has one page only, so the icon opens it straight away. */}
-        {link('/pricing', 'Premium', 'premium', path === '/pricing')}
-        {link('/statistics', 'Stats', 'stats', path === '/statistics')}
-      </nav>
-      {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
-      {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
-        <a href={signUpHref(path)} className="shrink-0 mb-4 mt-1 flex flex-col items-center gap-1.5 text-[11px] font-semibold text-[#b3bccb] hover:text-white focus-visible:outline-2 focus-visible:outline-[#4ade80] rounded-xl px-2 py-1">
-          <span className="w-11 h-11 rounded-full bg-[#4ade80] text-[#19202a] flex items-center justify-center text-2xl font-extrabold leading-none" aria-hidden="true">+</span>
-          Sign up
-        </a>
-      )}
-
-      {open && openGroup && (
-        <div
-          ref={flyRef}
-          id={`rail-panel-${openGroup.id}`}
-          role="group"
-          aria-label={openGroup.label}
-          data-testid="rail-panel"
-          onMouseEnter={cancelClose}
-          onMouseLeave={scheduleClose}
-          style={{ top: Math.max(8, open.top - 6) }}
-          className="fixed left-[112px] z-[300] w-[290px] bg-[#2a3341] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
-        >
-          {openGroup.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
-          ))}
-        </div>
-      )}
-    </aside>
   );
 }
 
@@ -424,7 +286,7 @@ export function AccountControls() {
       type="button"
       data-testid="sign-out-button"
       onClick={() => void signOutAndSync().then(() => window.location.assign('/'))}
-      className="rounded-xl text-white/85 hover:text-[#4ade80] hover:bg-[#2a3341] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#4ade80] min-h-[40px] min-w-[40px]"
+      className="rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#39ff88] min-h-[40px] min-w-[40px]"
       aria-label="Sign out"
       title="Sign out"
     >
@@ -474,9 +336,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
     setCollapsed((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   return (
-    <>
-    <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
-    <aside data-site-menu className="xl:hidden bg-gradient-to-b from-[#262f3c] to-[#1b232e] border-b xl:border-b-0 xl:border-r border-white/10">
+    <aside data-site-menu className="xl:w-[256px] xl:shrink-0 xl:sticky xl:top-0 xl:h-screen xl:flex xl:flex-col bg-[#0d1627] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         <a
           href="/"
@@ -491,10 +351,12 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           />
           <span className="flex flex-col leading-tight">
             <h1 className="text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</h1>
+            <span className="text-xs font-medium text-white/60">{tr('Improve Every Day')}</span>
           </span>
         </a>
 
         <div className="ml-auto xl:hidden flex items-center gap-2 min-w-0">
+          <LanguageSwitcher compact />
           {!showsSignUp && <ProfileMenu guestName={savedName} align="right" testId="topbar-name" />}
           <AccountControls />
           <SoundMenu />
@@ -522,7 +384,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
                   aria-controls={`nav-group-${group.id}`}
                   className="nav-group-btn hidden xl:flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white/50 hover:text-white/80 cursor-pointer"
                 >
-                  {group.label}
+                  {tr(group.label)}
                   <ChevronDown
                     className={`w-4 h-4 transition-transform duration-150 ${open ? '' : '-rotate-90'}`}
                     aria-hidden="true"
@@ -539,7 +401,10 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         </nav>
       </div>
 
+      <div className="hidden xl:flex items-center gap-2 px-4 py-2.5 border-t border-white/10">
+        <ProfileMenu guestName={savedName} align="left" testId="sidebar-name-row" showName />
+      </div>
+      <SiteLinks className="hidden xl:flex flex-nowrap pb-1 -mt-1" />
     </aside>
-    </>
   );
 }

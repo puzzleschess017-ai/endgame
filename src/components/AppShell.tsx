@@ -6,6 +6,7 @@ import Sidebar, { AccountControls, currentPath } from './Sidebar';
 import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import ProfileMenu from './ProfileMenu';
 import SoundMenu from './SoundMenu';
+import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppShellProps {
   username?: string;
@@ -24,7 +25,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, ch
   const gateOpen = useGateOpen();
   const path = currentPath();
   const showsSignUp = useShowsSignUp(path);
-  return (
+    return (
     <div className="min-h-screen app-bg text-white xl:flex">
       <Sidebar username={username} />
       <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
@@ -33,6 +34,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, ch
           <div className="min-w-0">{heading}</div>
           <div className="flex items-center gap-2 shrink-0">
             <SignUpPrompt path={path} />
+            <LanguageSwitcher up={false} />
             {!showsSignUp && <ProfileMenu guestName={username} align="right" />}
             <AccountControls />
             <SoundMenu />

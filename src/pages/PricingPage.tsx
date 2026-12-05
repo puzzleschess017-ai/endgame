@@ -12,7 +12,7 @@ import { auth, useAuth } from '../auth';
 import { pricingGroups, type Cell } from '../utils/pricing';
 import { readSavedUsername } from '../utils/profile';
 
-const CARD = 'bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 const FAQ: Array<{ q: string; a: string }> = [
   {
@@ -34,7 +34,7 @@ const FAQ: Array<{ q: string; a: string }> = [
 ];
 
 function CellView({ value, premium }: { value: Cell; premium?: boolean }) {
-  if (value === true) return <Check className={`mx-auto w-4 h-4 ${premium ? 'text-amber-300' : 'text-[#4ade80]'}`} aria-label="Included" />;
+  if (value === true) return <Check className={`mx-auto w-4 h-4 ${premium ? 'text-amber-300' : 'text-[#39ff88]'}`} aria-label="Included" />;
   if (value === false) return <Minus className="mx-auto w-4 h-4 text-white/35" aria-label="Not included" />;
   return <span className={premium ? 'font-bold text-white' : 'text-white/85'}>{value}</span>;
 }
@@ -83,7 +83,7 @@ export default function PricingPage() {
         {isPremium && (
           <p
             data-testid="pricing-has-premium"
-            className={`${CARD} border-[#4ade80]/40 px-5 py-3 flex items-center gap-2 text-sm font-bold text-[#4ade80]`}
+            className={`${CARD} border-[#39ff88]/40 px-5 py-3 flex items-center gap-2 text-sm font-bold text-[#39ff88]`}
           >
             <Check className="w-4 h-4" aria-hidden="true" /> You have Premium. Thank you!
           </p>

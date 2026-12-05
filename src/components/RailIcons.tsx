@@ -13,8 +13,8 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
         <rect x="4" y="7" width="16" height="12" rx="4" />
         <rect x="11" y="2.5" width="2" height="4" rx="1" />
         <circle cx="12" cy="2.5" r="1.6" />
-        <circle cx="9" cy="13" r="1.8" fill="#19202a" />
-        <circle cx="15" cy="13" r="1.8" fill="#19202a" />
+        <circle cx="9" cy="13" r="1.8" fill="#060c17" />
+        <circle cx="15" cy="13" r="1.8" fill="#060c17" />
         <rect x="1.5" y="11" width="2" height="5" rx="1" />
         <rect x="20.5" y="11" width="2" height="5" rx="1" />
       </>

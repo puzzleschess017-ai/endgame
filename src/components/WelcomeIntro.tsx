@@ -8,7 +8,7 @@ import PricingPlans from './PricingPlans';
 import { EBOOKS } from '../utils/ebooks';
 import { loadPieceSprites } from '../utils/forceDark';
 
-const CARD = 'bg-[#2a3341] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 const SHOTS = {
   survival: { src: '/welcome/phone-survival.webp', alt: 'Puzzle Survival on a phone: a puzzle on the board and three lives under it' },
@@ -135,18 +135,18 @@ const GUIDES: Guide[] = [
         <p className="text-xs font-bold uppercase tracking-wider text-white/50">Example: the same 50 puzzles, three cycles</p>
         <ol className="mt-3 grid gap-3 sm:grid-cols-3">
           {CYCLE_EXAMPLE.map((row) => (
-            <li key={row.cycle} className="rounded-xl bg-[#252e3b] border border-white/10 px-4 py-4 flex flex-col gap-3">
+            <li key={row.cycle} className="rounded-xl bg-[#101b2f] border border-white/10 px-4 py-4 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-white/70">Cycle {row.cycle}</span>
                 {row.faster ? (
-                  <span className="rounded-full bg-[#4ade80]/15 px-2.5 py-0.5 text-xs font-bold text-[#4ade80]">{row.faster}</span>
+                  <span className="rounded-full bg-[#39ff88]/15 px-2.5 py-0.5 text-xs font-bold text-[#39ff88]">{row.faster}</span>
                 ) : (
                   <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white/60">First time</span>
                 )}
               </div>
               <p className="text-4xl font-bold text-white tracking-tight tabular-nums">{row.time}</p>
               <span className="h-2.5 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
-                <span className="block h-full rounded-full bg-gradient-to-r from-amber-300 to-[#4ade80]" style={{ width: row.width }} />
+                <span className="block h-full rounded-full bg-gradient-to-r from-amber-300 to-[#39ff88]" style={{ width: row.width }} />
               </span>
             </li>
           ))}
@@ -165,14 +165,14 @@ const GUIDES: Guide[] = [
     extra: (
       <ol className="grid gap-3 sm:gap-4 md:grid-cols-3" data-testid="blindfold-steps">
         {BLINDFOLD_STEPS.map((step, i) => (
-          <li key={step.title} className="rounded-2xl bg-[#252e3b] border border-white/10 px-5 pt-5 pb-5 flex flex-col items-center gap-4 text-center">
+          <li key={step.title} className="rounded-2xl bg-[#101b2f] border border-white/10 px-5 pt-5 pb-5 flex flex-col items-center gap-4 text-center">
             <div className="w-full flex justify-center">
               {i === 0 && <MiniBoard fen={MINI_FEN} />}
               {i === 1 && (
                 <div className="relative w-full max-w-[168px]">
                   <MiniBoard fen="" faded />
                   <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                    <span className="w-12 h-12 rounded-full bg-[#252e3b]/85 border border-white/15 flex items-center justify-center">
+                    <span className="w-12 h-12 rounded-full bg-[#101b2f]/85 border border-white/15 flex items-center justify-center">
                       <EyeOff className="w-6 h-6 text-pink-300" />
                     </span>
                   </span>
@@ -180,8 +180,8 @@ const GUIDES: Guide[] = [
               )}
               {i === 2 && (
                 <div className="w-full max-w-[168px] aspect-square flex flex-col items-center justify-center gap-3" aria-hidden="true">
-                  <span className="w-full rounded-xl bg-[#1f2733] border border-white/15 px-4 py-3 text-2xl font-bold text-white tabular-nums tracking-wide">{MINI_MATE}</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4ade80]/15 px-3 py-1 text-xs font-bold text-[#4ade80]">
+                  <span className="w-full rounded-xl bg-[#0b1424] border border-white/15 px-4 py-3 text-2xl font-bold text-white tabular-nums tracking-wide">{MINI_MATE}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/15 px-3 py-1 text-xs font-bold text-[#39ff88]">
                     <Check className="w-3.5 h-3.5" /> Checkmate
                   </span>
                 </div>
@@ -232,7 +232,7 @@ const GUIDES: Guide[] = [
 /** A phone around a screenshot of the site. */
 function Phone({ shot, className = '' }: { shot: { src: string; alt: string }; className?: string }) {
   return (
-    <div className={`rounded-[1.9rem] border-[6px] border-[#1f2733] ring-1 ring-white/20 bg-[#1f2733] overflow-hidden shadow-[0_20px_50px_rgba(4,9,20,0.55)] ${className}`}>
+    <div className={`rounded-[1.9rem] border-[6px] border-[#0b1424] ring-1 ring-white/20 bg-[#0b1424] overflow-hidden shadow-[0_20px_50px_rgba(4,9,20,0.55)] ${className}`}>
       <img src={shot.src} alt={shot.alt} width={780} height={1800} className="w-full h-auto block rounded-[1.4rem]" />
     </div>
   );
@@ -252,7 +252,7 @@ export default function WelcomeIntro({
     <div className="flex flex-col gap-10" data-testid="welcome">
       <section className={`${CARD} p-6 sm:p-9 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.2fr_1fr] items-center`}>
         <div className="flex flex-col gap-4">
-          <span className="self-start rounded-full bg-[#4ade80]/10 border border-[#4ade80]/30 px-3 py-1 text-xs font-bold text-[#4ade80]">
+          <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Built on the Woodpecker Method
           </span>
           <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Train your chess, improve every day</h2>
@@ -319,7 +319,7 @@ export default function WelcomeIntro({
                     <p className="text-[15px] font-medium text-white/80 leading-relaxed">{guide.text}</p>
                     <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
                       {guide.links.map((link) => (
-                        <a key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#4ade80] no-underline hover:underline underline-offset-2">
+                        <a key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
                           {link.label} <ArrowRight className="w-4 h-4" aria-hidden={true} />
                         </a>
                       ))}
@@ -328,7 +328,7 @@ export default function WelcomeIntro({
                   <ul className="flex flex-col gap-2 md:pt-1">
                     {guide.points.map((point) => (
                       <li key={point} className="flex items-start gap-2 text-sm font-medium text-white/75 leading-snug">
-                        <Check className="w-4 h-4 text-[#4ade80] shrink-0 mt-px" aria-hidden={true} /> {point}
+                        <Check className="w-4 h-4 text-[#39ff88] shrink-0 mt-px" aria-hidden={true} /> {point}
                       </li>
                     ))}
                   </ul>

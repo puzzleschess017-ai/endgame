@@ -91,7 +91,7 @@ export default function ShareButton({ text, label = 'Share result' }: { text: st
         data-testid="share-result"
         className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
       >
-        {copied ? <Check className="w-4 h-4 text-[#4ade80]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+        {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
         {copied ? 'Copied! Paste it anywhere' : label}
       </button>
       <span className="sr-only" aria-live="polite">{copied ? 'Result copied to the clipboard' : ''}</span>
@@ -107,7 +107,7 @@ export default function ShareButton({ text, label = 'Share result' }: { text: st
             rows={3}
             value={text}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full resize-none rounded-lg bg-[#252e3b] border border-white/10 p-2.5 text-xs font-medium text-white/85"
+            className="w-full resize-none rounded-lg bg-[#101b2f] border border-white/10 p-2.5 text-xs font-medium text-white/85"
           />
           <button type="button" onClick={() => void copyOnly()} className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white underline underline-offset-4">
             <Copy className="w-3.5 h-3.5" aria-hidden="true" /> Try copying again
