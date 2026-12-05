@@ -11,6 +11,7 @@ export const LANGUAGES = [
   { code: 'de', name: 'German', native: 'Deutsch', short: 'DE' },
   { code: 'ja', name: 'Japanese', native: '日本語', short: 'JA' },
   { code: 'zh', name: 'Chinese', native: '中文', short: 'ZH' },
+  { code: 'fr', name: 'French', native: 'Français', short: 'FR' },
   { code: 'pt', name: 'Portuguese', native: 'Português', short: 'PT' },
   { code: 'sr', name: 'Serbian', native: 'Srpski', short: 'SR' },
 ] as const;
