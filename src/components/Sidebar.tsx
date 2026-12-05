@@ -340,17 +340,17 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         <a
           href="/"
-          className="side-logo flex items-center gap-3 shrink-0 xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
+          className="side-logo flex items-center gap-3 xl:gap-2.5 shrink-0 xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
           aria-label="Chess Tactics Guide home"
         >
           <img
             src="/assets/aistudio/chess-tactics-guide-logo.png"
             alt="Chess Tactics Guide logo"
-            className="w-14 h-14 object-contain select-none shrink-0"
+            className="w-14 h-14 xl:w-11 xl:h-11 object-contain select-none shrink-0"
             draggable={false}
           />
           <span className="flex flex-col leading-tight">
-            <h1 className="text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</h1>
+            <h1 className="text-lg xl:text-base font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</h1>
             <span className="text-xs font-medium text-white/60">{tr('Improve Every Day')}</span>
           </span>
         </a>
@@ -401,10 +401,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         </nav>
       </div>
 
-      <div className="hidden xl:flex items-center gap-2 px-4 py-2.5 border-t border-white/10">
-        <ProfileMenu guestName={savedName} align="left" testId="sidebar-name-row" showName />
-      </div>
-      <SiteLinks className="hidden xl:flex flex-nowrap pb-1 -mt-1" />
+      <SiteLinks className="hidden xl:flex flex-nowrap pb-1 pt-2 border-t border-white/10" />
     </aside>
   );
 }
