@@ -401,10 +401,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         </nav>
       </div>
 
-      <div className="hidden xl:flex items-center gap-2 px-4 py-2.5 border-t border-white/10">
-        <ProfileMenu guestName={savedName} align="left" testId="sidebar-name-row" showName />
-      </div>
-      <SiteLinks className="hidden xl:flex flex-nowrap pb-1 -mt-1" />
+      <SiteLinks className="hidden xl:flex flex-nowrap pb-1 pt-2 border-t border-white/10" />
     </aside>
   );
 }
