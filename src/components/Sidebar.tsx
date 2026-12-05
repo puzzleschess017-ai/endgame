@@ -355,6 +355,8 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
           const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+            // A mouse click does nothing: the panel opens by pointing at the icon and stays while the pointer is on it.
+            if (event.detail > 0) return;
             if (isOpen) return setOpen(null);
             // Opened with the keyboard (Enter / Space): go into the panel.
             focusFirst.current = event.detail === 0;
