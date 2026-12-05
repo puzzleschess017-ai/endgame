@@ -1,5 +1,7 @@
 // Translations of the menu and account texts. Key = English text. Add a row to translate another text.
 export const DICTIONARY: Record<string, Record<string, string>> = {
+  Play: { ru: "Игра", hi: "खेलें", es: "Jugar", de: "Spielen", ja: "対局", zh: "对弈", pt: "Jogar", sr: "Igraj" },
+  Stats: { ru: "Статистика", hi: "आँकड़े", es: "Estadísticas", de: "Statistik", ja: "統計", zh: "统计", pt: "Estatísticas", sr: "Statistika" },
   "Home": { ru: "Главная", hi: "होम", es: "Inicio", de: "Start", ja: "ホーム", zh: "首页", pt: "Início", sr: "Početna" },
   "Dashboard": { ru: "Панель", hi: "डैशबोर्ड", es: "Panel", de: "Dashboard", ja: "ダッシュボード", zh: "仪表盘", pt: "Painel", sr: "Kontrolna tabla" },
   "Play vs Computer": { ru: "Игра с компьютером", hi: "कंप्यूटर के साथ खेलें", es: "Jugar contra la computadora", de: "Gegen den Computer spielen", ja: "コンピューターと対戦", zh: "与电脑对弈", pt: "Jogar contra o computador", sr: "Igraj protiv računara" },
