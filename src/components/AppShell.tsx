@@ -25,7 +25,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, ch
   const gateOpen = useGateOpen();
   const path = currentPath();
   const showsSignUp = useShowsSignUp(path);
-    return (
+  return (
     <div className="min-h-screen app-bg text-white xl:flex">
       <Sidebar username={username} />
       <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
