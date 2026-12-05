@@ -20,10 +20,14 @@ export const BOARD_FRAME_CLASS =
  * Board edge length in px for a container of `raw` px: a whole number of 8 px squares, so the
  * squares are crisp and every mode ends up with exactly the same board. Null while unmeasured.
  */
-export function snapBoardSize(raw: number): number | null {
+export function snapBoardSize(raw: number, dpr: number = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1): number | null {
   const whole = Math.floor(raw);
   if (!Number.isFinite(whole) || whole <= 0) return null;
-  return Math.max(8, Math.floor(whole / 8) * 8);
+  if (Number.isInteger(dpr)) return Math.max(8, Math.floor(whole / 8) * 8);
+  // A screen scale such as 125% or 150% (or browser zoom): a square of 8 CSS px would end on half a device pixel, and
+  // some squares would come out a pixel bigger than their neighbours. Use a whole number of device pixels per square.
+  const square = Math.max(1, Math.floor((raw * dpr) / 8));
+  return (square * 8) / dpr;
 }
 
 export const BOARD_SIZE_CLASS_MAP: Record<number, string> = {
