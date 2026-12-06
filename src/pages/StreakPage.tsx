@@ -284,21 +284,6 @@ export default function StreakPage() {
                 </p>
               </div>
 
-              <ul className="space-y-2 text-sm font-medium text-white/85">
-                <li className="flex gap-2">
-                  <span aria-hidden="true" className="text-[#39ff88] font-bold">1</span>
-                  One wrong move ends the streak.
-                </li>
-                <li className="flex gap-2">
-                  <span aria-hidden="true" className="text-[#39ff88] font-bold">2</span>
-                  You can skip one puzzle per run.
-                </li>
-                <li className="flex gap-2">
-                  <span aria-hidden="true" className="text-[#39ff88] font-bold">3</span>
-                  Puzzles come from the whole database, not only endgames.
-                </li>
-              </ul>
-
               {error && (
                 <div
                   role="alert"
