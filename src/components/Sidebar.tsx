@@ -270,7 +270,7 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center gap-1.5 text-[13px] font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
   if (open) return 'bg-[#16233b] border-[#39ff88]/55 text-white';
