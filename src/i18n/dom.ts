@@ -11,9 +11,17 @@ let dict: Record<string, string> = {};
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-function lookup(text: string): string | null {
-  const key = norm(text);
-  if (!key) return null;
+/** Fill the {n} / {sq} / {m} placeholders of a translation, in order, with the values taken out of the English text. */
+function fill(t: string, values: string[]): string {
+  let i = 0;
+  return t.replace(/\{(?:n|sq|m)\}/g, () => values[i++] ?? '');
+}
+
+/** A move in chess notation (Qh7#, exd5, O-O), a square (e4) or a number. */
+const MOVE_OR_NUMBER =
+  /\b(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?:=[QRBN])?[+#]?|\bO-O(?:-O)?[+#]?|\d+/g;
+
+function lookupOne(key: string): string | null {
   const hit = dict[key];
   if (hit) return hit;
   // A text with numbers in it ("Cycle 2 of 5"): try the same sentence with the numbers as {n}.
@@ -24,12 +32,52 @@ function lookup(text: string): string | null {
       return '{n}';
     });
     const t = dict[templ];
-    if (t) {
-      let i = 0;
-      return t.replace(/\{n\}/g, () => nums[i++] ?? '');
-    }
+    if (t) return fill(t, nums);
+    // A text with squares or moves in it ("Is e4 light or dark?", "Correct! Qh7#"): a square as {sq}, a move as {m},
+    // any other number as {n}.
+    const values: string[] = [];
+    const templ2 = key.replace(MOVE_OR_NUMBER, (m) => {
+      values.push(m);
+      return /^[a-h][1-8]$/.test(m) ? '{sq}' : /^\d+$/.test(m) ? '{n}' : '{m}';
+    });
+    const t2 = dict[templ2];
+    if (t2) return fill(t2, values);
   }
   return null;
+}
+
+// A move or a square on its own ("Qh7#", "e4", "O-O") reads the same in every language.
+const NOTATION = /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?$/;
+
+/**
+ * A sentence made of parts ("White rook on a1, black king on e8. Is it check?"), or one whose end mark is not in the
+ * key: translate it part by part, but only when every part is known, so a sentence is never shown half translated.
+ */
+function lookupParts(key: string): string | null {
+  const parts = key.split(/(, |\. |: |; |\? | · )/);
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (i % 2 === 1 || part === '' || NOTATION.test(part) || !/[A-Za-z]{2}/.test(part)) {
+      out += part;
+      continue;
+    }
+    let t = lookupOne(part);
+    if (t === null) {
+      const m = part.match(/^(.*?)([.?!:]+)$/);
+      const inner = m ? lookupOne(m[1]) : null;
+      if (inner === null || !m) return null;
+      t = inner + m[2];
+    }
+    out += t;
+  }
+  return out;
+}
+
+function lookup(text: string): string | null {
+  const key = norm(text);
+  if (!key) return null;
+  return lookupOne(key) ?? lookupParts(key);
 }
 
 function skipped(el: Element | null): boolean {
@@ -93,8 +141,15 @@ function translateTree(root: Node): void {
   }
 }
 
+const SITE_SUFFIX = ' | Chess Tactics Guide';
+
 function translateTitle(): void {
-  const t = lookup(document.title);
+  let t = lookup(document.title);
+  // "Lesson title | Chess Tactics Guide": the lesson title is known on its own.
+  if (t === null && document.title.endsWith(SITE_SUFFIX)) {
+    const head = lookup(document.title.slice(0, -SITE_SUFFIX.length));
+    if (head !== null) t = head + SITE_SUFFIX;
+  }
   if (t && t !== document.title) document.title = t;
 }
 

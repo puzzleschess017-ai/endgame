@@ -357,7 +357,7 @@ export default function WelcomeIntro({
                   </a>
                 ) : (
                   <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
-                    Choose {plan} plan
+                    {`Choose ${plan} plan`}
                   </a>
                 )
               }
