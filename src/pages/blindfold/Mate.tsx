@@ -41,7 +41,7 @@ import {
 } from '../../utils/blindfold';
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
-import { GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finished';
 
@@ -455,6 +455,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               )}
             </div>
           )}
+          {(phase === 'setup' || phase === 'loading') && <BlindfoldMore />}
 
           {running && current && (
             <div className={CARD_CLASS}>

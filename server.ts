@@ -2,8 +2,8 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { parseBlindfoldParams, pickBlindfoldPuzzles } from './server/blindfold.ts';
-import { dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
+import { parseBlindfoldParams, pickBlindfoldPuzzles, pickDailyBlindfoldPuzzle } from './server/blindfold.ts';
+import { dayHash, dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
 import { parseLadderParams, pickLadderPuzzles } from './server/ladder.ts';
 import { EBOOKS, ebookPath, findEbook } from './server/ebooks.ts';
 import {
@@ -855,6 +855,24 @@ async function startServer() {
     } catch (err) {
       console.error('Failed to pick the daily puzzle:', err);
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to pick the daily puzzle' });
+    }
+  });
+
+  // The daily blindfold puzzle: the same mate in 1 (8 pieces at most) for everybody today (UTC). Free, no account needed.
+  app.get('/api/puzzles/daily-blindfold', (_req, res) => {
+    try {
+      const now = new Date();
+      const day = dayKey(now);
+      const row = pickDailyBlindfoldPuzzle(getDb(), day, dayHash);
+      if (!row) {
+        res.status(500).json({ error: 'No daily blindfold puzzle available.' });
+        return;
+      }
+      res.set('Cache-Control', `public, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
+      res.json({ day, puzzle: formatPuzzle(row) });
+    } catch (err) {
+      console.error('Failed to pick the daily blindfold puzzle:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to pick the daily blindfold puzzle' });
     }
   });
 

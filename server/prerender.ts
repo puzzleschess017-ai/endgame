@@ -15,6 +15,7 @@ import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { DAILY_RULES } from './daily.ts';
 import { FAQ } from '../src/utils/faq.ts';
+import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
 
@@ -79,7 +80,7 @@ interface AppText {
 }
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/play', '/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
+const SITE_LINKS = ['/play', '/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -226,6 +227,22 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       ],
       start: { href: '/blindfold', label: 'Start blindfold training' },
     },
+    '/blindfold/play': {
+      h1: 'Play Blindfold Chess vs Computer',
+      paragraphs: [
+        'Play a whole game of chess against the computer without seeing the pieces. The board stays empty: you follow the moves in the move list and type yours in chess notation, for example e4, Nf3 or O-O. If you lose track, you can peek at the board for a moment.',
+        'Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength. A low level is the best start, so you can concentrate on the board in your head. Free, no account needed.',
+      ],
+      start: { href: '/blindfold/play', label: 'Play blindfold chess' },
+    },
+    '/blindfold/daily': {
+      h1: 'Daily Blindfold Chess Puzzle',
+      paragraphs: [
+        'A new blindfold puzzle every day, the same one for everybody: look at the position for 10 seconds, then the pieces vanish and you type the checkmate in one move. Every puzzle has 8 pieces or fewer, so it fits in your head. A new one comes every day at midnight UTC.',
+        'It is free and needs no account. When you have played it, you can share your result.',
+      ],
+      start: { href: '/blindfold/daily', label: "Solve today's blindfold puzzle" },
+    },
     '/play': {
       h1: 'Play Chess vs Computer',
       paragraphs: [
@@ -299,12 +316,26 @@ export function contentFor(pathname: string, daily?: DailyToday): string | undef
   const path = pathname.replace(/\/+$/, '') || '/';
   const text = appTexts(daily)[path];
   if (text) return wrap(appHtml(path, text));
+  if (path === '/blindfold/guide') return wrap(guideHtml());
   for (const collection of COLLECTIONS) {
     if (path === collection.base) return wrap(indexHtml(collection));
     const lesson = collection.forPath(path);
     if (lesson) return wrap(lessonHtml(collection, lesson));
   }
   return undefined;
+}
+
+/** The blindfold guide (utils/blindfoldGuide.ts): the same headings, text and links as the page. */
+function guideHtml(): string {
+  const parts = [`<h1>${escapeHtml(BLINDFOLD_GUIDE.title)}</h1>`, ...BLINDFOLD_GUIDE.intro.map((text) => `<p>${escapeHtml(text)}</p>`)];
+  for (const section of BLINDFOLD_GUIDE.sections) {
+    parts.push(`<h2>${escapeHtml(section.heading)}</h2>`);
+    for (const text of section.paragraphs ?? []) parts.push(`<p>${escapeHtml(text)}</p>`);
+    if (section.bullets?.length) parts.push(`<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+    if (section.link) parts.push(`<p><a href="${section.link.href}">${escapeHtml(section.link.label)}</a></p>`);
+  }
+  parts.push(siteLinks('/blindfold/guide'));
+  return parts.join('\n');
 }
 
 function wrap(html: string): string {

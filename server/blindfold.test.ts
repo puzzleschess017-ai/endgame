@@ -7,7 +7,9 @@ import {
   blindfoldPoolSizes,
   parseBlindfoldParams,
   pickBlindfoldPuzzles,
+  pickDailyBlindfoldPuzzle,
 } from './blindfold.ts';
+import { dayHash } from './daily.ts';
 
 const db = new Database(path.join(import.meta.dirname, '..', 'endgame.db'), { readonly: true });
 
@@ -93,4 +95,22 @@ test('mate in 1 is unchanged when mateIn is missing or 1', () => {
   const b = pickBlindfoldPuzzles(db, { maxPieces: 8, count: 6, mateIn: 1 }, () => 0.3);
   assert.deepEqual(a.map((p) => p.puzzle_id), b.map((p) => p.puzzle_id));
   assert.ok(a.every((p) => p.moves.split(' ').length === 2));
+});
+
+test('pickDailyBlindfoldPuzzle: one mate in 1 with at most 8 pieces per day, the same all day, another the next day', () => {
+  const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+  const ids = days.map((day) => {
+    const p = pickDailyBlindfoldPuzzle(db, day, dayHash)!;
+    assert.ok(p, day);
+    assert.equal(pickDailyBlindfoldPuzzle(db, day, dayHash)!.puzzle_id, p.puzzle_id);
+    const moves = p.moves.split(' ');
+    assert.equal(moves.length, 2, p.puzzle_id);
+    const game = new Chess(p.fen);
+    game.move({ from: moves[0].slice(0, 2), to: moves[0].slice(2, 4), promotion: moves[0][4] });
+    assert.ok(game.fen().split(' ')[0].replace(/[^a-zA-Z]/g, '').length <= 8, p.puzzle_id);
+    game.move({ from: moves[1].slice(0, 2), to: moves[1].slice(2, 4), promotion: moves[1][4] });
+    assert.ok(game.isCheckmate(), p.puzzle_id);
+    return p.puzzle_id;
+  });
+  assert.ok(new Set(ids).size >= 4, ids.join(' '));
 });

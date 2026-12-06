@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   Bot,
+  CalendarDays,
   BookMarked,
   BookOpen,
   Library,
@@ -122,6 +123,22 @@ export const NAV_GROUPS: NavGroup[] = [
         iconClass: 'text-pink-400',
         chipClass: 'bg-pink-500/15',
       },
+      {
+        id: 'blindfold-play',
+        href: '/blindfold/play',
+        label: 'Blindfold vs Computer',
+        icon: Bot,
+        iconClass: 'text-pink-300',
+        chipClass: 'bg-pink-500/15',
+      },
+      {
+        id: 'blindfold-daily',
+        href: '/blindfold/daily',
+        label: 'Daily Blindfold Puzzle',
+        icon: CalendarDays,
+        iconClass: 'text-pink-300',
+        chipClass: 'bg-pink-500/15',
+      },
     ],
   },
   {
@@ -211,6 +228,7 @@ export const COLLAPSED_STORAGE_KEY = 'ctg_sidebar_collapsed_v1';
 function isActive(item: NavItem, path: string): boolean {
   return (
     item.href === path ||
+    (item.id === 'blindfold' && path === '/blindfold/guide') ||
     (item.id === 'theory' && path.startsWith('/endgames/')) ||
     (item.id === 'openings' && path.startsWith('/openings/')) ||
     (item.id === 'tactics' && path.startsWith('/tactics/'))

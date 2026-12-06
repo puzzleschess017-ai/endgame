@@ -1,10 +1,11 @@
 // Play vs Computer: a full game against Stockfish at one of 8 levels, as White, Black or a random colour.
-// The game is kept in this browser, so a reload carries on where it was.
+// The game is kept in this browser, so a reload carries on where it was. /blindfold/play is the same game with the
+// pieces hidden: the player follows the move list and types moves (with a button to peek at the board).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { Bot, Cpu, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowRight, Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
@@ -12,6 +13,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { BOT_LEVELS, ChessBot, botLevel } from '../engine/bot';
 import { EngineMissingError } from '../engine/client';
 import { createAnalysis, currentFen, exportPgn, lastMoveAt, moveRows, playMove, statusAt, type Analysis } from '../utils/analysis';
+import { playTyped } from '../utils/blindfold';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
@@ -56,8 +58,8 @@ function store(key: string, value: unknown) {
 }
 
 /** The saved game, replayed from its moves (a broken save is ignored). */
-function savedGame(): Game | null {
-  const saved = load<Saved>(STORAGE_KEY);
+function savedGame(key: string): Game | null {
+  const saved = load<Saved>(key);
   if (!saved || !Array.isArray(saved.sans) || (saved.player !== 'white' && saved.player !== 'black')) return null;
   let analysis = createAnalysis();
   const chess = new Chess();
@@ -84,34 +86,53 @@ const LEVEL_BUTTON_CLASS =
 const CHOICE_BUTTON_CLASS =
   'flex-1 rounded-xl border py-2.5 text-sm font-bold cursor-pointer transition-colors min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
-export default function PlayPage() {
+/** The board with every piece taken off: what a blindfold player sees. */
+function hidePieces(fen: string): string {
+  return `8/8/8/8/8/8/8/8${fen.slice(fen.indexOf(' '))}`;
+}
+
+const INPUT_CLASS =
+  'flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
+
+export default function PlayPage({ blindfold = false }: { blindfold?: boolean }) {
+  const gameKey = blindfold ? `${STORAGE_KEY}:blindfold` : STORAGE_KEY;
+  const settingsKey = blindfold ? `${SETTINGS_KEY}:blindfold` : SETTINGS_KEY;
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
-  const settings = useMemo(() => load<{ level: number; color: ColorChoice }>(SETTINGS_KEY), []);
+  const settings = useMemo(() => load<{ level: number; color: ColorChoice }>(settingsKey), [settingsKey]);
   const [level, setLevel] = useState(() => botLevel(settings?.level ?? 3).level);
   const [color, setColor] = useState<ColorChoice>(() => settings?.color ?? 'white');
-  const [game, setGame] = useState<Game | null>(savedGame);
+  const [game, setGame] = useState<Game | null>(() => savedGame(gameKey));
   const [orientation, setOrientation] = useState<Side>(() => game?.player ?? 'white');
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [syncToken, setSyncToken] = useState(0);
   const [thinking, setThinking] = useState(false);
   const [engineError, setEngineError] = useState<string | null>(null);
+  // Blindfold: the typed move, a note when it can not be played, and whether the pieces are shown for a moment.
+  const [typed, setTyped] = useState('');
+  const [typedHint, setTypedHint] = useState<string | null>(null);
+  const [peek, setPeek] = useState(false);
 
   const botRef = useRef<ChessBot | null>(null);
   if (!botRef.current) botRef.current = new ChessBot();
   useEffect(() => () => botRef.current?.dispose(), []);
 
   useEffect(() => {
-    document.title = 'Play vs Computer | Chess Tactics Guide';
+    document.title = blindfold ? 'Play Blindfold Chess vs Computer | Chess Tactics Guide' : 'Play vs Computer | Chess Tactics Guide';
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', 'Play chess against the computer (Stockfish) online for free, from beginner level to master strength.');
-  }, []);
+      ?.setAttribute(
+        'content',
+        blindfold
+          ? 'Play blindfold chess online against the computer: the pieces are hidden, you follow the moves and type yours. Free, 8 levels.'
+          : 'Play chess against the computer (Stockfish) online for free, from beginner level to master strength.',
+      );
+  }, [blindfold]);
 
-  useEffect(() => store(SETTINGS_KEY, { level, color }), [level, color]);
+  useEffect(() => store(settingsKey, { level, color }), [settingsKey, level, color]);
   useEffect(() => {
-    store(STORAGE_KEY, game ? ({ sans: game.analysis.moves.map((m) => m.san), player: game.player, level: game.level, resigned: game.resigned } satisfies Saved) : null);
-  }, [game]);
+    store(gameKey, game ? ({ sans: game.analysis.moves.map((m) => m.san), player: game.player, level: game.level, resigned: game.resigned } satisfies Saved) : null);
+  }, [gameKey, game]);
 
   const analysis = game?.analysis ?? createAnalysis();
   const fen = currentFen(analysis);
@@ -120,7 +141,9 @@ export default function PlayPage() {
   const status = statusAt(analysis);
   const over = Boolean(game && (status.over || game.resigned));
   const playerToMove = Boolean(game && !over && turn === game.player);
-  const dests = useMemo(() => (playerToMove ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playerToMove]);
+  // Blindfold: the pieces stay hidden while the game runs (unless the player peeks); at the end they are shown.
+  const hidden = blindfold && Boolean(game) && !over && !peek;
+  const dests = useMemo(() => (playerToMove && !blindfold ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playerToMove, blindfold]);
   const last = lastMoveAt(analysis);
   const rows = useMemo(() => moveRows(analysis), [analysis]);
 
@@ -170,6 +193,9 @@ export default function PlayPage() {
     setPending(null);
     setGame({ analysis: createAnalysis(), player, level });
     setOrientation(player);
+    setTyped('');
+    setTypedHint(null);
+    setPeek(false);
     sync();
   };
 
@@ -203,6 +229,20 @@ export default function PlayPage() {
       return;
     }
     makeMove(from, to);
+  };
+
+  /** Blindfold: plays the typed move ("Nf3", "e4", "O-O"; capitals and "+" are optional). */
+  const submitTyped = () => {
+    if (!playerToMove || !typed.trim()) return;
+    const played = playTyped(fen, typed);
+    if (!played) {
+      setTypedHint('That is not a legal move here. Check the notation (for example Nf3, exd5 or O-O) and try again.');
+      return;
+    }
+    setTypedHint(null);
+    setTyped('');
+    const promotion = played.uci[4] as 'q' | 'r' | 'b' | 'n' | undefined;
+    makeMove(played.uci.slice(0, 2) as Key, played.uci.slice(2, 4) as Key, promotion);
   };
 
   /** Takes back the player's last move (and the computer's answer to it). */
@@ -249,7 +289,10 @@ export default function PlayPage() {
   }, [result, game]);
 
   const levelInfo = botLevel(game?.level ?? level);
-  const pgnHref = game && game.analysis.moves.length > 0 ? `/analysis?pgn=${encodeURIComponent(exportPgn(game.analysis, 'vs Computer'))}` : null;
+  const pgnHref =
+    game && game.analysis.moves.length > 0
+      ? `/analysis?pgn=${encodeURIComponent(exportPgn(game.analysis, blindfold ? 'vs Computer (blindfold)' : 'vs Computer'))}`
+      : null;
   const canTakeback = Boolean(game && !game.resigned && !thinking && game.analysis.moves.some((_, i) => sideToMove(i === 0 ? game.analysis.startFen : game.analysis.moves[i - 1].fen) === game.player));
 
   const setupPanel = (
@@ -259,10 +302,16 @@ export default function PlayPage() {
           <Bot className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-xl font-bold text-white tracking-tight">Play vs Computer</h2>
+          <h2 className="text-xl font-bold text-white tracking-tight">{blindfold ? 'Blindfold Chess vs Computer' : 'Play vs Computer'}</h2>
           <p className="text-xs font-semibold text-white/65">Choose how strong the computer plays.</p>
         </div>
       </div>
+
+      {blindfold && (
+        <p className="text-sm font-medium text-white/75 leading-relaxed" data-testid="blindfold-note">
+          The pieces stay hidden. Follow the moves in the list and type yours, for example e4 or Nf3. If you get lost, you can peek at the board.
+        </p>
+      )}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-bold text-white" id="level-label">
@@ -322,6 +371,15 @@ export default function PlayPage() {
       <button type="button" data-testid="play-start" onClick={start} className={PRIMARY_BUTTON_CLASS}>
         Start game
       </button>
+
+      <a
+        href={blindfold ? '/play' : '/blindfold/play'}
+        data-testid="play-other-mode"
+        className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2"
+      >
+        {blindfold ? 'Play with the pieces on the board' : 'Play blindfold: the pieces stay hidden'}
+        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </a>
     </div>
   );
 
@@ -366,7 +424,7 @@ export default function PlayPage() {
         )}
       </div>
 
-      <div data-testid="move-list" className="max-h-[120px] min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5">
+      <div data-testid="move-list" className={`${blindfold ? 'max-h-[220px]' : 'max-h-[120px]'} min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5`}>
         {rows.length === 0 ? (
           <p className="px-2 py-1 text-sm font-medium text-white/60">{game.player === 'white' ? 'You start: make your first move.' : 'The computer starts.'}</p>
         ) : (
@@ -381,6 +439,43 @@ export default function PlayPage() {
           </ol>
         )}
       </div>
+
+      {blindfold && !over && (
+        <form
+          className="flex flex-col gap-1.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitTyped();
+          }}
+        >
+          <div className="flex gap-2">
+            <input
+              value={typed}
+              onChange={(event) => {
+                setTyped(event.target.value);
+                setTypedHint(null);
+              }}
+              disabled={!playerToMove}
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              aria-label="Your move"
+              placeholder="Your move, e.g. Nf3"
+              data-testid="blindfold-input"
+              className={INPUT_CLASS}
+            />
+            <button type="submit" disabled={!playerToMove || !typed.trim()} className={`${PRIMARY_BUTTON_CLASS} !w-auto px-4`}>
+              Play
+            </button>
+          </div>
+          {typedHint && (
+            <p role="alert" className="text-xs font-semibold text-[#ff9a9a]">
+              {typedHint}
+            </p>
+          )}
+        </form>
+      )}
 
       {over ? (
         <div className="flex flex-col gap-2">
@@ -409,14 +504,30 @@ export default function PlayPage() {
           >
             <Undo2 className="w-4 h-4" aria-hidden="true" /> Takeback
           </button>
-          <button
-            type="button"
-            data-testid="play-flip"
-            onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
-            className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
-          >
-            <FlipVertical2 className="w-4 h-4" aria-hidden="true" /> Flip
-          </button>
+          {blindfold ? (
+            <button
+              type="button"
+              data-testid="play-peek"
+              aria-pressed={peek}
+              onClick={() => {
+                setPeek((p) => !p);
+                sync();
+              }}
+              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
+            >
+              {peek ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+              {peek ? 'Hide' : 'Peek'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="play-flip"
+              onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
+              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
+            >
+              <FlipVertical2 className="w-4 h-4" aria-hidden="true" /> Flip
+            </button>
+          )}
           <button type="button" data-testid="play-resign" onClick={resign} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 hover:!border-[#ff7a7a] hover:text-[#ff9a9a]`}>
             <Flag className="w-4 h-4" aria-hidden="true" /> Resign
           </button>
@@ -432,14 +543,14 @@ export default function PlayPage() {
       onAppearanceChange={setAppearance}
       board={
         <ChessboardPanel
-          fen={fen}
+          fen={hidden ? hidePieces(fen) : fen}
           orientation={orientation}
           turnColor={turn}
           dests={dests}
           lastMove={last ? [last.from as Key, last.to as Key] : undefined}
-          check={chess.inCheck() ? turn : false}
+          check={chess.inCheck() && !hidden ? turn : false}
           hintArrow={null}
-          viewOnly={!playerToMove}
+          viewOnly={blindfold || !playerToMove}
           syncToken={syncToken}
           boardTheme={appearance.boardTheme}
           pieceSet={appearance.pieceSet}
