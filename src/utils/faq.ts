@@ -71,4 +71,76 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/endgames/two-knights-vs-king': {
+    heading: 'Two knights vs king: common questions',
+    items: [
+      {
+        q: 'Is two knights vs king a draw?',
+        a: 'Yes. With correct defence it is a draw: a king and two knights can not force checkmate against a lone king. A mate only happens if the defending king walks into it.',
+      },
+      {
+        q: 'Can two knights ever checkmate a king?',
+        a: "Yes, but only with the defender's help. With the king trapped in the corner a knight can give mate, but a careful defender never lets the king be driven there and keeps it in the centre.",
+      },
+      {
+        q: 'Is it a draw automatically, like king against king?',
+        a: 'No. Because a checkmate is still possible on the board, the game does not end by itself. It ends in a draw by agreement, by the fifty-move rule or by repetition.',
+      },
+      {
+        q: 'Can two knights win against a king and pawn?',
+        a: 'Sometimes. With a pawn the defender may run out of safe moves, so in some positions two knights win. It is one of the hardest endings, and the result depends on how far the pawn has advanced.',
+      },
+    ],
+  },
+  '/tactics/deflection': {
+    heading: 'Deflection in chess: common questions',
+    items: [
+      {
+        q: 'What is a deflection in chess?',
+        a: 'A tactic that forces an enemy piece away from its job, usually with a sacrifice or a capture it has to answer. The piece or square it was guarding then falls.',
+      },
+      {
+        q: 'What is the difference between deflection and attraction (decoy)?',
+        a: 'A deflection drags a defender away from where it is needed. An attraction, or decoy, drags a piece onto a bad square, often the king onto a square where it can be checkmated or forked.',
+      },
+      {
+        q: 'How do I spot a deflection?',
+        a: 'Ask which enemy piece holds the position together. If one piece guards something important, look for a check or a capture that forces it to move, and see what is left unguarded.',
+      },
+    ],
+  },
+  '/tactics/discovered-attack': {
+    heading: 'Discovered attack: common questions',
+    items: [
+      {
+        q: 'What is a discovered attack in chess?',
+        a: 'You move one piece and open the line of another piece behind it. Both pieces now attack at once, so the opponent faces two threats in one move.',
+      },
+      {
+        q: 'What is a discovered check?',
+        a: 'A discovered attack where the opened line leads to the enemy king. The opponent has to answer the check, so the piece that moved can take something for free, often the queen.',
+      },
+      {
+        q: 'What is the difference between a discovered check and a double check?',
+        a: 'In a double check both pieces give check at the same time. Then the only answer is a king move, because no single move can block or capture both checking pieces.',
+      },
+    ],
+  },
+  '/tactics/back-rank-mate': {
+    heading: 'Back rank mate: common questions',
+    items: [
+      {
+        q: 'What is a back rank mate?',
+        a: 'A checkmate on the first or the eighth rank: a rook or queen checks along the last rank, and the king can not escape because its own pawns block the squares in front of it.',
+      },
+      {
+        q: 'How do I avoid a back rank mate?',
+        a: 'Make an escape square for the king, called luft, by moving one of the pawns in front of it (for example h3), and keep a rook or the queen guarding your back rank.',
+      },
+      {
+        q: 'Why is the back rank mate so common?',
+        a: 'After castling, the pawns in front of the king usually stay at home, and the rooks often leave the back rank. One check on the last rank is then enough, at every level of play.',
+      },
+    ],
+  },
 };

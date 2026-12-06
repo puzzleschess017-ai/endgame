@@ -49,6 +49,11 @@ function lessonHtml(collection: TheoryCollection, lesson: Lesson): string {
     ...lesson.intro.map((text) => `<p>${escapeHtml(text)}</p>`),
     ...lesson.sections.map(sectionHtml),
   ];
+  const faq = FAQ[collection.pathFor(lesson.slug)];
+  if (faq) {
+    parts.push(`<h2>${escapeHtml(faq.heading)}</h2>`);
+    for (const item of faq.items) parts.push(`<h3>${escapeHtml(item.q)}</h3>`, `<p>${escapeHtml(item.a)}</p>`);
+  }
   if (related.length) parts.push('<h2>Keep reading</h2>', linkList(collection, related));
   const trainingLinks = (collection.training ?? []).map((link) => `<a href="${link.href}">${escapeHtml(link.label)}</a>`);
   parts.push(

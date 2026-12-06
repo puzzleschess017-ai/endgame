@@ -526,7 +526,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     slug: 'two-knights-vs-king',
-    title: 'Two Knights vs King: Why It Is a Draw',
+    title: 'Is Two Knights vs King a Draw? Yes. Here Is Why',
     summary: 'Two knights cannot force checkmate against a lone king. Know the one mate that only works when the defender errs.',
     group: 'Drawing resources',
     kind: 'Draw',

@@ -231,7 +231,7 @@ export const TACTICS_LESSONS: Lesson[] = [
   },
   {
     slug: 'discovered-attack',
-    title: 'Discovered Attack: Two Threats in One Move',
+    title: 'Discovered Attack in Chess: Two Threats at Once',
     summary: 'Move a piece out of the way and let the piece behind it attack. A discovered check wins a queen, because the opponent has to answer the check.',
     group: GROUP_MATERIAL,
     kind: 'Tactic',
@@ -334,7 +334,7 @@ export const TACTICS_LESSONS: Lesson[] = [
   },
   {
     slug: 'deflection',
-    title: 'Deflection: Lure a Defender Away',
+    title: 'Deflection in Chess: Lure the Defender Away',
     summary: 'Force an enemy piece away from the square or the job it protects, often with a sacrifice, and take what it guarded.',
     group: GROUP_FORCING,
     kind: 'Tactic',
@@ -493,7 +493,7 @@ export const TACTICS_LESSONS: Lesson[] = [
   },
   {
     slug: 'back-rank-mate',
-    title: 'Back-Rank Mate: Patterns and How to Avoid It',
+    title: 'Back Rank Mate: Patterns and How to Avoid It',
     summary: 'The king is trapped behind its own pawns and a rook or queen checks on the last rank. How to give it, how to see it coming and how to make luft.',
     group: GROUP_MATES,
     kind: 'Tactic',
