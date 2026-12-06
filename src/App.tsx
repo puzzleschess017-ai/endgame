@@ -657,7 +657,7 @@ export default function App() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" /> : undefined}
+      footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" collapsible /> : undefined}
       board={
         <>
           <ChessboardPanel
