@@ -93,6 +93,33 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/blindfold/play',
+    title: 'Play Blindfold Chess Online vs Computer | Chess Tactics Guide',
+    description:
+      'Play blindfold chess online against the computer: the pieces are hidden, you follow the moves and type yours. Free, 8 levels from beginner to master.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/blindfold/daily',
+    title: 'Daily Blindfold Chess Puzzle | Chess Tactics Guide',
+    description:
+      'A new blindfold chess puzzle every day: memorize the position, then find the mate in 1 without seeing the pieces. Free, no account needed.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.7,
+  },
+  {
+    path: '/blindfold/guide',
+    title: 'How to Play Blindfold Chess: Step-by-Step Guide | Chess Tactics Guide',
+    description:
+      'How to play blindfold chess: a step-by-step guide from knowing the squares to whole blindfold games, with free exercises for every step.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
     path: '/play',
     title: 'Play Chess vs Computer | Chess Tactics Guide',
     description:

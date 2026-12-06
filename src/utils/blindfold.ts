@@ -226,7 +226,7 @@ function answerCandidates(text: string): string[] {
 }
 
 /** The typed move played in `fen`, or null when it is not readable or not legal there. */
-function playTyped(fen: string, text: string): { game: Chess; san: string; uci: string } | null {
+export function playTyped(fen: string, text: string): { game: Chess; san: string; uci: string } | null {
   for (const candidate of answerCandidates(text)) {
     if (!candidate) continue;
     try {

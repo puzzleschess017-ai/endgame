@@ -18,21 +18,21 @@ export function parseDailyStore(raw: string | null): Record<string, DailyResult>
   }
 }
 
-export function loadDailyResult(day: string): DailyResult | null {
+export function loadDailyResult(day: string, key: string = DAILY_STORAGE_KEY): DailyResult | null {
   try {
-    return parseDailyStore(localStorage.getItem(DAILY_STORAGE_KEY))[day] ?? null;
+    return parseDailyStore(localStorage.getItem(key))[day] ?? null;
   } catch {
     return null;
   }
 }
 
 /** Keeps the last 60 days only, so the entry never grows without end. */
-export function saveDailyResult(day: string, result: DailyResult): void {
+export function saveDailyResult(day: string, result: DailyResult, key: string = DAILY_STORAGE_KEY): void {
   try {
-    const store = parseDailyStore(localStorage.getItem(DAILY_STORAGE_KEY));
+    const store = parseDailyStore(localStorage.getItem(key));
     store[day] = result;
     const kept = Object.keys(store).sort().slice(-60);
-    localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(Object.fromEntries(kept.map((d) => [d, store[d]]))));
+    localStorage.setItem(key, JSON.stringify(Object.fromEntries(kept.map((d) => [d, store[d]]))));
   } catch {
     // storage blocked: nothing to remember
   }
@@ -89,4 +89,15 @@ export function dailyShareText(day: string, result: DailyResult, firstTry: boole
           : '✅ Mate in 2, solved'
       : '❌ Mate in 2, missed it today';
   return `♟️ Chess Tactics Guide daily puzzle, ${date}\n${line}\nCan you find it? ${DAILY_SHARE_URL}`;
+}
+
+/** The daily blindfold puzzle (/blindfold/daily) is remembered apart from the daily puzzle. */
+export const DAILY_BLINDFOLD_STORAGE_KEY = 'ctg_daily_blindfold_v1';
+export const DAILY_BLINDFOLD_SHARE_URL = 'https://www.chesstacticsguide.com/blindfold/daily';
+
+/** The text "Share" copies after the daily blindfold puzzle. */
+export function dailyBlindfoldShareText(day: string, result: DailyResult): string {
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const line = result === 'solved' ? '✅ Blindfold mate in 1, solved without seeing the pieces' : '❌ Blindfold mate in 1, missed it today';
+  return `♟️ Chess Tactics Guide daily blindfold puzzle, ${date}\n${line}\nCan you find it? ${DAILY_BLINDFOLD_SHARE_URL}`;
 }
