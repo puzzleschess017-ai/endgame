@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Globe } from 'lucide-react';
 import { LANGUAGES, currentLang, setLang, tr } from '../i18n';
+import Flag from './Flag';
 
 /** A small button with the language code; it opens a list of the nine languages. Choosing one reloads the page. */
 export default function LanguageSwitcher({ compact = false, up = true }: { compact?: boolean; up?: boolean }) {
@@ -59,7 +60,10 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
                   l.code === currentLang ? 'text-[#39ff88]' : 'text-white/85'
                 }`}
               >
-                <span>{l.native}</span>
+                <span className="flex items-center gap-2.5">
+                  <Flag code={l.code} />
+                  <span>{l.native}</span>
+                </span>
                 {l.code === currentLang && <Check className="w-4 h-4" aria-hidden="true" />}
               </button>
             </li>
