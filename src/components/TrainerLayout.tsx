@@ -17,6 +17,8 @@ interface TrainerLayoutProps {
   panel: ReactNode;
   /** Under the board and its size buttons, in the same column (it does not scroll with the panel). */
   belowBoard?: ReactNode;
+  /** Full width, under the board and the panel (the common questions of the page). */
+  footer?: ReactNode;
   /** Modals and other overlays. */
   children?: ReactNode;
 }
@@ -37,6 +39,7 @@ export default function TrainerLayout({
   board,
   panel,
   belowBoard,
+  footer,
   children,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -94,6 +97,7 @@ export default function TrainerLayout({
 
           <aside className="w-full max-w-[560px] lg:w-[370px] shrink-0">{panel}</aside>
         </div>
+        {footer}
       </AppShell>
 
       <AppearanceSettingsModal

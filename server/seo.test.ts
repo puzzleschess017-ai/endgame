@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { LESSONS, lessonPath } from '../src/theory/endgames.ts';
 import { OPENING_LESSONS, openingPath } from '../src/theory/openings.ts';
 import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
+import { FAQ } from '../src/utils/faq.ts';
 import {
   PAGES,
   cleanSiteUrl,
@@ -84,6 +85,18 @@ describe('renderPage', () => {
   it('the home canonical is the bare site address with a slash', () => {
     assert.ok(renderPage(TEMPLATE, pageFor('/')!, SITE).includes('<link rel="canonical" href="https://example.org/" />'));
   });
+  it('gives the common questions of a training page as FAQPage data, the same as on the page', () => {
+    for (const path of Object.keys(FAQ)) {
+      const page = PAGES.find((p) => p.path === path)!;
+      const parsed = JSON.parse(renderPage(TEMPLATE, page, SITE).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      const faq = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
+      assert.ok(faq, path);
+      assert.deepEqual(
+        faq.mainEntity.map((q: { name: string; acceptedAnswer: { text: string } }) => [q.name, q.acceptedAnswer.text]),
+        FAQ[path].items.map((item) => [item.q, item.a]),
+      );
+    }
+  });
   it('writes valid structured data', () => {
     for (const page of PAGES.filter((p) => p.indexable)) {
       const html = renderPage(TEMPLATE, page, SITE);
@@ -95,10 +108,9 @@ describe('renderPage', () => {
       if (parsed['@graph']) {
         assert.equal(parsed['@context'], 'https://schema.org');
         const crumbs = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'BreadcrumbList');
-        if (page.path !== '/') {
-          assert.ok(crumbs, page.path);
-          assert.equal(crumbs.itemListElement.at(-1).item, SITE + page.path, page.path);
-        }
+        // Lessons and their index pages have breadcrumbs; a training page can have a @graph for its FAQ alone.
+        if (/^\/(endgames|openings|tactics)(\/|$)/.test(page.path)) assert.ok(crumbs, page.path);
+        if (crumbs) assert.equal(crumbs.itemListElement.at(-1).item, SITE + page.path, page.path);
       }
       const expected =
         page.kind === 'website'
@@ -132,7 +144,7 @@ describe('renderPage', () => {
     assert.equal(site.publisher['@id'], `${SITE}/#organization`);
     assert.equal(org['@type'], 'Organization');
     assert.equal(org['@id'], `${SITE}/#organization`);
-    assert.equal(org.logo, `${SITE}/assets/aistudio/chess-tactics-guide-logo.png`);
+    assert.equal(org.logo, `${SITE}/icon-512.png`);
     assert.deepEqual(org.sameAs, ['https://www.instagram.com/chesstacticsguide', 'https://www.youtube.com/@ChessTacticsGuide']);
   });
   it('the sitemap gives the daily puzzle the day of today', () => {

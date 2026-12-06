@@ -3,12 +3,14 @@
 // runs it), plus robots.txt and sitemap.xml.
 
 import { SOCIAL_LINKS } from '../src/site.ts';
+import { FAQ } from '../src/utils/faq.ts';
 
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
 /** The picture a shared link shows (WhatsApp, Discord, Instagram, X …): 1200×630, made from the site's own look. */
 const SHARE_IMAGE_PATH = '/assets/social-card.png';
-const LOGO_PATH = '/assets/aistudio/chess-tactics-guide-logo.png';
+// The logo on the site's dark background: the plain logo has white letters that vanish on a white page.
+const LOGO_PATH = '/icon-512.png';
 
 export interface PageMeta {
   path: string;
@@ -32,16 +34,16 @@ export const PAGES: PageMeta[] = [
     path: '/',
     title: 'Chess Tactics Guide | Chess training: endgames, puzzles and blindfold',
     description:
-      'Free chess training: Woodpecker endgames, puzzle streaks and survival runs, coordinates and blindfold drills. Sign in to keep your results on every device.',
+      'Free chess training: the Woodpecker method online, puzzle streaks and survival runs, coordinates and blindfold drills. Sign in to keep your results on every device.',
     indexable: true,
     kind: 'website',
     priority: 1.0,
   },
   {
     path: '/woodpecker',
-    title: 'Woodpecker Method: Chess Endgame Training | Chess Tactics Guide',
+    title: 'Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide',
     description:
-      'Train chess endgames with the Woodpecker method: solve the same set of puzzles again and again, faster every cycle. Free, with puzzles from the Lichess database.',
+      'Train the Woodpecker method online for free: solve the same set of chess puzzles again and again, faster every cycle. Tactics or endgames from the Lichess database.',
     indexable: true,
     kind: 'app',
     priority: 0.9,
@@ -83,9 +85,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/blindfold',
-    title: 'Blindfold Chess Training | Chess Tactics Guide',
+    title: 'Blindfold Chess Training: Visualization Drills | Chess Tactics Guide',
     description:
-      'Blindfold chess training: memorize the position, then find the checkmate in one move without seeing the pieces.',
+      'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills for squares and checks.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
@@ -622,7 +624,18 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
           sameAs: SOCIAL_LINKS.map((link) => link.href),
         }
       : null;
-  const extra = [crumbs, organization].filter((item): item is Record<string, unknown> => item !== null);
+  // The common questions shown on the page (utils/faq.ts), as FAQPage data.
+  const faq = FAQ[page.path]
+    ? {
+        '@type': 'FAQPage',
+        mainEntity: FAQ[page.path].items.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      }
+    : null;
+  const extra = [crumbs, organization, faq].filter((item): item is Record<string, unknown> => item !== null);
   const out = extra.length ? { '@context': 'https://schema.org', '@graph': [{ ...data, '@context': undefined }, ...extra] } : data;
   // "<" is escaped so the data can never close the script tag.
   return JSON.stringify(out).replace(/</g, '\\u003c');

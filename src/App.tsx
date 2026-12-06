@@ -4,6 +4,7 @@ import type { Key } from 'chessground/types';
 import ChessboardPanel, { type PendingPromotion } from './components/ChessboardPanel';
 import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
+import PageFaq from './components/PageFaq';
 import TrainingSidebar from './components/TrainingSidebar';
 import type {
   CycleResult,
@@ -95,7 +96,7 @@ export default function App() {
 
   // The tab title: the server writes it for the first page load, and a click from another page does not load it again.
   useEffect(() => {
-    document.title = 'Woodpecker Method: Chess Endgame Training | Chess Tactics Guide';
+    document.title = 'Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide';
   }, []);
 
   // Persist the session when it changes. The timer changes it twice a second, and writing the whole session
@@ -656,6 +657,7 @@ export default function App() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" /> : undefined}
       board={
         <>
           <ChessboardPanel
