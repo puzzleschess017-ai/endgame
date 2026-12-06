@@ -246,9 +246,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/endgames/two-knights-vs-king',
-    title: 'Two Knights vs King: Why It Is a Draw | Chess Tactics Guide',
+    title: 'Is Two Knights vs King a Draw? Yes. Here Is Why | Chess Tactics Guide',
     description:
-      'Why two knights cannot force checkmate against a lone king, the one mate that works if the defender errs, and what to do in practice.',
+      'Is two knights vs king a draw? Yes: two knights cannot force checkmate against a lone king. The one mate that works if the defender errs, and what to do.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -417,9 +417,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/tactics/discovered-attack',
-    title: 'Discovered Attack: Two Threats in One Move | Chess Tactics Guide',
+    title: 'Discovered Attack in Chess: Two Threats at Once | Chess Tactics Guide',
     description:
-      'Discovered attacks and discovered checks with diagrams: how moving one piece opens a line for another, with a Petrov Defence trap that wins the queen.',
+      'Discovered attack in chess with diagrams: move one piece to open a line for another and make two threats at once, plus discovered check and a queen trap.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -435,9 +435,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/tactics/deflection',
-    title: 'Deflection: Lure a Defender Away | Chess Tactics Guide',
+    title: 'Deflection in Chess: Lure the Defender Away | Chess Tactics Guide',
     description:
-      'Deflection in chess with diagrams: lure a defender away with a sacrifice, from a back-rank trick to the queen sacrifice of Morphy\'s Opera Game.',
+      'Deflection in chess explained with diagrams: force a defender away from what it guards, from a back rank trick to the queen sacrifice of Morphy\'s Opera Game.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -462,9 +462,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/tactics/back-rank-mate',
-    title: 'Back-Rank Mate: Patterns and How to Avoid It | Chess Tactics Guide',
+    title: 'Back Rank Mate: Patterns and How to Avoid It | Chess Tactics Guide',
     description:
-      'Back-rank mate in chess with diagrams: the pattern, how luft saves the king, how to give the mate with a rook or queen and how to avoid it.',
+      'Back rank mate in chess with diagrams: the king is trapped by its own pawns. How to give it with a rook or queen, how to see it coming and how luft stops it.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -556,7 +556,7 @@ export const PAGES: PageMeta[] = [
 ];
 
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-11-25', '/openings': '2026-11-26', '/tactics': '2026-11-27' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;

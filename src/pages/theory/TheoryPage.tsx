@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
+import PageFaq from '../../components/PageFaq';
 import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
@@ -182,7 +183,14 @@ export default function TheoryPage({ collection }: { collection: TheoryCollectio
   return (
     <AppShell>
       <div className={`mx-auto w-full ${lesson ? 'max-w-[760px]' : 'max-w-[1080px]'}`}>
-        {lesson ? <LessonView lesson={lesson} collection={collection} /> : <Index collection={collection} />}
+        {lesson ? (
+          <>
+            <LessonView lesson={lesson} collection={collection} />
+            <PageFaq path={collection.pathFor(lesson.slug)} />
+          </>
+        ) : (
+          <Index collection={collection} />
+        )}
       </div>
     </AppShell>
   );
