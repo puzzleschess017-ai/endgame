@@ -11,10 +11,13 @@ let dict: Record<string, string> = {};
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-/** Fill the {n} / {sq} / {m} placeholders of a translation, in order, with the values taken out of the English text. */
+/**
+ * Fill the {n} / {sq} / {m} placeholders of a translation, in order, with the values taken out of the English text.
+ * A language that needs another word order numbers them: {n#2} is the second value of the English text.
+ */
 function fill(t: string, values: string[]): string {
   let i = 0;
-  return t.replace(/\{(?:n|sq|m)\}/g, () => values[i++] ?? '');
+  return t.replace(/\{(?:n|sq|m)(?:#(\d+))?\}/g, (_, at?: string) => (at ? values[Number(at) - 1] : values[i++]) ?? '');
 }
 
 /** A move in chess notation (Qh7#, exd5, O-O), a square (e4) or a number. */
@@ -53,12 +56,24 @@ const NOTATION = /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+
  * A sentence made of parts ("White rook on a1, black king on e8. Is it check?"), or one whose end mark is not in the
  * key: translate it part by part, but only when every part is known, so a sentence is never shown half translated.
  */
+// Japanese and Chinese write their own commas and full stops between the parts of a sentence.
+const CJK_MARKS: Record<string, string> = { '. ': '。', ': ': '：', '; ': '；', '? ': '？', '.': '。', '?': '？', ':': '：' };
+const mark = (m: string) => {
+  if (currentLang !== 'ja' && currentLang !== 'zh') return m;
+  if (m === ', ') return currentLang === 'ja' ? '、' : '，';
+  return CJK_MARKS[m] ?? m;
+};
+
 function lookupParts(key: string): string | null {
   const parts = key.split(/(, |\. |: |; |\? | · )/);
   let out = '';
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
-    if (i % 2 === 1 || part === '' || NOTATION.test(part) || !/[A-Za-z]{2}/.test(part)) {
+    if (i % 2 === 1) {
+      out += mark(part);
+      continue;
+    }
+    if (part === '' || NOTATION.test(part) || !/[A-Za-z]{2}/.test(part)) {
       out += part;
       continue;
     }
@@ -67,7 +82,7 @@ function lookupParts(key: string): string | null {
       const m = part.match(/^(.*?)([.?!:]+)$/);
       const inner = m ? lookupOne(m[1]) : null;
       if (inner === null || !m) return null;
-      t = inner + m[2];
+      t = inner + m[2].replace(/[.?:]/g, mark);
     }
     out += t;
   }
