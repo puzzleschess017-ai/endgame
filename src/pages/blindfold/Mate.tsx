@@ -308,7 +308,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" /> : undefined}
+      footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" collapsible /> : undefined}
       board={
         <ViewBoard
           fen={boardFen}
