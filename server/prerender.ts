@@ -14,6 +14,7 @@ import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { DAILY_RULES } from './daily.ts';
+import { FAQ } from '../src/utils/faq.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
 
@@ -117,9 +118,9 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
     },
     '/woodpecker': {
-      h1: 'Woodpecker Method: Chess Endgame Training',
+      h1: 'Woodpecker Method Online: Free Chess Puzzles',
       paragraphs: [
-        'Choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
+        'Train the Woodpecker method online, for free: choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
         'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 10 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
       ],
       sections: [
@@ -201,7 +202,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       start: { href: '/coordinates', label: 'Start the coordinates trainer' },
     },
     '/blindfold': {
-      h1: 'Blindfold Chess Training',
+      h1: 'Blindfold Chess Training: Visualization Drills',
       paragraphs: [
         'Memorize the position, then the pieces disappear and you find the checkmate without seeing them. You choose how many pieces are on the board, how long you have to memorize and how many moves the mate takes.',
         'There are also drills, such as naming the colour of a square. You can try a round of 5 mate-in-1 puzzles without an account; a free account gets the first levels, and Premium opens every level and every drill.',
@@ -284,6 +285,11 @@ function appHtml(path: string, text: AppText): string {
     if (section.bullets?.length) parts.push(`<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
   }
   if (text.start) parts.push(`<p><a href="${text.start.href}">${escapeHtml(text.start.label)}</a></p>`);
+  const faq = FAQ[path];
+  if (faq) {
+    parts.push(`<h2>${escapeHtml(faq.heading)}</h2>`);
+    for (const item of faq.items) parts.push(`<h3>${escapeHtml(item.q)}</h3>`, `<p>${escapeHtml(item.a)}</p>`);
+  }
   parts.push(siteLinks(path));
   return parts.join('\n');
 }

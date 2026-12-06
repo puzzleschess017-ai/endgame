@@ -14,6 +14,7 @@ import {
   segmentClass,
 } from '../../components/panelUi';
 import TrainerLayout from '../../components/TrainerLayout';
+import PageFaq from '../../components/PageFaq';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../../components/locks';
 import { authHeaders, useAuth } from '../../auth';
 import { canOpenBlindfold, clampBlindfold, tierFor, unlockHint } from '../../utils/access';
@@ -99,12 +100,12 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   };
 
   useEffect(() => {
-    document.title = 'Blindfold Chess Training | Chess Tactics Guide';
+    document.title = 'Blindfold Chess Training: Visualization Drills | Chess Tactics Guide';
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Blindfold chess training: memorize the position, then find the checkmate in one, two or three moves without seeing the pieces.',
+        'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills for squares and checks.',
       );
   }, []);
 
@@ -307,6 +308,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" /> : undefined}
       board={
         <ViewBoard
           fen={boardFen}
