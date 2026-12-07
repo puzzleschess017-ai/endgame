@@ -230,6 +230,37 @@ const GUIDES: Guide[] = [
   },
 ];
 
+/** Why each method works, and why an account helps: three short cards each, right under the introduction. */
+const WHY: Array<{ id: 'woodpecker' | 'blindfold' | 'account'; title: string; cards: Array<{ title: string; text: string }> }> = [
+  {
+    id: 'woodpecker',
+    title: 'Why the Woodpecker Method works',
+    cards: [
+      { title: 'Patterns become automatic', text: 'Seeing the same positions again turns long calculation into quick recognition.' },
+      { title: 'You see the progress', text: 'Every cycle is timed, so you watch yourself get faster on the same puzzles.' },
+      { title: 'Puzzles from real games', text: 'From the Lichess database, from easy to expert, endgames or every phase.' },
+    ],
+  },
+  {
+    id: 'blindfold',
+    title: 'Why blindfold training works',
+    cards: [
+      { title: 'Calculate deeper lines', text: 'Holding the position in your head is what long calculation needs.' },
+      { title: 'Fewer blunders', text: 'You notice hanging pieces and checks before you move, not after.' },
+      { title: 'One step at a time', text: 'From colours and knight moves to mate in 1, 2 or 3 from memory.' },
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Why create a free account?',
+    cards: [
+      { title: 'Your training is saved', text: 'Woodpecker cycles, streaks and runs are kept, so you go on where you stopped.' },
+      { title: 'Statistics and charts', text: 'Time, accuracy and puzzles solved, day by day.' },
+      { title: 'Every device', text: 'Start on your laptop, keep going on your phone.' },
+    ],
+  },
+];
+
 /** A phone around a screenshot of the site. */
 function Phone({ shot, className = '' }: { shot: { src: string; alt: string }; className?: string }) {
   return (
@@ -259,10 +290,10 @@ export default function WelcomeIntro({
           <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Built on the Woodpecker Method
           </span>
-          <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Train your chess, improve every day</h2>
+          <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Spot tactics faster. See the board in your head.</h2>
           <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/80 leading-relaxed">
-            Chess Tactics Guide is a free training site for tactics and endgames. Solve puzzles from the Lichess database, drill the
-            board until you know it by heart, learn the key endgames and openings, and keep track of how you improve.
+            Free chess training built on two proven methods. With Woodpecker you solve the same puzzles until the patterns are
+            automatic. With blindfold drills you learn to calculate without looking at the board.
           </p>
           {/* One main button, Start training; Create account beside it (under it on a phone). Login is at the top right. */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
@@ -301,6 +332,30 @@ export default function WelcomeIntro({
       </section>
 
       {afterHero}
+
+      <section className="flex flex-col gap-5" aria-label="Why it works" data-testid="welcome-why">
+        {WHY.filter((group) => group.id !== 'account' || !signedIn).map((group) => (
+          <div key={group.id} className="flex flex-col gap-3" data-testid={`why-${group.id}`}>
+            <h3 className="text-2xl font-bold text-white tracking-tight">{group.title}</h3>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {group.cards.map((card) => (
+                <li key={card.title} className={`${CARD} px-5 py-5 flex flex-col gap-1.5`}>
+                  <span className="text-base font-bold text-white">{card.title}</span>
+                  <span className="text-sm font-medium text-white/70 leading-snug">{card.text}</span>
+                </li>
+              ))}
+            </ul>
+            {group.id === 'account' && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
+                  Create a free account
+                </a>
+                <span className="text-sm font-medium text-white/60">Free, no card needed.</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
 
       <section className="flex flex-col gap-4" aria-label="How the training works" data-testid="welcome-guides">
         <h3 className="text-2xl font-bold text-white tracking-tight">How the training works</h3>

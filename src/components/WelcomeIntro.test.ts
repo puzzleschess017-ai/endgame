@@ -81,3 +81,15 @@ test('the small board of the blindfold steps is a mate in one, and the move show
   assert.match(html, /Qxf7#/);
   assert.doesNotMatch(html, /for example Qxf7#/);
 });
+
+test('under the introduction: why Woodpecker works, why blindfold works, then why an account (for a guest only)', () => {
+  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
+  const at = (needle: string) => html.indexOf(needle);
+  assert.ok(at('data-testid="welcome-start"') < at('data-testid="why-woodpecker"'));
+  assert.ok(at('data-testid="why-woodpecker"') < at('data-testid="why-blindfold"'));
+  assert.ok(at('data-testid="why-blindfold"') < at('data-testid="why-account"'));
+  assert.ok(at('data-testid="why-account"') < at('data-testid="welcome-guides"'));
+  const signedIn = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: true, premium: false }));
+  assert.match(signedIn, /why-blindfold/);
+  assert.doesNotMatch(signedIn, /why-account/);
+});
