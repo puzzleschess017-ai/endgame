@@ -20,6 +20,7 @@ import {
   Repeat,
   Swords,
   type LucideIcon,
+  LogIn,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
@@ -438,6 +439,27 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
  * The sign-out button of someone signed in. A guest gets nothing here: the person icon next to it already goes
  * to the sign-in page, so a second Login button beside it only repeated it.
  */
+/** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
+export function TopLogin({ compact = false }: { compact?: boolean }) {
+  return (
+    <a
+      href="/login?next=%2F"
+      data-testid="top-login"
+      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact ? 'min-h-[38px] px-3' : 'min-h-[40px] px-3.5'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
+    >
+      <LogIn className="w-4 h-4" aria-hidden="true" /> Login
+    </a>
+  );
+}
+
+/** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/play', '/daily', '/blindfold', '/coordinates'];
+
+export function playsSounds(path: string): boolean {
+  const clean = path.replace(/\/+$/, '') || '/';
+  return SOUND_PAGES.some((page) => clean === page || clean.startsWith(`${page}/`));
+}
+
 export function AccountControls() {
   const { session } = useAuth();
   if (!session) return null;
@@ -500,27 +522,30 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
     <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
     <aside data-site-menu className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
+        {/* One row on a phone: the logo and the name on the left, the language and Login (or the account) on the right. */}
         <a
           href="/"
-          className="side-logo flex items-center gap-3 shrink-0 xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
+          className="side-logo flex items-center gap-2 sm:gap-3 min-w-0 flex-1 xl:flex-none xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
           aria-label="Chess Tactics Guide home"
         >
           <img
             src="/assets/aistudio/chess-tactics-guide-logo.png"
             alt="Chess Tactics Guide logo"
-            className="w-14 h-14 object-contain select-none shrink-0"
+            className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
             draggable={false}
           />
-          <span className="flex flex-col leading-tight">
-            <h1 className="text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</h1>
+          {/* On a training page the volume button needs the room: there a narrow phone shows the logo alone. */}
+          <span className={`flex-col leading-tight min-w-0 ${playsSounds(path) ? 'hidden min-[430px]:flex' : 'flex'}`}>
+            <h1 className="text-[clamp(14px,4.1vw,16px)] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">Chess Tactics Guide</h1>
           </span>
         </a>
 
-        <div className="ml-auto xl:hidden flex items-center gap-2 min-w-0">
+        <div className="xl:hidden flex items-center gap-1.5 sm:gap-2 shrink-0" data-testid="topbar-controls">
           <LanguageSwitcher compact />
-          {!showsSignUp && <ProfileMenu guestName={savedName} align="right" testId="topbar-name" />}
-          <AccountControls />
-          <SoundMenu />
+          {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
+          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact />}
+          {/* The volume only where sounds play: the training boards. */}
+          {playsSounds(path) && <SoundMenu />}
         </div>
 
         <nav
