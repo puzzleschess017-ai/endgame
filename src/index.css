@@ -404,6 +404,19 @@
   .side-nav::-webkit-scrollbar { display: none; }
 }
 
+/* On smaller screens the menu is one row that scrolls sideways: a thin, rounded bar in the site's colours, no arrows. */
+@media (max-width: 1279.98px) {
+  .side-nav::-webkit-scrollbar { height: 4px; }
+  .side-nav::-webkit-scrollbar-track { background: transparent; }
+  .side-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
+  .side-nav::-webkit-scrollbar-thumb:hover { background: rgba(57, 255, 136, 0.55); }
+  .side-nav::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  /* Browsers without the -webkit- scrollbar (Firefox): the standard thin bar in the same colours. */
+  @supports not selector(::-webkit-scrollbar) {
+    .side-nav { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+  }
+}
+
 /* 3D book covers (eBooks tab): a slightly turned book with a spine and page edge. */
 .book3d {
   --w: 10.5rem;
