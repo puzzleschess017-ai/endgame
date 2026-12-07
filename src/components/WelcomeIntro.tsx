@@ -3,7 +3,23 @@
 // beside it, and shows the prices. Login is at the top right of the page, not here: this card has one main button.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, EyeOff, Repeat } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Brain,
+  ChartColumn,
+  Check,
+  EyeOff,
+  ListOrdered,
+  Repeat,
+  Save,
+  ShieldCheck,
+  Smartphone,
+  Swords,
+  TrendingUp,
+  UserPlus,
+  Zap,
+} from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import { EBOOKS } from '../utils/ebooks';
@@ -16,6 +32,12 @@ const SHOTS = {
   woodpecker: { src: '/welcome/phone-woodpecker.webp', alt: 'The Woodpecker Method on a phone: a puzzle on the board, with the cycle, the accuracy and the timers under it' },
 };
 
+interface WhyItem {
+  title: string;
+  text: string;
+  icon: typeof Repeat;
+}
+
 interface Guide {
   id: string;
   title: string;
@@ -23,6 +45,8 @@ interface Guide {
   tint: string;
   text: string;
   points: string[];
+  /** Why it works, three reasons with an icon each; shown in place of the plain list of points. */
+  why?: WhyItem[];
   links: Array<{ href: string; label: string }>;
   /** Something extra under the text: an example, the steps, the covers. */
   extra: ReactNode;
@@ -127,6 +151,11 @@ const GUIDES: Guide[] = [
     tint: 'bg-amber-300/15 text-amber-300',
     text: 'Solve one fixed set of puzzles, then the same set again, faster each time. Seeing the same positions over and over turns patterns into habit, so you spot them at a glance in your own games.',
     points: ['You choose the number of puzzles and cycles', 'Time and accuracy for every cycle', 'A review of the puzzles you missed'],
+    why: [
+      { icon: Zap, title: 'Patterns become automatic', text: 'Seeing the same positions again turns long calculation into quick recognition.' },
+      { icon: TrendingUp, title: 'You see the progress', text: 'Every cycle is timed, so you watch yourself get faster on the same puzzles.' },
+      { icon: Swords, title: 'Puzzles from real games', text: 'From the Lichess database, from easy to expert, endgames or every phase.' },
+    ],
     links: [
       { href: '/woodpecker', label: 'Start a Woodpecker set' },
       { href: '/about', label: 'Read more' },
@@ -162,6 +191,11 @@ const GUIDES: Guide[] = [
     tint: 'bg-pink-400/15 text-pink-300',
     text: 'Memorize the position, then the pieces vanish and you find the checkmate from memory. Seeing the board in your head is the skill behind calculating long lines, and it can be trained.',
     points: ['Mate in 1, 2 or 3', 'Drills: colours, checks, attacks, knight moves and more', 'Rebuild a position from memory'],
+    why: [
+      { icon: Brain, title: 'Calculate deeper lines', text: 'Holding the position in your head is what long calculation needs.' },
+      { icon: ShieldCheck, title: 'Fewer blunders', text: 'You notice hanging pieces and checks before you move, not after.' },
+      { icon: ListOrdered, title: 'One step at a time', text: 'From colours and knight moves to mate in 1, 2 or 3 from memory.' },
+    ],
     links: [{ href: '/blindfold', label: 'Try blindfold' }],
     extra: (
       <ol className="grid gap-3 sm:gap-4 md:grid-cols-3" data-testid="blindfold-steps">
@@ -230,36 +264,28 @@ const GUIDES: Guide[] = [
   },
 ];
 
-/** Why each method works, and why an account helps: three short cards each, right under the introduction. */
-const WHY: Array<{ id: 'woodpecker' | 'blindfold' | 'account'; title: string; cards: Array<{ title: string; text: string }> }> = [
-  {
-    id: 'woodpecker',
-    title: 'Why the Woodpecker Method works',
-    cards: [
-      { title: 'Patterns become automatic', text: 'Seeing the same positions again turns long calculation into quick recognition.' },
-      { title: 'You see the progress', text: 'Every cycle is timed, so you watch yourself get faster on the same puzzles.' },
-      { title: 'Puzzles from real games', text: 'From the Lichess database, from easy to expert, endgames or every phase.' },
-    ],
-  },
-  {
-    id: 'blindfold',
-    title: 'Why blindfold training works',
-    cards: [
-      { title: 'Calculate deeper lines', text: 'Holding the position in your head is what long calculation needs.' },
-      { title: 'Fewer blunders', text: 'You notice hanging pieces and checks before you move, not after.' },
-      { title: 'One step at a time', text: 'From colours and knight moves to mate in 1, 2 or 3 from memory.' },
-    ],
-  },
-  {
-    id: 'account',
-    title: 'Why create a free account?',
-    cards: [
-      { title: 'Your training is saved', text: 'Woodpecker cycles, streaks and runs are kept, so you go on where you stopped.' },
-      { title: 'Statistics and charts', text: 'Time, accuracy and puzzles solved, day by day.' },
-      { title: 'Every device', text: 'Start on your laptop, keep going on your phone.' },
-    ],
-  },
+/** Why a free account helps: three reasons, each with an icon, for a guest. */
+const ACCOUNT_WHY: WhyItem[] = [
+  { icon: Save, title: 'Your training is saved', text: 'Woodpecker cycles, streaks and runs are kept, so you go on where you stopped.' },
+  { icon: ChartColumn, title: 'Statistics and charts', text: 'Time, accuracy and puzzles solved, day by day.' },
+  { icon: Smartphone, title: 'Every device', text: 'Start on your laptop, keep going on your phone.' },
 ];
+
+/** One reason with its icon in the given colour (a guide's tint, or green for the account). */
+function WhyCard({ item, tint }: { item: WhyItem; tint: string }) {
+  const Icon = item.icon;
+  return (
+    <li className="flex items-start gap-3.5 rounded-xl bg-[#101b2f]/70 border border-white/10 px-4 py-3.5 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
+      <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${tint}`}>
+        <Icon className="w-[18px] h-[18px]" aria-hidden={true} />
+      </span>
+      <span className="flex flex-col gap-0.5 min-w-0">
+        <span className="text-[15px] font-bold text-white">{item.title}</span>
+        <span className="text-sm font-medium text-white/70 leading-snug">{item.text}</span>
+      </span>
+    </li>
+  );
+}
 
 /** A phone around a screenshot of the site. */
 function Phone({ shot, className = '' }: { shot: { src: string; alt: string }; className?: string }) {
@@ -333,30 +359,6 @@ export default function WelcomeIntro({
 
       {afterHero}
 
-      <section className="flex flex-col gap-5" aria-label="Why it works" data-testid="welcome-why">
-        {WHY.filter((group) => group.id !== 'account' || !signedIn).map((group) => (
-          <div key={group.id} className="flex flex-col gap-3" data-testid={`why-${group.id}`}>
-            <h3 className="text-2xl font-bold text-white tracking-tight">{group.title}</h3>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {group.cards.map((card) => (
-                <li key={card.title} className={`${CARD} px-5 py-5 flex flex-col gap-1.5`}>
-                  <span className="text-base font-bold text-white">{card.title}</span>
-                  <span className="text-sm font-medium text-white/70 leading-snug">{card.text}</span>
-                </li>
-              ))}
-            </ul>
-            {group.id === 'account' && (
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
-                  Create a free account
-                </a>
-                <span className="text-sm font-medium text-white/60">Free, no card needed.</span>
-              </div>
-            )}
-          </div>
-        ))}
-      </section>
-
       <section className="flex flex-col gap-4" aria-label="How the training works" data-testid="welcome-guides">
         <h3 className="text-2xl font-bold text-white tracking-tight">How the training works</h3>
         <div className="flex flex-col gap-5">
@@ -382,6 +384,13 @@ export default function WelcomeIntro({
                       ))}
                     </div>
                   </div>
+                  {guide.why ? (
+                    <ul className="flex flex-col gap-2" data-testid={`why-${guide.id}`}>
+                      {guide.why.map((item) => (
+                        <WhyCard key={item.title} item={item} tint={guide.tint} />
+                      ))}
+                    </ul>
+                  ) : (
                   <ul className="flex flex-col gap-2 md:pt-1">
                     {guide.points.map((point) => (
                       <li key={point} className="flex items-start gap-2 text-sm font-medium text-white/75 leading-snug">
@@ -389,6 +398,7 @@ export default function WelcomeIntro({
                       </li>
                     ))}
                   </ul>
+                  )}
                 </div>
                 <div className="border-t border-white/10 pt-5">{guide.extra}</div>
               </article>
@@ -396,6 +406,33 @@ export default function WelcomeIntro({
           })}
         </div>
       </section>
+
+      {/* Under Woodpecker and Blindfold: what a free account adds, for a guest. */}
+      {!signedIn && (
+        <section
+          aria-label="Why create a free account"
+          data-testid="why-account"
+          className="rounded-2xl border border-[#39ff88]/30 bg-gradient-to-br from-[#39ff88]/[0.10] via-[#16233b] to-[#16233b] shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-5 sm:p-7 flex flex-col gap-5"
+        >
+          <h3 className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#39ff88]/15 text-[#39ff88]">
+              <UserPlus className="w-5 h-5" aria-hidden={true} />
+            </span>
+            Why create a free account?
+          </h3>
+          <ul className="grid gap-2 md:grid-cols-3 md:gap-4">
+            {ACCOUNT_WHY.map((item) => (
+              <WhyCard key={item.title} item={item} tint="bg-[#39ff88]/15 text-[#39ff88]" />
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
+              Create a free account
+            </a>
+            <span className="text-sm font-medium text-white/60">Free, no card needed.</span>
+          </div>
+        </section>
+      )}
 
       {!premium && (
         <section className="flex flex-col gap-4" aria-label="Pricing">
