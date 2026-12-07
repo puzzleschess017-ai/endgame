@@ -6,7 +6,7 @@ import { BOARD_THEME_PALETTES } from './ChessboardPanel';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
-import { finalPosition, loadDailyResult, sideToPlay } from '../utils/daily';
+import { finalPosition, loadDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
 interface MiniState {
   fen: string;
@@ -39,14 +39,16 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       .then((res) => (res.ok ? (res.json() as Promise<{ day: string; puzzle: Puzzle }>) : Promise.reject(new Error(String(res.status)))))
       .then(({ day, puzzle }) => {
         if (!active) return;
-        // The puzzle starts before the opponent's move: show the position after it, as the player sees it.
-        const start = finalPosition(puzzle.fen, puzzle.moves.slice(0, 1));
+        // Solved today in this browser: show the checkmate at the end. Not solved yet: the puzzle starts before the
+        // opponent's move, so show the position after it, as the player sees it.
+        const solved = loadDailyResult(day) === 'solved';
+        const shown = finalPosition(puzzle.fen, solved ? puzzle.moves : puzzle.moves.slice(0, 1));
         setState({
-          fen: start.fen,
-          lastMove: start.lastMove,
-          orientation: start.orientation,
+          fen: shown.fen,
+          lastMove: shown.lastMove,
+          orientation: shown.orientation,
           side: sideToPlay(puzzle.fen),
-          solved: loadDailyResult(day) === 'solved',
+          solved,
         });
       })
       .catch(() => active && setFailed(true));
@@ -66,7 +68,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       }`}
     >
       {state && (
-        <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
+        <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={state.solved ? "Today's puzzle, solved: the checkmate" : `Today's puzzle: ${state.side} to play`}>
           {Array.from({ length: 64 }, (_, i) => (
             <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? palette.light : palette.dark} />
           ))}
@@ -88,7 +90,10 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       Puzzle of the day
     </span>
   );
-  const title = state ? `Mate in 2, ${state.side} to play` : 'Mate in 2';
+  const title = state?.solved ? 'Solved: checkmate!' : state ? `Mate in 2, ${state.side} to play` : 'Mate in 2';
+  const note = state?.solved
+    ? `You solved today's puzzle. The next one comes in ${untilNextPuzzle(new Date())}.`
+    : 'A new puzzle every day. No account needed.';
   const action = state?.solved ? (
     <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
       <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
@@ -114,7 +119,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
             <span className="text-lg font-bold text-white tracking-tight">{title}</span>
             {action}
           </span>
-          <span className="text-sm font-medium text-white/60 leading-snug">A new puzzle every day. No account needed.</span>
+          <span className="text-sm font-medium text-white/60 leading-snug" data-testid="daily-mini-note">{note}</span>
         </a>
       </section>
     );
