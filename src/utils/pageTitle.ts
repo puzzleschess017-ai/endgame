@@ -1,13 +1,20 @@
-// The browser tab title of a page. The server already writes each page's own title and description into the
-// HTML (server/seo.ts), and those are what search engines index, so the app keeps them. It only sets a title
-// where the server did not (a page the server has no entry for, or the app running without the server).
+// The browser tab title of a page. On the page the browser loaded, the server already wrote that page's own
+// title and description into the HTML (server/seo.ts), and those are what search engines index, so the app keeps
+// them. After the app has moved to another page by itself (src/main.tsx), the head still belongs to the first page,
+// so there the app sets the title.
 
-/** True when the server wrote this page's head: renderPage always adds the robots tag. */
-function serverWroteHead(): boolean {
-  return typeof document !== 'undefined' && document.querySelector('meta[name="robots"]') !== null;
+const norm = (path: string) => path.replace(/\/+$/, '') || '/';
+
+/** The path the server rendered: the one the browser loaded. */
+const LOADED_PATH = typeof window === 'undefined' ? null : norm(window.location.pathname);
+
+/** True on the page whose head the server wrote: renderPage always adds the robots tag. */
+function onServerPage(): boolean {
+  if (typeof document === 'undefined' || LOADED_PATH === null) return false;
+  return document.querySelector('meta[name="robots"]') !== null && norm(window.location.pathname) === LOADED_PATH;
 }
 
 export function setPageTitle(title: string): void {
-  if (typeof document === 'undefined' || serverWroteHead()) return;
+  if (typeof document === 'undefined' || onServerPage()) return;
   document.title = title;
 }
