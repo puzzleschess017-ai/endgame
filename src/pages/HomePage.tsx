@@ -81,11 +81,11 @@ export default function HomePage() {
   );
 
   return (
-    <AppShell username={username} heading={session ? greeting : undefined} hideAccountBar={!session}>
+    <AppShell username={username} heading={session ? greeting : undefined} showLogin={!session}>
       <div className="w-full max-w-[1080px] mx-auto flex flex-col gap-8" data-testid="home">
 
         {!hasTrained ? (
-          <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} afterHero={<DailyPuzzleMini />} />
+          <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
         ) : (
           <>
             <DailyPuzzleMini />
