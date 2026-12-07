@@ -161,26 +161,26 @@ const GUIDES: Guide[] = [
       { href: '/about', label: 'Read more' },
     ],
     extra: (
-      <div data-testid="cycle-example">
+      // One quiet chart: a thin bar per cycle, the time beside it; only the last, fastest cycle is green.
+      <div data-testid="cycle-example" className="flex flex-col gap-3">
         <p className="text-xs font-bold uppercase tracking-wider text-white/50">Example: the same 50 puzzles, three cycles</p>
-        <ol className="mt-3 grid gap-3 sm:grid-cols-3">
-          {CYCLE_EXAMPLE.map((row) => (
-            <li key={row.cycle} className="rounded-xl bg-[#101b2f] border border-white/10 px-4 py-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-white/70">Cycle {row.cycle}</span>
-                {row.faster ? (
-                  <span className="rounded-full bg-[#39ff88]/15 px-2.5 py-0.5 text-xs font-bold text-[#39ff88]">{row.faster}</span>
-                ) : (
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white/60">First time</span>
-                )}
-              </div>
-              <p className="text-4xl font-bold text-white tracking-tight tabular-nums">{row.time}</p>
-              <span className="h-2.5 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
-                <span className="block h-full rounded-full bg-gradient-to-r from-amber-300 to-[#39ff88]" style={{ width: row.width }} />
-              </span>
-            </li>
-          ))}
+        <ol className="flex flex-col gap-2.5 max-w-[640px]">
+          {CYCLE_EXAMPLE.map((row, i) => {
+            const last = i === CYCLE_EXAMPLE.length - 1;
+            return (
+              <li key={row.cycle} className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
+                <span className="text-sm font-semibold text-white/60">Cycle {row.cycle}</span>
+                <span className="h-2 rounded-full bg-white/[0.07]" aria-hidden="true">
+                  <span className={`block h-full rounded-full ${last ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ width: row.width }} />
+                </span>
+                <span className={`text-right text-base font-bold tabular-nums ${last ? 'text-[#39ff88]' : 'text-white'}`}>{row.time}</span>
+              </li>
+            );
+          })}
         </ol>
+        <p className="text-sm font-medium text-white/60">
+          Same puzzles, <span className="font-bold text-[#39ff88]">{CYCLE_EXAMPLE[CYCLE_EXAMPLE.length - 1].faster}</span> by the third cycle.
+        </p>
       </div>
     ),
   },
@@ -274,14 +274,15 @@ const ACCOUNT_WHY: WhyItem[] = [
 /** One reason with its icon in the given colour (a guide's tint, or green for the account). */
 function WhyCard({ item, tint }: { item: WhyItem; tint: string }) {
   const Icon = item.icon;
+  // A plain row, no box of its own: the guide or panel around it is already a card.
   return (
-    <li className="flex items-start gap-3.5 rounded-xl bg-[#101b2f]/70 border border-white/10 px-4 py-3.5 transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
-      <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${tint}`}>
-        <Icon className="w-[18px] h-[18px]" aria-hidden={true} />
+    <li className="flex items-start gap-3">
+      <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tint}`}>
+        <Icon className="w-4 h-4" aria-hidden={true} />
       </span>
       <span className="flex flex-col gap-0.5 min-w-0">
         <span className="text-[15px] font-bold text-white">{item.title}</span>
-        <span className="text-sm font-medium text-white/70 leading-snug">{item.text}</span>
+        <span className="text-sm font-medium text-white/65 leading-snug">{item.text}</span>
       </span>
     </li>
   );
@@ -385,7 +386,7 @@ export default function WelcomeIntro({
                     </div>
                   </div>
                   {guide.why ? (
-                    <ul className="flex flex-col gap-2" data-testid={`why-${guide.id}`}>
+                    <ul className="flex flex-col gap-4 md:pt-1" data-testid={`why-${guide.id}`}>
                       {guide.why.map((item) => (
                         <WhyCard key={item.title} item={item} tint={guide.tint} />
                       ))}
@@ -420,7 +421,7 @@ export default function WelcomeIntro({
             </span>
             Why create a free account?
           </h3>
-          <ul className="grid gap-2 md:grid-cols-3 md:gap-4">
+          <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
             {ACCOUNT_WHY.map((item) => (
               <WhyCard key={item.title} item={item} tint="bg-[#39ff88]/15 text-[#39ff88]" />
             ))}
