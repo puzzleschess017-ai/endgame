@@ -7,13 +7,12 @@ import WelcomeIntro from './WelcomeIntro.tsx';
 
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
 
-test('the Start training and Login buttons shine, Login a moment later and in blue', () => {
+test('the Start training button shines, and the welcome card has no Login button (it is at the top right)', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
   const tag = (testId: string) => html.match(new RegExp(`<a [^>]*data-testid="${testId}"[^>]*>`))![0];
   assert.match(tag('welcome-start'), /class="[^"]*\bbtn-shine\b/);
   assert.doesNotMatch(tag('welcome-start'), /btn-shine-late/);
-  assert.match(tag('welcome-signin'), /class="[^"]*\bbtn-shine\b[^"]*\bbtn-shine-late\b/);
-  assert.match(tag('welcome-signin'), /\[--glow:125,211,252\]/);
+  assert.doesNotMatch(html, /welcome-signin/);
 });
 
 test('the outlined "Create account" button does not shine', () => {
@@ -30,18 +29,24 @@ test('the shine is switched off for people who ask for less motion, and on a dis
   assert.match(css, /@layer components \{\s*\.btn-shine \{/);
 });
 
-test('Login and Create account lift a little on hover, and not for people who ask for less motion', () => {
+test('Create account lifts a little on hover, and not for people who ask for less motion', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const tag = (testId: string) => html.match(new RegExp(`<a [^>]*data-testid="${testId}"[^>]*>`))![0];
-  for (const id of ['welcome-signin', 'welcome-signup']) {
-    assert.match(tag(id), /\bhover:-translate-y-0\.5\b/);
-    assert.match(tag(id), /\bmotion-reduce:hover:translate-y-0\b/);
-  }
+  const tag = html.match(/<a [^>]*data-testid="welcome-signup"[^>]*>/)![0];
+  assert.match(tag, /\bhover:-translate-y-0\.5\b/);
+  assert.match(tag, /\bmotion-reduce:hover:translate-y-0\b/);
 });
 
-test('the home page shows two whole phone screenshots', () => {
+test('without anything beside the introduction it shows two whole phone screenshots', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
   assert.equal((html.match(/<img [^>]*src="\/welcome\/phone-[a-z]+\.webp"/g) ?? []).length, 2);
+});
+
+test('what is given beside the introduction (the daily puzzle) takes the place of the phones', () => {
+  const aside = createElement('div', { 'data-testid': 'aside-probe' });
+  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false, heroAside: aside }));
+  assert.match(html, /data-testid="aside-probe"/);
+  assert.doesNotMatch(html, /\/welcome\/phone-/);
+  assert.ok(html.indexOf('data-testid="aside-probe"') < html.indexOf('data-testid="welcome-guides"'));
 });
 
 test('the prices come last, and not for someone who has Premium', () => {

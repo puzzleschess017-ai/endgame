@@ -1,9 +1,10 @@
 // What Home shows instead of empty statistics: to a visitor who has not trained yet (a first visit, or after signing
-// out, when this browser holds no results) it says what the site is, with two phone screenshots, and shows the prices.
+// out, when this browser holds no results) it says what the site is, with the daily puzzle (or two phone screenshots)
+// beside it, and shows the prices. Login is at the top right of the page, not here: this card has one main button.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, EyeOff, LogIn, Repeat } from 'lucide-react';
-import { LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { ArrowRight, BookOpen, Check, EyeOff, Repeat } from 'lucide-react';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import { EBOOKS } from '../utils/ebooks';
 import { loadPieceSprites } from '../utils/forceDark';
@@ -242,11 +243,14 @@ export default function WelcomeIntro({
   signedIn,
   premium,
   afterHero,
+  heroAside,
 }: {
   signedIn: boolean;
   premium: boolean;
-  /** Shown right under the introduction (the home page puts the daily puzzle there). */
+  /** Shown right under the introduction. */
   afterHero?: ReactNode;
+  /** Shown beside the introduction in place of the phone screenshots (the home page puts the daily puzzle there). */
+  heroAside?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-10" data-testid="welcome">
@@ -260,28 +264,19 @@ export default function WelcomeIntro({
             Chess Tactics Guide is a free training site for tactics and endgames. Solve puzzles from the Lichess database, drill the
             board until you know it by heart, learn the key endgames and openings, and keep track of how you improve.
           </p>
-          {/* On a phone Start training is the one big button; Create account and Login share the row under it. */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap gap-3 pt-1">
-            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} col-span-2 sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
+          {/* One main button, Start training; Create account beside it (under it on a phone). Login is at the top right. */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
+            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             {!signedIn && (
-              <>
-                <a
-                  href="/login?tab=signup&next=%2F"
-                  data-testid="welcome-signup"
-                  className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-4 flex items-center justify-center no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
-                >
-                  Create account
-                </a>
-                <a
-                  href="/login?next=%2F"
-                  data-testid="welcome-signin"
-                  className={`${LOGIN_BUTTON_CLASS} btn-shine-late sm:!w-auto px-4 flex items-center justify-center gap-2 no-underline`}
-                >
-                  <LogIn className="w-4 h-4" aria-hidden="true" /> Login
-                </a>
-              </>
+              <a
+                href="/login?tab=signup&next=%2F"
+                data-testid="welcome-signup"
+                className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-4 flex items-center justify-center no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
+              >
+                Create account
+              </a>
             )}
           </div>
           {!signedIn && (
@@ -290,12 +285,19 @@ export default function WelcomeIntro({
             </p>
           )}
         </div>
-        {/* Two whole phones, side by side, the left one a little lower: the board and the panel under it show in full. */}
-        {/* Hidden on a phone: there the daily puzzle under the introduction is the better first thing to see. */}
-        <div className="hidden sm:flex justify-center items-start gap-4 sm:gap-5">
-          <Phone shot={SHOTS.survival} className="w-[44%] max-w-[250px] mt-12" />
-          <Phone shot={SHOTS.woodpecker} className="w-[44%] max-w-[250px]" />
-        </div>
+        {heroAside ? (
+          // Something to do right away (the daily puzzle), on every screen size: under the text on a phone.
+          <div className="flex justify-center" data-testid="welcome-aside">
+            {heroAside}
+          </div>
+        ) : (
+          // Two whole phones, side by side, the left one a little lower: the board and the panel under it show in full.
+          // Hidden on a phone, where the screenshots would be too small to read.
+          <div className="hidden sm:flex justify-center items-start gap-4 sm:gap-5">
+            <Phone shot={SHOTS.survival} className="w-[44%] max-w-[250px] mt-12" />
+            <Phone shot={SHOTS.woodpecker} className="w-[44%] max-w-[250px]" />
+          </div>
+        )}
       </section>
 
       {afterHero}

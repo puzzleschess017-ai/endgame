@@ -9,6 +9,8 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
+import GuestTrialEnd from './GuestTrialEnd';
+import { useAuth } from '../auth';
 import { dailyShareText, finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
@@ -20,6 +22,7 @@ type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
  */
 export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const [appearance, setAppearance] = useAppearance();
+  const { tier } = useAuth();
   const [username] = useState(() => readSavedUsername());
   const [day, setDay] = useState<string | null>(null);
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
@@ -175,6 +178,14 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {day && (phase === 'solved' || phase === 'failed' || phase === 'done') && (
           <ShareButton text={dailyShareText(day, phase === 'failed' ? 'failed' : 'solved', phase === 'solved' ? firstTry : null)} />
+        )}
+
+        {/* A guest who just solved it is at the best moment to hear what an account keeps. */}
+        {tier === 'guest' && phase === 'solved' && (
+          <GuestTrialEnd
+            path="/daily"
+            text="Solved! Create a free account to keep your daily puzzles and all your training results on every device."
+          />
         )}
 
         {(phase === 'solved' || phase === 'failed' || phase === 'done') && (

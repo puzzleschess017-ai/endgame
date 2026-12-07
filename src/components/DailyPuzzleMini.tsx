@@ -22,7 +22,11 @@ function xy(square: string, flipped: boolean): { x: number; y: number } {
   return { x: flipped ? 7 - file : file, y: flipped ? rank : 7 - rank };
 }
 
-export default function DailyPuzzleMini() {
+/**
+ * `card`: a wide card of its own (Home for someone signed in). `hero`: an upright one for beside the welcome text
+ * (Home for a guest), where it takes the place of the phone screenshots: a puzzle to play beats a picture of one.
+ */
+export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card' | 'hero' }) {
   const [state, setState] = useState<MiniState | null>(null);
   const [failed, setFailed] = useState(false);
   // The same board colours and pieces as Woodpecker and the other training boards.
@@ -53,6 +57,68 @@ export default function DailyPuzzleMini() {
 
   if (failed) return null;
   const flipped = state?.orientation === 'black';
+  const hero = variant === 'hero';
+
+  const board = (
+    <span
+      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#39ff88] ${
+        hero ? 'max-w-[380px]' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
+      }`}
+    >
+      {state && (
+        <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
+          {Array.from({ length: 64 }, (_, i) => (
+            <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? palette.light : palette.dark} />
+          ))}
+          {state.lastMove?.map((sq) => {
+            const p = xy(sq, flipped);
+            return <rect key={`m${sq}`} x={p.x} y={p.y} width="1" height="1" fill={palette.lastMove} />;
+          })}
+          {piecesFromFen(state.fen).map((piece) => {
+            const p = xy(piece.square, flipped);
+            return <image key={piece.square} href={`/pieces/${appearance.pieceSet}/${piece.code}.svg`} x={p.x} y={p.y} width="1" height="1" />;
+          })}
+        </svg>
+      )}
+    </span>
+  );
+
+  const badge = (
+    <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
+      Puzzle of the day
+    </span>
+  );
+  const title = state ? `Mate in 2, ${state.side} to play` : 'Mate in 2';
+  const action = state?.solved ? (
+    <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
+      <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
+    </span>
+  ) : (
+    <span className="self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
+      Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
+    </span>
+  );
+
+  if (hero) {
+    // Upright, beside the welcome text: the badge, the board, who is to play and the button, one under the other.
+    return (
+      <section aria-label="Puzzle of the day" className="w-full max-w-[420px] bg-[#101b2f] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
+        <a
+          href="/daily"
+          className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
+          data-testid="daily-mini-link"
+        >
+          {badge}
+          {board}
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-lg font-bold text-white tracking-tight">{title}</span>
+            {action}
+          </span>
+          <span className="text-sm font-medium text-white/60 leading-snug">A new puzzle every day. No account needed.</span>
+        </a>
+      </section>
+    );
+  }
 
   // A card near the top of Home: the board on the left, who is to play and a "Solve it" button on the right.
   return (
@@ -66,42 +132,14 @@ export default function DailyPuzzleMini() {
         className="group flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
         data-testid="daily-mini-link"
       >
-        <span className="block aspect-square w-full max-w-[320px] sm:w-[200px] mx-auto sm:mx-0 shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#39ff88]">
-          {state && (
-            <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={`Today's puzzle: ${state.side} to play`}>
-              {Array.from({ length: 64 }, (_, i) => (
-                <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? palette.light : palette.dark} />
-              ))}
-              {state.lastMove?.map((sq) => {
-                const p = xy(sq, flipped);
-                return <rect key={`m${sq}`} x={p.x} y={p.y} width="1" height="1" fill={palette.lastMove} />;
-              })}
-              {piecesFromFen(state.fen).map((piece) => {
-                const p = xy(piece.square, flipped);
-                return <image key={piece.square} href={`/pieces/${appearance.pieceSet}/${piece.code}.svg`} x={p.x} y={p.y} width="1" height="1" />;
-              })}
-            </svg>
-          )}
-        </span>
+        {board}
         <span className="flex flex-col gap-2 min-w-0">
-          <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
-            Puzzle of the day
-          </span>
-          <span className="text-2xl font-bold text-white tracking-tight">
-            {state ? `Mate in 2, ${state.side} to play` : 'Mate in 2'}
-          </span>
+          {badge}
+          <span className="text-2xl font-bold text-white tracking-tight">{title}</span>
           <span className="text-sm font-medium text-white/70 leading-relaxed max-w-[48ch]">
             A new puzzle every day, the same one for everybody. No account needed.
           </span>
-          {state?.solved ? (
-            <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
-              <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
-            </span>
-          ) : (
-            <span className="mt-1 self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
-              Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
-            </span>
-          )}
+          <span className="mt-1 flex">{action}</span>
         </span>
       </a>
     </section>
