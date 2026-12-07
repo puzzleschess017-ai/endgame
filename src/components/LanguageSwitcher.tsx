@@ -39,7 +39,8 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
           compact ? 'min-w-[40px] px-1.5' : 'px-2.5'
         }`}
       >
-        <Globe className="w-4 h-4" aria-hidden="true" />
+        {/* In the narrow top bar of a phone "EN" alone says it; the globe comes back from 640 px. */}
+        <Globe className={`w-4 h-4 ${compact ? 'hidden sm:block' : ''}`} aria-hidden="true" />
         {current.short}
       </button>
       {open && (

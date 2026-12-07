@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { LogIn } from 'lucide-react';
 import AccessGate, { useGateOpen } from './AccessGate';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
-import Sidebar, { AccountControls, currentPath } from './Sidebar';
+import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
 import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import ProfileMenu from './ProfileMenu';
 import SoundMenu from './SoundMenu';
@@ -15,22 +14,9 @@ interface AppShellProps {
   heading?: ReactNode;
   /** Leave out the row of account buttons on big screens. */
   hideAccountBar?: boolean;
-  /** A Login button at the top right, for a guest (Home): the welcome card keeps only Start training and Create account. */
+  /** A Login button at the top right on big screens, for a guest (Home); on small screens it is in the top bar. */
   showLogin?: boolean;
   children: ReactNode;
-}
-
-/** The Login button at the top right of the page: light blue like the other Login buttons, small, and still. */
-function TopLogin() {
-  return (
-    <a
-      href="/login?next=%2F"
-      data-testid="top-login"
-      className="flex items-center justify-center gap-1.5 shrink-0 min-h-[40px] px-4 rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
-    >
-      <LogIn className="w-4 h-4" aria-hidden="true" /> Login
-    </a>
-  );
 }
 
 /**
@@ -59,11 +45,6 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
         </div>
         {/* On small screens (where the account buttons are in the top bar) the button gets a row of its own. */}
         <SignUpPrompt path={path} className="xl:hidden ml-auto mb-4 w-fit" />
-        {showLogin && (
-          <div className="xl:hidden flex justify-end mb-4">
-            <TopLogin />
-          </div>
-        )}
         {heading && <div className="xl:hidden mb-6">{heading}</div>}
         {children}
         <SiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
