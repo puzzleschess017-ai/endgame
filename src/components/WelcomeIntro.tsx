@@ -6,19 +6,15 @@ import type { ReactNode } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  Brain,
   ChartColumn,
+  Database,
   Check,
   EyeOff,
-  ListOrdered,
+  RotateCcw,
   Repeat,
   Save,
-  ShieldCheck,
   Smartphone,
-  Swords,
   TrendingUp,
-  UserPlus,
-  Zap,
 } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
@@ -45,23 +41,10 @@ interface Guide {
   tint: string;
   text: string;
   points: string[];
-  /** Why it works, three reasons with an icon each; shown in place of the plain list of points. */
-  why?: WhyItem[];
   links: Array<{ href: string; label: string }>;
   /** Something extra under the text: an example, the steps, the covers. */
   extra: ReactNode;
 }
-
-/** The same 50 puzzles, three cycles: the time falls. Only an example, to show the idea. */
-const CYCLE_EXAMPLE = [
-  { cycle: 1, time: '18:40', seconds: 1120 },
-  { cycle: 2, time: '11:20', seconds: 680 },
-  { cycle: 3, time: '7:05', seconds: 425 },
-].map((row, _i, all) => ({
-  ...row,
-  width: `${Math.round((row.seconds / all[0].seconds) * 100)}%`,
-  faster: row.cycle === 1 ? null : `${Math.round((1 - row.seconds / all[0].seconds) * 100)}% faster`,
-}));
 
 const BLINDFOLD_STEPS = [
   { title: 'Memorize', text: 'The position stays for 5 to 20 seconds.' },
@@ -145,57 +128,12 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
 
 const GUIDES: Guide[] = [
   {
-    id: 'woodpecker',
-    title: 'The Woodpecker Method',
-    icon: Repeat,
-    tint: 'bg-amber-300/15 text-amber-300',
-    text: 'Solve one fixed set of puzzles, then the same set again, faster each time. Seeing the same positions over and over turns patterns into habit, so you spot them at a glance in your own games.',
-    points: ['You choose the number of puzzles and cycles', 'Time and accuracy for every cycle', 'A review of the puzzles you missed'],
-    why: [
-      { icon: Zap, title: 'Patterns become automatic', text: 'Seeing the same positions again turns long calculation into quick recognition.' },
-      { icon: TrendingUp, title: 'You see the progress', text: 'Every cycle is timed, so you watch yourself get faster on the same puzzles.' },
-      { icon: Swords, title: 'Puzzles from real games', text: 'From the Lichess database, from easy to expert, endgames or every phase.' },
-    ],
-    links: [
-      { href: '/woodpecker', label: 'Start a Woodpecker set' },
-      { href: '/about', label: 'Read more' },
-    ],
-    extra: (
-      // One quiet chart: a thin bar per cycle, the time beside it; only the last, fastest cycle is green.
-      <div data-testid="cycle-example" className="flex flex-col gap-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-white/50">Example: the same 50 puzzles, three cycles</p>
-        <ol className="flex flex-col gap-2.5 max-w-[640px]">
-          {CYCLE_EXAMPLE.map((row, i) => {
-            const last = i === CYCLE_EXAMPLE.length - 1;
-            return (
-              <li key={row.cycle} className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.5rem] items-center gap-3">
-                <span className="text-sm font-semibold text-white/60">Cycle {row.cycle}</span>
-                <span className="h-2 rounded-full bg-white/[0.07]" aria-hidden="true">
-                  <span className={`block h-full rounded-full ${last ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ width: row.width }} />
-                </span>
-                <span className={`text-right text-base font-bold tabular-nums ${last ? 'text-[#39ff88]' : 'text-white'}`}>{row.time}</span>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="text-sm font-medium text-white/60">
-          Same puzzles, <span className="font-bold text-[#39ff88]">{CYCLE_EXAMPLE[CYCLE_EXAMPLE.length - 1].faster}</span> by the third cycle.
-        </p>
-      </div>
-    ),
-  },
-  {
     id: 'blindfold',
     title: 'Blindfold training',
     icon: EyeOff,
     tint: 'bg-pink-400/15 text-pink-300',
     text: 'Memorize the position, then the pieces vanish and you find the checkmate from memory. Seeing the board in your head is the skill behind calculating long lines, and it can be trained.',
     points: ['Mate in 1, 2 or 3', 'Drills: colours, checks, attacks, knight moves and more', 'Rebuild a position from memory'],
-    why: [
-      { icon: Brain, title: 'Calculate deeper lines', text: 'Holding the position in your head is what long calculation needs.' },
-      { icon: ShieldCheck, title: 'Fewer blunders', text: 'You notice hanging pieces and checks before you move, not after.' },
-      { icon: ListOrdered, title: 'One step at a time', text: 'From colours and knight moves to mate in 1, 2 or 3 from memory.' },
-    ],
     links: [{ href: '/blindfold', label: 'Try blindfold' }],
     extra: (
       <ol className="grid gap-3 sm:gap-4 md:grid-cols-3" data-testid="blindfold-steps">
@@ -271,28 +209,71 @@ const ACCOUNT_WHY: WhyItem[] = [
   { icon: Smartphone, title: 'Every device', text: 'Start on your laptop, keep going on your phone.' },
 ];
 
-/** One reason with its icon in the given colour (a guide's tint, or green for the account). */
-function WhyCard({ item, tint }: { item: WhyItem; tint: string }) {
-  const Icon = item.icon;
-  // A plain row, no box of its own: the guide or panel around it is already a card.
+/** A section's heading, centred: a small coloured word over it, and a line of text under it if there is one. */
+function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: string; text?: string; tone: string }) {
   return (
-    <li className="flex items-start gap-3">
-      <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tint}`}>
-        <Icon className="w-4 h-4" aria-hidden={true} />
-      </span>
-      <span className="flex flex-col gap-0.5 min-w-0">
-        <span className="text-[15px] font-bold text-white">{item.title}</span>
-        <span className="text-sm font-medium text-white/65 leading-snug">{item.text}</span>
-      </span>
-    </li>
+    <div className="flex flex-col items-center gap-3 text-center">
+      <span className={`text-xs font-bold uppercase tracking-[0.14em] ${tone}`}>{eyebrow}</span>
+      <h3 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">{title}</h3>
+      {text && <p className="max-w-[62ch] text-base sm:text-lg font-medium text-white/65 leading-relaxed">{text}</p>}
+    </div>
   );
 }
 
+const STATS = [
+  { icon: Database, value: '120,000+', label: 'Puzzles from Lichess', tint: 'bg-sky-300/15 text-sky-300' },
+  { icon: Repeat, value: 'Woodpecker Method', label: 'Repeat the set, get faster', tint: 'bg-amber-300/15 text-amber-300' },
+  { icon: EyeOff, value: 'Blindfold training', label: 'Calculate without the board', tint: 'bg-pink-400/15 text-pink-300' },
+];
+
+const FEATURES = [
+  {
+    icon: Repeat,
+    title: 'Repetition cycles',
+    text: 'Solve the same set of puzzles several times. Patterns move from slow calculation to instant recognition.',
+    tint: 'bg-amber-300/15 text-amber-300',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Time and accuracy per cycle',
+    text: 'Every cycle is timed, so you see yourself get faster on the same positions without more mistakes.',
+    tint: 'bg-[#39ff88]/15 text-[#39ff88]',
+  },
+  {
+    icon: EyeOff,
+    title: 'Blindfold training',
+    text: 'Memorize the position, the pieces vanish, find the mate. Drills for colours, checks and knight moves too.',
+    tint: 'bg-pink-400/15 text-pink-300',
+  },
+  {
+    icon: RotateCcw,
+    title: 'Mistake review',
+    text: 'After each cycle, go over the puzzles you missed and fix the patterns you got wrong.',
+    tint: 'bg-sky-300/15 text-sky-300',
+  },
+];
+
+const SCREENS = [
+  { shot: SHOTS.woodpecker, caption: 'Time and accuracy for every cycle' },
+  { shot: SHOTS.survival, caption: 'Puzzle Survival: three lives, how far can you go?' },
+];
+
+const METHOD_STEPS = [
+  {
+    title: 'Why repetition matters',
+    text: 'New puzzles test you; the same puzzles teach you. Seeing the same patterns again trains you to spot them without calculating.',
+  },
+  {
+    title: 'Tracked for you',
+    text: 'You choose how many puzzles and cycles. The site keeps the set, times every cycle and shows how much faster you got.',
+  },
+];
+
 /** A phone around a screenshot of the site. */
-function Phone({ shot, className = '' }: { shot: { src: string; alt: string }; className?: string }) {
+function Phone({ shot, className = '', lazy = false }: { shot: { src: string; alt: string }; className?: string; lazy?: boolean }) {
   return (
     <div className={`rounded-[1.9rem] border-[6px] border-[#0b1424] ring-1 ring-white/20 bg-[#0b1424] overflow-hidden shadow-[0_20px_50px_rgba(4,9,20,0.55)] ${className}`}>
-      <img src={shot.src} alt={shot.alt} width={780} height={1800} className="w-full h-auto block rounded-[1.4rem]" />
+      <img src={shot.src} alt={shot.alt} width={780} height={1800} loading={lazy ? 'lazy' : undefined} className="w-full h-auto block rounded-[1.4rem]" />
     </div>
   );
 }
@@ -360,89 +341,142 @@ export default function WelcomeIntro({
 
       {afterHero}
 
-      <section className="flex flex-col gap-4" aria-label="How the training works" data-testid="welcome-guides">
-        <h3 className="text-2xl font-bold text-white tracking-tight">How the training works</h3>
-        <div className="flex flex-col gap-5">
-          {GUIDES.map((guide) => {
-            const Icon = guide.icon;
+      {/* Three numbers under the introduction, like badges: what the site is built on. */}
+      <ul className="grid gap-3 sm:grid-cols-3" aria-label="At a glance" data-testid="welcome-stats">
+        {STATS.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <li key={stat.value} className={`${CARD} px-5 py-4 flex items-center gap-4`}>
+              <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.tint}`}>
+                <Icon className="w-5 h-5" aria-hidden={true} />
+              </span>
+              <span className="flex flex-col min-w-0">
+                <span className="text-xl font-bold text-white tracking-tight">{stat.value}</span>
+                <span className="text-sm font-medium text-white/60">{stat.label}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <section className="flex flex-col gap-8 pt-6" aria-label="Features" data-testid="welcome-features">
+        <SectionHead eyebrow="Core features" title="Everything you need to improve" tone="text-[#39ff88]" />
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
             return (
-              <article key={guide.id} id={guide.id} className={`${CARD} p-5 sm:p-7 flex flex-col gap-5`}>
-                <h4 className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-white tracking-tight">
-                  <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${guide.tint}`}>
-                    <Icon className="w-5 h-5" aria-hidden={true} />
-                  </span>
-                  {guide.title}
-                </h4>
-                {/* The text and the list side by side, both under the title. */}
-                <div className="grid gap-4 md:grid-cols-[1.3fr_1fr] items-start">
-                  <div className="flex flex-col gap-3">
-                    <p className="text-[15px] font-medium text-white/80 leading-relaxed">{guide.text}</p>
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1">
-                      {guide.links.map((link) => (
-                        <a key={link.href} href={link.href} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
-                          {link.label} <ArrowRight className="w-4 h-4" aria-hidden={true} />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                  {guide.why ? (
-                    <ul className="flex flex-col gap-4 md:pt-1" data-testid={`why-${guide.id}`}>
-                      {guide.why.map((item) => (
-                        <WhyCard key={item.title} item={item} tint={guide.tint} />
-                      ))}
-                    </ul>
-                  ) : (
-                  <ul className="flex flex-col gap-2 md:pt-1">
-                    {guide.points.map((point) => (
-                      <li key={point} className="flex items-start gap-2 text-sm font-medium text-white/75 leading-snug">
-                        <Check className="w-4 h-4 text-[#39ff88] shrink-0 mt-px" aria-hidden={true} /> {point}
-                      </li>
-                    ))}
-                  </ul>
-                  )}
-                </div>
-                <div className="border-t border-white/10 pt-5">{guide.extra}</div>
-              </article>
+              <li key={feature.title} className={`${CARD} p-6 flex flex-col gap-3`}>
+                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${feature.tint}`}>
+                  <Icon className="w-5 h-5" aria-hidden={true} />
+                </span>
+                <h4 className="text-lg font-bold text-white tracking-tight">{feature.title}</h4>
+                <p className="text-[15px] font-medium text-white/65 leading-relaxed">{feature.text}</p>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
 
-      {/* Under Woodpecker and Blindfold: what a free account adds, for a guest. */}
+      <section className="flex flex-col gap-8 pt-6" aria-label="The site on a phone" data-testid="welcome-screens">
+        <SectionHead eyebrow="Platform overview" title="Built for focused training" tone="text-sky-300" />
+        <ul className="grid grid-cols-2 gap-6 sm:gap-10 max-w-[620px] mx-auto w-full">
+          {SCREENS.map((screen) => (
+            <li key={screen.shot.src} className="flex flex-col items-center gap-4 text-center">
+              <Phone shot={screen.shot} className="w-full max-w-[250px]" lazy />
+              <span className="text-sm sm:text-base font-semibold text-white/75">{screen.caption}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="woodpecker" className={`${CARD} px-6 py-10 sm:px-12 sm:py-14 flex flex-col gap-8`} aria-label="The Woodpecker Method" data-testid="welcome-method">
+        <SectionHead
+          eyebrow="The method"
+          title="Built on the Woodpecker Method"
+          tone="text-amber-300"
+          text="Made popular by GM Axel Smith and GM Hans Tikkanen. Instead of solving endless new puzzles, you solve the same set over several cycles, and each cycle you recognize the patterns faster."
+        />
+        <ol className="grid gap-8 md:grid-cols-2 max-w-[860px] mx-auto">
+          {METHOD_STEPS.map((step, i) => (
+            <li key={step.title} className="flex items-start gap-4">
+              <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold ${i === 0 ? 'bg-sky-300/15 text-sky-300' : 'bg-amber-300/15 text-amber-300'}`}>{i + 1}</span>
+              <span className="flex flex-col gap-1.5">
+                <span className="text-lg font-bold text-white">{step.title}</span>
+                <span className="text-[15px] font-medium text-white/65 leading-relaxed">{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <a href="/about" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-sky-300 no-underline hover:underline underline-offset-2">
+          Learn more about the Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden={true} />
+        </a>
+      </section>
+
+      <section id="blindfold" className={`${CARD} px-6 py-10 sm:px-12 sm:py-14 flex flex-col gap-8`} aria-label="Blindfold training" data-testid="welcome-blindfold">
+        <SectionHead
+          eyebrow="Blindfold training"
+          title="See the board in your head"
+          tone="text-pink-300"
+          text="Memorize the position, then the pieces vanish and you find the checkmate from memory. It is the skill behind calculating long lines, and it can be trained."
+        />
+        {GUIDES.find((guide) => guide.id === 'blindfold')!.extra}
+        <a href="/blindfold" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-pink-300 no-underline hover:underline underline-offset-2">
+          Try blindfold training <ArrowRight className="w-4 h-4" aria-hidden={true} />
+        </a>
+      </section>
+
+      <section className="flex flex-col gap-8 pt-6" aria-label="Chess eBooks" data-testid="welcome-books">
+        <SectionHead
+          eyebrow="With Premium"
+          title="Seven chess eBooks included"
+          tone="text-fuchsia-300"
+          text="Openings, endgames, tactics and checkmate patterns as PDF files, with exercises and solutions. Yours to keep."
+        />
+        {GUIDES.find((guide) => guide.id === 'books')!.extra}
+        <a href="/ebooks" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-fuchsia-300 no-underline hover:underline underline-offset-2">
+          See the books <ArrowRight className="w-4 h-4" aria-hidden={true} />
+        </a>
+      </section>
+
+      {/* The closing call: start for free, and what the account keeps. A guest only. */}
       {!signedIn && (
         <section
-          aria-label="Why create a free account"
+          aria-label="Create a free account"
           data-testid="why-account"
-          className="rounded-2xl border border-[#39ff88]/30 bg-gradient-to-br from-[#39ff88]/[0.10] via-[#16233b] to-[#16233b] shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-5 sm:p-7 flex flex-col gap-5"
+          className="rounded-2xl border border-[#39ff88]/25 bg-gradient-to-b from-[#39ff88]/[0.08] to-[#16233b] px-6 py-10 sm:px-12 sm:py-14 flex flex-col items-center gap-8 text-center"
         >
-          <h3 className="flex items-center gap-3 text-xl sm:text-2xl font-bold text-white tracking-tight">
-            <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#39ff88]/15 text-[#39ff88]">
-              <UserPlus className="w-5 h-5" aria-hidden={true} />
-            </span>
-            Why create a free account?
-          </h3>
-          <ul className="grid gap-4 md:grid-cols-3 md:gap-6">
-            {ACCOUNT_WHY.map((item) => (
-              <WhyCard key={item.title} item={item} tint="bg-[#39ff88]/15 text-[#39ff88]" />
-            ))}
+          <SectionHead eyebrow="Free account" title="Start your first cycle today" tone="text-[#39ff88]" />
+          <ul className="grid gap-6 sm:grid-cols-3 max-w-[860px] w-full">
+            {ACCOUNT_WHY.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.title} className="flex flex-col items-center gap-2">
+                  <span className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#39ff88]/15 text-[#39ff88]">
+                    <Icon className="w-5 h-5" aria-hidden={true} />
+                  </span>
+                  <span className="text-base font-bold text-white">{item.title}</span>
+                  <span className="text-sm font-medium text-white/65 leading-snug max-w-[30ch]">{item.text}</span>
+                </li>
+              );
+            })}
           </ul>
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
-              Create a free account
+          <div className="flex flex-col items-center gap-2">
+            <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
+              Create a free account <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
-            <span className="text-sm font-medium text-white/60">Free, no card needed.</span>
+            <span className="text-sm font-medium text-white/55">Free, no card needed.</span>
           </div>
         </section>
       )}
 
       {!premium && (
-        <section className="flex flex-col gap-4" aria-label="Pricing">
-          <div>
-            <h3 className="text-2xl font-bold text-white tracking-tight">Free to train, Premium to go further</h3>
-            <p className="mt-1 text-[15px] font-medium text-white/70 leading-relaxed max-w-[70ch]">
-              Everything is free to start. Premium opens every Woodpecker and Blindfold option and the e-books.
-            </p>
-          </div>
+        <section className="flex flex-col gap-8 pt-6" aria-label="Pricing">
+          <SectionHead
+            eyebrow="Pricing"
+            title="Free to train, Premium to go further"
+            tone="text-sky-300"
+            text="Everything is free to start. Premium opens every Woodpecker and Blindfold option and the e-books."
+          />
           <div data-testid="welcome-premium">
             <PricingPlans
               action={(plan) =>
@@ -458,7 +492,7 @@ export default function WelcomeIntro({
               }
             />
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <a href="/pricing" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
               Compare the plans and subscribe
             </a>

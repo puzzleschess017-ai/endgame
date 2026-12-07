@@ -36,41 +36,11 @@ test('Create account lifts a little on hover, and not for people who ask for les
   assert.match(tag, /\bmotion-reduce:hover:translate-y-0\b/);
 });
 
-test('without anything beside the introduction it shows two whole phone screenshots', () => {
-  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  assert.equal((html.match(/<img [^>]*src="\/welcome\/phone-[a-z]+\.webp"/g) ?? []).length, 2);
-});
-
-test('what is given beside the introduction (the daily puzzle) takes the place of the phones', () => {
-  const aside = createElement('div', { 'data-testid': 'aside-probe' });
-  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false, heroAside: aside }));
-  assert.match(html, /data-testid="aside-probe"/);
-  assert.doesNotMatch(html, /\/welcome\/phone-/);
-  assert.ok(html.indexOf('data-testid="aside-probe"') < html.indexOf('data-testid="welcome-guides"'));
-});
-
 test('the prices come last, and not for someone who has Premium', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
   assert.ok(html.indexOf('data-testid="welcome-premium"') > html.indexOf('data-testid="welcome-start"'));
   assert.match(html, /\$4\.99/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: true, premium: true })), /welcome-premium/);
-});
-
-test('between the introduction and the prices come the Woodpecker, Blindfold and eBooks texts', () => {
-  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const at = (needle: string) => html.indexOf(needle);
-  assert.ok(at('data-testid="welcome-start"') < at('data-testid="welcome-guides"'));
-  assert.ok(at('data-testid="welcome-guides"') < at('data-testid="welcome-premium"'));
-  for (const text of ['The Woodpecker Method', 'Blindfold training', 'Chess eBooks with Premium']) assert.match(html, new RegExp(text));
-  // Someone with Premium has no prices to see, but still reads about the training.
-  assert.match(renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: true, premium: true })), /welcome-guides/);
-});
-
-test('each of the three guides is its own row with something extra under it: the cycles, the steps, the covers', () => {
-  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  assert.match(html, /data-testid="cycle-example"/);
-  assert.match(html, /data-testid="blindfold-steps"/);
-  assert.equal((html.match(/<img [^>]*src="\/covers\/[a-z-]+\.webp"/g) ?? []).length, 7);
 });
 
 test('the small board of the blindfold steps is a mate in one, and the move shown is that mate', async () => {
@@ -82,18 +52,31 @@ test('the small board of the blindfold steps is a mate in one, and the move show
   assert.doesNotMatch(html, /for example Qxf7#/);
 });
 
-test('the Woodpecker and Blindfold guides give their reasons, and a guest then reads why to make an account', () => {
+test('beside the introduction: the given aside (the daily puzzle), else two phone screenshots', () => {
+  const plain = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
+  const hero = plain.slice(0, plain.indexOf('data-testid="welcome-stats"'));
+  assert.equal((hero.match(/<img [^>]*src="\/welcome\/phone-[a-z]+\.webp"/g) ?? []).length, 2);
+  const aside = createElement('div', { 'data-testid': 'aside-probe' });
+  const withAside = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false, heroAside: aside }));
+  const heroWithAside = withAside.slice(0, withAside.indexOf('data-testid="welcome-stats"'));
+  assert.match(heroWithAside, /data-testid="aside-probe"/);
+  assert.doesNotMatch(heroWithAside, /<img [^>]*\/welcome\/phone-/);
+});
+
+test('the sections come in order: numbers, features, screenshots, the method, blindfold, books, account, prices', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const at = (needle: string) => html.indexOf(needle);
-  assert.ok(at('data-testid="welcome-guides"') < at('data-testid="why-woodpecker"'));
-  assert.ok(at('data-testid="why-woodpecker"') < at('data-testid="why-blindfold"'));
-  assert.ok(at('data-testid="why-blindfold"') < at('data-testid="why-account"'));
-  assert.ok(at('data-testid="why-account"') < at('data-testid="welcome-premium"'));
-  // Each reason is said once on the page.
-  for (const text of ['Patterns become automatic', 'Calculate deeper lines', 'Your training is saved']) {
-    assert.equal(html.split(text).length - 1, 1);
-  }
+  const order = ['welcome-start', 'welcome-stats', 'welcome-features', 'welcome-screens', 'welcome-method', 'welcome-blindfold', 'welcome-books', 'why-account', 'welcome-premium'];
+  const at = order.map((id) => html.indexOf(`data-testid="${id}"`));
+  at.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is on the page`));
+  for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], `${order[i - 1]} comes before ${order[i]}`);
+  // The phone screenshots of the overview, the blindfold steps and the seven covers.
+  assert.equal((html.match(/<img [^>]*src="\/welcome\/phone-[a-z]+\.webp"/g) ?? []).length, 4);
+  assert.match(html, /data-testid="blindfold-steps"/);
+  assert.equal((html.match(/<img [^>]*src="\/covers\/[a-z-]+\.webp"/g) ?? []).length, 7);
+});
+
+test('the closing "free account" section is for a guest only', () => {
   const signedIn = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: true, premium: false }));
-  assert.match(signedIn, /why-blindfold/);
+  assert.match(signedIn, /welcome-method/);
   assert.doesNotMatch(signedIn, /why-account/);
 });
