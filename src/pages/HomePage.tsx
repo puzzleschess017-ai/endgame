@@ -13,6 +13,7 @@ import { readSavedUsername } from '../utils/profile';
 import FloatingSocial from '../components/FloatingSocial';
 import { collectOverview } from '../utils/stats';
 import { bestStreakGlowDue, loadBestStreak, loadBestStreakSeen, saveBestStreakSeen } from '../utils/streak';
+import { setPageTitle } from '../utils/pageTitle';
 
 const RANGES = [7, 30, 90] as const;
 type Range = (typeof RANGES)[number];
@@ -56,13 +57,7 @@ export default function HomePage() {
   }, [hasTrained, overview]);
 
   useEffect(() => {
-    document.title = 'Chess Tactics Guide | Chess training: endgames, puzzles and blindfold';
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        'content',
-        'Free chess training: Woodpecker endgames, puzzle streaks and survival runs, coordinates and blindfold drills. Sign in to keep your results on every device.',
-      );
+    setPageTitle('Chess Tactics Guide: Woodpecker Method and Blindfold Training');
   }, []);
 
   const series = useMemo(() => dailySeries(overview.log, range), [overview.log, range]);

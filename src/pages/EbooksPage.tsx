@@ -8,6 +8,7 @@ import { authHeaders, useAuth } from '../auth';
 import { getsEbooksFree } from '../utils/access';
 import { EBOOKS, type EbookInfo } from '../utils/ebooks';
 import { readSavedUsername } from '../utils/profile';
+import { setPageTitle } from '../utils/pageTitle';
 
 const CARD =
   'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
@@ -113,7 +114,7 @@ export default function EbooksPage() {
   const { tier, name } = useAuth();
 
   useEffect(() => {
-    document.title = 'Chess eBooks: The Queen’s Gambit and more | Chess Tactics Guide';
+    setPageTitle('Chess eBooks: The Queen’s Gambit and more | Chess Tactics Guide');
   }, []);
 
   return (

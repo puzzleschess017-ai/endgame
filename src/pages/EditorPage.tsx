@@ -20,6 +20,7 @@ import {
 } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
 import { copyText } from '../utils/clipboard';
+import { setPageTitle } from '../utils/pageTitle';
 
 type PieceCode = 'wK' | 'wQ' | 'wR' | 'wB' | 'wN' | 'wP' | 'bK' | 'bQ' | 'bR' | 'bB' | 'bN' | 'bP';
 type Tool = 'pointer' | 'trash' | PieceCode;
@@ -75,7 +76,7 @@ export default function EditorPage() {
   toolRef.current = tool;
 
   useEffect(() => {
-    document.title = 'Board Editor | Chess Tactics Guide';
+    setPageTitle('Board Editor | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

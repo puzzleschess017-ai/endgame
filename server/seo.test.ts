@@ -13,6 +13,7 @@ import {
   pageFor,
   renderPage,
   robotsTxt,
+  searchTitle,
   sitemapXml,
 } from './seo.ts';
 
@@ -60,11 +61,17 @@ describe('renderPage', () => {
   it('puts the title, description and canonical address of the page in the head', () => {
     const page = pageFor('/streak')!;
     const html = renderPage(TEMPLATE, page, SITE);
-    assert.match(html, /<title>Chess Puzzle Streak: How Far Can You Go\? \| Chess Tactics Guide<\/title>/);
+    // 62 characters with the site name, so the search title leaves it out.
+    assert.match(html, /<title>Chess Puzzle Streak: How Far Can You Go\?<\/title>/);
     assert.ok(html.includes(`<meta name="description" content="${page.description}" />`));
     assert.ok(html.includes('<link rel="canonical" href="https://example.org/streak" />'));
     assert.ok(html.includes('<meta property="og:url" content="https://example.org/streak" />'));
     assert.ok(html.includes('<meta name="robots" content="index, follow" />'));
+  });
+  it('keeps the site name in a title of up to 60 characters and leaves it out of a longer one', () => {
+    assert.equal(searchTitle('Puzzle Streak | Chess Tactics Guide'), 'Puzzle Streak | Chess Tactics Guide');
+    assert.equal(searchTitle('The Lucena Position: How to Win a Rook Endgame | Chess Tactics Guide'), 'The Lucena Position: How to Win a Rook Endgame');
+    for (const page of PAGES) assert.ok(searchTitle(page.title).length <= 60 || !page.title.endsWith(' | Chess Tactics Guide'), page.path);
   });
   it('has exactly one of each tag (the generic ones of index.html are replaced)', () => {
     const html = renderPage(TEMPLATE, pageFor('/')!, SITE);

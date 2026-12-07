@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import AppShell from '../../components/AppShell';
 import { CARD_CLASS } from '../../components/panelUi';
+import { setPageTitle } from '../../utils/pageTitle';
 
 interface LegalLayoutProps {
   title: string;
@@ -12,7 +13,7 @@ interface LegalLayoutProps {
 /** A readable column of text inside the usual menu frame, for About, Privacy and Contact. */
 export default function LegalLayout({ title, documentTitle, children }: LegalLayoutProps) {
   useEffect(() => {
-    document.title = documentTitle;
+    setPageTitle(documentTitle);
   }, [documentTitle]);
   return (
     <AppShell>

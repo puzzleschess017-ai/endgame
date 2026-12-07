@@ -5,6 +5,10 @@ import type { AppearanceSettings } from '../types';
 import { boardSizeClassFor, stepBoardSize } from '../utils/appearance';
 import AppShell from './AppShell';
 import AppearanceSettingsModal from './AppearanceSettingsModal';
+import PageAbout from './PageAbout';
+import { currentPath } from './Sidebar';
+import { useAuth } from '../auth';
+import { TRAINING_TEXTS } from '../utils/pageText';
 
 interface TrainerLayoutProps {
   username?: string;
@@ -43,6 +47,9 @@ export default function TrainerLayout({
   children,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { session } = useAuth();
+  // The page's own heading and, for a visitor without an account, what the mode is (src/utils/pageText.ts).
+  const text = TRAINING_TEXTS[currentPath().replace(/\/+$/, '') || '/'];
 
   const smaller = stepBoardSize(appearance.boardSize, -1);
   const larger = stepBoardSize(appearance.boardSize, 1);
@@ -51,6 +58,8 @@ export default function TrainerLayout({
   return (
     <>
       <AppShell username={username}>
+        {/* The board is the page, so the heading is for screen readers and search engines; the text under the trainer repeats it. */}
+        {text && <h1 className="sr-only">{text.h1}</h1>}
         <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 pt-1 xl:pt-0">
           <section
             className={`w-full ${boardSizeClassFor(appearance.boardSize)} transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0`}
@@ -97,6 +106,7 @@ export default function TrainerLayout({
 
           <aside className="w-full max-w-[560px] lg:w-[370px] shrink-0">{panel}</aside>
         </div>
+        {text && !session && <PageAbout text={text} />}
         {footer}
       </AppShell>
 

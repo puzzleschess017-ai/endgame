@@ -42,6 +42,7 @@ import {
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finished';
 
@@ -100,7 +101,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   };
 
   useEffect(() => {
-    document.title = 'Blindfold Chess Training: Visualization Drills | Chess Tactics Guide';
+    setPageTitle('Blindfold Chess Training: Visualization Drills | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

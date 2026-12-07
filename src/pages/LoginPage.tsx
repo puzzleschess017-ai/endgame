@@ -6,6 +6,7 @@ import { auth, useAuth } from '../auth';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { signOutAndSync, useSyncState } from '../sync';
 import { readSavedUsername } from '../utils/profile';
+import { setPageTitle } from '../utils/pageTitle';
 
 type Mode = 'signin' | 'signup';
 
@@ -51,7 +52,7 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Sign in | Chess Tactics Guide';
+    setPageTitle('Sign in | Chess Tactics Guide');
   }, []);
 
   // Back from Lichess: the server put a one-time token in the address (after the #), which is traded for a session here.

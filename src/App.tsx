@@ -28,6 +28,7 @@ import { markTrialUsed, trialUsed } from './utils/guestTrial';
 import { nextCycle, resumeAfterReview, reviewSession, trimOldAttempts, type ReviewItem } from './utils/review';
 import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
+import { setPageTitle } from './utils/pageTitle';
 
 
 interface BoardState {
@@ -96,7 +97,7 @@ export default function App() {
 
   // The tab title: the server writes it for the first page load, and a click from another page does not load it again.
   useEffect(() => {
-    document.title = 'Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide';
+    setPageTitle('Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide');
   }, []);
 
   // Persist the session when it changes. The timer changes it twice a second, and writing the whole session

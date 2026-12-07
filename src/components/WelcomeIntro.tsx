@@ -298,7 +298,7 @@ export default function WelcomeIntro({
           <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Built on the Woodpecker Method
           </span>
-          <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Spot tactics faster. See the board in your head.</h2>
+          <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Spot tactics faster. See the board in your head.</h1>
           <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/80 leading-relaxed">
             Free chess training built on two proven methods. With Woodpecker you solve the same puzzles until the patterns are
             automatic. With blindfold drills you learn to calculate without looking at the board.

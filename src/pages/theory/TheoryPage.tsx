@@ -6,6 +6,7 @@ import PageFaq from '../../components/PageFaq';
 import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
+import { setPageTitle } from '../../utils/pageTitle';
 
 const PROSE_CLASS =
   'flex flex-col gap-4 text-[15px] font-medium leading-relaxed text-white/80 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-white [&_a]:text-[#39ff88] [&_a]:underline [&_a]:underline-offset-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5';
@@ -21,7 +22,7 @@ const KIND_TEXT: Record<Lesson['kind'], string> = {
 };
 
 function setTitle(title: string) {
-  document.title = `${title} | Chess Tactics Guide`;
+  setPageTitle(`${title} | Chess Tactics Guide`);
 }
 
 function LessonCard({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {

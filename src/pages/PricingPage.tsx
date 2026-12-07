@@ -11,6 +11,7 @@ import SubscriptionCard from '../components/SubscriptionCard';
 import { auth, useAuth } from '../auth';
 import { pricingGroups, type Cell } from '../utils/pricing';
 import { readSavedUsername } from '../utils/profile';
+import { setPageTitle } from '../utils/pageTitle';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
@@ -62,7 +63,7 @@ export default function PricingPage() {
   }, [waiting, tries]);
 
   useEffect(() => {
-    document.title = 'Pricing: Free, Monthly and Yearly | Chess Tactics Guide';
+    setPageTitle('Pricing: Free, Monthly and Yearly | Chess Tactics Guide');
   }, []);
 
   return (

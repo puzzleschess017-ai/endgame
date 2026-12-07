@@ -22,6 +22,7 @@ import {
   strikesLeft,
   survivalAccuracy,
 } from '../utils/survival';
+import { setPageTitle } from '../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'running' | 'finished';
 
@@ -64,7 +65,7 @@ export default function SurvivalPage() {
   };
 
   useEffect(() => {
-    document.title = 'Puzzle Survival | Chess Tactics Guide';
+    setPageTitle('Puzzle Survival | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

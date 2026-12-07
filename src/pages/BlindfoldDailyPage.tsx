@@ -20,6 +20,7 @@ import {
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { ViewBoard } from './blindfold/shared';
+import { setPageTitle } from '../utils/pageTitle';
 
 /** Seconds the position is shown before the pieces vanish (the "I'm ready" button ends it sooner). */
 export const DAILY_BLINDFOLD_MEMORIZE = 10;
@@ -43,7 +44,7 @@ export default function BlindfoldDailyPage() {
   const startedAt = useRef(0);
 
   useEffect(() => {
-    document.title = 'Daily Blindfold Chess Puzzle | Chess Tactics Guide';
+    setPageTitle('Daily Blindfold Chess Puzzle | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', 'A new blindfold chess puzzle every day: memorize the position, then find the mate in 1 without seeing the pieces. Free, no account needed.');
