@@ -29,6 +29,7 @@ const PAGES: Record<string, ComponentType> = {
   '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
+  '/daily/archive': lazy(() => import('./pages/DailyArchivePage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
@@ -60,6 +61,8 @@ initConsent();  // Google Analytics is loaded only for a visitor who accepted co
 function pageFor(pathname: string): ComponentType {
   const path = normalizePath(pathname);
   const base = LESSON_BASES.find((b) => path.startsWith(`${b}/`));
+  // A past daily puzzle (/daily/2026-12-07) is shown by the archive page.
+  if (!PAGES[path] && path.startsWith('/daily/')) return PAGES['/daily/archive'];
   return PAGES[path] ?? (base ? PAGES[base] : HomePage);
 }
 

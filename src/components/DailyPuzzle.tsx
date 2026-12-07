@@ -193,6 +193,10 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
+
+        <a href="/daily/archive" className="self-center text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
+          Past puzzles and their solutions
+        </a>
       </section>
       }
     />

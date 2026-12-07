@@ -25,8 +25,9 @@ import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker, getsEbooksF
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
-import { contentFor, type DailyToday } from './server/prerender.ts';
+import { contentFor, type ArchivePuzzle, type DailyToday } from './server/prerender.ts';
 import { sideToPlay } from './src/utils/daily.ts';
+import { archiveDayOf, isArchiveDay, solvePuzzle } from './src/utils/dailyArchive.ts';
 import { preloadTags, readManifest } from './server/preload.ts';
 import {
   FLOW_COOKIE,
@@ -858,6 +859,28 @@ async function startServer() {
     }
   });
 
+  // A past daily puzzle (/daily/2026-12-07). Only days before today: today's answer is not given away.
+  app.get('/api/puzzles/daily/:day', (req, res) => {
+    const day = req.params.day;
+    if (!isArchiveDay(day)) {
+      res.status(404).json({ error: 'There is no archived daily puzzle for that day.' });
+      return;
+    }
+    try {
+      const row = pickDailyPuzzle(getDb(), day);
+      if (!row) {
+        res.status(404).json({ error: 'There is no archived daily puzzle for that day.' });
+        return;
+      }
+      // A past day never changes.
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.json({ day, puzzle: formatPuzzle(row) });
+    } catch (err) {
+      console.error('Failed to read an archived daily puzzle:', err);
+      res.status(500).json({ error: 'Failed to read the puzzle' });
+    }
+  });
+
   // The daily blindfold puzzle: the same mate in 1 (8 pieces at most) for everybody today (UTC). Free, no account needed.
   app.get('/api/puzzles/daily-blindfold', (_req, res) => {
     try {
@@ -1059,9 +1082,20 @@ async function startServer() {
         return undefined;
       }
     };
+    /** A past daily puzzle for the text of its archive page. */
+    const archived = (path: string): ArchivePuzzle | undefined => {
+      const day = archiveDayOf(path);
+      if (!day) return undefined;
+      try {
+        const row = pickDailyPuzzle(getDb(), day);
+        return row ? { day, puzzle: solvePuzzle(row.fen, row.moves.trim().split(/\s+/)), rating: row.rating, id: row.puzzle_id } : undefined;
+      } catch {
+        return undefined;
+      }
+    };
     app.get('*', (req, res) => {
       const page = pageFor(req.path);
-      const content = page ? contentFor(req.path, req.path === '/daily' ? dailyToday() : undefined) : undefined;
+      const content = page ? contentFor(req.path, req.path === '/daily' ? dailyToday() : undefined, archived(req.path)) : undefined;
       res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderPage(template, page, siteUrl, content, preloadTags(manifest, req.path)));
     });
   }

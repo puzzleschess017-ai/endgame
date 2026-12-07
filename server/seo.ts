@@ -4,6 +4,7 @@
 
 import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
+import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, archiveTitle, formatDay, isArchiveDay } from '../src/utils/dailyArchive.ts';
 
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
@@ -55,6 +56,14 @@ export const PAGES: PageMeta[] = [
     indexable: true,
     kind: 'app',
     priority: 0.8,
+  },
+  {
+    path: ARCHIVE_INDEX_PATH,
+    title: 'Daily Chess Puzzle Archive: Every Mate in 2 | Chess Tactics Guide',
+    description: 'Every past daily chess puzzle, one page per day: find the mate in 2, then see the solution. Popular Lichess puzzles, free.',
+    indexable: true,
+    kind: 'info',
+    priority: 0.6,
   },
   {
     path: '/streak',
@@ -569,9 +578,26 @@ export function normalizePath(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/';
 }
 
-export function pageFor(pathname: string): PageMeta | undefined {
+/** The page of one past daily puzzle (/daily/2026-12-07). */
+export function archivePage(day: string): PageMeta {
+  return {
+    path: archivePath(day),
+    title: `${archiveTitle(day)} | ${SITE_NAME}`,
+    description: `The daily chess puzzle of ${formatDay(day)}: find the mate in 2, then see the solution. A popular Lichess puzzle, free, no account needed.`,
+    indexable: true,
+    kind: 'article',
+    priority: 0.4,
+    lastmod: day,
+  };
+}
+
+/** The page at this path: a fixed page, or a past daily puzzle (today's and future days are not pages yet). */
+export function pageFor(pathname: string, now: Date = new Date()): PageMeta | undefined {
   const path = normalizePath(pathname);
-  return PAGES.find((page) => page.path === path);
+  const fixed = PAGES.find((page) => page.path === path);
+  if (fixed) return fixed;
+  const day = archiveDayOf(path);
+  return day && isArchiveDay(day, now) ? archivePage(day) : undefined;
 }
 
 export function cleanSiteUrl(raw: string | undefined): string {
@@ -729,9 +755,9 @@ export function robotsTxt(siteUrl: string): string {
 export function sitemapXml(siteUrl: string, now: Date = new Date()): string {
   // The daily puzzle changes every day (UTC), so its page is new every day.
   const today = now.toISOString().slice(0, 10);
-  const entries = PAGES.filter((page) => page.indexable)
+  const entries = [...PAGES.filter((page) => page.indexable), ...archiveDays(now).map(archivePage)]
     .map((page) => {
-      const lastmod = page.path === '/daily' ? today : page.lastmod;
+      const lastmod = page.path === '/daily' || page.path === ARCHIVE_INDEX_PATH ? today : page.lastmod;
       return `  <url>\n    <loc>${escapeHtml(siteUrl + (page.path === '/' ? '/' : page.path))}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <priority>${page.priority.toFixed(1)}</priority>\n  </url>`;
     })
     .join('\n');

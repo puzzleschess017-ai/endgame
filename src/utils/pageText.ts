@@ -154,6 +154,6 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       'A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.',
       `Every puzzle comes from the open Lichess puzzle database and is a popular mate in 2 rated between ${DAILY_RULES.minRating} and ${DAILY_RULES.maxRating}. A new one comes every day at midnight UTC. When you have solved it, you can share your result.`,
     ],
-    start: { href: '/daily', label: "Solve today's puzzle" },
+    start: { href: '/daily/archive', label: 'See every past daily puzzle and its solution' },
   },
 };

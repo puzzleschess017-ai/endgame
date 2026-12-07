@@ -183,9 +183,11 @@ describe('robots.txt and sitemap.xml', () => {
     assert.ok(text.includes('Sitemap: https://example.org/sitemap.xml'));
   });
   it('the sitemap lists every indexable page once, with full addresses', () => {
-    const xml = sitemapXml(SITE);
+    const now = new Date('2026-12-08T10:00:00Z');
+    const xml = sitemapXml(SITE, now);
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length);
+    // The fixed pages, and one page per past daily puzzle (1 to 7 December).
+    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length + 7);
     assert.equal(new Set(locs).size, locs.length);
     assert.ok(locs.includes('https://example.org/'));
     assert.ok(locs.includes('https://example.org/analysis'));
@@ -239,5 +241,21 @@ describe('the sitemap dates', () => {
     const xml = sitemapXml(SITE);
     assert.match(xml, /<loc>https:\/\/example\.org\/endgames\/lucena-position<\/loc>\n\s+<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
     assert.match(xml, /<loc>https:\/\/example\.org\/streak<\/loc>\n\s+<priority>/);
+  });
+});
+
+describe('daily puzzle archive', () => {
+  const NOW = new Date('2026-12-08T10:00:00Z');
+  it('has a page for every past day, none for today or later, and lists them in the sitemap', () => {
+    const page = pageFor('/daily/2026-12-07', NOW)!;
+    assert.equal(page.indexable, true);
+    assert.match(page.title, /7 December 2026/);
+    assert.equal(pageFor('/daily/2026-12-08', NOW), undefined);
+    assert.equal(pageFor('/daily/2030-01-01', NOW), undefined);
+    assert.ok(pageFor('/daily/archive', NOW));
+    const xml = sitemapXml(SITE, NOW);
+    assert.ok(xml.includes(`${SITE}/daily/2026-12-07</loc>`));
+    assert.ok(xml.includes(`${SITE}/daily/archive</loc>`));
+    assert.ok(!xml.includes(`${SITE}/daily/2026-12-08</loc>`));
   });
 });
