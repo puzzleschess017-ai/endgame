@@ -536,7 +536,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           />
           {/* On a training page the volume button needs the room: there a narrow phone shows the logo alone. */}
           <span className={`flex-col leading-tight min-w-0 ${playsSounds(path) ? 'hidden min-[430px]:flex' : 'flex'}`}>
-            <h1 className="text-[clamp(14px,4.1vw,16px)] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">Chess Tactics Guide</h1>
+            <span className="block text-[clamp(14px,4.1vw,16px)] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">Chess Tactics Guide</span>
           </span>
         </a>
 

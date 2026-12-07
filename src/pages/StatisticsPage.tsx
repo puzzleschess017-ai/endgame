@@ -9,6 +9,7 @@ import LineChart from '../components/LineChart';
 import { formatDuration } from '../utils/chessHelpers';
 import { loadWoodpeckerHistory } from '../utils/woodpeckerHistory';
 import { accuracyAxis, groupSets, speedSummary, type ProgressSet } from '../utils/progress';
+import { setPageTitle } from '../utils/pageTitle';
 
 const SETS_SHOWN = 20;
 
@@ -32,7 +33,7 @@ export default function StatisticsPage() {
   const progressSet = sets.find((s) => s.id === chosenSet) ?? sets[0];
 
   useEffect(() => {
-    document.title = 'Statistics | Chess Tactics Guide';
+    setPageTitle('Statistics | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', 'Your personal records in every chess training mode, saved on your account or in your browser.');

@@ -139,3 +139,14 @@ describe('more text for the main pages', () => {
     assert.match(contentFor('/survival')!, /<h2>How Puzzle Survival works<\/h2>/);
   });
 });
+
+describe('training pages share their text with the app', () => {
+  it('writes the same heading the app shows (src/utils/pageText.ts) for every training page', async () => {
+    const { TRAINING_TEXTS } = await import('../src/utils/pageText.ts');
+    for (const [path, text] of Object.entries(TRAINING_TEXTS)) {
+      const html = contentFor(path, { day: '2026-12-08', side: 'White' })!;
+      assert.ok(html.includes(`<h1>${escapeHtml(text.h1)}</h1>`), path);
+      for (const paragraph of text.paragraphs) assert.ok(html.includes(escapeHtml(paragraph)), `${path}: ${paragraph.slice(0, 30)}`);
+    }
+  });
+});

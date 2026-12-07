@@ -42,6 +42,7 @@ import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import Reconstruct from './Reconstruct';
 import { DrillPicker, GuestStart, ModeTabs, type BlindfoldModeProps } from './shared';
+import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'running' | 'finished';
 
@@ -92,7 +93,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
   };
 
   useEffect(() => {
-    document.title = 'Blindfold Chess Drills | Chess Tactics Guide';
+    setPageTitle('Blindfold Chess Drills | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

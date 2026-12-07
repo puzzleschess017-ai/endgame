@@ -12,7 +12,9 @@ export interface DailyRow {
   themes: string;
 }
 
-export const DAILY_RULES = { minRating: 1200, maxRating: 1800, minPopularity: 90, theme: 'mateIn2' } as const;
+import { DAILY_RULES } from '../src/utils/dailyRules.ts';
+
+export { DAILY_RULES };
 
 /** "2026-12-01" for a date, in UTC: everybody gets the same puzzle at the same moment. */
 export function dayKey(date: Date): string {

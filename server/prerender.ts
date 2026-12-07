@@ -13,9 +13,9 @@ import { EBOOKS } from '../src/utils/ebooks.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
-import { DAILY_RULES } from './daily.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
+import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
 
@@ -74,15 +74,7 @@ function indexHtml(collection: TheoryCollection): string {
   return parts.join('\n');
 }
 
-interface AppText {
-  h1: string;
-  paragraphs: string[];
-  bullets?: string[];
-  /** More headed sections under the first text (how it works, common questions). */
-  sections?: Array<{ heading: string; paragraphs?: string[]; bullets?: string[] }>;
-  /** The link under the text: where to start. */
-  start?: { href: string; label: string };
-}
+type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
 const SITE_LINKS = ['/play', '/daily', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/ebooks', '/pricing'];
@@ -116,155 +108,22 @@ function dailyDate(day: string): string {
 function appTexts(daily?: DailyToday): Record<string, AppText> {
   return {
     '/': {
-      h1: SITE_NAME,
+      h1: 'Spot tactics faster. See the board in your head.',
       paragraphs: [
         'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Survival, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
         'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. You can try a set of 10 puzzles without an account; a free account keeps your results and statistics on every device.',
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
     },
-    '/woodpecker': {
-      h1: 'Woodpecker Method Online: Free Chess Puzzles',
-      paragraphs: [
-        'Train the Woodpecker method online, for free: choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
-        'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 10 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
-      ],
-      sections: [
-        {
-          heading: 'What is the Woodpecker method?',
-          paragraphs: [
-            'The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen and described by him and Axel Smith in their book The Woodpecker Method (2018). Instead of always solving new puzzles, you solve one fixed set several times, so the patterns become automatic and you spot them at a glance in your own games.',
-          ],
-        },
-        {
-          heading: 'How a Woodpecker set works here',
-          bullets: [
-            'Pick the number of puzzles, the number of cycles, the difficulty and the puzzle type.',
-            'Cycle 1: solve every puzzle carefully. Your time and accuracy are recorded.',
-            'Next cycles: the same puzzles again, trying to be faster without more mistakes.',
-            'After each cycle, review the puzzles you missed or solved slowest.',
-            'Your cycles are saved, so you can see how much faster you got.',
-          ],
-        },
-      ],
-      start: { href: '/woodpecker', label: 'Start a Woodpecker set' },
-    },
+    ...TRAINING_TEXTS,
+    // The text of /daily, with the side to play of today's puzzle.
     '/daily': {
-      h1: 'Daily Chess Puzzle',
+      ...TRAINING_TEXTS['/daily'],
       paragraphs: [
-        'A new chess puzzle every day, the same one for everybody: your opponent has just moved, find the mate in 2. It is free and needs no account.',
+        TRAINING_TEXTS['/daily'].paragraphs[0],
         ...(daily ? [`Today's puzzle (${dailyDate(daily.day)}): ${daily.side} to play and mate in 2.`] : []),
-        `Every puzzle comes from the open Lichess puzzle database and is a popular mate in 2 rated between ${DAILY_RULES.minRating} and ${DAILY_RULES.maxRating}. A new one comes every day at midnight UTC. When you have solved it, you can share your result.`,
+        ...TRAINING_TEXTS['/daily'].paragraphs.slice(1),
       ],
-      start: { href: '/daily', label: "Solve today's puzzle" },
-    },
-    '/streak': {
-      h1: 'Puzzle Streak',
-      paragraphs: ['Solve chess puzzles that get harder one by one. One wrong move ends your streak, so the aim is to get as far as you can and beat your best streak.'],
-      sections: [
-        {
-          heading: 'How Puzzle Streak works',
-          bullets: [
-            'The first puzzle is easy, rated about 500.',
-            'Every puzzle you solve makes the next one about 40 rating points harder.',
-            'You may skip one puzzle per run.',
-            'One wrong move ends the streak, and your best streak is saved.',
-          ],
-        },
-        {
-          heading: 'Why train with a puzzle streak?',
-          paragraphs: [
-            'With no clock you can take your time and calculate every move, as in a real game. Because the puzzles keep getting harder, every streak ends where your tactical vision ends, and beating your best streak shows that you are improving.',
-          ],
-        },
-      ],
-      start: { href: '/streak', label: 'Start a streak' },
-    },
-    '/survival': {
-      h1: 'Puzzle Survival',
-      paragraphs: ['Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.'],
-      sections: [
-        {
-          heading: 'How Puzzle Survival works',
-          bullets: [
-            'The first puzzle is easy, rated about 500.',
-            'Every puzzle you solve makes the next one about 25 rating points harder.',
-            'A wrong move costs one of your 3 lives; the run ends when all 3 are gone.',
-            'Your best run is saved, so you can try to beat it.',
-          ],
-        },
-        {
-          heading: 'Survival or Streak?',
-          paragraphs: [
-            'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.',
-          ],
-        },
-      ],
-      start: { href: '/survival', label: 'Start a survival run' },
-    },
-    '/coordinates': {
-      h1: 'Chess Coordinates Trainer',
-      paragraphs: ['Practice the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],
-      start: { href: '/coordinates', label: 'Start the coordinates trainer' },
-    },
-    '/blindfold': {
-      h1: 'Blindfold Chess Training: Visualization Drills',
-      paragraphs: [
-        'Memorize the position, then the pieces disappear and you find the checkmate without seeing them. You choose how many pieces are on the board, how long you have to memorize and how many moves the mate takes.',
-        'There are also drills, such as naming the colour of a square. You can try a round of 5 mate-in-1 puzzles without an account; a free account gets the first levels, and Premium opens every level and every drill.',
-      ],
-      sections: [
-        {
-          heading: 'How blindfold training works',
-          bullets: [
-            'The position is shown for 5, 10 or 20 seconds.',
-            'The pieces vanish and only the empty board is left.',
-            'You type the checkmating move in chess notation, for example Qh7#.',
-            'Mates in 2 or 3 moves: you type your moves one at a time and see the replies.',
-          ],
-        },
-        {
-          heading: 'Why train blindfold?',
-          paragraphs: [
-            'Seeing the board in your head is the skill behind calculating long lines: when you calculate, the pieces on the real board stay where they are and you have to imagine where they go. Blindfold puzzles train exactly that, a little at a time.',
-          ],
-        },
-      ],
-      start: { href: '/blindfold', label: 'Start blindfold training' },
-    },
-    '/blindfold/play': {
-      h1: 'Play Blindfold Chess vs Computer',
-      paragraphs: [
-        'Play a whole game of chess against the computer without seeing the pieces. The board stays empty: you follow the moves in the move list and type yours in chess notation, for example e4, Nf3 or O-O. If you lose track, you can peek at the board for a moment.',
-        'Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength. A low level is the best start, so you can concentrate on the board in your head. Free, no account needed.',
-      ],
-      start: { href: '/blindfold/play', label: 'Play blindfold chess' },
-    },
-    '/blindfold/daily': {
-      h1: 'Daily Blindfold Chess Puzzle',
-      paragraphs: [
-        'A new blindfold puzzle every day, the same one for everybody: look at the position for 10 seconds, then the pieces vanish and you type the checkmate in one move. Every puzzle has 8 pieces or fewer, so it fits in your head. A new one comes every day at midnight UTC.',
-        'It is free and needs no account. When you have played it, you can share your result.',
-      ],
-      start: { href: '/blindfold/daily', label: "Solve today's blindfold puzzle" },
-    },
-    '/play': {
-      h1: 'Play Chess vs Computer',
-      paragraphs: [
-        'Play a full game of chess against the computer (the Stockfish engine) in your browser, for free and without an account. Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength, and play White, Black or a random colour.',
-        'You can take back a move, resign, and open the finished game in Board Analysis to see where it was won or lost.',
-      ],
-      start: { href: '/play', label: 'Play against the computer' },
-    },
-    '/analysis': {
-      h1: 'Board Analysis',
-      paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free for everybody, no account needed.'],
-      start: { href: '/analysis', label: 'Open the analysis board' },
-    },
-    '/editor': {
-      h1: 'Board Editor',
-      paragraphs: ['A free chess board editor: set up any position with the pieces you want, copy the FEN, or open the position in Board Analysis to check it with the engine.'],
-      start: { href: '/editor', label: 'Open the board editor' },
     },
     '/about': {
       h1: 'About Chess Tactics Guide',

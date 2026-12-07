@@ -32,9 +32,9 @@ export interface PageMeta {
 export const PAGES: PageMeta[] = [
   {
     path: '/',
-    title: 'Chess Tactics Guide | Chess training: endgames, puzzles and blindfold',
+    title: 'Chess Tactics Guide: Woodpecker Method and Blindfold Training',
     description:
-      'Free chess training: the Woodpecker method online, puzzle streaks and survival runs, coordinates and blindfold drills. Sign in to keep your results on every device.',
+      'Free chess training: the Woodpecker method online, blindfold drills, puzzle streaks, a daily puzzle and endgame lessons. No download, no account needed.',
     indexable: true,
     kind: 'website',
     priority: 1.0,
@@ -43,7 +43,7 @@ export const PAGES: PageMeta[] = [
     path: '/woodpecker',
     title: 'Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide',
     description:
-      'Train the Woodpecker method online for free: solve the same set of chess puzzles again and again, faster every cycle. Tactics or endgames from the Lichess database.',
+      'Train the Woodpecker method online for free: solve the same chess puzzles again and again, faster every cycle. Tactics or endgames from Lichess.',
     indexable: true,
     kind: 'app',
     priority: 0.9,
@@ -87,7 +87,7 @@ export const PAGES: PageMeta[] = [
     path: '/blindfold',
     title: 'Blindfold Chess Training: Visualization Drills | Chess Tactics Guide',
     description:
-      'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills for squares and checks.',
+      'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
@@ -500,7 +500,7 @@ export const PAGES: PageMeta[] = [
     path: '/about',
     title: 'About | Chess Tactics Guide',
     description:
-      'About Chess Tactics Guide: free chess training with the Woodpecker method, puzzles from the open Lichess database, blindfold drills and an engine for board analysis.',
+      'About Chess Tactics Guide: free chess training with the Woodpecker method, puzzles from the open Lichess database, blindfold drills and board analysis.',
     indexable: true,
     kind: 'info',
     priority: 0.5,
@@ -673,9 +673,17 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
  * `content` is the text of the page (see prerender.ts): it goes into the empty root element, which the app
  * replaces when it starts.
  */
+/** Search results show about 60 characters of a title, so a longer one leaves out the " | Chess Tactics Guide" at its end. */
+export const SEARCH_TITLE_MAX = 60;
+
+export function searchTitle(title: string): string {
+  const suffix = ` | ${SITE_NAME}`;
+  return title.length > SEARCH_TITLE_MAX && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
+}
+
 /** `head` is extra markup for the end of the head (the preload links of server/preload.ts). */
 export function renderPage(template: string, page: PageMeta | undefined, siteUrl: string, content?: string, head?: string): string {
-  const title = escapeHtml(page ? page.title : UNKNOWN_TITLE);
+  const title = escapeHtml(page ? searchTitle(page.title) : UNKNOWN_TITLE);
   const description = escapeHtml(page ? page.description : 'This page does not exist.');
   const url = page ? siteUrl + (page.path === '/' ? '/' : page.path) : null;
   const image = siteUrl + SHARE_IMAGE_PATH;

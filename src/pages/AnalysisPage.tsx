@@ -42,6 +42,7 @@ import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { buildFen, parseFen, validateFen } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
+import { setPageTitle } from '../utils/pageTitle';
 
 const NAV_BUTTON_CLASS =
   'py-1.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -99,7 +100,7 @@ export default function AnalysisPage() {
   const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    document.title = 'Board Analysis | Chess Tactics Guide';
+    setPageTitle('Board Analysis | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

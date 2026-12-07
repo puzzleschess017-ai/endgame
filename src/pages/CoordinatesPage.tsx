@@ -17,6 +17,7 @@ import {
 } from '../utils/coordinates';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
+import { setPageTitle } from '../utils/pageTitle';
 
 type Phase = 'setup' | 'running' | 'finished';
 
@@ -82,7 +83,7 @@ export default function CoordinatesPage() {
   const flashTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    document.title = 'Chess Coordinates Trainer | Chess Tactics Guide';
+    setPageTitle('Chess Coordinates Trainer | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

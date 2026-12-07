@@ -18,6 +18,7 @@ import {
   saveBestStreak,
   saveStreakRun,
 } from '../utils/streak';
+import { setPageTitle } from '../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'running' | 'finished';
 type EndReason = 'wrong' | 'ended' | 'cleared';
@@ -76,7 +77,7 @@ export default function StreakPage() {
   };
 
   useEffect(() => {
-    document.title = 'Puzzle Streak | Chess Tactics Guide';
+    setPageTitle('Puzzle Streak | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

@@ -17,6 +17,7 @@ import { playTyped } from '../utils/blindfold';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
+import { setPageTitle } from '../utils/pageTitle';
 
 type Side = 'white' | 'black';
 type ColorChoice = Side | 'random';
@@ -118,7 +119,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   useEffect(() => () => botRef.current?.dispose(), []);
 
   useEffect(() => {
-    document.title = blindfold ? 'Play Blindfold Chess vs Computer | Chess Tactics Guide' : 'Play vs Computer | Chess Tactics Guide';
+    setPageTitle(blindfold ? 'Play Blindfold Chess vs Computer | Chess Tactics Guide' : 'Play vs Computer | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

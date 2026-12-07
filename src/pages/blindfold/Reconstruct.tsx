@@ -36,6 +36,7 @@ import {
 } from '../../utils/reconstruct';
 import { playMoveSound } from '../../utils/sound';
 import { DrillPicker, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'build' | 'feedback' | 'finished';
 type PieceCode = 'wK' | 'wQ' | 'wR' | 'wB' | 'wN' | 'wP' | 'bK' | 'bQ' | 'bR' | 'bB' | 'bN' | 'bP';
@@ -122,7 +123,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
   };
 
   useEffect(() => {
-    document.title = 'Rebuild the Position, Blindfold Drill | Chess Tactics Guide';
+    setPageTitle('Rebuild the Position, Blindfold Drill | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
