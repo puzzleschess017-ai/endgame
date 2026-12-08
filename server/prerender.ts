@@ -101,10 +101,6 @@ export interface DailyToday {
   side: 'White' | 'Black';
 }
 
-function dailyDate(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
-
 /** What each page is, in plain words. The numbers come from the same rules as the app (access, pricing), so they can not drift. */
 function appTexts(daily?: DailyToday): Record<string, AppText> {
   return {
@@ -122,7 +118,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       ...TRAINING_TEXTS['/daily'],
       paragraphs: [
         TRAINING_TEXTS['/daily'].paragraphs[0],
-        ...(daily ? [`Today's puzzle (${dailyDate(daily.day)}): ${daily.side} to play and mate in 2.`] : []),
+        ...(daily ? [`Today's puzzle: ${daily.side} to play and mate in 2.`] : []),
         ...TRAINING_TEXTS['/daily'].paragraphs.slice(1),
       ],
     },

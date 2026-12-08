@@ -43,7 +43,9 @@ import {
   safeNext,
   sealFlow,
 } from './server/lichess.ts';
-import { cleanSiteUrl, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
+import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
+import { translateHtml, translator } from './server/i18n.ts';
+import { splitLangPath } from './src/i18n/paths.ts';
 import {
   RATING_BANDS,
   parseSampleQuery,
@@ -1065,7 +1067,7 @@ async function startServer() {
     app.get('*', (req, res, next) => {
       if (req.path.length > 1 && req.path.endsWith('/')) {
         const clean = req.path.replace(/\/+$/, '');
-        if (pageFor(clean)) {
+        if (pageFor(splitLangPath(clean).path)) {
           res.redirect(301, clean + req.originalUrl.slice(req.path.length));
           return;
         }
@@ -1094,9 +1096,17 @@ async function startServer() {
       }
     };
     app.get('*', (req, res) => {
-      const page = pageFor(req.path);
-      const content = page ? contentFor(req.path, req.path === '/daily' ? dailyToday() : undefined, archived(req.path)) : undefined;
-      res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderPage(template, page, siteUrl, content, preloadTags(manifest, req.path)));
+      // /ru/woodpecker is the Woodpecker page in Russian: the same page, its text and head in that language.
+      const { lang, path: pagePath } = splitLangPath(req.path);
+      const page = pageFor(pagePath);
+      const english = page ? contentFor(pagePath, pagePath === '/daily' ? dailyToday() : undefined, archived(pagePath)) : undefined;
+      const content = english && lang !== 'en' && isLocalized(page!) ? translateHtml(english, lang) : english;
+      const language = { lang, translate: translator(lang) };
+      res
+        .status(page ? 200 : 404)
+        .set('Cache-Control', 'no-cache')
+        .type('html')
+        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath), language));
     });
   }
 

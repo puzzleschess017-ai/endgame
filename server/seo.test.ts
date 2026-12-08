@@ -9,6 +9,7 @@ import {
   PAGES,
   cleanSiteUrl,
   escapeHtml,
+  isLocalized,
   normalizePath,
   pageFor,
   renderPage,
@@ -186,8 +187,12 @@ describe('robots.txt and sitemap.xml', () => {
     const now = new Date('2026-12-08T10:00:00Z');
     const xml = sitemapXml(SITE, now);
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-    // The fixed pages, and one page per past daily puzzle (1 to 7 December).
-    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length + 7);
+    // The fixed pages and one page per past daily puzzle (1 to 7 December) in English, and the translated pages in each
+    // of the 9 other languages.
+    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length + 7 + 9 * PAGES.filter(isLocalized).length);
+    assert.ok(locs.includes('https://example.org/ru/woodpecker'));
+    assert.ok(locs.includes('https://example.org/sr'));
+    assert.ok(!locs.includes('https://example.org/ru/pricing'), 'English-only pages have no other language');
     assert.equal(new Set(locs).size, locs.length);
     assert.ok(locs.includes('https://example.org/'));
     assert.ok(locs.includes('https://example.org/analysis'));
@@ -257,5 +262,25 @@ describe('daily puzzle archive', () => {
     assert.ok(xml.includes(`${SITE}/daily/2026-12-07</loc>`));
     assert.ok(xml.includes(`${SITE}/daily/archive</loc>`));
     assert.ok(!xml.includes(`${SITE}/daily/2026-12-08</loc>`));
+  });
+});
+
+describe('pages in other languages', () => {
+  const english = pageFor('/woodpecker')!;
+  const ru = { lang: 'ru' as const, translate: (t: string) => (t === english.title.replace(' | Chess Tactics Guide', '') ? 'Метод Woodpecker онлайн' : null) };
+  it('a page in a language has its own address, language, canonical and links to every other language', () => {
+    const html = renderPage(TEMPLATE, english, SITE, undefined, undefined, ru);
+    assert.match(html, /<html lang="ru"/);
+    assert.ok(html.includes('<link rel="canonical" href="https://example.org/ru/woodpecker" />'));
+    assert.ok(html.includes('<title>Метод Woodpecker онлайн | Chess Tactics Guide</title>'));
+    for (const code of ['en', 'ru', 'hi', 'es', 'de', 'ja', 'zh', 'fr', 'pt', 'sr']) assert.match(html, new RegExp(`hreflang="${code}"`));
+    assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://example.org/woodpecker" />'));
+    assert.ok(html.includes('<meta name="robots" content="index, follow" />'));
+  });
+  it('an English-only page in another language is not indexed and points to the English page', () => {
+    const html = renderPage(TEMPLATE, pageFor('/pricing')!, SITE, undefined, undefined, ru);
+    assert.ok(html.includes('<meta name="robots" content="noindex, follow" />'));
+    assert.ok(html.includes('<link rel="canonical" href="https://example.org/pricing" />'));
+    assert.doesNotMatch(html, /hreflang/);
   });
 });

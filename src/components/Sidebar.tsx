@@ -32,6 +32,7 @@ import { signUpHref } from '../utils/signup';
 import { isMembersOnlyPath } from '../site';
 import { tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
+import { appPathname } from '../i18n/paths.ts';
 
 export interface NavItem {
   id: string;
@@ -238,7 +239,7 @@ function isActive(item: NavItem, path: string): boolean {
 
 export function currentPath(): string {
   if (typeof window === 'undefined') return '/';
-  return window.location.pathname.replace(/\/+$/, '') || '/';
+  return appPathname().replace(/\/+$/, '') || '/';
 }
 
 function loadCollapsed(): string[] {

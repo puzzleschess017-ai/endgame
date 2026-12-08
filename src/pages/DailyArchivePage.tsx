@@ -18,6 +18,7 @@ import {
   solvePuzzle,
   type SolvedPuzzle,
 } from '../utils/dailyArchive';
+import { appPathname } from '../i18n/paths.ts';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 const LINK = 'inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
@@ -147,7 +148,7 @@ function ArchiveDay({ day }: { day: string }) {
 }
 
 export default function DailyArchivePage() {
-  const path = normalizePath(window.location.pathname);
+  const path = normalizePath(appPathname());
   const day = archiveDayOf(path);
   return <AppShell>{day && isArchiveDay(day) ? <ArchiveDay day={day} /> : <ArchiveIndex />}</AppShell>;
 }

@@ -3,97 +3,14 @@
 // aria-label, alt) are translated; a MutationObserver does the same for everything React adds or changes later.
 import { DICTIONARY } from './dictionary';
 import { currentLang } from './index';
+import { lookup as lookupText, type Dict } from './lookup.ts';
+import { localizedPath, splitLangPath } from './paths.ts';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
 
-let dict: Record<string, string> = {};
-
-const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
-
-/**
- * Fill the {n} / {sq} / {m} placeholders of a translation, in order, with the values taken out of the English text.
- * A language that needs another word order numbers them: {n#2} is the second value of the English text.
- */
-function fill(t: string, values: string[]): string {
-  let i = 0;
-  return t.replace(/\{(?:n|sq|m)(?:#(\d+))?\}/g, (_, at?: string) => (at ? values[Number(at) - 1] : values[i++]) ?? '');
-}
-
-/** A move in chess notation (Qh7#, exd5, O-O), a square (e4) or a number. */
-const MOVE_OR_NUMBER =
-  /\b(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?:=[QRBN])?[+#]?|\bO-O(?:-O)?[+#]?|\d+/g;
-
-function lookupOne(key: string): string | null {
-  const hit = dict[key];
-  if (hit) return hit;
-  // A text with numbers in it ("Cycle 2 of 5"): try the same sentence with the numbers as {n}.
-  if (/\d/.test(key)) {
-    const nums: string[] = [];
-    const templ = key.replace(/\d+/g, (m) => {
-      nums.push(m);
-      return '{n}';
-    });
-    const t = dict[templ];
-    if (t) return fill(t, nums);
-    // A text with squares or moves in it ("Is e4 light or dark?", "Correct! Qh7#"): a square as {sq}, a move as {m},
-    // any other number as {n}.
-    const values: string[] = [];
-    const templ2 = key.replace(MOVE_OR_NUMBER, (m) => {
-      values.push(m);
-      return /^[a-h][1-8]$/.test(m) ? '{sq}' : /^\d+$/.test(m) ? '{n}' : '{m}';
-    });
-    const t2 = dict[templ2];
-    if (t2) return fill(t2, values);
-  }
-  return null;
-}
-
-// A move or a square on its own ("Qh7#", "e4", "O-O") reads the same in every language.
-const NOTATION = /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?$/;
-
-/**
- * A sentence made of parts ("White rook on a1, black king on e8. Is it check?"), or one whose end mark is not in the
- * key: translate it part by part, but only when every part is known, so a sentence is never shown half translated.
- */
-// Japanese and Chinese write their own commas and full stops between the parts of a sentence.
-const CJK_MARKS: Record<string, string> = { '. ': '。', ': ': '：', '; ': '；', '? ': '？', '.': '。', '?': '？', ':': '：' };
-const mark = (m: string) => {
-  if (currentLang !== 'ja' && currentLang !== 'zh') return m;
-  if (m === ', ') return currentLang === 'ja' ? '、' : '，';
-  return CJK_MARKS[m] ?? m;
-};
-
-function lookupParts(key: string): string | null {
-  const parts = key.split(/(, |\. |: |; |\? | · )/);
-  let out = '';
-  for (let i = 0; i < parts.length; i++) {
-    const part = parts[i];
-    if (i % 2 === 1) {
-      out += mark(part);
-      continue;
-    }
-    if (part === '' || NOTATION.test(part) || !/[A-Za-z]{2}/.test(part)) {
-      out += part;
-      continue;
-    }
-    let t = lookupOne(part);
-    if (t === null) {
-      const m = part.match(/^(.*?)([.?!:]+)$/);
-      const inner = m ? lookupOne(m[1]) : null;
-      if (inner === null || !m) return null;
-      t = inner + m[2].replace(/[.?:]/g, mark);
-    }
-    out += t;
-  }
-  return out;
-}
-
-function lookup(text: string): string | null {
-  const key = norm(text);
-  if (!key) return null;
-  return lookupOne(key) ?? lookupParts(key);
-}
+let dict: Dict = {};
+const lookup = (text: string) => lookupText(dict, currentLang, text);
 
 function skipped(el: Element | null): boolean {
   for (let e = el; e; e = e.parentElement) {
@@ -126,8 +43,21 @@ function translateText(node: Text): void {
 
 const attrWritten = new WeakMap<Element, Record<string, string>>();
 
+// A link to a page of the site keeps the language: /woodpecker becomes /ru/woodpecker (not /api/..., not files).
+const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|\.[a-z0-9]+$/i;
+
+function localizeLink(el: Element): void {
+  if (el.tagName !== 'A') return;
+  const href = el.getAttribute('href');
+  if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+  const [path, rest = ''] = href.split(/(?=[?#])/, 2) as [string, string?];
+  if (NOT_PAGES.test(path) || splitLangPath(path).lang !== 'en') return;
+  el.setAttribute('href', localizedPath(currentLang, path) + (href.slice(path.length) || rest));
+}
+
 function translateAttrs(el: Element): void {
   if (skipped(el)) return;
+  localizeLink(el);
   for (const a of ATTRS) {
     const v = el.getAttribute(a);
     if (!v) continue;
@@ -208,6 +138,6 @@ export async function startDomTranslation(): Promise<void> {
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ATTRS,
+    attributeFilter: [...ATTRS, 'href'],
   });
 }

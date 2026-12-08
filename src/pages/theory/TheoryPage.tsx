@@ -7,6 +7,7 @@ import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../co
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
 import { setPageTitle } from '../../utils/pageTitle';
+import { appPathname } from '../../i18n/paths.ts';
 
 const PROSE_CLASS =
   'flex flex-col gap-4 text-[15px] font-medium leading-relaxed text-white/80 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-white [&_a]:text-[#39ff88] [&_a]:underline [&_a]:underline-offset-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5';
@@ -180,7 +181,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
 
 /** The index of a collection (/endgames, /openings) and each of its lessons (/endgames/<name>). */
 export default function TheoryPage({ collection }: { collection: TheoryCollection }) {
-  const lesson = collection.forPath(window.location.pathname);
+  const lesson = collection.forPath(appPathname());
   return (
     <AppShell>
       <div className={`mx-auto w-full ${lesson ? 'max-w-[760px]' : 'max-w-[1080px]'}`}>

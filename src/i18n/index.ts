@@ -2,6 +2,7 @@
 // reloads when it changes: every string is then looked up once, with no state to pass around.
 // Keys are the English texts themselves; a text without a translation shows in English.
 import { DICTIONARY } from './dictionary';
+import { localizedPath, splitLangPath } from './paths.ts';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English', native: 'English', short: 'EN' },
@@ -26,6 +27,16 @@ function isLang(x: unknown): x is LangCode {
 
 function detect(): LangCode {
   if (typeof window === 'undefined') return 'en';
+  // An address in a language (/ru/woodpecker) shows that language, and remembers it.
+  const fromUrl = splitLangPath(window.location.pathname).lang;
+  if (fromUrl !== 'en') {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, fromUrl);
+    } catch {
+      // ignore storage errors
+    }
+    return fromUrl;
+  }
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (isLang(saved)) return saved;
@@ -39,6 +50,13 @@ export const currentLang: LangCode = detect();
 
 if (typeof document !== 'undefined') document.documentElement.lang = currentLang;
 
+// Someone who chose a language and opens an English address sees that language: the address follows, so every page
+// they see has the address of its language.
+if (typeof window !== 'undefined' && currentLang !== 'en') {
+  const { lang, path } = splitLangPath(window.location.pathname);
+  if (lang === 'en') window.history.replaceState(window.history.state, '', localizedPath(currentLang, path) + window.location.search + window.location.hash);
+}
+
 /** Translate an English text into the chosen language. */
 export function tr(text: string): string {
   if (currentLang === 'en') return text;
@@ -51,5 +69,7 @@ export function setLang(code: LangCode): void {
   } catch {
     // ignore storage errors
   }
-  window.location.reload();
+  // The same page at the address of the new language.
+  const { path } = splitLangPath(window.location.pathname);
+  window.location.assign(localizedPath(code, path) + window.location.search + window.location.hash);
 }

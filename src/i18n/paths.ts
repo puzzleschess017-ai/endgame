@@ -1,0 +1,37 @@
+// One address per language: English at the root (/woodpecker), every other language below its code
+// (/ru/woodpecker, /sr/endgames/lucena-position). Search engines then see each language as its own page, linked
+// together with hreflang (server/seo.ts). Used by the browser and the server alike.
+
+export const LOCALIZED_LANGS = ['ru', 'hi', 'es', 'de', 'ja', 'zh', 'fr', 'pt', 'sr'] as const;
+export type LocalizedLang = (typeof LOCALIZED_LANGS)[number];
+export type SiteLang = 'en' | LocalizedLang;
+
+export function isLocalizedLang(code: string): code is LocalizedLang {
+  return (LOCALIZED_LANGS as readonly string[]).includes(code);
+}
+
+/** "/ru/woodpecker" → ru and "/woodpecker"; "/ru" → ru and "/"; "/woodpecker" → en and "/woodpecker". */
+export function splitLangPath(pathname: string): { lang: SiteLang; path: string } {
+  const match = /^\/([a-z]{2})(?=\/|$)(.*)$/.exec(pathname);
+  if (match && isLocalizedLang(match[1])) return { lang: match[1], path: match[2] || '/' };
+  return { lang: 'en', path: pathname || '/' };
+}
+
+/** The address of a page in a language: "/woodpecker" in ru is "/ru/woodpecker", Home in ru is "/ru". */
+export function localizedPath(lang: SiteLang, path: string): string {
+  if (lang === 'en') return path;
+  return path === '/' ? `/${lang}` : `/${lang}${path}`;
+}
+
+/** The page's own path, without the language: what the app uses to pick the page. */
+export function appPathname(): string {
+  if (typeof window === 'undefined') return '/';
+  return splitLangPath(window.location.pathname).path;
+}
+
+/** The language in the address of this page, if it has one. */
+export function urlLang(): SiteLang | null {
+  if (typeof window === 'undefined') return null;
+  const { lang } = splitLangPath(window.location.pathname);
+  return lang === 'en' ? null : lang;
+}
