@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Check, Flame } from 'lucide-react';
 import { lastDays, type ActivityLog } from '../utils/activity';
+import GoalPicker from './GoalPicker';
 import {
-  GOAL_OPTIONS,
   celebrationDue,
   goalProgress,
   goalStreak,
@@ -19,8 +19,8 @@ function weekday(day: string): string {
 }
 
 /**
- * Today's puzzles against the goal, the days in a row the goal was reached, the last seven days (a dot for each day
- * trained) and the choice of goal. Small enough to share a row with two other cards.
+ * Today's puzzles against the goal, the days in a row the goal was reached, the last seven days (the same days, as
+ * dots) and the choice of goal. Small enough to share a row with two other cards.
  */
 export default function DailyGoalCard({ log }: { log: ActivityLog }) {
   const [goal, setGoal] = useState(() => loadGoal());
@@ -78,17 +78,22 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
         />
       </div>
 
-      {/* This week: a dot for every day with training, today ringed. */}
+      {/* This week: a green dot for every day the goal was reached (the days that count for the days in a row), a
+          half one for a day with puzzles under the goal; today ringed. */}
       <ol className="flex justify-between" aria-label="This week" data-testid="goal-week">
         {week.map((day, i) => {
-          const trained = (log[day]?.sessions ?? 0) > 0;
+          const puzzles = log[day]?.puzzles ?? 0;
+          const reached = puzzles >= goal;
+          const some = !reached && ((log[day]?.sessions ?? 0) > 0 || puzzles > 0);
           const today = i === week.length - 1;
           return (
-            <li key={day} className="flex flex-col items-center gap-1" data-trained={trained}>
+            <li key={day} className="flex flex-col items-center gap-1" data-reached={reached} title={`${puzzles} / ${goal}`}>
               <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center ${trained ? 'bg-[#39ff88]' : 'bg-[#101b2f] border border-white/10'} ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#16233b]' : ''}`}
+                className={`w-5 h-5 rounded-full flex items-center justify-center ${
+                  reached ? 'bg-[#39ff88]' : some ? 'border-2 border-[#38bdf8] bg-[#38bdf8]/20' : 'bg-[#101b2f] border border-white/10'
+                } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#16233b]' : ''}`}
               >
-                {trained && <Check className="w-3 h-3 text-[#0b1424]" strokeWidth={3} aria-hidden="true" />}
+                {reached && <Check className="w-3 h-3 text-[#0b1424]" strokeWidth={3} aria-hidden="true" />}
               </span>
               <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/45'}`}>{weekday(day)}</span>
             </li>
@@ -106,22 +111,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
             `${progress.goal - progress.today} more to reach today's goal`
           )}
         </p>
-        <label className="flex items-center gap-1.5 text-xs font-semibold text-white/60 shrink-0">
-          Goal
-          <select
-            value={goal}
-            onChange={(e) => pick(Number(e.target.value))}
-            data-testid="goal-select"
-            className="rounded-lg bg-[#101b2f] border border-white/15 px-2 py-1 text-sm font-bold text-white cursor-pointer"
-          >
-            {(GOAL_OPTIONS as readonly number[]).includes(goal) ? null : <option value={goal}>{goal}</option>}
-            {GOAL_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
+        <GoalPicker goal={goal} onPick={pick} />
       </div>
     </section>
   );
