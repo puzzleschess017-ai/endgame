@@ -7,6 +7,7 @@ export default function LevelCard({ xp }: { xp: XpState }) {
   const week = xpInLastDays(xp, 7);
   return (
     <section
+      id="level"
       aria-label="Level"
       data-testid="level-card"
       className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"

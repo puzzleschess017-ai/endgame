@@ -576,3 +576,18 @@
 @media (prefers-reduced-motion: reduce) {
   .badge-toast { animation: none; }
 }
+
+/* "+15 XP" rising from the level bar while playing. */
+@keyframes xp-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(-6px) scale(1.1); }
+  70% { opacity: 1; transform: translateY(-16px) scale(1); }
+  100% { opacity: 0; transform: translateY(-26px) scale(1); }
+}
+.xp-pop {
+  animation: xp-pop 1.2s ease-out both;
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-pop { animation-duration: 0.01s; }
+}

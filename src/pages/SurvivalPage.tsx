@@ -7,6 +7,7 @@ import {
   StatTile,
 } from '../components/panelUi';
 import XpLine from '../components/XpLine';
+import LiveXp from '../components/LiveXp';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -302,6 +303,7 @@ export default function SurvivalPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
+              <LiveXp />
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-white">Lives</span>
                 <span
