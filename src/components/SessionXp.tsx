@@ -5,7 +5,7 @@ import { loadXp, PROGRESS_EVENT } from '../utils/xp';
 const startOf = new Map<string, number>();
 
 /**
- * "124 XP": the XP earned in this training session, at the top of the panel. It grows with a small bump as puzzles
+ * "124 XP": the XP earned in this training session, at the top of the panel, in the gold of the level bar at the top. It grows with a small bump as puzzles
  * are solved. `sessionKey` names the session (a Woodpecker set, one Streak or Survival run): a new key starts at 0.
  */
 export default function SessionXp({ sessionKey }: { sessionKey: string }) {
@@ -29,12 +29,12 @@ export default function SessionXp({ sessionKey }: { sessionKey: string }) {
   return (
     <span
       key={bump}
-      className={`self-start inline-flex items-baseline gap-1 rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/10 px-3 py-1.5 tabular-nums ${bump ? 'xp-bump' : ''}`}
+      className={`self-start inline-flex items-baseline gap-1 rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-1.5 tabular-nums ${bump ? 'xp-bump' : ''}`}
       data-testid="session-xp"
       title="XP earned in this session"
     >
-      <span className="text-lg font-extrabold text-[#38bdf8] leading-none">{earned}</span>
-      <span className="text-xs font-bold text-[#38bdf8]/80 leading-none">XP</span>
+      <span className="text-lg font-extrabold text-amber-300 leading-none">{earned}</span>
+      <span className="text-xs font-bold text-amber-300/80 leading-none">XP</span>
     </span>
   );
 }

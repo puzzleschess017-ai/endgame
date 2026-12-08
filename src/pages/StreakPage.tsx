@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
-import XpLine from '../components/XpLine';
 import SessionXp from '../components/SessionXp';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
@@ -182,8 +181,6 @@ export default function StreakPage() {
       setNeedsRetry(true);
     }
   }, [finishRun, solver]);
-  // The XP when this run started, for "+45 XP" at the end (null for a run that was resumed).
-  const xpAtStartRef = useRef<number | null>(null);
   const runStartedAtRef = useRef(Date.now());
   const showNextPuzzleRef = useRef(showNextPuzzle);
   showNextPuzzleRef.current = showNextPuzzle;
@@ -220,7 +217,6 @@ export default function StreakPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
-    xpAtStartRef.current = loadXp().total;
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [solver]);
@@ -269,7 +265,6 @@ export default function StreakPage() {
     rungRef.current = saved.rung;
     puzzleRef.current = saved.puzzle;
     runStartedAtRef.current = Date.now() - saved.activeMs;
-    xpAtStartRef.current = null;
     setStreak(saved.streak);
     setSkipsLeft(saved.skipsLeft);
     setResult(null);
@@ -432,7 +427,9 @@ export default function StreakPage() {
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
 
-              <XpLine since={xpAtStartRef.current} />
+              <div className="flex justify-center">
+                <SessionXp sessionKey={`streak-${runStartedAtRef.current}`} />
+              </div>
 
               {result.streak > 0 && (
                 <ShareButton

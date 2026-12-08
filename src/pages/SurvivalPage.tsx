@@ -6,7 +6,6 @@ import {
   SECONDARY_BUTTON_CLASS,
   StatTile,
 } from '../components/panelUi';
-import XpLine from '../components/XpLine';
 import SessionXp from '../components/SessionXp';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
@@ -79,8 +78,6 @@ export default function SurvivalPage() {
   const feedRef = useRef<LadderFeed | null>(null);
   const solvedRef = useRef(0);
   const wrongRef = useRef(0);
-  // The XP when this run started, for "+45 XP" at the end (null for a run that was resumed).
-  const xpAtStartRef = useRef<number | null>(null);
   const runStartedAtRef = useRef(Date.now());
   const nextTimerRef = useRef<number | undefined>(undefined);
 
@@ -221,7 +218,6 @@ export default function SurvivalPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
-    xpAtStartRef.current = loadXp().total;
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [clearTimers, solver]);
@@ -382,7 +378,9 @@ export default function SurvivalPage() {
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
 
-              <XpLine since={xpAtStartRef.current} />
+              <div className="flex justify-center">
+                <SessionXp sessionKey={`survival-${runStartedAtRef.current}`} />
+              </div>
 
               {result.solved > 0 && (
                 <ShareButton
