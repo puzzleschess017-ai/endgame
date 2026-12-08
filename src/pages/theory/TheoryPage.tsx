@@ -1,16 +1,18 @@
-import { useEffect } from 'react';
-import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Repeat, Trophy } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
-import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
+import { START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
 import { setPageTitle } from '../../utils/pageTitle';
 import { appPathname } from '../../i18n/paths.ts';
+import { useSyncVersion } from '../../sync';
+import { loadRead, markRead, nextUnread } from '../../utils/lessonsRead';
 
-const PROSE_CLASS =
-  'flex flex-col gap-4 text-[15px] font-medium leading-relaxed text-white/80 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-white [&_a]:text-[#39ff88] [&_a]:underline [&_a]:underline-offset-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5';
+// The theory pages as a course: the lessons of a collection are stops on a path, the read ones ticked off and the
+// next one open. A lesson page says where it is on the path and leads on to the next stop.
 
 const KIND_TEXT: Record<Lesson['kind'], string> = {
   Win: 'A winning position',
@@ -26,154 +28,318 @@ function setTitle(title: string) {
   setPageTitle(`${title} | Chess Tactics Guide`);
 }
 
-function LessonCard({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
-  const preview = lesson.sections.find((section) => section.diagram)?.diagram;
+/** Minutes to read a lesson, at about 200 words a minute. */
+export function readingMinutes(lesson: Lesson): number {
+  const texts = [lesson.summary, ...lesson.intro, ...lesson.sections.flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.bullets ?? []), s.diagram?.caption ?? ''])];
+  const words = texts.join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+/** The lessons in the order of the path: group by group, as the index shows them. */
+function ordered(collection: TheoryCollection): Lesson[] {
+  return collection.groups.flatMap((group) => collection.lessons.filter((l) => l.group === group));
+}
+
+/** The lessons read, read again when the account's results arrive or another tab reads a lesson. */
+function useRead(): Set<string> {
+  const syncVersion = useSyncVersion();
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setVersion((v) => v + 1);
+    window.addEventListener('storage', bump);
+    return () => window.removeEventListener('storage', bump);
+  }, []);
+  return useMemo(() => loadRead(), [syncVersion, version]);
+}
+
+function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <a
-      href={collection.pathFor(lesson.slug)}
-      className="group flex h-full flex-col gap-3 rounded-xl border border-white/10 bg-[#101b2f] p-3 no-underline transition-colors hover:border-[#39ff88]/60 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-      data-testid="lesson-card"
-    >
-      {preview && (
-        <div className="pointer-events-none flex justify-center" aria-hidden="true">
-          <DiagramBoard fen={preview.fen} label="" />
-        </div>
-      )}
-      <span className="flex flex-1 flex-col gap-1 px-1 pb-1">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{KIND_TEXT[lesson.kind]}</span>
-        <span className="text-base font-bold leading-snug text-white">{lesson.title}</span>
-        <span className="text-sm font-medium leading-snug text-white/70">{lesson.summary}</span>
-        <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-bold text-white/60 group-hover:text-[#39ff88]">
-          Read the lesson
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </span>
+    <div className="h-2 overflow-hidden rounded-full bg-[#0f1a2c]" role="progressbar" aria-label="Lessons read" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+      <div className="h-full rounded-full bg-[#39ff88] transition-all duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
+    </div>
+  );
+}
+
+function Minutes({ lesson }: { lesson: Lesson }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/50 tabular-nums">
+      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+      {`${readingMinutes(lesson)} min read`}
+    </span>
+  );
+}
+
+type StopState = 'read' | 'next' | 'ahead';
+
+/** One stop on the path: ticked off, the next one (open, with its board), or still ahead. */
+function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: number; state: StopState; collection: TheoryCollection }) {
+  const href = collection.pathFor(lesson.slug);
+  const preview = lesson.sections.find((s) => s.diagram)?.diagram;
+  const dot =
+    state === 'read' ? (
+      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0b1424] shadow-[0_0_0_5px_#101b2f]">
+        <Check className="h-5 w-5" strokeWidth={3} aria-label="Read" />
       </span>
-    </a>
+    ) : (
+      <span
+        className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#101b2f] ${
+          state === 'next' ? 'border-2 border-[#39ff88] bg-[#16233b] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#16233b] text-white/45'
+        }`}
+      >
+        {number}
+      </span>
+    );
+
+  if (state === 'next') {
+    return (
+      <li className="relative flex items-start gap-4" data-testid="lesson-card" data-state="next">
+        {dot}
+        <a
+          href={href}
+          className="group flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline shadow-[0_0_0_1px_rgba(57,255,136,0.15),0_16px_40px_rgba(4,9,20,0.5)] hover:border-[#39ff88] sm:flex-row"
+        >
+          {preview && (
+            <span className="shrink-0 self-center sm:self-start" aria-hidden="true">
+              <DiagramBoard fen={preview.fen} label="" className="w-[140px]" />
+            </span>
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Next lesson</span>
+            <span className="text-lg font-bold leading-snug text-white">{lesson.title}</span>
+            <span className="text-sm font-medium leading-snug text-white/65">{lesson.summary}</span>
+            <span className="mt-2 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
+                Start lesson <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <Minutes lesson={lesson} />
+            </span>
+          </span>
+        </a>
+      </li>
+    );
+  }
+
+  return (
+    <li className="relative flex items-center gap-4" data-testid="lesson-card" data-state={state}>
+      {dot}
+      <a href={href} className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-2.5 no-underline hover:bg-white/5">
+        <span className="min-w-0">
+          <span className={`block text-[15px] font-bold leading-snug group-hover:text-white ${state === 'read' ? 'text-white/80' : 'text-white/60'}`}>{lesson.title}</span>
+          <span className="block text-xs font-semibold text-white/40 tabular-nums">{state === 'read' ? 'Read' : `${readingMinutes(lesson)} min read`}</span>
+        </span>
+        <ArrowRight className="h-4 w-4 shrink-0 text-white/25 group-hover:text-[#39ff88]" aria-hidden="true" />
+      </a>
+    </li>
   );
 }
 
 function Index({ collection }: { collection: TheoryCollection }) {
   useEffect(() => setTitle(collection.index.title), [collection.index.title]);
+  const read = useRead();
+  const lessons = ordered(collection);
+  const paths = lessons.map((l) => collection.pathFor(l.slug));
+  const next = nextUnread(paths, read);
+  const done = paths.filter((p) => read.has(p)).length;
+  const nextLesson = next ? lessons[paths.indexOf(next)] : null;
+  let number = 0;
+
   return (
-    <article className={`${CARD_CLASS} gap-6`} data-testid="theory-index">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">{collection.index.heading}</h1>
-        <p className={`mt-3 max-w-[720px] ${PROSE_CLASS}`}>{collection.index.intro}</p>
-      </div>
+    <article className="mx-auto flex w-full max-w-[760px] flex-col gap-8" data-testid="theory-index">
+      <header className="flex flex-col gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">{collection.index.heading}</h1>
+          <p className="mt-2 text-[15px] font-medium leading-relaxed text-white/70">{collection.index.intro}</p>
+        </div>
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#16233b] p-4">
+          <div className="flex items-center justify-between gap-3 text-sm font-bold">
+            <span className="text-white">{done === lessons.length ? 'Path complete' : 'Your path'}</span>
+            <span className="text-white/60 tabular-nums" data-testid="path-count">{`${done} / ${lessons.length} read`}</span>
+          </div>
+          <ProgressBar done={done} total={lessons.length} />
+          {nextLesson && next && done > 0 && (
+            <a href={next} className="mt-1 inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline">
+              {`Continue: ${nextLesson.title}`} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </header>
+
       {collection.groups.map((group) => {
-        const lessons = collection.lessons.filter((lesson) => lesson.group === group);
-        if (lessons.length === 0) return null;
+        const inGroup = lessons.filter((l) => l.group === group);
+        if (inGroup.length === 0) return null;
         return (
           <section key={group} aria-label={group} className="flex flex-col gap-3" data-testid="lesson-group">
-            <h2 className="text-lg font-bold text-white">{group}</h2>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(215px,1fr))] gap-4" data-testid="lesson-list">
-              {lessons.map((lesson) => (
-                <li key={lesson.slug}>
-                  <LessonCard lesson={lesson} collection={collection} />
-                </li>
-              ))}
-            </ul>
+            <h2 className="pl-1 text-xs font-bold uppercase tracking-[0.12em] text-white/45">{group}</h2>
+            <ol className="relative flex flex-col gap-2" data-testid="lesson-list">
+              {/* The line of the path, behind the stops. */}
+              <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#22314f]" aria-hidden="true" />
+              {inGroup.map((lesson) => {
+                number += 1;
+                const path = collection.pathFor(lesson.slug);
+                const state: StopState = read.has(path) ? 'read' : path === next ? 'next' : 'ahead';
+                return <Stop key={lesson.slug} lesson={lesson} number={number} state={state} collection={collection} />;
+              })}
+            </ol>
           </section>
         );
       })}
+
+      {done === lessons.length && (
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm font-semibold text-amber-200">
+          <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />
+          You have read every lesson here. Keep the patterns sharp with puzzles.
+        </div>
+      )}
     </article>
+  );
+}
+
+function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <a href={practiceHref(lesson)} className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-analysis">
+        <BookOpen className="h-4 w-4" aria-hidden="true" />
+        {lesson.practice.label}
+      </a>
+      {collection.training?.map((link) => (
+        <a key={link.href} href={link.href} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-training">
+          <Repeat className="h-4 w-4" aria-hidden="true" />
+          {link.label}
+        </a>
+      ))}
+      {collection.woodpecker && (
+        <a href="/woodpecker" className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-woodpecker">
+          <Repeat className="h-4 w-4" aria-hidden="true" />
+          Woodpecker endgames
+          <span
+            data-testid="premium-badge"
+            className="pointer-events-none absolute -top-2 right-2 rounded-[4px] bg-red-600 px-1.5 py-px text-[10px] font-extrabold uppercase leading-none tracking-wide text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+          >
+            Premium
+          </span>
+        </a>
+      )}
+    </div>
   );
 }
 
 function LessonView({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
   useEffect(() => setTitle(lesson.title), [lesson.title]);
-  return (
-    <article className={`${CARD_CLASS} gap-5`} data-testid="lesson">
-      <nav aria-label="Breadcrumb" className="text-sm font-semibold text-white/60">
-        <a href={collection.base} className="text-white/70 no-underline hover:text-[#39ff88]">
-          {collection.name}
-        </a>
-        <span aria-hidden="true"> › </span>
-        <span className="text-white/80">{KIND_TEXT[lesson.kind]}</span>
-      </nav>
-      <h1 className="text-3xl font-bold tracking-tight text-white">{lesson.title}</h1>
+  const path = collection.pathFor(lesson.slug);
+  // Opening a lesson ticks it off on the path.
+  useEffect(() => markRead(path), [path]);
+  const read = useRead();
+  const lessons = ordered(collection);
+  const index = lessons.findIndex((l) => l.slug === lesson.slug);
+  const after = lessons[index + 1] ?? null;
+  const done = lessons.filter((l) => l.slug === lesson.slug || read.has(collection.pathFor(l.slug))).length;
+  const related = lesson.related.map((slug) => collection.bySlug(slug)).filter((l): l is Lesson => !!l);
 
-      <div className={PROSE_CLASS}>
+  return (
+    <article className="mx-auto flex w-full max-w-[720px] flex-col gap-7" data-testid="lesson">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+          <nav aria-label="Breadcrumb">
+            <a href={collection.base} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#39ff88]">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {collection.name}
+            </a>
+          </nav>
+          <span className="text-white/50 tabular-nums" data-testid="lesson-position">{`Lesson ${index + 1} of ${lessons.length}`}</span>
+        </div>
+        <ProgressBar done={done} total={lessons.length} />
+      </div>
+
+      <header className="flex flex-col gap-3">
+        <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#39ff88]">
+          {KIND_TEXT[lesson.kind]}
+          <span className="text-white/25" aria-hidden="true">·</span>
+          <Minutes lesson={lesson} />
+        </span>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">{lesson.title}</h1>
+        <p className="text-lg font-medium leading-relaxed text-white/75">{lesson.summary}</p>
+      </header>
+
+      <div className="flex flex-col gap-4 text-[16px] font-medium leading-[1.75] text-white/80">
         {lesson.intro.map((text) => (
           <p key={text}>{text}</p>
         ))}
-        {lesson.sections.map((section) => (
-          <section key={section.heading} className="flex flex-col gap-3">
-            <h2>{section.heading}</h2>
-            {section.paragraphs?.map((text) => <p key={text}>{text}</p>)}
-            {section.bullets && (
-              <ul>
-                {section.bullets.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            )}
-            {section.diagram && (
-              <figure className="flex flex-col gap-2 my-1" data-testid="figure">
-                <DiagramBoard fen={section.diagram.fen} arrows={section.diagram.arrows} />
-                <figcaption className="text-sm font-semibold text-white/70 max-w-[360px]">{section.diagram.caption}</figcaption>
-              </figure>
-            )}
-          </section>
-        ))}
       </div>
 
-      <section
-        className="flex flex-col gap-3 rounded-xl border border-[#39ff88]/30 bg-[#39ff88]/5 p-4"
-        aria-label="Practise this"
-        data-testid="practise"
-      >
-        <h2 className="text-lg font-bold text-white">Practise this</h2>
-        <p className="text-sm font-medium text-white/75">{collection.practiceText}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <a href={practiceHref(lesson)} className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline sm:flex-1`} data-testid="practise-analysis">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            {lesson.practice.label}
-          </a>
-          {collection.training?.map((link) => (
-            <a key={link.href} href={link.href} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline sm:w-auto`} data-testid="practise-training">
-              <Repeat className="h-4 w-4" aria-hidden="true" />
-              {link.label}
-            </a>
+      {lesson.sections.map((section) => (
+        <section key={section.heading} className="flex flex-col gap-4" data-testid="lesson-section">
+          <h2 className="text-2xl font-bold tracking-tight text-white">{section.heading}</h2>
+          {section.paragraphs?.map((text) => (
+            <p key={text} className="text-[16px] font-medium leading-[1.75] text-white/80">
+              {text}
+            </p>
           ))}
-          {collection.woodpecker && (
-            <a href="/woodpecker" className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline sm:w-auto`} data-testid="practise-woodpecker">
-              <Repeat className="h-4 w-4" aria-hidden="true" />
-              Woodpecker endgames
-              <span
-                data-testid="premium-badge"
-                className="pointer-events-none absolute -top-2 right-2 rounded-[4px] bg-red-600 px-1.5 py-px text-[10px] font-extrabold uppercase leading-none tracking-wide text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
-              >
-                Premium
-              </span>
-            </a>
+          {section.bullets && (
+            <ul className="flex flex-col gap-2.5">
+              {section.bullets.map((text) => (
+                <li key={text} className="flex gap-3 text-[16px] font-medium leading-relaxed text-white/80">
+                  <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-[#39ff88]" aria-hidden="true" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-        <p className="text-xs font-medium text-white/50">
+          {section.diagram && (
+            <figure className="my-2 flex flex-col items-center gap-3" data-testid="figure">
+              <DiagramBoard fen={section.diagram.fen} arrows={section.diagram.arrows} className="w-full max-w-[420px]" />
+              <figcaption className="max-w-[420px] text-center text-sm font-semibold leading-relaxed text-white/60">{section.diagram.caption}</figcaption>
+            </figure>
+          )}
+        </section>
+      ))}
+
+      <section className="flex flex-col gap-3 border-t border-white/10 pt-6" aria-label="Practise this" data-testid="practise">
+        <h2 className="text-lg font-bold text-white">Practise this</h2>
+        <p className="text-sm font-medium leading-relaxed text-white/70">{collection.practiceText}</p>
+        <PractiseButtons lesson={lesson} collection={collection} />
+        <p className="text-xs font-medium text-white/45">
           Board Analysis is made for larger screens.{' '}
           {collection.woodpecker ? 'The engine is free for everybody; Woodpecker endgame puzzles are part of Premium.' : 'The engine is free for everybody.'}
         </p>
       </section>
 
-      <section aria-label="Read next" data-testid="related">
-        <h2 className="mb-2 text-lg font-bold text-white">Read next</h2>
-        <ul className="flex flex-col gap-1.5 text-[15px] font-semibold">
-          {lesson.related
-            .map((slug) => collection.bySlug(slug))
-            .filter((l): l is Lesson => !!l)
-            .map((l) => (
-              <li key={l.slug}>
-                <a href={collection.pathFor(l.slug)} className="text-[#39ff88] underline underline-offset-2">
-                  {l.title}
-                </a>
-              </li>
-            ))}
-          <li>
-            <a href={collection.base} className="text-white/70 underline underline-offset-2 hover:text-[#39ff88]">
-              {collection.allLabel}
+      {/* The next stop of the path, then the related lessons as plain links. */}
+      <section aria-label="Read next" className="flex flex-col gap-4" data-testid="related">
+        {after ? (
+          <a
+            href={collection.pathFor(after.slug)}
+            className="group flex items-center gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline hover:border-[#39ff88]"
+            data-testid="next-lesson"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#39ff88] text-base font-extrabold text-[#39ff88] tabular-nums">{index + 2}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#39ff88]">Next lesson</span>
+              <span className="block text-lg font-bold leading-snug text-white">{after.title}</span>
+              <span className="block text-sm font-medium text-white/55">{after.summary}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </a>
+        ) : (
+          <a href={collection.base} className="flex items-center gap-4 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 no-underline" data-testid="next-lesson">
+            <Trophy className="h-6 w-6 shrink-0 text-amber-300" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-bold text-white">End of the path</span>
+              <span className="block text-sm font-medium text-white/60">{collection.allLabel}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+          </a>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold">
+          <span className="text-white/40">Also read:</span>
+          {related.map((l) => (
+            <a key={l.slug} href={collection.pathFor(l.slug)} className="text-white/65 underline underline-offset-2 hover:text-[#39ff88]">
+              {l.title}
             </a>
-          </li>
-        </ul>
+          ))}
+          <a href={collection.base} className="text-white/65 underline underline-offset-2 hover:text-[#39ff88]">
+            {collection.allLabel}
+          </a>
+        </div>
       </section>
     </article>
   );
@@ -184,11 +350,13 @@ export default function TheoryPage({ collection }: { collection: TheoryCollectio
   const lesson = collection.forPath(appPathname());
   return (
     <AppShell>
-      <div className={`mx-auto w-full ${lesson ? 'max-w-[760px]' : 'max-w-[1080px]'}`}>
+      <div className="mx-auto w-full max-w-[1080px]">
         {lesson ? (
           <>
             <LessonView lesson={lesson} collection={collection} />
-            <PageFaq path={collection.pathFor(lesson.slug)} />
+            <div className="mx-auto max-w-[720px]">
+              <PageFaq path={collection.pathFor(lesson.slug)} />
+            </div>
           </>
         ) : (
           <Index collection={collection} />

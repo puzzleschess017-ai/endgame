@@ -608,3 +608,15 @@
 @media (prefers-reduced-motion: reduce) {
   .goal-pop { animation: none; }
 }
+
+/* The next lesson on the course path breathes gently. */
+@keyframes station-pulse {
+  0%, 100% { box-shadow: 0 0 0 5px #101b2f, 0 0 0 5px rgba(57, 255, 136, 0); }
+  50% { box-shadow: 0 0 0 5px #101b2f, 0 0 0 10px rgba(57, 255, 136, 0.18); }
+}
+.station-pulse {
+  animation: station-pulse 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-pulse { animation: none; }
+}
