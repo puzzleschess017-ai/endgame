@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Eye,
   RotateCcw,
+  Trophy,
 } from 'lucide-react';
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
@@ -223,34 +224,42 @@ export default function TrainingSidebar({
   if (session.status === 'all_complete') {
     const first = session.cycleResults[0];
     const last = session.cycleResults[session.cycleResults.length - 1];
+    const faster = first && last && first !== last ? first.totalTimeMs - last.totalTimeMs : 0;
+    const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, session.puzzles.length);
 
+    // The result in one look, then straight to what comes next; the details after.
     return (
-      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]">
-        <div>
-          <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">
-            Training Complete
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="all-complete">
+        <div className="flex items-center gap-3">
+          <Trophy className="w-8 h-8 text-amber-300 shrink-0" aria-hidden="true" />
+          <div className="flex-1">
+            <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Training Complete</div>
+            <h2 className="text-xl font-bold text-white">All {session.config.totalCycles} Cycles Finished</h2>
           </div>
-          <h2 className="text-xl font-bold text-white mt-1">
-            All {session.config.totalCycles} Cycles Finished
-          </h2>
-          {first && last && session.cycleResults.length > 1 && (
-            <p className="text-sm font-medium text-white/80 mt-1.5 tabular-nums">
-              Time changed from {formatDuration(first.totalTimeMs)} (Cycle 1) to{' '}
-              {formatDuration(last.totalTimeMs)} (Cycle {last.cycleNumber}).
-            </p>
-          )}
+          <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
 
-        <CycleHistoryTable results={session.cycleResults} />
+        {first && last && (
+          <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="set-stats">
+            <div className="px-3 py-3 text-center">
+              <div className="text-2xl font-bold text-white/70 tabular-nums">{formatDuration(first.totalTimeMs)}</div>
+              <div className="text-xs font-semibold text-white/60 mt-0.5">Cycle 1</div>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <div className="text-2xl font-bold text-[#39ff88] tabular-nums">{formatDuration(last.totalTimeMs)}</div>
+              <div className="text-xs font-semibold text-white/60 mt-0.5">{`Cycle ${last.cycleNumber}`}</div>
+            </div>
+            <div className="px-3 py-3 text-center">
+              <div className="text-2xl font-bold text-white tabular-nums">{`${Math.round(last.accuracy)}%`}</div>
+              <div className="text-xs font-semibold text-white/60 mt-0.5">Accuracy</div>
+            </div>
+          </div>
+        )}
+        {faster > 0 && (
+          <p className="-mt-2 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
+        )}
 
-        {(() => {
-          const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, session.puzzles.length);
-          return share && <ShareButton text={share.text} card={share.card} />;
-        })()}
-
-        <ReviewBox result={last} onStart={onStartReview} />
-
-        <div className="flex flex-col gap-2.5 pt-1">
+        <div className="flex flex-col gap-2.5">
           <button
             type="button"
             onClick={onRepeatSameSet}
@@ -266,6 +275,12 @@ export default function TrainingSidebar({
             New Settings
           </button>
         </div>
+
+        <ReviewBox result={last} onStart={onStartReview} />
+
+        <CycleHistoryTable results={session.cycleResults} />
+
+        {share && <ShareButton text={share.text} card={share.card} compact />}
       </div>
     );
   }
