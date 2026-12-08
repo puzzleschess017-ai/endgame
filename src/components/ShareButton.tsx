@@ -55,7 +55,7 @@ function download(blob: Blob, name: string): void {
  * With a `card`, a picture of the result goes along on a phone (for an Instagram story), and "Save picture"
  * downloads it anywhere.
  */
-export default function ShareButton({ text, label = 'Share result', card }: { text: string; label?: string; card?: ShareCardSpec }) {
+export default function ShareButton({ text, label = 'Share result', card, compact = false }: { text: string; label?: string; card?: ShareCardSpec; compact?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [showText, setShowText] = useState(false);
   const timer = useRef<number | null>(null);
@@ -120,8 +120,24 @@ export default function ShareButton({ text, label = 'Share result', card }: { te
     else setShowText(true);
   };
 
+  // compact: two small links side by side ("Share result · Save as picture"), under a screen that has its own big button.
+  const linkClass = 'inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer';
   return (
     <div className="flex flex-col gap-2">
+      {compact && (
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <button type="button" onClick={() => void share()} data-testid="share-result" className={linkClass}>
+            {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+            {copied ? 'Copied! Paste it anywhere' : label}
+          </button>
+          {card && (
+            <button type="button" onClick={() => void savePicture()} data-testid="save-picture" className={linkClass}>
+              <Download className="w-4 h-4" aria-hidden="true" /> Save as picture
+            </button>
+          )}
+        </div>
+      )}
+      {!compact && (
       <button
         type="button"
         onClick={() => void share()}
@@ -131,7 +147,8 @@ export default function ShareButton({ text, label = 'Share result', card }: { te
         {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
         {copied ? 'Copied! Paste it anywhere' : label}
       </button>
-      {card && (
+      )}
+      {card && !compact && (
         <button
           type="button"
           onClick={() => void savePicture()}

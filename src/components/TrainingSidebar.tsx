@@ -94,52 +94,46 @@ export default function TrainingSidebar({
     const latestResult: CycleResult | undefined =
       session.cycleResults[session.cycleResults.length - 1];
     const nextCycleNum = session.currentCycle + 1;
+    const correct = latestResult?.correct ?? session.cycleCorrect;
+    const accuracy = latestResult?.accuracy ?? Number(accuracyPct);
+    const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
+    const previous = session.cycleResults.length > 1 ? session.cycleResults[session.cycleResults.length - 2] : undefined;
+    const faster = previous && latestResult ? previous.totalTimeMs - latestResult.totalTimeMs : 0;
 
+    // One look: what the cycle gave, then the next step; the details come after.
     return (
-      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]">
-        <div>
-          <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">
-            Cycle Complete
-          </div>
-          <h2 className="text-xl font-bold text-white mt-1">
-            Cycle {latestResult?.cycleNumber ?? session.currentCycle} of {session.config.totalCycles}
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
-            <div className="text-xs font-semibold text-white/70">Correctly Solved</div>
-            <div className="text-2xl font-bold text-[#39ff88] tabular-nums mt-0.5">
-              {latestResult?.correct ?? session.cycleCorrect}
-            </div>
-          </div>
-          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
-            <div className="text-xs font-semibold text-white/70">Incorrect</div>
-            <div className="text-2xl font-bold text-[#ff7b7b] tabular-nums mt-0.5">
-              {latestResult?.incorrect ?? session.cycleIncorrect}
-            </div>
-          </div>
-          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
-            <div className="text-xs font-semibold text-white/70">Accuracy</div>
-            <div className="text-2xl font-bold text-white tabular-nums mt-0.5">
-              {(latestResult?.accuracy ?? Number(accuracyPct)).toFixed(1)}%
-            </div>
-          </div>
-          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
-            <div className="text-xs font-semibold text-white/70">Total Time</div>
-            <div className="text-2xl font-bold text-white tabular-nums mt-0.5">
-              {formatDuration(latestResult?.totalTimeMs ?? session.cycleElapsedMs)}
-            </div>
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="cycle-complete">
+        <div className="flex items-center gap-3">
+          <CheckCircle2 className="w-8 h-8 text-[#39ff88] shrink-0" aria-hidden="true" />
+          <div>
+            <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Cycle Complete</div>
+            <h2 className="text-xl font-bold text-white">
+              Cycle {latestResult?.cycleNumber ?? session.currentCycle} of {session.config.totalCycles}
+            </h2>
           </div>
         </div>
 
-        <CycleHistoryTable results={session.cycleResults} />
+        <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
+          <div className="px-3 py-3 text-center">
+            <div className="text-2xl font-bold text-[#39ff88] tabular-nums">{`${correct}/${totalPuzzles}`}</div>
+            <div className="text-xs font-semibold text-white/60 mt-0.5">Solved</div>
+          </div>
+          <div className="px-3 py-3 text-center">
+            <div className="text-2xl font-bold text-white tabular-nums">{`${Math.round(accuracy)}%`}</div>
+            <div className="text-xs font-semibold text-white/60 mt-0.5">Accuracy</div>
+          </div>
+          <div className="px-3 py-3 text-center">
+            <div className="text-2xl font-bold text-white tabular-nums">{formatDuration(latestResult?.totalTimeMs ?? session.cycleElapsedMs)}</div>
+            <div className="text-xs font-semibold text-white/60 mt-0.5">Time</div>
+          </div>
+        </div>
+        {faster > 0 && (
+          <p className="-mt-2 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
+            {`${formatDuration(faster)} faster than the last cycle`}
+          </p>
+        )}
 
-        <XpLine gained={cycleXp(session.cycleResults[session.cycleResults.length - 1], session.puzzles)} />
-        {(() => {
-          const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
-          return share && <ShareButton text={share.text} card={share.card} />;
-        })()}
+        <XpLine gained={cycleXp(latestResult, session.puzzles)} />
 
         {guest ? (
           <GuestTrialEnd
@@ -148,20 +142,23 @@ export default function TrainingSidebar({
             text={`That was your free trial. The Woodpecker Method works by solving the same set again, faster: create a free account to keep this set and your times, and start cycle ${nextCycleNum}.`}
           />
         ) : (
-        <>
-        <ReviewBox result={latestResult} onStart={onStartReview} midRun />
-
-        <button
-          type="button"
-          onClick={onStartNextCycleNow}
-          data-testid="start-next-cycle"
-          className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
-        >
-          <span>Start Cycle {nextCycleNum}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-        </>
+          <>
+            <button
+              type="button"
+              onClick={onStartNextCycleNow}
+              data-testid="start-next-cycle"
+              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
+            >
+              <span>Start Cycle {nextCycleNum}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <ReviewBox result={latestResult} onStart={onStartReview} midRun />
+          </>
         )}
+
+        {session.cycleResults.length > 1 && <CycleHistoryTable results={session.cycleResults} />}
+
+        {share && <ShareButton text={share.text} card={share.card} compact />}
       </div>
     );
   }
