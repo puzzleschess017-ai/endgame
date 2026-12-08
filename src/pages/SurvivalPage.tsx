@@ -7,6 +7,8 @@ import {
   StatTile,
 } from '../components/panelUi';
 import SessionXp from '../components/SessionXp';
+import GuestTrialEnd from '../components/GuestTrialEnd';
+import { useAuth } from '../auth';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -63,6 +65,7 @@ function survivalCard(solved: number, accuracy: number, best: number, isNewBest:
 export default function SurvivalPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
+  const { tier } = useAuth();
 
   const [phase, setPhase] = useState<Phase>('setup');
   const [solved, setSolved] = useState(0);
@@ -381,6 +384,15 @@ export default function SurvivalPage() {
               <div className="flex justify-center">
                 <SessionXp sessionKey={`survival-${runStartedAtRef.current}`} />
               </div>
+
+              {/* A guest keeps the XP and the best score in this browser only: the end of a run is the moment to say so. */}
+              {tier === 'guest' && (
+                <GuestTrialEnd
+                  path="/survival"
+                  cta="Create account and save your XP"
+                  text="Your XP and your best results are only saved in this browser. Create a free account to keep them on every device."
+                />
+              )}
 
               {result.solved > 0 && (
                 <ShareButton
