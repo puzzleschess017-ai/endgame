@@ -4,7 +4,6 @@ import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import BadgesSection from '../components/BadgesSection';
-import LevelCard from '../components/LevelCard';
 import LevelBadge from '../components/LevelBadge';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadXp, PROGRESS_EVENT } from '../utils/xp';
@@ -106,10 +105,7 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <DailyGoalCard log={overview.log} />
-              <LevelCard xp={xp} />
-            </div>
+            <DailyGoalCard log={overview.log} />
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>

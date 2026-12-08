@@ -592,6 +592,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.1,
   },
   {
+    path: '/levels',
+    title: 'Levels | Chess Tactics Guide',
+    description: 'Earn XP by solving chess puzzles and level up from Pawn to Grandmaster. See every level and how to earn XP.',
+    indexable: false,
+    kind: 'app',
+    priority: 0.1,
+  },
+  {
     path: '/statistics',
     title: 'Statistics | Chess Tactics Guide',
     description: 'Your personal records in every chess training mode, saved in your browser.',
