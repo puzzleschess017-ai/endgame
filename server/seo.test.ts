@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { LESSONS, lessonPath } from '../src/theory/endgames.ts';
 import { OPENING_LESSONS, openingPath } from '../src/theory/openings.ts';
 import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
+import { GUIDES_LESSONS, guidePath } from '../src/theory/guides.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import {
   PAGES,
@@ -193,6 +194,8 @@ describe('robots.txt and sitemap.xml', () => {
     assert.ok(locs.includes('https://example.org/ru/woodpecker'));
     assert.ok(locs.includes('https://example.org/sr'));
     assert.ok(!locs.includes('https://example.org/ru/pricing'), 'English-only pages have no other language');
+    assert.ok(locs.includes('https://example.org/guides/how-to-calculate'));
+    assert.ok(!locs.includes('https://example.org/ru/guides/how-to-calculate'), 'the guides are in English only');
     assert.equal(new Set(locs).size, locs.length);
     assert.ok(locs.includes('https://example.org/'));
     assert.ok(locs.includes('https://example.org/analysis'));
@@ -205,6 +208,7 @@ describe('theory lessons', () => {
     { name: 'endgame', base: '/endgames', lessons: LESSONS, pathFor: lessonPath },
     { name: 'opening', base: '/openings', lessons: OPENING_LESSONS, pathFor: openingPath },
     { name: 'tactics', base: '/tactics', lessons: TACTICS_LESSONS, pathFor: tacticPath },
+    { name: 'guides', base: '/guides', lessons: GUIDES_LESSONS, pathFor: guidePath },
   ];
   for (const { name, base, lessons, pathFor } of collections) {
     it(`the title of a ${name} page is the title of the lesson and the site name`, () => {
@@ -234,7 +238,7 @@ describe('the sitemap dates', () => {
     const today = new Date().toISOString().slice(0, 10);
     for (const page of PAGES) {
       if (!page.lastmod) {
-        assert.ok(!['/endgames', '/openings', '/tactics'].some((base) => page.path.startsWith(base)), `${page.path} has no lastmod`);
+        assert.ok(!['/endgames', '/openings', '/tactics', '/guides'].some((base) => page.path.startsWith(base)), `${page.path} has no lastmod`);
         continue;
       }
       assert.match(page.lastmod, /^\d{4}-\d{2}-\d{2}$/, page.path);

@@ -489,6 +489,42 @@ export const PAGES: PageMeta[] = [
     priority: 0.7,
   },
   {
+    path: '/guides',
+    title: 'Chess Training Guides: How to Train | Chess Tactics Guide',
+    description:
+      'Free chess training guides: how to train the Woodpecker method, a practical plan to get better at tactics, and how to calculate variations.',
+    indexable: true,
+    kind: 'info',
+    priority: 0.8,
+  },
+  {
+    path: '/guides/woodpecker-method',
+    title: 'The Woodpecker Method: A Step-by-Step Guide | Chess Tactics Guide',
+    description:
+      'How to train the Woodpecker method: how many puzzles, how hard, how many cycles, how fast, and what to do with the puzzles you miss.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/guides/improve-chess-tactics',
+    title: 'How to Get Better at Chess Tactics | Chess Tactics Guide',
+    description:
+      'A practical plan to get better at chess tactics: learn the patterns, solve puzzles the right way, check every move and learn from your own games.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/guides/how-to-calculate',
+    title: 'How to Calculate in Chess, Step by Step | Chess Tactics Guide',
+    description:
+      'How to calculate in chess, step by step: candidate moves, checks, captures and threats first, seeing the final position and the best defence.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
     path: '/ebooks',
     title: 'Chess eBooks: The Queen’s Gambit and more | Chess Tactics Guide',
     description:
@@ -566,7 +602,7 @@ export const PAGES: PageMeta[] = [
 ];
 
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-08' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;
@@ -713,11 +749,18 @@ export function searchTitle(title: string): string {
  * every day (the archive). Their addresses in another language still work for visitors, but ask search engines not to
  * list them, so no half-English page is indexed as Russian or Japanese.
  */
+/** Sections written in English only for now (the training guides): every page under them is English-only. */
+const ENGLISH_ONLY_SECTIONS = ['/guides'];
 const ENGLISH_ONLY = ['/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', ARCHIVE_INDEX_PATH];
 
 /** True for a page that has an address in every language (/ru/woodpecker...). */
 export function isLocalized(page: PageMeta): boolean {
-  return page.indexable && !ENGLISH_ONLY.includes(page.path) && archiveDayOf(page.path) === null;
+  return (
+    page.indexable &&
+    !ENGLISH_ONLY.includes(page.path) &&
+    !ENGLISH_ONLY_SECTIONS.some((base) => page.path === base || page.path.startsWith(`${base}/`)) &&
+    archiveDayOf(page.path) === null
+  );
 }
 
 function absolute(siteUrl: string, lang: SiteLang, path: string): string {

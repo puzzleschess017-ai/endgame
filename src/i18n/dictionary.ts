@@ -19,6 +19,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
   "Endgame Theory": { ru: "Теория эндшпиля", hi: "एंडगेम सिद्धांत", es: "Teoría de finales", de: "Endspieltheorie", ja: "エンドゲーム理論", zh: "残局理论", pt: "Teoria de finais", sr: "Teorija završnice" },
   "Opening Theory": { ru: "Теория дебютов", hi: "ओपनिंग सिद्धांत", es: "Teoría de aperturas", de: "Eröffnungstheorie", ja: "オープニング理論", zh: "开局理论", pt: "Teoria de aberturas", sr: "Teorija otvaranja" },
   "Tactics Theory": { ru: "Теория тактики", hi: "टैक्टिक्स सिद्धांत", es: "Teoría de tácticas", de: "Taktiktheorie", ja: "戦術理論", zh: "战术理论", pt: "Teoria de táticas", sr: "Teorija taktike" },
+  "Training Guides": { ru: "Руководства по тренировке", hi: "प्रशिक्षण गाइड", es: "Guías de entrenamiento", de: "Trainingsleitfäden", ja: "トレーニングガイド", zh: "训练指南", pt: "Guias de treino", sr: "Vodiči za trening" },
   "eBooks": { ru: "Электронные книги", hi: "ई-पुस्तकें", es: "Libros electrónicos", de: "E-Books", ja: "電子書籍", zh: "电子书", pt: "E-books", sr: "E-knjige" },
   "Premium": { ru: "Премиум", hi: "प्रीमियम", es: "Premium", de: "Premium", ja: "プレミアム", zh: "高级版", pt: "Premium", sr: "Premium" },
   "Pricing": { ru: "Цены", hi: "मूल्य", es: "Precios", de: "Preise", ja: "料金", zh: "价格", pt: "Preços", sr: "Cene" },
