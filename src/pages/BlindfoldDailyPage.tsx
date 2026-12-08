@@ -1,5 +1,6 @@
 // /blindfold/daily: one blindfold puzzle a day, the same for everybody. Look at the position, let the pieces vanish,
 // type the mate in one. No account, no setup; the result is remembered in this browser for the day.
+import { awardAnswer } from '../utils/xp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, CalendarDays, CheckCircle2, EyeOff, XCircle } from 'lucide-react';
@@ -101,6 +102,7 @@ export default function BlindfoldDailyPage() {
     if (!day) return;
     setPlayed(san);
     saveDailyResult(day, result, DAILY_BLINDFOLD_STORAGE_KEY);
+    if (result === 'solved') awardAnswer('blindfold');
     recordActivity({
       mode: 'blindfold',
       ms: Date.now() - startedAt.current,

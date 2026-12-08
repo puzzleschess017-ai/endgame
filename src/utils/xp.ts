@@ -200,6 +200,11 @@ export function addXp(amount: number, now: number = Date.now()): XpGain | null {
   };
 }
 
+/** XP for one right answer of blindfold or a drill, saved at once (so the XP of the session grows as you play). */
+export function awardAnswer(mode: 'blindfold' | 'drills', now: number = Date.now()): XpGain | null {
+  return addXp(DRILL_XP[mode], now);
+}
+
 /** XP for a solved puzzle, saved. */
 export function awardPuzzle(puzzle: { rating: number }, now: number = Date.now()): XpGain | null {
   return addXp(xpForPuzzle(puzzle.rating), now);

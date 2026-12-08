@@ -86,8 +86,9 @@ export function recordActivity(input: ActivityInput): void {
     const keys = Object.keys(log).sort();
     for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
     localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(log));
-    // The modes that are not puzzles give XP for each right answer (puzzles give theirs when solved).
-    const perAnswer = DRILL_XP[input.mode];
+    // Coordinates give XP for each right answer at the end of the run. Puzzles, blindfold and the drills give theirs
+    // at once, as each one is solved (awardAnswer).
+    const perAnswer = input.mode === 'coordinates' ? DRILL_XP.coordinates : 0;
     if (perAnswer) addXp(perAnswer * Math.max(0, Math.floor(input.correct)), input.now);
     // The badges look again (src/components/BadgeToaster.tsx).
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));

@@ -10,6 +10,12 @@
     --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
+  /* The room of the scrollbar is kept on every page, also where the page is short enough not to scroll: otherwise the
+     board and the panel move a few pixels to the side between one mode and the next. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
     font-family: var(--font-sans);
