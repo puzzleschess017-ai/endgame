@@ -2,6 +2,8 @@
 // Every finished run of every mode adds one session to its day. Only day totals are stored, so the
 // record stays small: about 100 bytes per day that was trained, the last 400 days.
 
+import { addXp, DRILL_XP } from './xp.ts';
+
 export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'blindfold' | 'drills';
 
 export const ACTIVITY_STORAGE_KEY = 'ctg_activity_v1';
@@ -84,6 +86,9 @@ export function recordActivity(input: ActivityInput): void {
     const keys = Object.keys(log).sort();
     for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
     localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(log));
+    // The modes that are not puzzles give XP for each right answer (puzzles give theirs when solved).
+    const perAnswer = DRILL_XP[input.mode];
+    if (perAnswer) addXp(perAnswer * Math.max(0, Math.floor(input.correct)), input.now);
     // The badges look again (src/components/BadgeToaster.tsx).
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));
   } catch {

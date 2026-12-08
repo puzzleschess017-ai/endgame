@@ -1,4 +1,4 @@
-import { Bird, CalendarCheck, EyeOff, Flame, Lock, Puzzle, Target, TrendingUp } from 'lucide-react';
+import { Bird, CalendarCheck, EyeOff, Flame, Lock, Puzzle, Target, Zap } from 'lucide-react';
 import type { BadgeGroup } from '../utils/badges';
 
 const ICONS = {
@@ -6,7 +6,7 @@ const ICONS = {
   woodpecker: Bird,
   streak: Flame,
   daily: CalendarCheck,
-  rating: TrendingUp,
+  level: Zap,
   training: Target,
   blindfold: EyeOff,
 } satisfies Record<BadgeGroup, unknown>;
@@ -14,10 +14,10 @@ const ICONS = {
 /** Each group of badges has its own colour; a badge not earned yet is grey with a small lock. */
 export const BADGE_COLORS: Record<BadgeGroup, string> = {
   puzzles: '#39ff88',
-  woodpecker: '#fbbf24',
+  woodpecker: '#a3e635',
   streak: '#fb7185',
   daily: '#38bdf8',
-  rating: '#a78bfa',
+  level: '#fbbf24',
   training: '#2dd4bf',
   blindfold: '#f472b6',
 };

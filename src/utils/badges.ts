@@ -1,13 +1,13 @@
-// Badges: goals reached across the site (puzzles solved, Woodpecker cycles, streaks, the daily puzzle, the rating…).
+// Badges: goals reached across the site (puzzles solved, Woodpecker cycles, streaks, the daily puzzle, the level…).
 // They are worked out from the results that are already saved (and synced), so they need no storage of their own;
 // only which badges were already announced is remembered on this device, for the "new badge" message.
 import { dayStreaks, loadActivity, totalActivity, type ActivityLog } from './activity.ts';
 import { dailyStreak, loadDailyStore, puzzleDay } from './daily.ts';
 import { groupSets } from './progress.ts';
-import { loadRating } from './rating.ts';
+import { levelFor, loadXp } from './xp.ts';
 import { loadWoodpeckerHistory, type WoodpeckerCycleRecord } from './woodpeckerHistory.ts';
 
-export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'rating' | 'training' | 'blindfold';
+export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level' | 'training' | 'blindfold';
 
 export interface BadgeStats {
   puzzles: number;
@@ -26,8 +26,8 @@ export interface BadgeStats {
   blindfoldBest: number;
   dailyStreakBest: number;
   dailySolved: number;
-  /** Highest rating once it is no longer provisional (0 before). */
-  ratingPeak: number;
+  /** The level reached (from the XP). */
+  level: number;
 }
 
 export interface BadgeDef {
@@ -66,10 +66,10 @@ export const BADGES: BadgeDef[] = [
   { id: 'daily-7', group: 'daily', name: 'One Week', description: 'Play the daily puzzle 7 days in a row', target: 7, value: (s) => s.dailyStreakBest },
   { id: 'daily-30', group: 'daily', name: 'One Month', description: 'Play the daily puzzle 30 days in a row', target: 30, value: (s) => s.dailyStreakBest },
 
-  { id: 'rating-1500', group: 'rating', name: 'Rated', description: 'Reach a puzzle rating of 1500', target: 1500, value: (s) => s.ratingPeak },
-  { id: 'rating-1800', group: 'rating', name: '1800 Club', description: 'Reach a puzzle rating of 1800', target: 1800, value: (s) => s.ratingPeak },
-  { id: 'rating-2000', group: 'rating', name: '2000 Club', description: 'Reach a puzzle rating of 2000', target: 2000, value: (s) => s.ratingPeak },
-  { id: 'rating-2200', group: 'rating', name: 'Tactics Master', description: 'Reach a puzzle rating of 2200', target: 2200, value: (s) => s.ratingPeak },
+  { id: 'level-5', group: 'level', name: 'Knight', description: 'Reach level 5', target: 5, value: (s) => s.level },
+  { id: 'level-10', group: 'level', name: 'Bishop', description: 'Reach level 10', target: 10, value: (s) => s.level },
+  { id: 'level-25', group: 'level', name: 'Queen', description: 'Reach level 25', target: 25, value: (s) => s.level },
+  { id: 'level-40', group: 'level', name: 'King', description: 'Reach level 40', target: 40, value: (s) => s.level },
 
   { id: 'days-7', group: 'training', name: 'Seven Days', description: 'Train 7 days in a row', target: 7, value: (s) => s.trainingDaysInRow },
   { id: 'days-30', group: 'training', name: 'Dedicated', description: 'Train on 30 different days', target: 30, value: (s) => s.daysTrained },
@@ -129,7 +129,6 @@ export function activityStats(log: ActivityLog, now: number = Date.now()): Pick<
 
 /** Everything the badges look at, read from this browser's saved results. */
 export function collectBadgeStats(now: number = Date.now()): BadgeStats {
-  const rating = loadRating();
   return {
     ...activityStats(loadActivity(), now),
     ...woodpeckerStats(loadWoodpeckerHistory()),
@@ -140,7 +139,7 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
     blindfoldBest: readMapMax('ctg_blindfold_best_v1'),
     dailyStreakBest: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).best,
     dailySolved: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).solved,
-    ratingPeak: rating.peak,
+    level: levelFor(loadXp().total).level,
   };
 }
 

@@ -4,9 +4,9 @@ import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import BadgesSection from '../components/BadgesSection';
-import RatingCard from '../components/RatingCard';
+import LevelCard from '../components/LevelCard';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
-import { loadRating, PROGRESS_EVENT } from '../utils/rating';
+import { loadXp, PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
@@ -54,7 +54,7 @@ export default function HomePage() {
     };
   }, []);
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
-  const rating = useMemo(() => loadRating(), [syncVersion, progressVersion]);
+  const xp = useMemo(() => loadXp(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
@@ -104,7 +104,7 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <DailyGoalCard log={overview.log} />
-              <RatingCard rating={rating} />
+              <LevelCard xp={xp} />
             </div>
 
             <section className="flex flex-col gap-4" aria-label="Training overview">

@@ -2,9 +2,29 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import BadgeIcon from './BadgeIcon';
 import { collectBadgeStats, evaluateBadges, loadSeenBadges, newlyEarned, saveSeenBadges, type Badge } from '../utils/badges';
-import { PROGRESS_EVENT } from '../utils/rating';
+import { levelFor, levelTitle, loadSeenLevel, loadXp, PROGRESS_EVENT, saveSeenLevel } from '../utils/xp';
 
 const SHOW_MS = 6000;
+
+/** A message: a badge, or a new level ("Level up!"). */
+type Toast = Badge & { kicker?: string };
+
+/** "Level up! Level 12 · Bishop". */
+function levelToast(level: number): Toast {
+  return {
+    id: `level-up-${level}`,
+    group: 'level',
+    kicker: 'Level up!',
+    name: `Level ${level}`,
+    description: levelTitle(level),
+    target: 1,
+    value: () => 1,
+    earned: true,
+    progress: 1,
+    current: 1,
+  };
+}
+
 
 /** "+3 more badges": stands for the rest when many badges arrive at once. */
 function moreBadges(count: number): Badge {
@@ -26,7 +46,7 @@ function moreBadges(count: number): Badge {
  * whenever a result is saved (the "ctg:progress" event) and when results arrive from another tab.
  */
 export default function BadgeToaster() {
-  const [queue, setQueue] = useState<Badge[]>([]);
+  const [queue, setQueue] = useState<Toast[]>([]);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -34,11 +54,16 @@ export default function BadgeToaster() {
     const check = () => {
       const { fresh, seen } = newlyEarned(evaluateBadges(collectBadgeStats()), loadSeenBadges());
       saveSeenBadges(seen);
+      // A new level first; the first time, the level is only remembered.
+      const level = levelFor(loadXp().total).level;
+      const seenLevel = loadSeenLevel();
+      saveSeenLevel(level);
+      if (seenLevel !== null && level > seenLevel) setQueue((q) => (q.some((x) => x.id === `level-up-${level}`) ? q : [...q, levelToast(level)]));
       // Many at once (results from another device): the first two, then one message for the rest.
       const shown = fresh.length > 3 ? [...fresh.slice(0, 2), moreBadges(fresh.length - 2)] : fresh;
       if (shown.length) setQueue((q) => [...q, ...shown.filter((b) => !q.some((x) => x.id === b.id))]);
     };
-    // Several results are often saved at once (the best, the activity, the rating): look once, a moment later.
+    // Several results are often saved at once (the best, the activity, the XP): look once, a moment later.
     const soon = () => {
       if (pending !== null) window.clearTimeout(pending);
       pending = window.setTimeout(check, 400);
@@ -72,7 +97,7 @@ export default function BadgeToaster() {
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">New badge!</p>
+        <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-amber-300' : 'text-[#39ff88]'}`}>{current.kicker ?? 'New badge!'}</p>
         <p className="text-base font-bold text-white leading-tight">{current.name}</p>
         <p className="text-xs font-medium text-white/65 leading-snug">{current.description}</p>
       </div>

@@ -12,16 +12,18 @@ import ShareButton from './ShareButton';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
 import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyStore, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
-import { formatRating, loadRating, type RatingChange } from '../utils/rating';
+import { addXp, DAILY_BONUS_XP, levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import DailyStreakNote from './DailyStreakNote';
-import RatingLine from './RatingLine';
+import XpLine from './XpLine';
 
-/** The picture for "Share": the days in a row, how it went today and the rating. */
+/** The picture for "Share": the days in a row, how it went today and the level. */
 function dailyCard(result: 'solved' | 'failed', days: number): ShareCardSpec {
-  const rating = loadRating();
-  const stats = [{ label: 'Today', value: result === 'solved' ? 'Solved' : 'Missed' }];
-  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  const level = levelFor(loadXp().total);
+  const stats = [
+    { label: 'Today', value: result === 'solved' ? 'Solved' : 'Missed' },
+    { label: 'Level', value: String(level.level) },
+  ];
   return {
     kicker: 'Daily puzzle',
     title: 'Mate in 2',
@@ -55,6 +57,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
     setDay((d) => {
       if (d) {
         setFirstTry(loadDailyResult(d) !== 'failed');
+        // The daily bonus, once a day (the puzzle's own XP comes from the solver).
+        if (loadDailyResult(d) !== 'solved') addXp(DAILY_BONUS_XP);
         saveDailyResult(d, 'solved');
       }
       return d;
@@ -69,9 +73,10 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       return d;
     });
   }, []);
-  const [ratedFrom, setRatedFrom] = useState<number | null>(null);
-  const onRated = useCallback((change: RatingChange) => setRatedFrom(change.before), []);
-  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed, onRated });
+  // The XP before the puzzle was solved, for "+40 XP".
+  const [xpBefore, setXpBefore] = useState<number | null>(null);
+  const onXp = useCallback((gain: { before: number }) => setXpBefore((b) => b ?? gain.before), []);
+  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed, onXp });
   const { loadPuzzle } = solver;
 
   const fetchDaily = useCallback(async () => {
@@ -203,7 +208,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         {finished && streak && (
           <div className="flex flex-col items-center gap-1.5">
             <DailyStreakNote streak={streak} />
-            <RatingLine since={ratedFrom} />
+            {phase === 'solved' && <XpLine since={xpBefore} />}
           </div>
         )}
 
