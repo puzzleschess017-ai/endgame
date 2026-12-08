@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import SessionXp from '../../components/SessionXp';
+import { awardAnswer } from '../../utils/xp';
 import {
   CARD_CLASS,
   COMPACT_CARD_CLASS,
@@ -190,6 +192,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
     if (ok) {
       correctRef.current += 1;
       setCorrect(correctRef.current);
+      awardAnswer('drills');
       setLast({ ok: true, text: 'Correct' });
     } else {
       wrongRef.current += 1;
@@ -351,6 +354,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
 
           {phase === 'running' && question && (
             <div className={CARD_CLASS}>
+              <SessionXp sessionKey={`drills-${startedAtRef.current}`} />
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-semibold text-white">{endless ? 'Time' : 'Time left'}</span>
                 <span

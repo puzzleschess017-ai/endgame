@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import SessionXp from '../../components/SessionXp';
+import { awardAnswer } from '../../utils/xp';
 import type { Key } from 'chessground/types';
 import {
   CARD_CLASS,
@@ -224,6 +226,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     if (kind === 'correct') {
       correctRef.current += 1;
       setCorrect(correctRef.current);
+      awardAnswer('blindfold');
       playMoveSound('success');
     } else {
       playMoveSound('error');
@@ -460,6 +463,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
           {running && current && (
             <div className={CARD_CLASS}>
+              <SessionXp sessionKey={`blindfold-${roundStartedAtRef.current}`} />
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Puzzle" value={`${index + 1}/${items.length}`} />
                 <StatTile label="Correct" value={String(correct)} tone="good" />

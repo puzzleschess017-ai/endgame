@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import SessionXp from '../../components/SessionXp';
+import { awardAnswer } from '../../utils/xp';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import type { Api } from 'chessground/api';
 import type { Key } from 'chessground/types';
@@ -219,6 +221,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
     totalRef.current += comparison.total;
     if (comparison.perfect) {
       perfectRef.current += 1;
+      awardAnswer('drills');
       setPerfect(perfectRef.current);
       playMoveSound('success');
     } else {
@@ -418,6 +421,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
 
           {running && current && (
             <div className={CARD_CLASS}>
+              <SessionXp sessionKey={`reconstruct-${startedAtRef.current}`} />
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Position" value={`${index + 1}/${items.length}`} />
                 <StatTile label="Perfect" value={String(perfect)} tone="good" />
