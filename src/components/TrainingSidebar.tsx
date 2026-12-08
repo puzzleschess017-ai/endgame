@@ -159,6 +159,8 @@ export default function TrainingSidebar({
         {session.cycleResults.length > 1 && <CycleHistoryTable results={session.cycleResults} />}
 
         {share && <ShareButton text={share.text} card={share.card} compact />}
+
+        {!guest && <EndSession confirm={confirmReset} setConfirm={setConfirmReset} onReset={onResetSession} />}
       </div>
     );
   }
@@ -433,41 +435,7 @@ export default function TrainingSidebar({
         </button>
       )}
 
-      <div className="border-t border-white/10 pt-3 flex items-center justify-between">
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="text-xs font-semibold text-white/75 hover:text-white flex items-center gap-1.5 py-1.5 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>End Session &amp; Change Settings</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-2 w-full justify-between">
-            <span className="text-xs font-semibold text-[#ffd2cc]">End current training?</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmReset(false);
-                  onResetSession();
-                }}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#8f3848] hover:bg-[#a94255] text-white cursor-pointer"
-              >
-                Confirm
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#101b2f] border border-white/20 text-white cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      <EndSession confirm={confirmReset} setConfirm={setConfirmReset} onReset={onResetSession} />
     </div>
   );
 }
@@ -525,6 +493,47 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
         {midRun ? ' now' : ''}
       </button>
       {midRun && <p className="text-xs font-medium text-white/60">One cycle, then you go on with your cycles.</p>}
+    </div>
+  );
+}
+
+/** "End Session & Change Settings", with a confirmation. */
+function EndSession({ confirm: confirmReset, setConfirm: setConfirmReset, onReset: onResetSession }: { confirm: boolean; setConfirm: (v: boolean) => void; onReset: () => void }) {
+  return (
+    <div className="border-t border-white/10 pt-3 flex items-center justify-between">
+      {!confirmReset ? (
+        <button
+          type="button"
+          onClick={() => setConfirmReset(true)}
+          className="text-xs font-semibold text-white/75 hover:text-white flex items-center gap-1.5 py-1.5 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>End Session &amp; Change Settings</span>
+        </button>
+      ) : (
+        <div className="flex items-center gap-2 w-full justify-between">
+          <span className="text-xs font-semibold text-[#ffd2cc]">End current training?</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmReset(false);
+                onResetSession();
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#8f3848] hover:bg-[#a94255] text-white cursor-pointer"
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#101b2f] border border-white/20 text-white cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
