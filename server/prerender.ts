@@ -8,6 +8,7 @@
 import { ENDGAMES } from '../src/theory/endgames.ts';
 import { OPENINGS } from '../src/theory/openings.ts';
 import { TACTICS } from '../src/theory/tactics.ts';
+import { GUIDES } from '../src/theory/guides.ts';
 import type { Lesson, Section, TheoryCollection } from '../src/theory/types.ts';
 import { EBOOKS } from '../src/utils/ebooks.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
@@ -18,7 +19,7 @@ import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
-const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
+const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS, GUIDES];
 
 const WRAPPER_STYLE = 'max-width:720px;margin:0 auto;padding:24px;line-height:1.6';
 // The page's stylesheet resets headings and lists, so give the text a plain look for the moment before the

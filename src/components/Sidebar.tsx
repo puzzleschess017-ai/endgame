@@ -12,6 +12,7 @@ import {
   Cpu,
   EyeOff,
   Flame,
+  GraduationCap,
   Heart,
   House,
   LayoutDashboard,
@@ -194,6 +195,14 @@ export const NAV_GROUPS: NavGroup[] = [
         chipClass: 'bg-emerald-400/15',
       },
       {
+        id: 'guides',
+        href: '/guides',
+        label: 'Training Guides',
+        icon: GraduationCap,
+        iconClass: 'text-sky-300',
+        chipClass: 'bg-sky-400/15',
+      },
+      {
         id: 'ebooks',
         href: '/ebooks',
         label: 'eBooks',
@@ -226,14 +235,15 @@ export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap
 
 export const COLLAPSED_STORAGE_KEY = 'ctg_sidebar_collapsed_v1';
 
-/** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>). */
+/** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
   return (
     item.href === path ||
     (item.id === 'blindfold' && path === '/blindfold/guide') ||
     (item.id === 'theory' && path.startsWith('/endgames/')) ||
     (item.id === 'openings' && path.startsWith('/openings/')) ||
-    (item.id === 'tactics' && path.startsWith('/tactics/'))
+    (item.id === 'tactics' && path.startsWith('/tactics/')) ||
+    (item.id === 'guides' && path.startsWith('/guides/'))
   );
 }
 
