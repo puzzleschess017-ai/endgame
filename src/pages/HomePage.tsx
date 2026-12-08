@@ -4,6 +4,9 @@ import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import BadgesSection from '../components/BadgesSection';
+import ContinueCard from '../components/ContinueCard';
+import NextBadgeCard from '../components/NextBadgeCard';
+import { findResume, nextBadge } from '../utils/resume';
 import LevelBadge from '../components/LevelBadge';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadXp, PROGRESS_EVENT } from '../utils/xp';
@@ -56,6 +59,7 @@ export default function HomePage() {
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
   const xp = useMemo(() => loadXp(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
+  const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
   const { session, tier } = useAuth();
@@ -105,7 +109,11 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
-            <DailyGoalCard log={overview.log} />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
+              <DailyGoalCard log={overview.log} />
+              <ContinueCard item={resume} />
+              <NextBadgeCard badge={nextBadge(badges)} />
+            </div>
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>
