@@ -48,9 +48,9 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
           <p className={`flex items-center justify-end gap-1.5 text-2xl font-bold tracking-tight tabular-nums ${streak.current > 0 ? 'text-[#39ff88]' : 'text-white'}`}>
             <Flame className="w-5 h-5" aria-hidden="true" />
             <span data-testid="goal-streak-value">{streak.current}</span>
-            <span className="text-sm font-semibold text-white/70">{streak.current === 1 ? 'day' : 'days'} in a row</span>
+            <span className="text-sm font-semibold text-white/70">{streak.current === 1 ? 'day in a row' : 'days in a row'}</span>
           </p>
-          <p className="text-sm font-medium text-white/60">Best: {streak.best} {streak.best === 1 ? 'day' : 'days'}</p>
+          <p className="text-sm font-medium text-white/60">{streak.best === 1 ? 'Best: 1 day' : `Best: ${streak.best} days`}</p>
         </div>
       </div>
 

@@ -98,6 +98,7 @@ export function recordFinishedCycles(
   try {
     const next = [...history, ...added].slice(-WOODPECKER_HISTORY_LIMIT);
     localStorage.setItem(WOODPECKER_HISTORY_STORAGE_KEY, JSON.stringify(next));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));
   } catch {
     // ignore storage errors
   }

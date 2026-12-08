@@ -11,7 +11,26 @@ import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
-import { dailyShareText, finalPosition, loadDailyResult, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyStore, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import { formatRating, loadRating, type RatingChange } from '../utils/rating';
+import type { ShareCardSpec } from '../utils/shareCard';
+import DailyStreakNote from './DailyStreakNote';
+import RatingLine from './RatingLine';
+
+/** The picture for "Share": the days in a row, how it went today and the rating. */
+function dailyCard(result: 'solved' | 'failed', days: number): ShareCardSpec {
+  const rating = loadRating();
+  const stats = [{ label: 'Today', value: result === 'solved' ? 'Solved' : 'Missed' }];
+  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  return {
+    kicker: 'Daily puzzle',
+    title: 'Mate in 2',
+    big: String(Math.max(1, days)),
+    bigLabel: days === 1 ? 'day in a row' : 'days in a row',
+    stats,
+    footer: 'Can you find the mate?',
+  };
+}
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
 type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
@@ -50,7 +69,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       return d;
     });
   }, []);
-  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed });
+  const [ratedFrom, setRatedFrom] = useState<number | null>(null);
+  const onRated = useCallback((change: RatingChange) => setRatedFrom(change.before), []);
+  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed, onRated });
   const { loadPuzzle } = solver;
 
   const fetchDaily = useCallback(async () => {
@@ -105,6 +126,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       onCancelPromotion: () => {},
     };
   }, [phase, puzzle]);
+  const finished = phase === 'solved' || phase === 'failed' || phase === 'done';
+  // Read again when the puzzle is played: the day just played counts.
+  const streak = useMemo(() => (day ? dailyStreak(loadDailyStore(), day) : null), [day, phase]);
   const dateLabel = day
     ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
     : '';
@@ -176,8 +200,18 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {day && (phase === 'solved' || phase === 'failed' || phase === 'done') && (
-          <ShareButton text={dailyShareText(day, phase === 'failed' ? 'failed' : 'solved', phase === 'solved' ? firstTry : null)} />
+        {finished && streak && (
+          <div className="flex flex-col items-center gap-1.5">
+            <DailyStreakNote streak={streak} />
+            <RatingLine since={ratedFrom} />
+          </div>
+        )}
+
+        {day && finished && (
+          <ShareButton
+            text={dailyShareText(day, phase === 'failed' ? 'failed' : 'solved', phase === 'solved' ? firstTry : null)}
+            card={dailyCard(phase === 'failed' ? 'failed' : 'solved', streak?.current ?? 0)}
+          />
         )}
 
         {/* A guest who just solved it is at the best moment to hear what an account keeps. */}

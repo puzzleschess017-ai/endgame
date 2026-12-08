@@ -3,9 +3,11 @@
 // Settings (board colours, sound, the last chosen options) stay on the device.
 import { ACTIVITY_DAYS_KEPT, ACTIVITY_STORAGE_KEY } from '../utils/activity.ts';
 import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../utils/woodpeckerHistory.ts';
+import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
+import { mergeRating, parseRating, RATING_STORAGE_KEY } from '../utils/rating.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'rating';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -15,6 +17,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: 'ctg_coordinates_best_v1', kind: 'best-map' },
   { key: 'ctg_blindfold_best_v1', kind: 'best-map' },
   { key: 'ctg_drills_best_v1', kind: 'best-map' },
+  { key: DAILY_STORAGE_KEY, kind: 'daily' },
+  { key: RATING_STORAGE_KEY, kind: 'rating' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -82,6 +86,20 @@ function mergeBestMap(a: Json, b: Json): Json {
   return out;
 }
 
+/** The daily puzzles played: a day solved on either side is solved. */
+function mergeDaily(a: Json, b: Json): Json {
+  const out: Record<string, string> = {};
+  for (const side of [a, b]) {
+    if (!isObject(side)) continue;
+    for (const [day, result] of Object.entries(side)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || (result !== 'solved' && result !== 'failed')) continue;
+      if (out[day] !== 'solved') out[day] = result;
+    }
+  }
+  const days = Object.keys(out).sort().slice(-DAILY_DAYS_KEPT);
+  return Object.fromEntries(days.map((d) => [d, out[d]]));
+}
+
 /** Merges two parsed values of the same kind. A missing value (null/undefined) is empty. */
 export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Json {
   switch (kind) {
@@ -93,6 +111,10 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return Math.max(count(a), count(b));
     case 'best-map':
       return mergeBestMap(a, b);
+    case 'daily':
+      return mergeDaily(a, b);
+    case 'rating':
+      return mergeRating(a, b);
   }
 }
 
@@ -101,7 +123,10 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
   switch (kind) {
     case 'activity':
     case 'best-map':
+    case 'daily':
       return !isObject(value) || Object.keys(value).length === 0;
+    case 'rating':
+      return parseRating(value).games === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

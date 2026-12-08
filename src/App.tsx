@@ -4,6 +4,7 @@ import type { Key } from 'chessground/types';
 import ChessboardPanel, { type PendingPromotion } from './components/ChessboardPanel';
 import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
+import { ratePuzzle } from './utils/rating';
 import PageFaq from './components/PageFaq';
 import TrainingSidebar from './components/TrainingSidebar';
 import type {
@@ -360,6 +361,7 @@ export default function App() {
         playedUci === expectedUci || (isLastMove && testChess.isCheckmate());
 
       if (!isCorrect) {
+        ratePuzzle(currentPuzzle, false);
         playMoveSound('error');
         setFeedback({
           type: 'error',
@@ -408,6 +410,7 @@ export default function App() {
           check: testChess.inCheck() ? oppColor : false,
           locked: true,
         }));
+        ratePuzzle(currentPuzzle, true);
         setFeedback({ type: 'solved', message: 'Puzzle solved' });
 
         const nextCorrect = session.currentPuzzleFailed
@@ -523,6 +526,7 @@ export default function App() {
     const expected = currentPuzzle.moves[moveIndexRef.current];
     if (!expected || expected.length < 4) return;
     setHintArrow([expected.slice(0, 2) as Key, expected.slice(2, 4) as Key]);
+    ratePuzzle(currentPuzzle, false);
 
     // Using the hint means the puzzle was not solved unaided, so it counts as
     // incorrect (once per puzzle), exactly like a wrong move does.

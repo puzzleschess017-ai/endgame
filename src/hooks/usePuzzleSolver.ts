@@ -11,6 +11,7 @@ import type { Puzzle } from '../types';
 import { applyUciMove, getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { playMoveSound } from '../utils/sound';
 import { previewFen, type PreviewMode } from '../utils/preview';
+import { ratePuzzle, type RatingChange } from '../utils/rating';
 
 
 const SETUP_MOVE_DELAY_MS = 200;
@@ -40,6 +41,8 @@ interface Options {
   mode: PreviewMode;
   onSolved: (puzzle: Puzzle) => void;
   onFailed: (puzzle: Puzzle, info: FailedInfo) => void;
+  /** Called after a puzzle changed the puzzle rating (each puzzle counts once, on the first try). */
+  onRated?: (change: RatingChange) => void;
 }
 
 function previewBoard(fen: string): SolverBoard {
@@ -57,7 +60,7 @@ function previewBoard(fen: string): SolverBoard {
 const colorOf = (chess: Chess): Color => (chess.turn() === 'w' ? 'white' : 'black');
 const asKey = (square: string) => square as Key;
 
-export function usePuzzleSolver({ mode, onSolved, onFailed }: Options) {
+export function usePuzzleSolver({ mode, onSolved, onFailed, onRated }: Options) {
   const [board, setBoard] = useState<SolverBoard>(() => previewBoard(previewFen(mode)));
   const [syncToken, setSyncToken] = useState(0);
   const [hintArrow, setHintArrow] = useState<[Key, Key] | null>(null);
@@ -72,6 +75,12 @@ export function usePuzzleSolver({ mode, onSolved, onFailed }: Options) {
   onSolvedRef.current = onSolved;
   const onFailedRef = useRef(onFailed);
   onFailedRef.current = onFailed;
+  const onRatedRef = useRef(onRated);
+  onRatedRef.current = onRated;
+  const rate = (puzzle: Puzzle, solved: boolean) => {
+    const change = ratePuzzle(puzzle, solved);
+    if (change) onRatedRef.current?.(change);
+  };
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -195,6 +204,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed }: Options) {
           locked: true,
         }));
         setSyncToken((t) => t + 1);
+        rate(puzzle, false);
         onFailedRef.current(puzzle, { expectedUci, expectedSan: expectedMove?.san ?? expectedUci });
         return;
       }
@@ -215,6 +225,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed }: Options) {
           check: test.inCheck() ? turn : false,
           locked: true,
         }));
+        rate(puzzle, true);
         onSolvedRef.current(puzzle);
         return;
       }

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
+import RatingLine from '../components/RatingLine';
+import ShareButton from '../components/ShareButton';
+import { formatRating, loadRating } from '../utils/rating';
+import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import type { Puzzle } from '../types';
@@ -34,6 +38,21 @@ interface RunResult {
 
 /** Pause after a solved puzzle before the next one appears. */
 const NEXT_PUZZLE_DELAY_MS = 450;
+
+/** The picture for "Share": the streak, the best and the rating. */
+function streakCard(streak: number, best: number, isNewBest: boolean): ShareCardSpec {
+  const rating = loadRating();
+  const stats = [{ label: 'Best', value: String(best) }];
+  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  return {
+    kicker: 'Puzzle Streak',
+    title: isNewBest ? 'New best!' : 'Puzzles in a row',
+    big: String(streak),
+    bigLabel: streak === 1 ? 'puzzle in a row' : 'puzzles in a row',
+    stats,
+    footer: 'Can you beat it?',
+  };
+}
 
 export default function StreakPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -162,6 +181,8 @@ export default function StreakPage() {
       setNeedsRetry(true);
     }
   }, [finishRun, solver]);
+  // The rating when this run started, for "+12" at the end (null for a run that was resumed).
+  const ratingAtStartRef = useRef<number | null>(null);
   const runStartedAtRef = useRef(Date.now());
   const showNextPuzzleRef = useRef(showNextPuzzle);
   showNextPuzzleRef.current = showNextPuzzle;
@@ -198,6 +219,7 @@ export default function StreakPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
+    ratingAtStartRef.current = Math.round(loadRating().rating);
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [solver]);
@@ -246,6 +268,7 @@ export default function StreakPage() {
     rungRef.current = saved.rung;
     puzzleRef.current = saved.puzzle;
     runStartedAtRef.current = Date.now() - saved.activeMs;
+    ratingAtStartRef.current = null;
     setStreak(saved.streak);
     setSkipsLeft(saved.skipsLeft);
     setResult(null);
@@ -406,6 +429,15 @@ export default function StreakPage() {
                 <StatTile label="This run" value={String(result.streak)} />
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
+
+              <RatingLine since={ratingAtStartRef.current} />
+
+              {result.streak > 0 && (
+                <ShareButton
+                  text={`I solved ${result.streak} ${result.streak === 1 ? 'puzzle' : 'puzzles'} in a row in Puzzle Streak. Can you beat it? https://www.chesstacticsguide.com/streak`}
+                  card={streakCard(result.streak, result.best, result.isNewBest)}
+                />
+              )}
 
               <div className="flex flex-col gap-2.5">
                 <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>

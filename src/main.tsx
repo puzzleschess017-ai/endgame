@@ -26,6 +26,9 @@ function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
 }
 
 // Every page is open to everybody. Woodpecker and Blindfold give a guest one trial (utils/guestTrial.ts), then ask for a free account.
+// Loaded after the page: the badge messages are never needed for the first paint.
+const BadgeToaster = lazy(() => import('./components/BadgeToaster.tsx'));
+
 const PAGES: Record<string, ComponentType> = {
   '/play': lazy(() => import('./pages/PlayPage.tsx')),
   '/woodpecker': lazy(() => import('./App.tsx')),
@@ -145,6 +148,9 @@ function App() {
     <ReloadOnChunkError>
       <Suspense fallback={null}>
         <Page key={where.path + where.search} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <BadgeToaster />
       </Suspense>
     </ReloadOnChunkError>
   );

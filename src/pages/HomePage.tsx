@@ -3,6 +3,10 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
+import BadgesSection from '../components/BadgesSection';
+import RatingCard from '../components/RatingCard';
+import { collectBadgeStats, evaluateBadges } from '../utils/badges';
+import { loadRating, PROGRESS_EVENT } from '../utils/rating';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
@@ -38,7 +42,20 @@ function labels(day: string, range: Range): { label: string; fullLabel: string }
 export default function HomePage() {
   // Read again when the results of the account arrive (a sync after the page opened).
   const syncVersion = useSyncVersion();
-  const overview = useMemo(() => collectOverview(), [syncVersion]);
+  // Read again when a result is saved on this page or in another tab (a badge, the rating).
+  const [progressVersion, setProgressVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setProgressVersion((v) => v + 1);
+    window.addEventListener(PROGRESS_EVENT, bump);
+    window.addEventListener('storage', bump);
+    return () => {
+      window.removeEventListener(PROGRESS_EVENT, bump);
+      window.removeEventListener('storage', bump);
+    };
+  }, []);
+  const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
+  const rating = useMemo(() => loadRating(), [syncVersion, progressVersion]);
+  const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
   const { session, tier } = useAuth();
@@ -85,7 +102,10 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
-            <DailyGoalCard log={overview.log} />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <DailyGoalCard log={overview.log} />
+              <RatingCard rating={rating} />
+            </div>
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>
@@ -109,6 +129,8 @@ export default function HomePage() {
                 ))}
               </div>
             </section>
+
+            <BadgesSection badges={badges} />
 
             <section className="flex flex-col gap-4" aria-label="Training analytics">
               <div className="flex flex-wrap items-end justify-between gap-3">
