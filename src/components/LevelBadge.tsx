@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
 import { levelFor, loadXp, PROGRESS_EVENT } from '../utils/xp';
+import { isTrainingPath } from '../utils/signup';
 
 /**
  * The level at the top of every page, beside the language and the account buttons: a gold square with the level,
  * its chess name and a thin bar (on a phone the square alone). It follows the XP live: the bar fills up as puzzles
  * are solved. The XP of the training session is shown in the panel (SessionXp). Opens /levels.
- * Shown once there is something to show: signed in, or a guest who has earned XP.
+ * Shown once there is something to show: signed in, or a guest who has earned XP. On the training modes it is there from
+ * the start (Level 1, Pawn), so it does not pop in and push the buttons around when the first puzzle is solved.
  */
 export default function LevelBadge({ compact = false }: { compact?: boolean }) {
   const { session } = useAuth();
@@ -25,7 +27,8 @@ export default function LevelBadge({ compact = false }: { compact?: boolean }) {
     setTotal(loadXp().total);
   }, [syncVersion]);
 
-  if (!session && total === 0) return null;
+  const onTraining = typeof window !== 'undefined' && isTrainingPath(window.location.pathname);
+  if (!session && total === 0 && !onTraining) return null;
   const info = levelFor(total);
   const square = (
     <span
