@@ -63,9 +63,11 @@ interface DiagramBoardProps {
   orientation?: 'white' | 'black';
   /** Text for screen readers. Built from the position when left out. */
   label?: string;
+  /** Width classes (default: up to 360 px wide). */
+  className?: string;
 }
 
-export default function DiagramBoard({ fen, arrows = [], orientation = 'white', label }: DiagramBoardProps) {
+export default function DiagramBoard({ fen, arrows = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
   const flipped = orientation === 'black';
   const size = MARGIN + SQUARE * 8;
   const files = flipped ? 'hgfedcba' : 'abcdefgh';
@@ -73,7 +75,7 @@ export default function DiagramBoard({ fen, arrows = [], orientation = 'white', 
   return (
     <svg
       viewBox={`0 0 ${size} ${size - MARGIN + 4}`}
-      className="w-full max-w-[360px] h-auto rounded-lg shadow-[0_0_0_1px_rgba(255,255,255,0.12)]"
+      className={`${className} h-auto rounded-lg shadow-[0_0_0_1px_rgba(255,255,255,0.12)]`}
       role="img"
       aria-label={label ?? describeFen(fen)}
       data-testid="diagram"
