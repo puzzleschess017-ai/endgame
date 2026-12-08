@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import XpLine from '../components/XpLine';
-import LiveXp from '../components/LiveXp';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -335,7 +334,6 @@ export default function StreakPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <LiveXp />
               <div className="text-center">
                 <div className="text-xs font-semibold text-white/65">Current streak</div>
                 <div

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import LevelBadge from './LevelBadge';
 import AccessGate, { useGateOpen } from './AccessGate';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
@@ -36,6 +37,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
           <div className="min-w-0 flex-1">{heading}</div>
           <div className="flex items-center gap-2 shrink-0">
             <SignUpPrompt path={path} />
+            <LevelBadge />
             <LanguageSwitcher up={false} />
             {showLogin && <TopLogin />}
             {!showsSignUp && !showLogin && <ProfileMenu guestName={username} align="right" />}

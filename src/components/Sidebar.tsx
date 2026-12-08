@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import LevelBadge from './LevelBadge';
 import {
   Bot,
   CalendarDays,
@@ -552,6 +553,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         </a>
 
         <div className="xl:hidden flex items-center gap-1.5 sm:gap-2 shrink-0" data-testid="topbar-controls">
+          <LevelBadge compact />
           <LanguageSwitcher compact />
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
           {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact />}

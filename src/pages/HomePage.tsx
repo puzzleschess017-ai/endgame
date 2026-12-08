@@ -8,9 +8,8 @@ import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import { findResume, nextBadge } from '../utils/resume';
 import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
-import LevelBadge from '../components/LevelBadge';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
-import { loadXp, PROGRESS_EVENT } from '../utils/xp';
+import { PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
@@ -58,7 +57,6 @@ export default function HomePage() {
     };
   }, []);
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
-  const xp = useMemo(() => loadXp(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
@@ -96,7 +94,6 @@ export default function HomePage() {
       {'!'}
       {tier === 'premium' && <PremiumCrown className="w-6 h-6 sm:w-7 sm:h-7" />}
     </h2>
-    <LevelBadge xp={xp} />
     </div>
   );
 
