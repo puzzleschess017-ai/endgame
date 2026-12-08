@@ -95,7 +95,7 @@ export default function TrainingSidebar({
 
     // One look: what the cycle gave, then the next step; the details come after.
     return (
-      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="cycle-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="cycle-complete">
         <div className="flex items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-[#39ff88] shrink-0" aria-hidden="true" />
           <div className="flex-1">
@@ -109,21 +109,21 @@ export default function TrainingSidebar({
         </div>
 
         <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
-          <div className="px-3 py-3 text-center">
-            <div className="text-2xl font-bold text-[#39ff88] tabular-nums">{`${correct}/${totalPuzzles}`}</div>
+          <div className="px-3 py-2 text-center">
+            <div className="text-xl font-bold text-[#39ff88] tabular-nums">{`${correct}/${totalPuzzles}`}</div>
             <div className="text-xs font-semibold text-white/60 mt-0.5">Solved</div>
           </div>
-          <div className="px-3 py-3 text-center">
-            <div className="text-2xl font-bold text-white tabular-nums">{`${Math.round(accuracy)}%`}</div>
+          <div className="px-3 py-2 text-center">
+            <div className="text-xl font-bold text-white tabular-nums">{`${Math.round(accuracy)}%`}</div>
             <div className="text-xs font-semibold text-white/60 mt-0.5">Accuracy</div>
           </div>
-          <div className="px-3 py-3 text-center">
-            <div className="text-2xl font-bold text-white tabular-nums">{formatDuration(latestResult?.totalTimeMs ?? session.cycleElapsedMs)}</div>
+          <div className="px-3 py-2 text-center">
+            <div className="text-xl font-bold text-white tabular-nums">{formatDuration(latestResult?.totalTimeMs ?? session.cycleElapsedMs)}</div>
             <div className="text-xs font-semibold text-white/60 mt-0.5">Time</div>
           </div>
         </div>
         {faster > 0 && (
-          <p className="-mt-2 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
+          <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
             {`${formatDuration(faster)} faster than the last cycle`}
           </p>
         )}
@@ -164,7 +164,7 @@ export default function TrainingSidebar({
     const goOn = parent?.status === 'cycle_complete';
 
     return (
-      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="review-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="review-complete">
         <div>
           <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review Complete</div>
           <h2 className="text-xl font-bold text-white mt-1">
@@ -183,11 +183,11 @@ export default function TrainingSidebar({
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
             <div className="text-xs font-semibold text-white/70">Accuracy</div>
-            <div className="text-2xl font-bold text-white tabular-nums mt-0.5">{(result?.accuracy ?? 0).toFixed(1)}%</div>
+            <div className="text-xl font-bold text-white tabular-nums mt-0.5">{(result?.accuracy ?? 0).toFixed(1)}%</div>
           </div>
           <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
             <div className="text-xs font-semibold text-white/70">Total Time</div>
-            <div className="text-2xl font-bold text-white tabular-nums mt-0.5">{formatDuration(result?.totalTimeMs ?? 0)}</div>
+            <div className="text-xl font-bold text-white tabular-nums mt-0.5">{formatDuration(result?.totalTimeMs ?? 0)}</div>
           </div>
         </div>
 
@@ -229,7 +229,7 @@ export default function TrainingSidebar({
 
     // The result in one look, then straight to what comes next; the details after.
     return (
-      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="all-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="all-complete">
         <div className="flex items-center gap-3">
           <Trophy className="w-8 h-8 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="flex-1">
@@ -241,36 +241,36 @@ export default function TrainingSidebar({
 
         {first && last && (
           <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="set-stats">
-            <div className="px-3 py-3 text-center">
-              <div className="text-2xl font-bold text-white/70 tabular-nums">{formatDuration(first.totalTimeMs)}</div>
+            <div className="px-3 py-2 text-center">
+              <div className="text-xl font-bold text-white/70 tabular-nums">{formatDuration(first.totalTimeMs)}</div>
               <div className="text-xs font-semibold text-white/60 mt-0.5">Cycle 1</div>
             </div>
-            <div className="px-3 py-3 text-center">
-              <div className="text-2xl font-bold text-[#39ff88] tabular-nums">{formatDuration(last.totalTimeMs)}</div>
+            <div className="px-3 py-2 text-center">
+              <div className="text-xl font-bold text-[#39ff88] tabular-nums">{formatDuration(last.totalTimeMs)}</div>
               <div className="text-xs font-semibold text-white/60 mt-0.5">{`Cycle ${last.cycleNumber}`}</div>
             </div>
-            <div className="px-3 py-3 text-center">
-              <div className="text-2xl font-bold text-white tabular-nums">{`${Math.round(last.accuracy)}%`}</div>
+            <div className="px-3 py-2 text-center">
+              <div className="text-xl font-bold text-white tabular-nums">{`${Math.round(last.accuracy)}%`}</div>
               <div className="text-xs font-semibold text-white/60 mt-0.5">Accuracy</div>
             </div>
           </div>
         )}
         {faster > 0 && (
-          <p className="-mt-2 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
+          <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
         )}
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={onRepeatSameSet}
-            className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 px-3 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
           >
             Repeat Same Puzzle Set
           </button>
           <button
             type="button"
             onClick={onResetSession}
-            className="w-full py-3 px-4 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
           >
             New Settings
           </button>
@@ -446,12 +446,17 @@ export default function TrainingSidebar({
   );
 }
 
+/** Every cycle's score and time, folded away so the result screen fits without scrolling. */
 function CycleHistoryTable({ results }: { results: CycleResult[] }) {
   if (results.length === 0) return null;
   return (
-    <div className="border border-white/10 rounded-xl overflow-hidden bg-[#101b2f]">
+    <details className="group border border-white/10 rounded-xl overflow-hidden bg-[#101b2f]" data-testid="cycle-history">
+      <summary className="list-none cursor-pointer select-none px-3 py-2 text-xs font-semibold text-white/75 hover:text-white flex items-center justify-between">
+        <span>{`All cycles (${results.length})`}</span>
+        <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
+      </summary>
       <table className="w-full text-xs text-left">
-        <thead className="bg-[#132038] text-white/70 border-b border-white/10">
+        <thead className="bg-[#132038] text-white/70 border-y border-white/10">
           <tr>
             <th className="py-2.5 px-3 font-semibold">Cycle</th>
             <th className="py-2.5 px-3 font-semibold">Score</th>
@@ -472,7 +477,7 @@ function CycleHistoryTable({ results }: { results: CycleResult[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </details>
   );
 }
 
@@ -486,19 +491,21 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
     review.slow > 0 ? `${review.slow} slowest (up to ${formatDuration(slowest)})` : '',
   ].filter(Boolean);
   return (
-    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3.5 flex flex-col gap-2">
-      <div className="text-sm font-bold text-white">Review</div>
-      <p className="text-[13px] font-medium text-white/80 leading-snug tabular-nums">{parts.join(' · ')}</p>
+    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex items-center gap-3">
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold text-white">Review</div>
+        <p className="text-xs font-medium text-white/75 leading-snug tabular-nums">{parts.join(' · ')}</p>
+        {midRun && <p className="text-xs font-medium text-white/55">One cycle, then you go on with your cycles.</p>}
+      </div>
       <button
         type="button"
         data-testid="review-start"
         onClick={() => onStart(review.items)}
-        className="w-full py-2.5 px-3.5 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[42px]"
+        className="shrink-0 py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
       >
         Practise these {review.items.length}
         {midRun ? ' now' : ''}
       </button>
-      {midRun && <p className="text-xs font-medium text-white/60">One cycle, then you go on with your cycles.</p>}
     </div>
   );
 }
