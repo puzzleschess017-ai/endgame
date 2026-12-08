@@ -42,3 +42,14 @@ describe('dailyShareText', () => {
     assert.match(dailyShareText('2026-12-03', 'failed', null), /❌ Mate in 2, missed it today/);
   });
 });
+
+import { dailyStreak, puzzleDay } from './daily.ts';
+
+test('daily streak: days played in a row, kept while today is still open', () => {
+  const store = { '2026-12-04': 'solved', '2026-12-06': 'failed', '2026-12-07': 'solved' } as const;
+  assert.deepEqual(dailyStreak(store, '2026-12-08'), { current: 2, best: 2, solved: 2, playedToday: false });
+  assert.deepEqual(dailyStreak({ ...store, '2026-12-08': 'solved' }, '2026-12-08'), { current: 3, best: 3, solved: 3, playedToday: true });
+  assert.equal(dailyStreak(store, '2026-12-09').current, 0, 'a missed day ends it');
+  assert.equal(dailyStreak({ '2026-12-31': 'solved', '2027-01-01': 'solved' }, '2027-01-01').current, 2, 'across the new year');
+  assert.equal(puzzleDay(new Date('2026-12-08T23:30:00Z')), '2026-12-08');
+});

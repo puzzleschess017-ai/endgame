@@ -6,6 +6,10 @@ import {
   SECONDARY_BUTTON_CLASS,
   StatTile,
 } from '../components/panelUi';
+import RatingLine from '../components/RatingLine';
+import ShareButton from '../components/ShareButton';
+import { formatRating, loadRating } from '../utils/rating';
+import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import type { Puzzle } from '../types';
@@ -38,6 +42,24 @@ interface RunResult {
 const NEXT_AFTER_SOLVED_MS = 250;
 const NEXT_AFTER_WRONG_MS = 1000;
 
+/** The picture for "Share": puzzles solved, accuracy, best and the rating. */
+function survivalCard(solved: number, accuracy: number, best: number, isNewBest: boolean): ShareCardSpec {
+  const rating = loadRating();
+  const stats = [
+    { label: 'Accuracy', value: `${accuracy}%` },
+    { label: 'Best', value: String(best) },
+  ];
+  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  return {
+    kicker: 'Puzzle Survival',
+    title: isNewBest ? 'New best!' : 'Run over',
+    big: String(solved),
+    bigLabel: solved === 1 ? 'puzzle solved' : 'puzzles solved',
+    stats,
+    footer: 'Can you beat it?',
+  };
+}
+
 export default function SurvivalPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
@@ -56,6 +78,8 @@ export default function SurvivalPage() {
   const feedRef = useRef<LadderFeed | null>(null);
   const solvedRef = useRef(0);
   const wrongRef = useRef(0);
+  // The rating when this run started, for "+12" at the end (null for a run that was resumed).
+  const ratingAtStartRef = useRef<number | null>(null);
   const runStartedAtRef = useRef(Date.now());
   const nextTimerRef = useRef<number | undefined>(undefined);
 
@@ -196,6 +220,7 @@ export default function SurvivalPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
+    ratingAtStartRef.current = Math.round(loadRating().rating);
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [clearTimers, solver]);
@@ -354,6 +379,15 @@ export default function SurvivalPage() {
                 <StatTile label="Wrong" value={String(result.wrong)} tone="bad" />
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
+
+              <RatingLine since={ratingAtStartRef.current} />
+
+              {result.solved > 0 && (
+                <ShareButton
+                  text={`I solved ${result.solved} ${result.solved === 1 ? 'puzzle' : 'puzzles'} in Puzzle Survival. Can you beat it? https://www.chesstacticsguide.com/survival`}
+                  card={survivalCard(result.solved, result.accuracy, result.best, result.isNewBest)}
+                />
+              )}
 
               <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
                 Play again

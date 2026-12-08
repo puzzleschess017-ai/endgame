@@ -45,6 +45,20 @@ describe('mergeData', () => {
     assert.equal(mergeData('best-number', null, 3, 'combine'), 3);
     assert.deepEqual(mergeData('best-map', { '60': 5, '180': 9 }, { '60': 8, '300': 2 }, 'combine'), { '180': 9, '300': 2, '60': 8 });
   });
+  it('daily puzzles: a day solved on either side is solved, junk is dropped', () => {
+    const merged = mergeData('daily', { '2026-12-07': 'failed', '2026-12-08': 'solved', bad: 'solved' }, { '2026-12-07': 'solved', '2026-12-06': 'x' }, 'reconcile');
+    assert.deepEqual(merged, { '2026-12-07': 'solved', '2026-12-08': 'solved' });
+  });
+
+  it('rating: the copy with more rated puzzles is kept, the same in either order', () => {
+    const a = { rating: 1620, rd: 80, games: 30, peak: 1630, days: { '2026-12-08': 1620 }, ids: ['a'] };
+    const b = { rating: 1500, rd: 300, games: 2, peak: 0, days: { '2026-12-01': 1500 }, ids: ['b'] };
+    const m = mergeData('rating', a, b, 'combine') as { rating: number; ids: string[]; days: Record<string, number> };
+    assert.equal(m.rating, 1620);
+    assert.deepEqual([...m.ids].sort(), ['a', 'b']);
+    assert.deepEqual(serialize(mergeData('rating', b, a, 'reconcile')), serialize(mergeData('rating', a, b, 'reconcile')));
+  });
+
   it('serialize gives the same text whatever the order of the keys', () => {
     assert.equal(serialize({ b: 1, a: { d: 1, c: 2 } }), serialize({ a: { c: 2, d: 1 }, b: 1 }));
   });

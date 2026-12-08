@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Share2 } from 'lucide-react';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
+import { renderShareCard, shareFileName, type ShareCardSpec } from '../utils/shareCard';
 
 /** Copies with a hidden text box: works where the Clipboard API is blocked (in-app browsers, some settings). */
 function copyWithTextarea(text: string): boolean {
@@ -37,11 +38,24 @@ async function copyText(text: string): Promise<boolean> {
   return copyWithTextarea(text);
 }
 
+function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /**
  * Shares a short text: the phone's share sheet where there is one (WhatsApp, Instagram, …), else it is copied
  * to the clipboard and the button says so. If nothing works, the text is shown, selected, to copy by hand.
+ * With a `card`, a picture of the result goes along on a phone (for an Instagram story), and "Save picture"
+ * downloads it anywhere.
  */
-export default function ShareButton({ text, label = 'Share result' }: { text: string; label?: string }) {
+export default function ShareButton({ text, label = 'Share result', card }: { text: string; label?: string; card?: ShareCardSpec }) {
   const [copied, setCopied] = useState(false);
   const [showText, setShowText] = useState(false);
   const timer = useRef<number | null>(null);
@@ -59,8 +73,31 @@ export default function ShareButton({ text, label = 'Share result' }: { text: st
     timer.current = window.setTimeout(() => setCopied(false), 2500);
   };
 
+  const pictureFile = async (): Promise<File | null> => {
+    if (!card) return null;
+    const blob = await renderShareCard(card);
+    return blob ? new File([blob], shareFileName(card.kicker), { type: 'image/png' }) : null;
+  };
+
+  const savePicture = async () => {
+    const file = await pictureFile();
+    if (file) download(file, file.name);
+  };
+
   const share = async () => {
     const phone = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if (phone && card && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      const file = await pictureFile();
+      if (file && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text });
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+          // sharing a picture is not allowed here: share the text
+        }
+      }
+    }
     if (phone && typeof navigator.share === 'function') {
       try {
         await navigator.share({ text });
@@ -94,6 +131,16 @@ export default function ShareButton({ text, label = 'Share result' }: { text: st
         {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
         {copied ? 'Copied! Paste it anywhere' : label}
       </button>
+      {card && (
+        <button
+          type="button"
+          onClick={() => void savePicture()}
+          data-testid="save-picture"
+          className="self-center inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer"
+        >
+          <Download className="w-4 h-4" aria-hidden="true" /> Save as picture
+        </button>
+      )}
       <span className="sr-only" aria-live="polite">{copied ? 'Result copied to the clipboard' : ''}</span>
       {showText && (
         <div className="flex flex-col gap-1.5" data-testid="share-text">

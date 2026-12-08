@@ -26,16 +26,71 @@ export function loadDailyResult(day: string, key: string = DAILY_STORAGE_KEY): D
   }
 }
 
-/** Keeps the last 60 days only, so the entry never grows without end. */
+/** How many days are remembered: enough for a long daily streak, small enough to stay tiny (about 20 bytes a day). */
+export const DAILY_DAYS_KEPT = 400;
+
+/** Keeps the last 400 days only, so the entry never grows without end. */
 export function saveDailyResult(day: string, result: DailyResult, key: string = DAILY_STORAGE_KEY): void {
   try {
     const store = parseDailyStore(localStorage.getItem(key));
     store[day] = result;
-    const kept = Object.keys(store).sort().slice(-60);
+    const kept = Object.keys(store).sort().slice(-DAILY_DAYS_KEPT);
     localStorage.setItem(key, JSON.stringify(Object.fromEntries(kept.map((d) => [d, store[d]]))));
+    if (key === DAILY_STORAGE_KEY && typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));
   } catch {
     // storage blocked: nothing to remember
   }
+}
+
+export function loadDailyStore(key: string = DAILY_STORAGE_KEY): Record<string, DailyResult> {
+  try {
+    return parseDailyStore(localStorage.getItem(key));
+  } catch {
+    return {};
+  }
+}
+
+/** The day of the daily puzzle (a new one at midnight UTC): "2026-12-08". */
+export function puzzleDay(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+function nextDay(day: string, delta: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+export interface DailyStreak {
+  /** Daily puzzles played in a row (solved, or tried), ending today, or yesterday while today's is still open. */
+  current: number;
+  best: number;
+  /** Daily puzzles solved in all. */
+  solved: number;
+  /** Today's puzzle is played: the streak is safe for today. */
+  playedToday: boolean;
+}
+
+/** The daily puzzle streak, like Wordle's: every day the puzzle is played (solved or not) keeps it going. */
+export function dailyStreak(store: Record<string, DailyResult>, today: string): DailyStreak {
+  const played = new Set(Object.keys(store));
+  const playedToday = played.has(today);
+  let cursor = playedToday ? today : nextDay(today, -1);
+  let current = 0;
+  while (played.has(cursor)) {
+    current += 1;
+    cursor = nextDay(cursor, -1);
+  }
+  let best = 0;
+  let run = 0;
+  let previous = '';
+  for (const day of [...played].sort()) {
+    run = previous && nextDay(previous, 1) === day ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = day;
+  }
+  const solved = Object.values(store).filter((r) => r === 'solved').length;
+  return { current, best, solved, playedToday };
 }
 
 /** The side the player moves for: the puzzle's FEN is before the opponent's setup move. */

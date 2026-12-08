@@ -6,7 +6,8 @@ import { BOARD_THEME_PALETTES } from './ChessboardPanel';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
-import { finalPosition, loadDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import { dailyStreak, finalPosition, loadDailyResult, loadDailyStore, sideToPlay, untilNextPuzzle, type DailyStreak } from '../utils/daily';
+import DailyStreakNote from './DailyStreakNote';
 
 interface MiniState {
   fen: string;
@@ -14,6 +15,7 @@ interface MiniState {
   orientation: 'white' | 'black';
   side: 'White' | 'Black';
   solved: boolean;
+  streak: DailyStreak;
 }
 
 function xy(square: string, flipped: boolean): { x: number; y: number } {
@@ -49,6 +51,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           orientation: shown.orientation,
           side: sideToPlay(puzzle.fen),
           solved,
+          streak: dailyStreak(loadDailyStore(), day),
         });
       })
       .catch(() => active && setFailed(true));
@@ -119,6 +122,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
             <span className="text-lg font-bold text-white tracking-tight">{title}</span>
             {action}
           </span>
+          {state && <DailyStreakNote streak={state.streak} compact />}
           <span className="text-sm font-medium text-white/60 leading-snug" data-testid="daily-mini-note">{note}</span>
         </a>
       </section>
@@ -144,6 +148,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           <span className="text-sm font-medium text-white/70 leading-relaxed max-w-[48ch]">
             A new puzzle every day, the same one for everybody. No account needed.
           </span>
+          {state && <DailyStreakNote streak={state.streak} />}
           <span className="mt-1 flex">{action}</span>
         </span>
       </a>

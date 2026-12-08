@@ -10,6 +10,37 @@ import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
+import RatingLine from './RatingLine';
+import ShareButton from './ShareButton';
+import { formatRating, loadRating } from '../utils/rating';
+import type { ShareCardSpec } from '../utils/shareCard';
+
+/** The text and the picture for "Share" after a Woodpecker cycle. */
+function woodpeckerShare(results: CycleResult[], totalCycles: number, puzzles: number): { text: string; card: ShareCardSpec } | null {
+  const last = results[results.length - 1];
+  if (!last) return null;
+  const first = results[0];
+  const time = formatDuration(last.totalTimeMs);
+  const accuracy = `${Math.round(last.accuracy)}%`;
+  const stats = [
+    { label: 'Accuracy', value: accuracy },
+    { label: 'Puzzles', value: String(puzzles) },
+  ];
+  if (first && first !== last) stats.push({ label: 'Cycle 1', value: formatDuration(first.totalTimeMs) });
+  const rating = loadRating();
+  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  return {
+    text: `Woodpecker Method, cycle ${last.cycleNumber} of ${totalCycles}: ${puzzles} puzzles in ${time}, ${accuracy} accuracy. https://www.chesstacticsguide.com/woodpecker`,
+    card: {
+      kicker: 'Woodpecker Method',
+      title: `Cycle ${last.cycleNumber} of ${totalCycles}`,
+      big: time,
+      bigLabel: 'total time',
+      stats,
+      footer: 'Train the Woodpecker Method for free',
+    },
+  };
+}
 
 interface TrainingSidebarProps {
   session: TrainingSession;
@@ -96,6 +127,12 @@ export default function TrainingSidebar({
         </div>
 
         <CycleHistoryTable results={session.cycleResults} />
+
+        <RatingLine />
+        {(() => {
+          const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
+          return share && <ShareButton text={share.text} card={share.card} />;
+        })()}
 
         {guest ? (
           <GuestTrialEnd
@@ -207,6 +244,12 @@ export default function TrainingSidebar({
         </div>
 
         <CycleHistoryTable results={session.cycleResults} />
+
+        <RatingLine />
+        {(() => {
+          const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, session.puzzles.length);
+          return share && <ShareButton text={share.text} card={share.card} />;
+        })()}
 
         <ReviewBox result={last} onStart={onStartReview} />
 

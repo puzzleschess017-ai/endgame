@@ -12,6 +12,12 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT'])
 let dict: Dict = {};
 const lookup = (text: string) => lookupText(dict, currentLang, text);
 
+/** A text for something that is not in the page (a picture drawn on a canvas): translated when the language is loaded. */
+export function translateString(text: string): string {
+  if (currentLang === 'en') return text;
+  return lookup(text) ?? text;
+}
+
 function skipped(el: Element | null): boolean {
   for (let e = el; e; e = e.parentElement) {
     if (SKIP.has(e.tagName) || e.getAttribute('translate') === 'no' || e.classList.contains('notranslate')) return true;

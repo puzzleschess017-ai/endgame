@@ -84,6 +84,8 @@ export function recordActivity(input: ActivityInput): void {
     const keys = Object.keys(log).sort();
     for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
     localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(log));
+    // The badges look again (src/components/BadgeToaster.tsx).
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));
   } catch {
     // ignore storage errors: training goes on without statistics
   }

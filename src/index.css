@@ -564,3 +564,15 @@
     position: relative;
   }
 }
+
+/* "New badge!" message: rises in from the bottom. */
+@keyframes badge-toast-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.badge-toast {
+  animation: badge-toast-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-toast { animation: none; }
+}
