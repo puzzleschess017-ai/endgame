@@ -1,15 +1,11 @@
 import { levelFor, type XpState } from '../utils/xp';
 
-/** Next to "Hello, …!" on Home: the level in a gold square, its chess name and a thin bar to the next level. */
+/** Next to "Hello, …!" on Home: the level in a gold square, its chess name and a thin bar. Opens /levels. */
 export default function LevelBadge({ xp }: { xp: XpState }) {
   const info = levelFor(xp.total);
   return (
     <a
-      href="#level"
-      onClick={(e) => {
-        e.preventDefault();
-        document.getElementById('level')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }}
+      href="/levels"
       className="inline-flex items-center gap-3 rounded-2xl bg-[#16233b] border border-white/10 pl-1.5 pr-4 py-1.5 no-underline hover:border-amber-300/50 transition-colors"
       data-testid="level-badge"
       title={`${info.into} / ${info.needed} XP`}
