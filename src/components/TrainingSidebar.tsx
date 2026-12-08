@@ -11,6 +11,7 @@ import { formatDuration } from '../utils/chessHelpers';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
 import XpLine from './XpLine';
+import SessionXp from './SessionXp';
 import ShareButton from './ShareButton';
 import { levelFor, loadXp, xpForPuzzle } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -284,6 +285,7 @@ export default function TrainingSidebar({
 
   return (
     <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(4,9,20,0.45)]">
+      <SessionXp sessionKey={`woodpecker-${session.id}`} />
       {/* Cycle Progress Strip */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
