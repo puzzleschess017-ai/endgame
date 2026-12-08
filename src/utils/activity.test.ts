@@ -10,6 +10,7 @@ import {
   lastDays,
   loadActivity,
   recordActivity,
+  recordSolvedPuzzle,
   totalActivity,
 } from './activity.ts';
 
@@ -96,4 +97,19 @@ test('formatTotalTime', () => {
   assert.equal(formatTotalTime(40_000), '40s');
   assert.equal(formatTotalTime(125_000), '2m 05s');
   assert.equal(formatTotalTime(5 * 3600_000 + 34 * 60_000 + 20_000), '5h 34m');
+});
+
+test('recordSolvedPuzzle counts a puzzle at once, without a session', () => {
+  const now = at(2026, 12, 8);
+  recordSolvedPuzzle(now);
+  recordSolvedPuzzle(now);
+  assert.deepEqual(loadActivity()['2026-12-08'], { sessions: 0, ms: 0, puzzles: 2, correct: 2, wrong: 0 });
+  // The run ends later: its session adds no puzzles twice.
+  recordActivity({ mode: 'streak', ms: 60000, correct: 0, wrong: 1, puzzles: 0, now });
+  assert.deepEqual(loadActivity()['2026-12-08'], { sessions: 1, ms: 60000, puzzles: 2, correct: 2, wrong: 1 });
+});
+
+test('a day with solved puzzles but no finished run counts for the day streak', () => {
+  recordSolvedPuzzle(at(2026, 12, 8));
+  assert.equal(dayStreaks(loadActivity(), at(2026, 12, 8)).current, 1);
 });

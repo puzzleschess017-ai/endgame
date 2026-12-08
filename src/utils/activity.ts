@@ -4,7 +4,7 @@
 
 import { addXp, DRILL_XP } from './xp.ts';
 
-export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'blindfold' | 'drills';
+export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'blindfold' | 'drills' | 'daily';
 
 export const ACTIVITY_STORAGE_KEY = 'ctg_activity_v1';
 export const ACTIVITY_DAYS_KEPT = 400;
@@ -97,6 +97,28 @@ export function recordActivity(input: ActivityInput): void {
   }
 }
 
+/**
+ * Counts one solved puzzle on today's totals at once, without adding a session. Modes that count each puzzle
+ * this way (the streak, the daily puzzle) add their session at the end with puzzles and correct at 0, so a run
+ * that is left before it ends still has its puzzles counted (and synced to the account).
+ */
+export function recordSolvedPuzzle(now: number = Date.now()): void {
+  try {
+    const log = loadActivity();
+    const key = dayKey(now);
+    const day = log[key] ?? emptyDay();
+    day.puzzles += 1;
+    day.correct += 1;
+    log[key] = day;
+    const keys = Object.keys(log).sort();
+    for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
+    localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(log));
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('ctg:progress'));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export interface ActivityTotals {
   sessions: number;
   ms: number;
@@ -171,7 +193,7 @@ export interface DayStreaks {
 }
 
 export function dayStreaks(log: ActivityLog, now: number = Date.now()): DayStreaks {
-  const trained = new Set(Object.keys(log).filter((k) => log[k].sessions > 0));
+  const trained = new Set(Object.keys(log).filter((k) => log[k].sessions > 0 || log[k].puzzles > 0));
   const today = dayKey(now);
   let cursor = trained.has(today) ? today : shiftDay(today, -1);
   let current = 0;

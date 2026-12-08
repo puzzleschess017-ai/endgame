@@ -156,3 +156,22 @@ export function dailyBlindfoldShareText(day: string, result: DailyResult): strin
   const line = result === 'solved' ? '✅ Blindfold mate in 1, solved without seeing the pieces' : '❌ Blindfold mate in 1, missed it today';
   return `♟️ Chess Tactics Guide daily blindfold puzzle, ${date}\n${line}\nCan you find it? ${DAILY_BLINDFOLD_SHARE_URL}`;
 }
+
+/** The day whose daily puzzle had its solution arrow shown: solving it afterwards does not count. */
+export const DAILY_REVEALED_KEY = 'ctg_daily_revealed_v1';
+
+export function loadDailyRevealed(day: string): boolean {
+  try {
+    return localStorage.getItem(DAILY_REVEALED_KEY) === day;
+  } catch {
+    return false;
+  }
+}
+
+export function saveDailyRevealed(day: string): void {
+  try {
+    localStorage.setItem(DAILY_REVEALED_KEY, day);
+  } catch {
+    // storage blocked: the arrow is still shown
+  }
+}

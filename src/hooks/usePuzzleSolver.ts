@@ -43,6 +43,10 @@ interface Options {
   onFailed: (puzzle: Puzzle, info: FailedInfo) => void;
   /** Called after a solved puzzle gave XP. */
   onXp?: (gain: XpGain) => void;
+  /** Draw the arrow of the right move at once after a wrong move (default). False keeps it until showHint(). */
+  hintOnFail?: boolean;
+  /** Whether solving the current puzzle gives XP (default true). Read when it is solved. */
+  awardXp?: () => boolean;
 }
 
 function previewBoard(fen: string): SolverBoard {
@@ -60,7 +64,7 @@ function previewBoard(fen: string): SolverBoard {
 const colorOf = (chess: Chess): Color => (chess.turn() === 'w' ? 'white' : 'black');
 const asKey = (square: string) => square as Key;
 
-export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
+export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = true, awardXp }: Options) {
   const [board, setBoard] = useState<SolverBoard>(() => previewBoard(previewFen(mode)));
   const [syncToken, setSyncToken] = useState(0);
   const [hintArrow, setHintArrow] = useState<[Key, Key] | null>(null);
@@ -77,6 +81,12 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
   onFailedRef.current = onFailed;
   const onXpRef = useRef(onXp);
   onXpRef.current = onXp;
+  const hintOnFailRef = useRef(hintOnFail);
+  hintOnFailRef.current = hintOnFail;
+  const awardXpRef = useRef(awardXp);
+  awardXpRef.current = awardXp;
+  /** The arrow of the move that was missed, kept for showHint(). */
+  const missedArrowRef = useRef<[Key, Key] | null>(null);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -102,6 +112,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
       clearTimers();
       setPendingPromotion(null);
       setHintArrow(null);
+      missedArrowRef.current = null;
       puzzleRef.current = puzzle;
       settledRef.current = false;
       moveIndexRef.current = 1;
@@ -192,7 +203,8 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
         const before = new Chess(chessRef.current.fen());
         const expectedMove = applyUciMove(before, expectedUci);
         playMoveSound('error');
-        setHintArrow([asKey(expectedUci.slice(0, 2)), asKey(expectedUci.slice(2, 4))]);
+        missedArrowRef.current = [asKey(expectedUci.slice(0, 2)), asKey(expectedUci.slice(2, 4))];
+        if (hintOnFailRef.current) setHintArrow(missedArrowRef.current);
         setBoard((prev) => ({
           ...prev,
           fen: chessRef.current.fen(),
@@ -220,7 +232,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
           check: test.inCheck() ? turn : false,
           locked: true,
         }));
-        const gain = awardPuzzle(puzzle);
+        const gain = (awardXpRef.current?.() ?? true) ? awardPuzzle(puzzle) : null;
         if (gain) onXpRef.current?.(gain);
         onSolvedRef.current(puzzle);
         return;
@@ -285,6 +297,11 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
     setSyncToken((t) => t + 1);
   }, []);
 
+  /** Draws the arrow of the move that was missed (after a wrong move with hintOnFail false). */
+  const showHint = useCallback(() => {
+    if (missedArrowRef.current) setHintArrow(missedArrowRef.current);
+  }, []);
+
   return {
     /** Which side the player moves for in the current puzzle. */
     playerColor: board.orientation,
@@ -307,5 +324,6 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp }: Options) {
     loadPuzzle,
     reset,
     lock,
+    showHint,
   };
 }
