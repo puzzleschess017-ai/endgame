@@ -5,6 +5,7 @@ import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import BadgesSection from '../components/BadgesSection';
 import LevelCard from '../components/LevelCard';
+import LevelBadge from '../components/LevelBadge';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadXp, PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
@@ -84,12 +85,15 @@ export default function HomePage() {
   const rangeLabel = `last ${range} days`;
 
   const greeting = (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
     <h2 className="flex items-center gap-2.5 text-2xl sm:text-3xl font-bold text-white tracking-tight">
       {'Hello, '}
       {username || 'Guest'}
       {'!'}
       {tier === 'premium' && <PremiumCrown className="w-6 h-6 sm:w-7 sm:h-7" />}
     </h2>
+    <LevelBadge xp={xp} />
+    </div>
   );
 
   return (
