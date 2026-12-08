@@ -62,7 +62,7 @@ export default function RatingCard({ rating }: { rating: RatingState }) {
           ? 'Solve puzzles in Puzzle Streak, Survival, Woodpecker or the daily puzzle to get your rating.'
           : provisional
             ? `Provisional: ${rating.games} puzzles rated. A few more and it settles.`
-            : `${rating.games} puzzles rated · best ${rating.peak}`}
+            : `Based on ${rating.games} puzzles · best ${rating.peak}`}
       </p>
     </section>
   );
