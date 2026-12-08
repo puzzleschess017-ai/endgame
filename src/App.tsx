@@ -423,9 +423,10 @@ export default function App() {
           };
         });
 
+        // The same pause as Puzzle Streak (NEXT_PUZZLE_DELAY_MS), so both modes feel equally quick.
         scheduleTimeout(() => {
           advanceToNextPuzzle({ correct: nextCorrect, incorrect: nextIncorrect });
-        }, 550);
+        }, 450);
         return;
       }
 
@@ -500,15 +501,17 @@ export default function App() {
   handleUserMoveRef.current = handleUserMoveLatest;
   const handleUserMove = useCallback((orig: Key, dest: Key) => handleUserMoveRef.current(orig, dest), []);
 
-  const handleSelectPromotion = useCallback(
-    (piece: 'q' | 'r' | 'b' | 'n') => {
-      if (!pendingPromotion) return;
-      const { from, to } = pendingPromotion;
-      setPendingPromotion(null);
-      executeUserMove(from, to, piece);
-    },
-    [pendingPromotion, executeUserMove]
-  );
+  // Through a ref, like handleUserMove: executeUserMove changes with every tick of the clock (twice a second), and a
+  // new function would make the board render again each time, which can make a piece's move less smooth on a phone.
+  const selectPromotionLatest = (piece: 'q' | 'r' | 'b' | 'n') => {
+    if (!pendingPromotion) return;
+    const { from, to } = pendingPromotion;
+    setPendingPromotion(null);
+    executeUserMove(from, to, piece);
+  };
+  const selectPromotionRef = useRef(selectPromotionLatest);
+  selectPromotionRef.current = selectPromotionLatest;
+  const handleSelectPromotion = useCallback((piece: 'q' | 'r' | 'b' | 'n') => selectPromotionRef.current(piece), []);
 
   const handleCancelPromotion = useCallback(() => {
     setPendingPromotion(null);
