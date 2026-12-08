@@ -13,8 +13,10 @@ function position(fen: string, caption: string, arrows?: Array<[string, string]>
   return { fen, caption, arrows };
 }
 
-// A royal fork: Ne7+ attacks the king and the queen.
-export const GUIDE_FORK = '2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/4K3 w - - 0 1';
+// Réti - Tartakower, Vienna 1910, after 8...Nxe4: 9. Qd8+ Kxd8 10. Bg5+ (double check) Kc7 11. Bd8# (10...Ke8 11. Rd8#).
+export const GUIDE_RETI = 'rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 0 9';
+// Morphy - Duke of Brunswick and Count Isouard, Paris 1858 (the Opera Game), after 15...Nxd7: 16. Qb8+ Nxb8 17. Rd8#.
+export const GUIDE_OPERA = '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16';
 // Lichess puzzle J2WH4 after Black's ...Qxa4: 27. Qxh7+ Rxh7 28. Nf7#.
 export const GUIDE_CALCULATION = 'r6k/pp1bb1rp/3Npp2/2Pp3Q/qP6/6RR/2P2PPP/6K1 w - - 0 27';
 
@@ -36,11 +38,14 @@ export const GUIDES_LESSONS: Lesson[] = [
           'Strong players do not calculate every tactic from scratch. They recognise it. When a knight can jump to a square next to the king and the queen, a strong player sees the fork before thinking about it, because they have seen the same pattern hundreds of times.',
           'Solving new puzzles trains your calculation, but each pattern only passes by once. Solving the same puzzles again moves the patterns from slow, conscious calculation into fast recognition. The first cycle teaches you the positions; the later cycles turn them into reflexes that show up in your own games.',
         ],
-        diagram: position(GUIDE_FORK, 'A pattern to recognise at a glance: Ne7+ forks the king and the queen.', [
-          ['d5', 'e7'],
-          ['e7', 'g8'],
-          ['e7', 'c8'],
-        ]),
+        diagram: position(
+          GUIDE_RETI,
+          'Réti - Tartakower, Vienna 1910. White to move: 9. Qd8+!! Kxd8 10. Bg5+, a double check, and mate next move. Once you know the double check pattern, the queen sacrifice is no longer a mystery.',
+          [
+            ['d3', 'd8'],
+            ['d2', 'g5'],
+          ],
+        ),
       },
       {
         heading: 'Choose the size of your set',
@@ -94,7 +99,7 @@ export const GUIDES_LESSONS: Lesson[] = [
         ],
       },
     ],
-    practice: { fen: GUIDE_FORK, label: 'Look at a typical pattern in Board Analysis' },
+    practice: { fen: GUIDE_RETI, label: 'Find the queen sacrifice in Board Analysis' },
     related: ['improve-chess-tactics', 'how-to-calculate'],
   },
   {
@@ -114,11 +119,14 @@ export const GUIDES_LESSONS: Lesson[] = [
           'A tactic is a pattern: a fork, a pin, a skewer, a discovered attack, a back rank mate. Before you solve hundreds of puzzles, make sure you know what each pattern looks like and why it works. Then, when you see a position, the question is not "is there something?" but "which pattern fits here?".',
           'The tactics lessons on this site explain the most important patterns with diagrams: the fork, the pin, the skewer, the discovered attack and double check, deflection and attraction, zugzwang, the back rank mate and the smothered mate.',
         ],
-        diagram: position(GUIDE_FORK, 'The most common pattern of all: Ne7+ forks the king and the queen.', [
-          ['d5', 'e7'],
-          ['e7', 'g8'],
-          ['e7', 'c8'],
-        ]),
+        diagram: position(
+          GUIDE_OPERA,
+          'Morphy, Paris 1858 (the Opera Game). White to move: 16. Qb8+!! Nxb8 17. Rd8#. Two patterns at once: deflection of the knight, and a mate on the back rank.',
+          [
+            ['b3', 'b8'],
+            ['d1', 'd8'],
+          ],
+        ),
       },
       {
         heading: 'Solve puzzles the right way',
@@ -184,7 +192,7 @@ export const GUIDES_LESSONS: Lesson[] = [
         ],
       },
     ],
-    practice: { fen: GUIDE_FORK, label: 'Find the fork in Board Analysis' },
+    practice: { fen: GUIDE_OPERA, label: "Find Morphy's finish in Board Analysis" },
     related: ['woodpecker-method', 'how-to-calculate'],
   },
   {
