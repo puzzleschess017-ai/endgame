@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowRight, CalendarDays, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Eye, RotateCcw, XCircle } from 'lucide-react';
 import ChessboardPanel from './ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import TrainerLayout from './TrainerLayout';
@@ -11,7 +11,8 @@ import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
-import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyStore, saveDailyResult, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyRevealed, loadDailyStore, saveDailyResult, saveDailyRevealed, sideToPlay, untilNextPuzzle } from '../utils/daily';
+import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import { addXp, DAILY_BONUS_XP, levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import DailyStreakNote from './DailyStreakNote';
@@ -34,7 +35,8 @@ function dailyCard(result: 'solved' | 'failed', days: number): ShareCardSpec {
 }
 
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
-type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done';
+// practiced: solved after the solution arrow was shown, so it does not count as solved.
+type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done' | 'practiced';
 
 /**
  * Today's puzzle (the same for everybody), playable straight away: no account, no setup. Same frame as the
@@ -50,11 +52,25 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const [answer, setAnswer] = useState<string | null>(null);
   // Solved without a miss first (null: solved on an earlier visit, not known).
   const [firstTry, setFirstTry] = useState<boolean | null>(null);
+  // The solution arrow was shown today: a solve after it is practice only (no XP, not solved, not counted).
+  const [revealed, setRevealed] = useState(false);
+  const revealedRef = useRef(false);
+  revealedRef.current = revealed;
+  const [arrowShown, setArrowShown] = useState(false);
 
   const onSolved = useCallback(() => {
+    if (revealedRef.current) {
+      setPhase('practiced');
+      return;
+    }
     setPhase('solved');
     setDay((d) => {
       if (d) {
+        // Counted in the puzzles solved, once a day (and once per visit: setDay can run twice in dev).
+        if (loadDailyResult(d) !== 'solved') {
+          recordSolvedPuzzle();
+          recordActivity({ mode: 'daily', ms: 0, correct: 0, wrong: 0, puzzles: 0 });
+        }
         setFirstTry(loadDailyResult(d) !== 'failed');
         // The daily bonus, once a day (the puzzle's own XP comes from the solver).
         if (loadDailyResult(d) !== 'solved') addXp(DAILY_BONUS_XP);
@@ -72,7 +88,14 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       return d;
     });
   }, []);
-  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed });
+  // A miss does not give the answer away: "Try again", or "Show arrow" (then a solve no longer counts).
+  const solver = usePuzzleSolver({
+    mode: 'daily',
+    onSolved,
+    onFailed,
+    hintOnFail: false,
+    awardXp: () => !revealedRef.current,
+  });
   const { loadPuzzle } = solver;
 
   const fetchDaily = useCallback(async () => {
@@ -84,6 +107,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       setDay(data.day);
       setPuzzle(data.puzzle);
       setAnswer(null);
+      setArrowShown(false);
+      setRevealed(loadDailyRevealed(data.day));
       if (loadDailyResult(data.day) === 'solved') {
         setPhase('done');
         return;
@@ -102,8 +127,16 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const retry = () => {
     if (!puzzle || (day && loadDailyResult(day) === 'solved')) return;
     setAnswer(null);
+    setArrowShown(false);
     setPhase('playing');
     loadPuzzle(puzzle);
+  };
+
+  const showArrow = () => {
+    if (day) saveDailyRevealed(day);
+    setRevealed(true);
+    setArrowShown(true);
+    solver.showHint();
   };
 
   const side = puzzle ? sideToPlay(puzzle.fen) : null;
@@ -127,7 +160,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       onCancelPromotion: () => {},
     };
   }, [phase, puzzle]);
-  const finished = phase === 'solved' || phase === 'failed' || phase === 'done';
+  const finished = phase === 'solved' || phase === 'failed' || phase === 'done' || phase === 'practiced';
   // Read again when the puzzle is played: the day just played counts.
   const streak = useMemo(() => (day ? dailyStreak(loadDailyStore(), day) : null), [day, phase]);
   const dateLabel = day
@@ -192,12 +225,37 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             <p className="flex items-center gap-2 text-lg font-bold text-rose-300">
               <XCircle className="w-5 h-5" aria-hidden="true" /> Not this time.
             </p>
-            <p className="text-sm font-medium text-white/70">
-              The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}.
-            </p>
+            {arrowShown ? (
+              <p className="text-sm font-medium text-white/70">
+                The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}. Solving it now is
+                practice: it does not count as solved.
+              </p>
+            ) : (
+              <p className="text-sm font-medium text-white/70">
+                {revealed
+                  ? 'You saw the solution today, so a solve now is practice only.'
+                  : 'Try again, or show the right move (then it no longer counts as solved).'}
+              </p>
+            )}
             <button type="button" onClick={retry} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
             </button>
+            {!arrowShown && (
+              <button type="button" onClick={showArrow} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="daily-show-arrow">
+                <Eye className="w-4 h-4" aria-hidden="true" /> Show arrow
+              </button>
+            )}
+          </div>
+        )}
+
+        {phase === 'practiced' && (
+          <div className="flex flex-col gap-2" data-testid="daily-practiced">
+            <p className="flex items-center gap-2 text-lg font-bold text-white">
+              <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate, with the arrow&apos;s help.
+            </p>
+            <p className="text-sm font-medium text-white/70">
+              It does not count as solved. A new puzzle comes in {untilNextPuzzle(new Date())}.
+            </p>
           </div>
         )}
 
@@ -209,8 +267,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
 
         {day && finished && (
           <ShareButton
-            text={dailyShareText(day, phase === 'failed' ? 'failed' : 'solved', phase === 'solved' ? firstTry : null)}
-            card={dailyCard(phase === 'failed' ? 'failed' : 'solved', streak?.current ?? 0)}
+            text={dailyShareText(day, phase === 'solved' || phase === 'done' ? 'solved' : 'failed', phase === 'solved' ? firstTry : null)}
+            card={dailyCard(phase === 'solved' || phase === 'done' ? 'solved' : 'failed', streak?.current ?? 0)}
           />
         )}
 
@@ -222,7 +280,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           />
         )}
 
-        {(phase === 'solved' || phase === 'failed' || phase === 'done') && (
+        {finished && (
           <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
             Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>

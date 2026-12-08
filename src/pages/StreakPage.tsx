@@ -12,7 +12,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { LadderFeed } from '../utils/ladderFeed';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
-import { recordActivity } from '../utils/activity';
+import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import {
   STREAK_LADDER,
   STREAK_SKIPS_ALLOWED,
@@ -112,12 +112,13 @@ export default function StreakPage() {
     advancingRef.current = false;
     clearStreakRun();
     const { best, isNewBest } = saveBestStreak(streakRef.current);
+    // The solved puzzles were counted one by one (handleSolved); the end of the run adds the session.
     recordActivity({
       mode: 'streak',
       ms: Date.now() - runStartedAtRef.current,
-      correct: streakRef.current,
+      correct: 0,
       wrong: reason === 'wrong' ? 1 : 0,
-      puzzles: streakRef.current,
+      puzzles: 0,
     });
     setResult({
       streak: streakRef.current,
@@ -135,6 +136,8 @@ export default function StreakPage() {
     if (phaseRef.current !== 'running') return;
     streakRef.current += 1;
     setStreak(streakRef.current);
+    // Counted at once, so leaving in the middle of a run loses nothing.
+    recordSolvedPuzzle();
     puzzleRef.current = null;
     persistRun();
     advancingRef.current = true;
