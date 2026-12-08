@@ -1,38 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
 import { levelFor, loadXp, PROGRESS_EVENT } from '../utils/xp';
 
 /**
  * The level at the top of every page, beside the language and the account buttons: a gold square with the level,
- * its chess name and a thin bar (on a phone the square alone). It follows the XP live: a solved puzzle makes
- * "+12 XP" pop out of it and the bar fill up, on any training page. Opens /levels.
+ * its chess name and a thin bar (on a phone the square alone). It follows the XP live: the bar fills up as puzzles
+ * are solved. The XP of the training session is shown in the panel (SessionXp). Opens /levels.
  * Shown once there is something to show: signed in, or a guest who has earned XP.
  */
 export default function LevelBadge({ compact = false }: { compact?: boolean }) {
   const { session } = useAuth();
   const syncVersion = useSyncVersion();
   const [total, setTotal] = useState(() => loadXp().total);
-  const [pop, setPop] = useState<{ id: number; amount: number } | null>(null);
-  const last = useRef(total);
 
   useEffect(() => {
-    const update = () => {
-      const now = loadXp().total;
-      const gained = now - last.current;
-      last.current = now;
-      setTotal(now);
-      if (gained > 0) setPop({ id: Date.now(), amount: gained });
-    };
+    const update = () => setTotal(loadXp().total);
     window.addEventListener(PROGRESS_EVENT, update);
     return () => window.removeEventListener(PROGRESS_EVENT, update);
   }, []);
 
-  // Results that arrive from the account replace the XP without a "+": that was not earned now.
+  // Results that arrive from the account.
   useEffect(() => {
-    const now = loadXp().total;
-    last.current = now;
-    setTotal(now);
+    setTotal(loadXp().total);
   }, [syncVersion]);
 
   if (!session && total === 0) return null;
@@ -50,7 +40,7 @@ export default function LevelBadge({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href="/levels"
-      className={`relative inline-flex items-center no-underline transition-colors ${
+      className={`inline-flex items-center no-underline transition-colors ${
         compact ? '' : 'gap-3 rounded-2xl bg-[#16233b] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-amber-300/50'
       }`}
       data-testid={compact ? 'level-badge-compact' : 'level-badge'}
@@ -70,16 +60,6 @@ export default function LevelBadge({ compact = false }: { compact?: boolean }) {
               style={{ width: `${Math.round(info.progress * 100)}%` }}
             />
           </span>
-        </span>
-      )}
-      {pop && (
-        <span
-          key={pop.id}
-          className="xp-drop absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-300 px-2 py-0.5 text-xs font-extrabold text-[#0b1424] tabular-nums pointer-events-none z-20"
-          onAnimationEnd={() => setPop(null)}
-          data-testid="xp-pop"
-        >
-          {`+${pop.amount} XP`}
         </span>
       )}
     </a>
