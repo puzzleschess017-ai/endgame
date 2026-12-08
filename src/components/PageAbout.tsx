@@ -3,10 +3,13 @@
 // already knows, so it is left out for them.
 import { ArrowRight } from 'lucide-react';
 import type { PageText } from '../utils/pageText';
+import { appPathname } from '../i18n/paths';
 
 const BOX_CLASS = 'mx-auto mt-10 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7';
 
 export default function PageAbout({ text }: { text: PageText }) {
+  // The trainer is right above, so a link to the page itself ("Start the coordinates trainer") is left out.
+  const start = text.start && text.start.href !== appPathname() ? text.start : undefined;
   return (
     <section className={BOX_CLASS} aria-labelledby="page-about-heading" data-testid="page-about">
       <h2 id="page-about-heading" className="text-xl font-bold text-white tracking-tight">
@@ -42,12 +45,12 @@ export default function PageAbout({ text }: { text: PageText }) {
           ))}
         </div>
       )}
-      {text.start && (
+      {start && (
         <a
-          href={text.start.href}
+          href={start.href}
           className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2"
         >
-          {text.start.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          {start.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </a>
       )}
     </section>
