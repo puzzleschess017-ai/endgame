@@ -10,18 +10,10 @@ import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
-import XpLine from './XpLine';
 import SessionXp from './SessionXp';
 import ShareButton from './ShareButton';
-import { levelFor, loadXp, xpForPuzzle } from '../utils/xp';
+import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
-
-/** The XP a cycle gave: every puzzle solved without a mistake or the hint, by its difficulty. */
-function cycleXp(result: CycleResult | undefined, puzzles: Puzzle[]): number | undefined {
-  if (!result?.attempts) return undefined;
-  const byId = new Map(puzzles.map((p) => [p.puzzleId, p]));
-  return result.attempts.reduce((sum, a) => sum + (a.failed ? 0 : xpForPuzzle(byId.get(a.id)?.rating ?? 0)), 0);
-}
 
 /** The text and the picture for "Share" after a Woodpecker cycle. */
 function woodpeckerShare(results: CycleResult[], totalCycles: number, puzzles: number): { text: string; card: ShareCardSpec } | null {
@@ -105,12 +97,14 @@ export default function TrainingSidebar({
       <div className="bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="cycle-complete">
         <div className="flex items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-[#39ff88] shrink-0" aria-hidden="true" />
-          <div>
+          <div className="flex-1">
             <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Cycle Complete</div>
             <h2 className="text-xl font-bold text-white">
               Cycle {latestResult?.cycleNumber ?? session.currentCycle} of {session.config.totalCycles}
             </h2>
           </div>
+          {/* The XP of this set so far, the same pill as while playing. */}
+          <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
 
         <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
@@ -132,8 +126,6 @@ export default function TrainingSidebar({
             {`${formatDuration(faster)} faster than the last cycle`}
           </p>
         )}
-
-        <XpLine gained={cycleXp(latestResult, session.puzzles)} />
 
         {guest ? (
           <GuestTrialEnd
@@ -251,7 +243,6 @@ export default function TrainingSidebar({
 
         <CycleHistoryTable results={session.cycleResults} />
 
-        <XpLine gained={cycleXp(session.cycleResults[session.cycleResults.length - 1], session.puzzles)} />
         {(() => {
           const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, session.puzzles.length);
           return share && <ShareButton text={share.text} card={share.card} />;
