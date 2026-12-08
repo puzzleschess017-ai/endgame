@@ -13,18 +13,18 @@ test('a harder puzzle gives more XP, from 5 to 30', () => {
   assert.equal(xpForPuzzle(NaN), 10);
 });
 
-test('levels: 100 XP to level 2, then 50 more for each level', () => {
-  assert.equal(xpToNext(1), 100);
-  assert.equal(xpToNext(2), 150);
+test('levels: 250 XP to level 2, then 150 more for each level', () => {
+  assert.equal(xpToNext(1), 250);
+  assert.equal(xpToNext(2), 400);
   assert.equal(xpAtLevel(1), 0);
-  assert.equal(xpAtLevel(2), 100);
-  assert.equal(xpAtLevel(3), 250);
+  assert.equal(xpAtLevel(2), 250);
+  assert.equal(xpAtLevel(3), 650);
   for (let l = 1; l < 80; l++) assert.equal(xpAtLevel(l + 1) - xpAtLevel(l), xpToNext(l));
-  assert.deepEqual(levelFor(0), { level: 1, title: 'Pawn', into: 0, needed: 100, progress: 0 });
-  assert.equal(levelFor(99).level, 1);
-  assert.equal(levelFor(100).level, 2);
+  assert.deepEqual(levelFor(0), { level: 1, title: 'Pawn', into: 0, needed: 250, progress: 0 });
+  assert.equal(levelFor(249).level, 1);
+  assert.equal(levelFor(250).level, 2);
   assert.equal(levelFor(260).into, 10);
-  assert.equal(levelFor(12650).level, 22);
+  assert.equal(levelFor(12650).level, 12);
 });
 
 test('level titles follow the pieces', () => {

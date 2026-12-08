@@ -28,16 +28,16 @@ export function xpForPuzzle(rating: number): number {
   return Math.min(30, Math.max(5, Math.round(rating / 100)));
 }
 
-/** XP from one level to the next: 100 for level 1 → 2, then 50 more for every level. */
+/** XP from one level to the next: 250 for level 1 → 2, then 150 more for every level (about 25 puzzles, then more). */
 export function xpToNext(level: number): number {
-  return 50 * level + 50;
+  return 150 * level + 100;
 }
 
 /** The total XP at which a level starts (level 1 at 0). */
 export function xpAtLevel(level: number): number {
-  // sum of xpToNext(1..level-1) = 50 * (L-1)L/2 + 50 * (L-1)
+  // sum of xpToNext(1..level-1) = 150 * n(n+1)/2 + 100 * n, n = level - 1
   const n = level - 1;
-  return 25 * n * (n + 1) + 50 * n;
+  return 75 * n * (n + 1) + 100 * n;
 }
 
 /** The chess name of a range of levels. */
