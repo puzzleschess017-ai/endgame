@@ -77,9 +77,24 @@ export function findResume(): ResumeItem | null {
   }
 }
 
-/** The badge to go for next: the one most of the way there (the smaller goal when two are as close). */
-export function nextBadge(badges: Badge[]): Badge | null {
-  const open = badges.filter((b) => !b.earned);
+/** Badges of days in a row that can't move any more today (the day is already counted). */
+export interface DoneToday {
+  /** Today's daily puzzle is played: the daily streak badges wait for tomorrow. */
+  daily: boolean;
+  /** Trained today: "Train 7 days in a row" waits for tomorrow. */
+  trained: boolean;
+}
+
+function waitsForTomorrow(badge: Badge, today: DoneToday): boolean {
+  return (today.daily && badge.group === 'daily') || (today.trained && badge.id === 'days-7');
+}
+
+/**
+ * The badge to go for next: the one most of the way there (the smaller goal when two are as close), leaving out a
+ * badge of days in a row whose day is already done: nothing more can be done for it today.
+ */
+export function nextBadge(badges: Badge[], today: DoneToday = { daily: false, trained: false }): Badge | null {
+  const open = badges.filter((b) => !b.earned && !waitsForTomorrow(b, today));
   if (open.length === 0) return null;
   return open.reduce((best, b) => (b.progress > best.progress || (b.progress === best.progress && b.target < best.target) ? b : best));
 }

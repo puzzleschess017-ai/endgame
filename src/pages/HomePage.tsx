@@ -7,6 +7,7 @@ import BadgesSection from '../components/BadgesSection';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import { findResume, nextBadge } from '../utils/resume';
+import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
 import LevelBadge from '../components/LevelBadge';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadXp, PROGRESS_EVENT } from '../utils/xp';
@@ -14,7 +15,7 @@ import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
 import { segmentClass } from '../components/panelUi';
-import { dailySeries } from '../utils/activity';
+import { dailySeries, dayKey } from '../utils/activity';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
 import FloatingSocial from '../components/FloatingSocial';
@@ -112,7 +113,12 @@ export default function HomePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
-              <NextBadgeCard badge={nextBadge(badges)} />
+              <NextBadgeCard
+                badge={nextBadge(badges, {
+                  daily: dailyStreak(loadDailyStore(), puzzleDay()).playedToday,
+                  trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
+                })}
+              />
             </div>
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
