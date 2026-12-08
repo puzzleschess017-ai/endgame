@@ -442,7 +442,7 @@ export default function StreakPage() {
                 <GuestTrialEnd
                   path="/streak"
                   cta="Create account and save your XP"
-                  text="Your XP and your best streak are only saved in this browser. Create a free account to keep them on every device."
+                  text="Your XP and your best results are only saved in this browser. Create a free account to keep them on every device."
                 />
               )}
 
