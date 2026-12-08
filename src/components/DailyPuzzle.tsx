@@ -227,8 +227,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             </p>
             {arrowShown ? (
               <p className="text-sm font-medium text-white/70">
-                The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}. Solving it now is
-                practice: it does not count as solved.
+                The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}.{' '}
+                <span className="block mt-1">Solving it now is practice: it does not count as solved.</span>
               </p>
             ) : (
               <p className="text-sm font-medium text-white/70">

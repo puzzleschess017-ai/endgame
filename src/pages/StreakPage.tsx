@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import SessionXp from '../components/SessionXp';
+import GuestTrialEnd from '../components/GuestTrialEnd';
+import { useAuth } from '../auth';
 import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -57,6 +59,7 @@ function streakCard(streak: number, best: number, isNewBest: boolean): ShareCard
 export default function StreakPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
+  const { tier } = useAuth();
 
   const [phase, setPhase] = useState<Phase>('setup');
   const [streak, setStreak] = useState(0);
@@ -433,6 +436,15 @@ export default function StreakPage() {
               <div className="flex justify-center">
                 <SessionXp sessionKey={`streak-${runStartedAtRef.current}`} />
               </div>
+
+              {/* A guest keeps the XP and the best streak in this browser only: the end of a run is the moment to say so. */}
+              {tier === 'guest' && (
+                <GuestTrialEnd
+                  path="/streak"
+                  cta="Create account and save your XP"
+                  text="Your XP and your best results are only saved in this browser. Create a free account to keep them on every device."
+                />
+              )}
 
               {result.streak > 0 && (
                 <ShareButton
