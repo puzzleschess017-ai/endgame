@@ -8,6 +8,8 @@ import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
+import { appPathname } from './i18n/paths.ts';
+import { currentLang } from './i18n/index.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
 // is in the main bundle; every other page is loaded when it is opened, so the boards, chess rules and
@@ -29,6 +31,7 @@ const PAGES: Record<string, ComponentType> = {
   '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
+  '/daily/archive': lazy(() => import('./pages/DailyArchivePage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
@@ -60,11 +63,13 @@ initConsent();  // Google Analytics is loaded only for a visitor who accepted co
 function pageFor(pathname: string): ComponentType {
   const path = normalizePath(pathname);
   const base = LESSON_BASES.find((b) => path.startsWith(`${b}/`));
+  // A past daily puzzle (/daily/2026-12-07) is shown by the archive page.
+  if (!PAGES[path] && path.startsWith('/daily/')) return PAGES['/daily/archive'];
   return PAGES[path] ?? (base ? PAGES[base] : HomePage);
 }
 
 function currentLocation() {
-  return { path: normalizePath(window.location.pathname), search: window.location.search };
+  return { path: normalizePath(appPathname()), search: window.location.search };
 }
 
 const RELOADED_KEY = 'ctg_chunk_reload';
@@ -110,7 +115,7 @@ function App() {
     const onClick = (event: MouseEvent) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
       if (!(anchor instanceof HTMLAnchorElement)) return;
-      const target = internalTarget(event, { href: anchor.href, target: anchor.target, hasDownload: anchor.hasAttribute('download') }, window.location, pages);
+      const target = internalTarget(event, { href: anchor.href, target: anchor.target, hasDownload: anchor.hasAttribute('download') }, window.location, pages, currentLang);
       if (!target) return;
       event.preventDefault();
       const now = window.location.pathname + window.location.search + window.location.hash;

@@ -16,6 +16,7 @@ import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
+import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS];
 
@@ -100,10 +101,6 @@ export interface DailyToday {
   side: 'White' | 'Black';
 }
 
-function dailyDate(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
-
 /** What each page is, in plain words. The numbers come from the same rules as the app (access, pricing), so they can not drift. */
 function appTexts(daily?: DailyToday): Record<string, AppText> {
   return {
@@ -121,7 +118,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       ...TRAINING_TEXTS['/daily'],
       paragraphs: [
         TRAINING_TEXTS['/daily'].paragraphs[0],
-        ...(daily ? [`Today's puzzle (${dailyDate(daily.day)}): ${daily.side} to play and mate in 2.`] : []),
+        ...(daily ? [`Today's puzzle: ${daily.side} to play and mate in 2.`] : []),
         ...TRAINING_TEXTS['/daily'].paragraphs.slice(1),
       ],
     },
@@ -176,8 +173,49 @@ function appHtml(path: string, text: AppText): string {
 }
 
 /** The text of the page at this path (a training page, an index page or a lesson), or undefined for every other page. */
-export function contentFor(pathname: string, daily?: DailyToday): string | undefined {
+/** One past daily puzzle, for the text of its archive page. */
+export interface ArchivePuzzle {
+  day: string;
+  puzzle: SolvedPuzzle;
+  rating: number;
+  /** The Lichess puzzle id: lichess.org/training/<id>. */
+  id: string;
+}
+
+function archiveHtml(entry: ArchivePuzzle, now: Date): string {
+  const { day, puzzle } = entry;
+  const { previous, next } = neighbourDays(day, now);
+  const nav = [
+    previous ? `<a href="${archivePath(previous)}">Previous puzzle (${escapeHtml(formatDay(previous))})</a>` : '',
+    next ? `<a href="${archivePath(next)}">Next puzzle (${escapeHtml(formatDay(next))})</a>` : '',
+    `<a href="/daily">Today's puzzle</a>`,
+    `<a href="${ARCHIVE_INDEX_PATH}">All daily puzzles</a>`,
+  ].filter(Boolean);
+  return [
+    `<h1>Daily Chess Puzzle, ${escapeHtml(formatDay(day))}</h1>`,
+    `<p>${puzzle.side} to play and mate in 2. Your opponent has just played ${escapeHtml(puzzle.opponentMove)}. This is a popular puzzle from the open Lichess puzzle database, rated ${entry.rating}.</p>`,
+    `<p>Position (FEN): ${escapeHtml(puzzle.fen)}</p>`,
+    `<h2>Solution</h2>`,
+    `<p>${escapeHtml(solutionLine(puzzle))}</p>`,
+    `<p>Play it on Lichess: <a href="https://lichess.org/training/${escapeHtml(entry.id)}">lichess.org/training/${escapeHtml(entry.id)}</a></p>`,
+    `<p>${nav.join(' · ')}</p>`,
+  ].join('\n');
+}
+
+function archiveIndexHtml(now: Date): string {
+  const items = archiveDays(now).map((day) => `<li><a href="${archivePath(day)}">Daily chess puzzle, ${escapeHtml(formatDay(day))}</a></li>`);
+  return [
+    '<h1>Daily Chess Puzzle Archive</h1>',
+    "<p>Every past daily chess puzzle, one page per day. Each is a popular mate in 2 from the open Lichess puzzle database: find the mate first, then check the solution. Today's puzzle is on the daily puzzle page and joins the archive tomorrow.</p>",
+    `<p><a href="/daily">Solve today's puzzle</a></p>`,
+    `<ul>${items.join('')}</ul>`,
+  ].join('\n');
+}
+
+export function contentFor(pathname: string, daily?: DailyToday, archive?: ArchivePuzzle, now: Date = new Date()): string | undefined {
   const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === ARCHIVE_INDEX_PATH) return wrap(archiveIndexHtml(now));
+  if (archive && archiveDayOf(path) === archive.day) return wrap(archiveHtml(archive, now));
   const text = appTexts(daily)[path];
   if (text) return wrap(appHtml(path, text));
   if (path === '/blindfold/guide') return wrap(guideHtml());

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Crown, Lock, UserPlus } from 'lucide-react';
 import { unlockHint, type Tier } from '../utils/access';
+import { appPathname } from '../i18n/paths.ts';
 
 export interface LockNotice {
   /** What was clicked, e.g. "4 cycles". */
@@ -45,7 +46,7 @@ export function LockMark({ small = false }: { small?: boolean }) {
 export const LOCKED_CLASS = 'relative opacity-55';
 
 function currentPath(): string {
-  return typeof window === 'undefined' ? '/' : window.location.pathname;
+  return typeof window === 'undefined' ? '/' : appPathname();
 }
 
 /** "Login" link that comes back to the current page afterwards. */

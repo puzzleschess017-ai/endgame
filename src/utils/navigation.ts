@@ -3,6 +3,8 @@
 // on the screen until the new one is ready, so there is no blank screen between two tabs. This file decides which
 // clicks are the app's to handle; everything else (a new tab, a download, another site, a file) is left to the browser.
 
+import { localizedPath, splitLangPath, type SiteLang } from '../i18n/paths.ts';
+
 /** Index pages whose lessons live below them (/endgames/<name>). */
 export const LESSON_BASES: readonly string[] = ['/endgames', '/openings', '/tactics'];
 
@@ -50,7 +52,7 @@ export function isPagePath(pathname: string, pages: readonly string[]): boolean 
  * a modified click (new tab or window), another button, a link that opens elsewhere or downloads, another site,
  * an address that is not a page of the app (/api/..., /sitemap.xml) and a link to a place on the same page.
  */
-export function internalTarget(click: ClickInfo, link: LinkInfo, here: LocationInfo, pages: readonly string[]): string | null {
+export function internalTarget(click: ClickInfo, link: LinkInfo, here: LocationInfo, pages: readonly string[], lang: SiteLang = 'en'): string | null {
   if (click.defaultPrevented || click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return null;
   if (link.hasDownload || (link.target && link.target !== '_self')) return null;
   let url: URL;
@@ -60,10 +62,11 @@ export function internalTarget(click: ClickInfo, link: LinkInfo, here: LocationI
     return null;
   }
   if (url.origin !== here.origin) return null;
-  const path = normalizePath(url.pathname);
+  // The page's own path; the target keeps the visitor's language in its address (/ru/woodpecker).
+  const path = normalizePath(splitLangPath(url.pathname).path);
   if (!isPagePath(path, pages)) return null;
-  if (url.hash && path === normalizePath(here.pathname) && url.search === here.search) return null;
-  return path + url.search + url.hash;
+  if (url.hash && path === normalizePath(splitLangPath(here.pathname).path) && url.search === here.search) return null;
+  return localizedPath(lang, path) + url.search + url.hash;
 }
 
 /**

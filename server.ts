@@ -25,8 +25,9 @@ import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker, getsEbooksF
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
-import { contentFor, type DailyToday } from './server/prerender.ts';
+import { contentFor, type ArchivePuzzle, type DailyToday } from './server/prerender.ts';
 import { sideToPlay } from './src/utils/daily.ts';
+import { archiveDayOf, isArchiveDay, solvePuzzle } from './src/utils/dailyArchive.ts';
 import { preloadTags, readManifest } from './server/preload.ts';
 import {
   FLOW_COOKIE,
@@ -42,7 +43,9 @@ import {
   safeNext,
   sealFlow,
 } from './server/lichess.ts';
-import { cleanSiteUrl, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
+import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
+import { translateHtml, translator } from './server/i18n.ts';
+import { splitLangPath } from './src/i18n/paths.ts';
 import {
   RATING_BANDS,
   parseSampleQuery,
@@ -858,6 +861,28 @@ async function startServer() {
     }
   });
 
+  // A past daily puzzle (/daily/2026-12-07). Only days before today: today's answer is not given away.
+  app.get('/api/puzzles/daily/:day', (req, res) => {
+    const day = req.params.day;
+    if (!isArchiveDay(day)) {
+      res.status(404).json({ error: 'There is no archived daily puzzle for that day.' });
+      return;
+    }
+    try {
+      const row = pickDailyPuzzle(getDb(), day);
+      if (!row) {
+        res.status(404).json({ error: 'There is no archived daily puzzle for that day.' });
+        return;
+      }
+      // A past day never changes.
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.json({ day, puzzle: formatPuzzle(row) });
+    } catch (err) {
+      console.error('Failed to read an archived daily puzzle:', err);
+      res.status(500).json({ error: 'Failed to read the puzzle' });
+    }
+  });
+
   // The daily blindfold puzzle: the same mate in 1 (8 pieces at most) for everybody today (UTC). Free, no account needed.
   app.get('/api/puzzles/daily-blindfold', (_req, res) => {
     try {
@@ -1042,7 +1067,7 @@ async function startServer() {
     app.get('*', (req, res, next) => {
       if (req.path.length > 1 && req.path.endsWith('/')) {
         const clean = req.path.replace(/\/+$/, '');
-        if (pageFor(clean)) {
+        if (pageFor(splitLangPath(clean).path)) {
           res.redirect(301, clean + req.originalUrl.slice(req.path.length));
           return;
         }
@@ -1059,10 +1084,29 @@ async function startServer() {
         return undefined;
       }
     };
+    /** A past daily puzzle for the text of its archive page. */
+    const archived = (path: string): ArchivePuzzle | undefined => {
+      const day = archiveDayOf(path);
+      if (!day) return undefined;
+      try {
+        const row = pickDailyPuzzle(getDb(), day);
+        return row ? { day, puzzle: solvePuzzle(row.fen, row.moves.trim().split(/\s+/)), rating: row.rating, id: row.puzzle_id } : undefined;
+      } catch {
+        return undefined;
+      }
+    };
     app.get('*', (req, res) => {
-      const page = pageFor(req.path);
-      const content = page ? contentFor(req.path, req.path === '/daily' ? dailyToday() : undefined) : undefined;
-      res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderPage(template, page, siteUrl, content, preloadTags(manifest, req.path)));
+      // /ru/woodpecker is the Woodpecker page in Russian: the same page, its text and head in that language.
+      const { lang, path: pagePath } = splitLangPath(req.path);
+      const page = pageFor(pagePath);
+      const english = page ? contentFor(pagePath, pagePath === '/daily' ? dailyToday() : undefined, archived(pagePath)) : undefined;
+      const content = english && lang !== 'en' && isLocalized(page!) ? translateHtml(english, lang) : english;
+      const language = { lang, translate: translator(lang) };
+      res
+        .status(page ? 200 : 404)
+        .set('Cache-Control', 'no-cache')
+        .type('html')
+        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath), language));
     });
   }
 

@@ -3,7 +3,10 @@
 // them. After the app has moved to another page by itself (src/main.tsx), the head still belongs to the first page,
 // so there the app sets the title.
 
-const norm = (path: string) => path.replace(/\/+$/, '') || '/';
+import { splitLangPath } from '../i18n/paths.ts';
+
+// The page's path without its language (/ru/woodpecker and /woodpecker are the same page).
+const norm = (path: string) => splitLangPath(path.replace(/\/+$/, '') || '/').path;
 
 /** The path the server rendered: the one the browser loaded. */
 const LOADED_PATH = typeof window === 'undefined' ? null : norm(window.location.pathname);

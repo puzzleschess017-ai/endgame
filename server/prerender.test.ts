@@ -126,7 +126,8 @@ describe('no flash of the prerendered text', () => {
 describe('more text for the main pages', () => {
   it('names today\'s daily puzzle when the server knows it', () => {
     const html = contentFor('/daily', { day: '2026-12-03', side: 'Black' })!;
-    assert.match(html, /Today&#39;s puzzle \(3 December 2026\): Black to play and mate in 2\.|Today's puzzle \(3 December 2026\): Black to play and mate in 2\./);
+    // No date in the sentence, so it reads the same in every language (the dictionaries have it for White and Black).
+    assert.match(html, /Today(&#39;|')s puzzle: Black to play and mate in 2\./);
     assert.ok(!contentFor('/daily')!.includes('Today'));
   });
   it('explains the Woodpecker method and Blindfold training under their own headings', () => {

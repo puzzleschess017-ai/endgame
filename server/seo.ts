@@ -4,6 +4,8 @@
 
 import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
+import { LOCALIZED_LANGS, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
+import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, archiveTitle, formatDay, isArchiveDay } from '../src/utils/dailyArchive.ts';
 
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
@@ -55,6 +57,14 @@ export const PAGES: PageMeta[] = [
     indexable: true,
     kind: 'app',
     priority: 0.8,
+  },
+  {
+    path: ARCHIVE_INDEX_PATH,
+    title: 'Daily Chess Puzzle Archive: Every Mate in 2 | Chess Tactics Guide',
+    description: 'Every past daily chess puzzle, one page per day: find the mate in 2, then see the solution. Popular Lichess puzzles, free.',
+    indexable: true,
+    kind: 'info',
+    priority: 0.6,
   },
   {
     path: '/streak',
@@ -569,9 +579,26 @@ export function normalizePath(pathname: string): string {
   return pathname.replace(/\/+$/, '') || '/';
 }
 
-export function pageFor(pathname: string): PageMeta | undefined {
+/** The page of one past daily puzzle (/daily/2026-12-07). */
+export function archivePage(day: string): PageMeta {
+  return {
+    path: archivePath(day),
+    title: `${archiveTitle(day)} | ${SITE_NAME}`,
+    description: `The daily chess puzzle of ${formatDay(day)}: find the mate in 2, then see the solution. A popular Lichess puzzle, free, no account needed.`,
+    indexable: true,
+    kind: 'article',
+    priority: 0.4,
+    lastmod: day,
+  };
+}
+
+/** The page at this path: a fixed page, or a past daily puzzle (today's and future days are not pages yet). */
+export function pageFor(pathname: string, now: Date = new Date()): PageMeta | undefined {
   const path = normalizePath(pathname);
-  return PAGES.find((page) => page.path === path);
+  const fixed = PAGES.find((page) => page.path === path);
+  if (fixed) return fixed;
+  const day = archiveDayOf(path);
+  return day && isArchiveDay(day, now) ? archivePage(day) : undefined;
 }
 
 export function cleanSiteUrl(raw: string | undefined): string {
@@ -681,18 +708,76 @@ export function searchTitle(title: string): string {
   return title.length > SEARCH_TITLE_MAX && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
 }
 
+/**
+ * Pages that are only in English: their text is mostly not translated (prices, the e-books, the legal pages) or new
+ * every day (the archive). Their addresses in another language still work for visitors, but ask search engines not to
+ * list them, so no half-English page is indexed as Russian or Japanese.
+ */
+const ENGLISH_ONLY = ['/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', ARCHIVE_INDEX_PATH];
+
+/** True for a page that has an address in every language (/ru/woodpecker...). */
+export function isLocalized(page: PageMeta): boolean {
+  return page.indexable && !ENGLISH_ONLY.includes(page.path) && archiveDayOf(page.path) === null;
+}
+
+function absolute(siteUrl: string, lang: SiteLang, path: string): string {
+  const local = localizedPath(lang, path);
+  return siteUrl + (local === '/' ? '/' : local);
+}
+
+/** The language of a page and how to translate its texts (server/i18n.ts); English needs neither. */
+export interface PageLanguage {
+  lang: SiteLang;
+  /** The translation of a text, or null when there is none (the text stays English). */
+  translate: (text: string) => string | null;
+}
+
+/** A title in the page's language: the whole title, or its first part with " | Chess Tactics Guide" kept. */
+function translatedTitle(title: string, language?: PageLanguage): string {
+  if (!language || language.lang === 'en') return title;
+  const whole = language.translate(title);
+  if (whole) return whole;
+  const suffix = ` | ${SITE_NAME}`;
+  if (title.endsWith(suffix)) {
+    const head = language.translate(title.slice(0, -suffix.length));
+    if (head) return head + suffix;
+  }
+  return title;
+}
+
 /** `head` is extra markup for the end of the head (the preload links of server/preload.ts). */
-export function renderPage(template: string, page: PageMeta | undefined, siteUrl: string, content?: string, head?: string): string {
-  const title = escapeHtml(page ? searchTitle(page.title) : UNKNOWN_TITLE);
-  const description = escapeHtml(page ? page.description : 'This page does not exist.');
-  const url = page ? siteUrl + (page.path === '/' ? '/' : page.path) : null;
+export function renderPage(
+  template: string,
+  page: PageMeta | undefined,
+  siteUrl: string,
+  content?: string,
+  head?: string,
+  language?: PageLanguage,
+): string {
+  const lang: SiteLang = language?.lang ?? 'en';
+  const localized = page ? lang === 'en' || isLocalized(page) : false;
+  const title = escapeHtml(page ? searchTitle(translatedTitle(page.title, language)) : UNKNOWN_TITLE);
+  const rawDescription = page ? page.description : 'This page does not exist.';
+  const description = escapeHtml((lang !== 'en' && language?.translate(rawDescription)) || rawDescription);
+  // The address of this page in this language; an English-only page in another language points to the English one.
+  const url = page ? absolute(siteUrl, localized ? lang : 'en', page.path) : null;
   const image = siteUrl + SHARE_IMAGE_PATH;
-  const robots = page && page.indexable ? 'index, follow' : 'noindex, follow';
+  const robots = page && page.indexable && localized ? 'index, follow' : 'noindex, follow';
+  // Every language of the page, so search engines show each searcher the right one; x-default is the English one.
+  const alternates =
+    page && isLocalized(page)
+      ? [
+          `<link rel="alternate" hreflang="en" href="${absolute(siteUrl, 'en', page.path)}" />`,
+          ...LOCALIZED_LANGS.map((code) => `<link rel="alternate" hreflang="${code}" href="${absolute(siteUrl, code, page.path)}" />`),
+          `<link rel="alternate" hreflang="x-default" href="${absolute(siteUrl, 'en', page.path)}" />`,
+        ]
+      : [];
 
   const tags = [
     `<meta name="description" content="${description}" />`,
     `<meta name="robots" content="${robots}" />`,
     url ? `<link rel="canonical" href="${url}" />` : '',
+    ...alternates,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${title}" />`,
@@ -714,6 +799,7 @@ export function renderPage(template: string, page: PageMeta | undefined, siteUrl
 
   // Function replacers: a "$" in the text (a price, say) must not be read as a replacement pattern.
   return template
+    .replace(/<html lang="en"/i, () => `<html lang="${lang}"`)
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
     .replace(/\s*<meta\s+(?:name|property)="(?:description|og:title|og:description|og:type|twitter:card)"[^>]*>/gi, '')
     .replace(/<\/head>/i, () => `    ${tags}\n  </head>`)
@@ -729,11 +815,15 @@ export function robotsTxt(siteUrl: string): string {
 export function sitemapXml(siteUrl: string, now: Date = new Date()): string {
   // The daily puzzle changes every day (UTC), so its page is new every day.
   const today = now.toISOString().slice(0, 10);
-  const entries = PAGES.filter((page) => page.indexable)
-    .map((page) => {
-      const lastmod = page.path === '/daily' ? today : page.lastmod;
-      return `  <url>\n    <loc>${escapeHtml(siteUrl + (page.path === '/' ? '/' : page.path))}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <priority>${page.priority.toFixed(1)}</priority>\n  </url>`;
-    })
-    .join('\n');
+  const pages = [...PAGES.filter((page) => page.indexable), ...archiveDays(now).map(archivePage)];
+  const entry = (page: PageMeta, lang: SiteLang) => {
+    const lastmod = page.path === '/daily' || page.path === ARCHIVE_INDEX_PATH ? today : page.lastmod;
+    return `  <url>\n    <loc>${escapeHtml(absolute(siteUrl, lang, page.path))}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}    <priority>${page.priority.toFixed(1)}</priority>\n  </url>`;
+  };
+  // Every page in English, then the pages that have their own address in each other language.
+  const entries = [
+    ...pages.map((page) => entry(page, 'en')),
+    ...LOCALIZED_LANGS.flatMap((lang) => pages.filter(isLocalized).map((page) => entry(page, lang))),
+  ].join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
