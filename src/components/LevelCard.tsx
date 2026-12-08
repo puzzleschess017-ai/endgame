@@ -41,9 +41,9 @@ export default function LevelCard({ xp }: { xp: XpState }) {
           <span>{`${info.needed - info.into} XP to level ${info.level + 1}`}</span>
         </div>
       </div>
-      <p className="text-sm font-medium text-white/60">
-        {xp.total === 0 ? 'Solve puzzles to earn XP: the harder the puzzle, the more XP.' : `${xp.total} XP in all · harder puzzles give more XP`}
-      </p>
+      {xp.total === 0 && (
+        <p className="text-sm font-medium text-white/60">Solve puzzles to earn XP: the harder the puzzle, the more XP.</p>
+      )}
     </section>
   );
 }
