@@ -15,7 +15,6 @@ import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyS
 import { addXp, DAILY_BONUS_XP, levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import DailyStreakNote from './DailyStreakNote';
-import XpLine from './XpLine';
 
 /** The picture for "Share": the days in a row, how it went today and the level. */
 function dailyCard(result: 'solved' | 'failed', days: number): ShareCardSpec {
@@ -73,10 +72,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       return d;
     });
   }, []);
-  // The XP before the puzzle was solved, for "+40 XP".
-  const [xpBefore, setXpBefore] = useState<number | null>(null);
-  const onXp = useCallback((gain: { before: number }) => setXpBefore((b) => b ?? gain.before), []);
-  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed, onXp });
+  const solver = usePuzzleSolver({ mode: 'daily', onSolved, onFailed });
   const { loadPuzzle } = solver;
 
   const fetchDaily = useCallback(async () => {
@@ -208,7 +204,6 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         {finished && streak && (
           <div className="flex flex-col items-center gap-1.5">
             <DailyStreakNote streak={streak} />
-            {phase === 'solved' && <XpLine since={xpBefore} />}
           </div>
         )}
 
