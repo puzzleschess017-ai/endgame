@@ -4,10 +4,10 @@
 import { ACTIVITY_DAYS_KEPT, ACTIVITY_STORAGE_KEY } from '../utils/activity.ts';
 import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../utils/woodpeckerHistory.ts';
 import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
-import { mergeRating, parseRating, RATING_STORAGE_KEY } from '../utils/rating.ts';
+import { mergeXp, parseXp, XP_STORAGE_KEY } from '../utils/xp.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'rating';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -18,7 +18,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: 'ctg_blindfold_best_v1', kind: 'best-map' },
   { key: 'ctg_drills_best_v1', kind: 'best-map' },
   { key: DAILY_STORAGE_KEY, kind: 'daily' },
-  { key: RATING_STORAGE_KEY, kind: 'rating' },
+  { key: XP_STORAGE_KEY, kind: 'xp' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -113,8 +113,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeBestMap(a, b);
     case 'daily':
       return mergeDaily(a, b);
-    case 'rating':
-      return mergeRating(a, b);
+    case 'xp':
+      return mergeXp(a, b, mode);
   }
 }
 
@@ -125,8 +125,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
     case 'best-map':
     case 'daily':
       return !isObject(value) || Object.keys(value).length === 0;
-    case 'rating':
-      return parseRating(value).games === 0;
+    case 'xp':
+      return parseXp(value).total === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

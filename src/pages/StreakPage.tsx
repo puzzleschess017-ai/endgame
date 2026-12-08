@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
-import RatingLine from '../components/RatingLine';
+import XpLine from '../components/XpLine';
 import ShareButton from '../components/ShareButton';
-import { formatRating, loadRating } from '../utils/rating';
+import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
@@ -39,11 +39,11 @@ interface RunResult {
 /** Pause after a solved puzzle before the next one appears. */
 const NEXT_PUZZLE_DELAY_MS = 450;
 
-/** The picture for "Share": the streak, the best and the rating. */
+/** The picture for "Share": the streak, the best and the level. */
 function streakCard(streak: number, best: number, isNewBest: boolean): ShareCardSpec {
-  const rating = loadRating();
+  const level = levelFor(loadXp().total);
   const stats = [{ label: 'Best', value: String(best) }];
-  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  stats.push({ label: 'Level', value: String(level.level) });
   return {
     kicker: 'Puzzle Streak',
     title: isNewBest ? 'New best!' : 'Puzzles in a row',
@@ -181,8 +181,8 @@ export default function StreakPage() {
       setNeedsRetry(true);
     }
   }, [finishRun, solver]);
-  // The rating when this run started, for "+12" at the end (null for a run that was resumed).
-  const ratingAtStartRef = useRef<number | null>(null);
+  // The XP when this run started, for "+45 XP" at the end (null for a run that was resumed).
+  const xpAtStartRef = useRef<number | null>(null);
   const runStartedAtRef = useRef(Date.now());
   const showNextPuzzleRef = useRef(showNextPuzzle);
   showNextPuzzleRef.current = showNextPuzzle;
@@ -219,7 +219,7 @@ export default function StreakPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
-    ratingAtStartRef.current = Math.round(loadRating().rating);
+    xpAtStartRef.current = loadXp().total;
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [solver]);
@@ -268,7 +268,7 @@ export default function StreakPage() {
     rungRef.current = saved.rung;
     puzzleRef.current = saved.puzzle;
     runStartedAtRef.current = Date.now() - saved.activeMs;
-    ratingAtStartRef.current = null;
+    xpAtStartRef.current = null;
     setStreak(saved.streak);
     setSkipsLeft(saved.skipsLeft);
     setResult(null);
@@ -430,7 +430,7 @@ export default function StreakPage() {
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
 
-              <RatingLine since={ratingAtStartRef.current} />
+              <XpLine since={xpAtStartRef.current} />
 
               {result.streak > 0 && (
                 <ShareButton

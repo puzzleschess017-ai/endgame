@@ -10,10 +10,17 @@ import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
-import RatingLine from './RatingLine';
+import XpLine from './XpLine';
 import ShareButton from './ShareButton';
-import { formatRating, loadRating } from '../utils/rating';
+import { levelFor, loadXp, xpForPuzzle } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
+
+/** The XP a cycle gave: every puzzle solved without a mistake or the hint, by its difficulty. */
+function cycleXp(result: CycleResult | undefined, puzzles: Puzzle[]): number | undefined {
+  if (!result?.attempts) return undefined;
+  const byId = new Map(puzzles.map((p) => [p.puzzleId, p]));
+  return result.attempts.reduce((sum, a) => sum + (a.failed ? 0 : xpForPuzzle(byId.get(a.id)?.rating ?? 0)), 0);
+}
 
 /** The text and the picture for "Share" after a Woodpecker cycle. */
 function woodpeckerShare(results: CycleResult[], totalCycles: number, puzzles: number): { text: string; card: ShareCardSpec } | null {
@@ -27,8 +34,7 @@ function woodpeckerShare(results: CycleResult[], totalCycles: number, puzzles: n
     { label: 'Puzzles', value: String(puzzles) },
   ];
   if (first && first !== last) stats.push({ label: 'Cycle 1', value: formatDuration(first.totalTimeMs) });
-  const rating = loadRating();
-  if (rating.games > 0) stats.push({ label: 'Puzzle rating', value: formatRating(rating) });
+  stats.push({ label: 'Level', value: String(levelFor(loadXp().total).level) });
   return {
     text: `Woodpecker Method, cycle ${last.cycleNumber} of ${totalCycles}: ${puzzles} puzzles in ${time}, ${accuracy} accuracy. https://www.chesstacticsguide.com/woodpecker`,
     card: {
@@ -128,7 +134,7 @@ export default function TrainingSidebar({
 
         <CycleHistoryTable results={session.cycleResults} />
 
-        <RatingLine />
+        <XpLine gained={cycleXp(session.cycleResults[session.cycleResults.length - 1], session.puzzles)} />
         {(() => {
           const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
           return share && <ShareButton text={share.text} card={share.card} />;
@@ -245,7 +251,7 @@ export default function TrainingSidebar({
 
         <CycleHistoryTable results={session.cycleResults} />
 
-        <RatingLine />
+        <XpLine gained={cycleXp(session.cycleResults[session.cycleResults.length - 1], session.puzzles)} />
         {(() => {
           const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, session.puzzles.length);
           return share && <ShareButton text={share.text} card={share.card} />;

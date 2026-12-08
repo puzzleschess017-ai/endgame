@@ -50,13 +50,12 @@ describe('mergeData', () => {
     assert.deepEqual(merged, { '2026-12-07': 'solved', '2026-12-08': 'solved' });
   });
 
-  it('rating: the copy with more rated puzzles is kept, the same in either order', () => {
-    const a = { rating: 1620, rd: 80, games: 30, peak: 1630, days: { '2026-12-08': 1620 }, ids: ['a'] };
-    const b = { rating: 1500, rd: 300, games: 2, peak: 0, days: { '2026-12-01': 1500 }, ids: ['b'] };
-    const m = mergeData('rating', a, b, 'combine') as { rating: number; ids: string[]; days: Record<string, number> };
-    assert.equal(m.rating, 1620);
-    assert.deepEqual([...m.ids].sort(), ['a', 'b']);
-    assert.deepEqual(serialize(mergeData('rating', b, a, 'reconcile')), serialize(mergeData('rating', a, b, 'reconcile')));
+  it('xp: combine adds the guest\'s XP, reconcile keeps the larger, in either order', () => {
+    const a = { total: 500, days: { '2026-12-08': 120 } };
+    const b = { total: 300, days: { '2026-12-08': 40, '2026-12-07': 60 } };
+    assert.deepEqual(mergeData('xp', a, b, 'combine'), { total: 800, days: { '2026-12-07': 60, '2026-12-08': 160 } });
+    assert.deepEqual(mergeData('xp', a, b, 'reconcile'), { total: 500, days: { '2026-12-07': 60, '2026-12-08': 120 } });
+    assert.deepEqual(serialize(mergeData('xp', b, a, 'reconcile')), serialize(mergeData('xp', a, b, 'reconcile')));
   });
 
   it('serialize gives the same text whatever the order of the keys', () => {

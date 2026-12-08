@@ -15,21 +15,21 @@ const ZERO: BadgeStats = {
   blindfoldBest: 0,
   dailyStreakBest: 0,
   dailySolved: 0,
-  ratingPeak: 0,
+  level: 1,
 };
 
 test('badge ids are unique and nothing is earned at the start', () => {
   assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length);
-  assert.ok(evaluateBadges(ZERO).every((b) => !b.earned && b.progress === 0));
+  assert.ok(evaluateBadges(ZERO).every((b) => !b.earned));
 });
 
 test('badges are earned at their target, with the progress on the way', () => {
-  const badges = evaluateBadges({ ...ZERO, puzzles: 150, streakBest: 25, ratingPeak: 1820 });
+  const badges = evaluateBadges({ ...ZERO, puzzles: 150, streakBest: 25, level: 12 });
   const byId = Object.fromEntries(badges.map((b) => [b.id, b]));
   assert.ok(byId['puzzles-1'].earned && byId['puzzles-100'].earned && !byId['puzzles-500'].earned);
   assert.equal(byId['puzzles-500'].progress, 0.3);
   assert.ok(byId['streak-25'].earned && !byId['streak-50'].earned);
-  assert.ok(byId['rating-1800'].earned && !byId['rating-2000'].earned);
+  assert.ok(byId['level-10'].earned && !byId['level-25'].earned);
 });
 
 test('the first look remembers what is earned without announcing it; later only the new ones', () => {
