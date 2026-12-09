@@ -41,6 +41,67 @@ function tabClass(active: boolean, tone: 'blue' | 'green'): string {
   }`;
 }
 
+/**
+ * Right after a new account is made: "What should we call you?". The sign-up form asks only for the email and the
+ * password; the name is asked here, as one field on a screen of its own. Skip keeps the name taken from the email.
+ */
+function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => void }) {
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const next = draft.trim();
+    if (!next || next === suggestion) {
+      onDone();
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const result = await auth.rename(next);
+    if (result.ok) onDone();
+    else {
+      setBusy(false);
+      setError(result.error);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className={FORM_CARD_CLASS} data-testid="ask-name">
+      <div>
+        <h2 className="text-xl font-bold text-white tracking-tight">What should we call you?</h2>
+        <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">Your account is ready. Pick the name shown on your profile.</p>
+      </div>
+      <input
+        id="ask-name-input"
+        type="text"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={suggestion}
+        aria-label="Your name"
+        autoComplete="nickname"
+        autoCapitalize="words"
+        maxLength={32}
+        autoFocus
+        className={INPUT_CLASS}
+      />
+      {error && (
+        <p className="text-sm font-semibold text-red-300" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy} className={`${PRIMARY_BUTTON_CLASS} disabled:opacity-60`} data-testid="ask-name-save">
+        {busy ? 'Saving…' : 'Continue'}
+      </button>
+      <button type="button" onClick={onDone} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
+        Skip
+      </button>
+    </form>
+  );
+}
+
 export default function LoginPage() {
   const state = useAuth();
   const syncState = useSyncState();
@@ -50,6 +111,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // A new account was just made: ask for the name (holds the name taken from the email, shown as the suggestion).
+  const [askName, setAskName] = useState<string | null>(null);
 
   useEffect(() => {
     setPageTitle('Sign in | Chess Tactics Guide');
@@ -116,7 +179,7 @@ export default function LoginPage() {
       } else {
         const result = await auth.signUp(email, password, nameFromEmail(email));
         if (!result.ok) setError(result.error);
-        else if (result.value.session) goNext();
+        else if (result.value.session) setAskName(nameFromEmail(email));
         else {
           setMode('signin');
           setPassword('');
@@ -133,7 +196,9 @@ export default function LoginPage() {
   return (
     <AppShell username={state.name || readSavedUsername()}>
       <div className="max-w-[440px] mx-auto flex flex-col gap-5" data-testid="login">
-        {signedIn ? (
+        {askName !== null && signedIn ? (
+          <AskName suggestion={askName} onDone={goNext} />
+        ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
               <span className="w-11 h-11 rounded-xl bg-[#39ff88]/15 flex items-center justify-center shrink-0">
@@ -279,7 +344,7 @@ export default function LoginPage() {
             </p>
           </div>
         )}
-        {signedIn && state.status !== 'loading' && state.tier === 'free' && (
+        {signedIn && askName === null && state.status !== 'loading' && state.tier === 'free' && (
           <a
             href="/pricing"
             data-testid="account-get-premium"
