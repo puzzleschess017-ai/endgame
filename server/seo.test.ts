@@ -16,6 +16,7 @@ import {
   renderPage,
   robotsTxt,
   searchTitle,
+  shareImagePath,
   sitemapXml,
 } from './seo.ts';
 
@@ -51,6 +52,23 @@ describe('cleanSiteUrl', () => {
     assert.equal(cleanSiteUrl(undefined), 'https://chesstacticsguide.com');
     assert.equal(cleanSiteUrl('javascript:alert(1)'), 'https://chesstacticsguide.com');
     assert.equal(cleanSiteUrl('https://a.example/path'), 'https://chesstacticsguide.com');
+  });
+});
+
+describe('share pictures', () => {
+  it('each training mode has its own picture, and the file is there', () => {
+    for (const path of ['/woodpecker', '/streak', '/survival', '/blindfold', '/daily', '/coordinates']) {
+      const image = shareImagePath(path);
+      assert.match(image, /^\/assets\/og\/[a-z]+\.jpg$/, path);
+      assert.ok(fs.existsSync(new URL(`../public${image}`, import.meta.url)), image);
+    }
+    assert.equal(shareImagePath('/'), '/assets/social-card.png');
+    assert.equal(shareImagePath('/tactics/fork'), '/assets/social-card.png');
+  });
+  it('the page head points at it', () => {
+    const html = renderPage(TEMPLATE, pageFor('/streak')!, SITE);
+    assert.ok(html.includes('<meta property="og:image" content="https://example.org/assets/og/streak.jpg" />'));
+    assert.ok(html.includes('<meta name="twitter:image" content="https://example.org/assets/og/streak.jpg" />'));
   });
 });
 
