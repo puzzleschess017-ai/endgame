@@ -24,19 +24,32 @@ export default function SubscriptionCard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Bumped by "Try again".
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let current = true;
-    fetch('/api/subscription', { headers: authHeaders() })
+    setLoad({ state: 'loading' });
+    // One quiet retry when the request itself fails (the connection dropped, the computer just woke up, the site was
+    // restarting): that is almost always gone a moment later.
+    const ask = (): Promise<Response> => fetch('/api/subscription', { headers: authHeaders() });
+    ask()
+      .catch(() => new Promise<Response>((resolve, reject) => window.setTimeout(() => ask().then(resolve, reject), 1500)))
       .then(async (res) => {
         if (!res.ok) throw new Error(await readError(res, 'Your subscription could not be loaded.'));
         return parseSubscription(await res.json());
       })
       .then((info) => current && setLoad({ state: 'ready', info }))
-      .catch((err: unknown) => current && setLoad({ state: 'error', message: err instanceof Error ? err.message : 'Your subscription could not be loaded.' }));
+      .catch((err: unknown) => {
+        if (!current) return;
+        // A failed request says "Failed to fetch" (or "Load failed" on Safari): not something to show a person.
+        const network = err instanceof TypeError || !(err instanceof Error);
+        setLoad({ state: 'error', message: network ? 'Your subscription could not be loaded just now.' : err.message });
+      });
     return () => {
       current = false;
     };
-  }, []);
+  }, [attempt]);
 
   const cancel = async () => {
     setBusy(true);
@@ -67,13 +80,18 @@ export default function SubscriptionCard() {
       {load.state === 'loading' && <p className="text-sm font-medium text-white/70">Checking your subscription…</p>}
 
       {load.state === 'error' && (
-        <p role="alert" data-testid="subscription-error" className="text-sm font-medium text-[#ffd2cc] leading-relaxed">
-          {load.message} You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the{' '}
-          <a href="/contact" className="underline">
-            Contact page
-          </a>
-          .
-        </p>
+        <>
+          <p role="alert" data-testid="subscription-error" className="text-sm font-medium text-[#ffd2cc] leading-relaxed">
+            {load.message} You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the{' '}
+            <a href="/contact" className="underline">
+              Contact page
+            </a>
+            .
+          </p>
+          <button type="button" data-testid="subscription-retry" onClick={() => setAttempt((n) => n + 1)} className={`${SECONDARY_BUTTON_CLASS} sm:w-auto sm:self-start`}>
+            Try again
+          </button>
+        </>
       )}
 
       {info && !info.managed && (
