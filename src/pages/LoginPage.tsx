@@ -6,7 +6,6 @@ import { auth, useAuth } from '../auth';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { signOutAndSync, useSyncState } from '../sync';
 import { readSavedUsername } from '../utils/profile';
-import { track } from '../utils/track';
 import { setPageTitle } from '../utils/pageTitle';
 
 type Mode = 'signin' | 'signup';
@@ -120,7 +119,6 @@ export default function LoginPage() {
         else setError(result.error);
       } else {
         const result = await auth.signUp(email, password, name);
-        if (result.ok) track('signup');
         if (!result.ok) setError(result.error);
         else if (result.value.session) goNext();
         else {

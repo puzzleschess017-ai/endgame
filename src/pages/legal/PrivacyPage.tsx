@@ -37,12 +37,6 @@ export default function PrivacyPage() {
         policy. If you decline, nothing from Google is loaded, and if you change your mind later, its cookies are
         removed.
       </p>
-      <p>
-        Without any cookie, the site also keeps simple daily totals: how many visits there were, from which kind of place
-        (for example Instagram, Google or a direct visit), and how many visits opened a training mode, solved a puzzle or
-        created an account. Only these numbers per day are stored, nothing about you: no name, no IP address, no id and
-        nothing saved in your browser.
-      </p>
       <div className="flex flex-wrap items-center gap-3">
         <span data-testid="consent-state" className="text-sm font-semibold text-white">
           Your choice: {consent === 'granted' ? 'analytics accepted' : consent === 'denied' ? 'analytics declined' : 'not chosen yet'}
