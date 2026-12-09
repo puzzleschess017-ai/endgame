@@ -266,9 +266,14 @@ function NavLink({ item, active, hideOnPhone }: { item: NavItem; active: boolean
       }`}
     >
       {/* One style for every entry: a grey icon, green when pointed at (index.css) and for the page you are on. */}
-      <span className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'}`}>
+      <span
+        className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+          item.href === '/pricing' ? 'bg-amber-400/12' : active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'
+        }`}
+        data-premium={item.href === '/pricing' || undefined}
+      >
         <Icon
-          className={`w-[17px] h-[17px] ${active ? 'text-[#39ff88]' : 'text-white/70'}`}
+          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-amber-300' : active ? 'text-[#39ff88]' : 'text-white/70'}`}
           aria-hidden="true"
         />
       </span>
