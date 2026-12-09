@@ -189,8 +189,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       onAppearanceChange={setAppearance}
       board={
         <>
-          {/* On a phone the task is said above the board, where the eye already is (the panel is under the board). */}
-          {side && !finished && (
+          {/* On a phone the task is said above the board, where the eye already is (the panel is under the board). It stays
+              after the mate: taking it away moved the page up a line just before the result slid into view. */}
+          {side && (
             <p className="lg:hidden text-center text-lg font-bold text-white tracking-tight -mb-1" data-testid="daily-task-mobile">
               Mate in 2<span className="text-[#39ff88]">, {side} to play</span>
             </p>
