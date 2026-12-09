@@ -80,3 +80,18 @@ export function dailyRows(rows: CountRow[], users: AdminUser[], days: number, no
   }
   return out;
 }
+
+/** Visits from Instagram in a period of `days` days that ends today. */
+export function instagramTotal(rows: CountRow[], days: number, now: number = Date.now()): number {
+  return sourceRows(rows, days, now).find((r) => r.source === 'instagram')?.visit ?? 0;
+}
+
+/** Visits from Instagram for each of the last `days` days, newest first. */
+export function instagramDays(rows: CountRow[], days: number, now: number = Date.now()): { day: string; visits: number }[] {
+  const out: { day: string; visits: number }[] = [];
+  for (let back = 0; back < days; back++) {
+    const day = utcDay(now, back);
+    out.push({ day, visits: rows.filter((r) => r.day === day && r.event === 'visit' && r.source === 'instagram').reduce((a, r) => a + r.n, 0) });
+  }
+  return out;
+}

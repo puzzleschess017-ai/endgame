@@ -139,6 +139,7 @@ function App() {
 
   // Counting for the stats page: a visit, and a training mode opened (src/utils/track.ts).
   useEffect(() => {
+    if (where.path === '/admin') return; // the owner's own page is never a visit
     track('visit');
     if (isTrainingPath(where.path)) track('open');
   }, [where.path]);

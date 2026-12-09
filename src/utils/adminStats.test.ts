@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { dailyRows, funnelTotals, newAccountsSince, sourceRows, type AdminUser, type CountRow } from './adminStats.ts';
+import { dailyRows, funnelTotals, instagramDays, instagramTotal, newAccountsSince, sourceRows, type AdminUser, type CountRow } from './adminStats.ts';
 
 const NOW = Date.UTC(2026, 11, 9, 12);
 const rows: CountRow[] = [
@@ -27,5 +27,10 @@ describe('admin stats', () => {
     const days = dailyRows(rows, users, 3, NOW);
     assert.deepEqual(days.map((d) => [d.day, d.visit, d.accounts]), [['2026-12-09', 13, 1], ['2026-12-08', 5, 1], ['2026-12-07', 0, 0]]);
     assert.equal(newAccountsSince(users, 7, NOW), 2);
+  });
+  it('visits from Instagram: totals and day by day', () => {
+    assert.equal(instagramTotal(rows, 1, NOW), 10);
+    assert.equal(instagramTotal(rows, 7, NOW), 15);
+    assert.deepEqual(instagramDays(rows, 3, NOW), [{ day: '2026-12-09', visits: 10 }, { day: '2026-12-08', visits: 5 }, { day: '2026-12-07', visits: 0 }]);
   });
 });
