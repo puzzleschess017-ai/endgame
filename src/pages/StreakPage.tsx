@@ -289,6 +289,7 @@ export default function StreakPage() {
 
   return (
     <TrainerLayout
+      setupFirst={phase === 'setup'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

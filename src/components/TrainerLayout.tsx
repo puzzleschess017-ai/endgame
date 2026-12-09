@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Minus, Plus, Settings } from 'lucide-react';
 import type { AppearanceSettings } from '../types';
@@ -25,6 +25,11 @@ interface TrainerLayoutProps {
   footer?: ReactNode;
   /** Modals and other overlays. */
   children?: ReactNode;
+  /**
+   * True before a run starts (the setup with the Start button). On a phone the panel then comes above the board,
+   * so Start is on the first screen; once the run starts, the board is first again and comes into view.
+   */
+  setupFirst?: boolean;
 }
 
 const ROUND_BUTTON_CLASS =
@@ -45,6 +50,7 @@ export default function TrainerLayout({
   belowBoard,
   footer,
   children,
+  setupFirst = false,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { session } = useAuth();
@@ -55,6 +61,17 @@ export default function TrainerLayout({
   const larger = stepBoardSize(appearance.boardSize, 1);
   const resize = (boardSize: number) => onAppearanceChange({ ...appearance, boardSize });
 
+  // The run has just started on a phone: the board moved back above the panel, so bring it into view.
+  const boardRef = useRef<HTMLElement | null>(null);
+  const wasSetup = useRef(setupFirst);
+  useEffect(() => {
+    const started = wasSetup.current && !setupFirst;
+    wasSetup.current = setupFirst;
+    if (!started || !window.matchMedia?.('(max-width: 1023px)').matches) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    boardRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, [setupFirst]);
+
   return (
     <>
       <AppShell username={username}>
@@ -62,7 +79,8 @@ export default function TrainerLayout({
         {text && <h1 className="sr-only">{text.h1}</h1>}
         <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 pt-1 xl:pt-0">
           <section
-            className={`w-full ${boardSizeClassFor(appearance.boardSize)} transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0`}
+            ref={boardRef}
+            className={`scroll-mt-3 w-full ${boardSizeClassFor(appearance.boardSize)} transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0`}
           >
             {board}
 
@@ -104,7 +122,7 @@ export default function TrainerLayout({
             {belowBoard}
           </section>
 
-          <aside className="w-full max-w-[560px] lg:w-[370px] shrink-0">{panel}</aside>
+          <aside className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''}`}>{panel}</aside>
         </div>
         {text && !session && <PageAbout text={text} />}
         {footer}

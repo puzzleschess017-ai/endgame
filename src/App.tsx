@@ -661,6 +661,7 @@ export default function App() {
 
   return (
     <TrainerLayout
+      setupFirst={!session || !currentPuzzle}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

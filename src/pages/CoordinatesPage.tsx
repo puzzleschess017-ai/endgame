@@ -204,6 +204,7 @@ export default function CoordinatesPage() {
 
   return (
     <TrainerLayout
+      setupFirst={phase === 'setup'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

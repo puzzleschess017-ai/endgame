@@ -137,6 +137,7 @@ export default function BlindfoldDailyPage() {
 
   return (
     <TrainerLayout
+      setupFirst={phase === 'ready'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

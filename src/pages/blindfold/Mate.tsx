@@ -309,6 +309,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   return (
     <TrainerLayout
+      setupFirst={phase === 'setup'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
