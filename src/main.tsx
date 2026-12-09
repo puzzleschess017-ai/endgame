@@ -9,6 +9,7 @@ import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 import { appPathname } from './i18n/paths.ts';
+import { isTrainingPath, track } from './utils/track';
 import { currentLang } from './i18n/index.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
@@ -43,6 +44,7 @@ const PAGES: Record<string, ComponentType> = {
   '/blindfold/guide': lazy(() => import('./pages/BlindfoldGuidePage.tsx')),
   '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
   '/levels': lazy(() => import('./pages/LevelsPage.tsx')),
+  '/admin': lazy(() => import('./pages/AdminPage.tsx')),
   '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
   '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).
@@ -134,6 +136,12 @@ function App() {
       document.removeEventListener('click', onClick);
     };
   }, []);
+
+  // Counting for the stats page: a visit, and a training mode opened (src/utils/track.ts).
+  useEffect(() => {
+    track('visit');
+    if (isTrainingPath(where.path)) track('open');
+  }, [where.path]);
 
   // A new page starts at the top (the first one is already there).
   useLayoutEffect(() => {

@@ -83,3 +83,90 @@ create table if not exists public.lichess_links (
 
 alter table public.lichess_links enable row level security;
 revoke all on public.lichess_links from anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Visit counts for the owner's stats page (/admin). Only counts per day, kind and source ("instagram", ...):
+-- no person, no IP address, no cookie. The website counts through the server, which calls count_event.
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.site_counts (
+  day date not null,
+  event text not null,
+  source text not null,
+  n integer not null default 0,
+  primary key (day, event, source)
+);
+
+alter table public.site_counts enable row level security;
+revoke all on public.site_counts from anon, authenticated;
+
+create or replace function public.count_event(p_event text, p_source text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_event is null or p_event not in ('visit', 'open', 'solved', 'prompt', 'signup') then
+    return;
+  end if;
+  if p_source is null or p_source not in ('instagram', 'tiktok', 'youtube', 'google', 'other', 'direct') then
+    p_source := 'other';
+  end if;
+  insert into public.site_counts (day, event, source, n)
+  values ((now() at time zone 'utc')::date, p_event, p_source, 1)
+  on conflict (day, event, source) do update set n = public.site_counts.n + 1;
+end;
+$$;
+
+revoke all on function public.count_event(text, text) from public;
+grant execute on function public.count_event(text, text) to anon, authenticated;
+
+-- Who may open the stats page: their sign-in email. Add more with an insert.
+create table if not exists public.site_admins (email text primary key);
+alter table public.site_admins enable row level security;
+revoke all on public.site_admins from anon, authenticated;
+insert into public.site_admins (email) values ('puzzleschess017@gmail.com') on conflict do nothing;
+
+-- Everything the stats page shows, in one answer; refused for anyone who is not in site_admins.
+create or replace function public.admin_overview(p_days integer default 30) returns jsonb
+language plpgsql security definer set search_path = '' stable as $$
+declare
+  me text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  since date := (now() at time zone 'utc')::date - greatest(1, least(coalesce(p_days, 30), 365));
+begin
+  if me = '' or not exists (select 1 from public.site_admins a where lower(a.email) = me) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'counts', coalesce((
+      select jsonb_agg(jsonb_build_object('day', c.day, 'event', c.event, 'source', c.source, 'n', c.n) order by c.day)
+      from public.site_counts c where c.day >= since), '[]'::jsonb),
+    'users', coalesce((
+      select jsonb_agg(x.info order by (x.info ->> 'created_at') desc)
+      from (
+        select jsonb_build_object(
+          'email', u.email,
+          'name', p.name,
+          'tier', p.tier,
+          'created_at', u.created_at,
+          'last_sign_in_at', u.last_sign_in_at,
+          'last_active', (select max(d.updated_at) from public.user_data d where d.user_id = u.id),
+          'puzzles', coalesce(act.puzzles, 0),
+          'correct', coalesce(act.correct, 0),
+          'wrong', coalesce(act.wrong, 0),
+          'xp', coalesce((
+            select case when jsonb_typeof(d.value -> 'total') = 'number' then (d.value ->> 'total')::numeric else 0 end
+            from public.user_data d where d.user_id = u.id and d.key = 'ctg_xp_v1'), 0)
+        ) as info
+        from auth.users u
+        left join public.profiles p on p.id = u.id
+        left join lateral (
+          select sum(case when jsonb_typeof(e.value -> 'puzzles') = 'number' then (e.value ->> 'puzzles')::numeric else 0 end) as puzzles,
+                 sum(case when jsonb_typeof(e.value -> 'correct') = 'number' then (e.value ->> 'correct')::numeric else 0 end) as correct,
+                 sum(case when jsonb_typeof(e.value -> 'wrong') = 'number' then (e.value ->> 'wrong')::numeric else 0 end) as wrong
+          from public.user_data d, jsonb_each(case when jsonb_typeof(d.value) = 'object' then d.value else '{}'::jsonb end) e
+          where d.user_id = u.id and d.key = 'ctg_activity_v1' and jsonb_typeof(e.value) = 'object'
+        ) act on true
+      ) x), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke all on function public.admin_overview(integer) from public;
+grant execute on function public.admin_overview(integer) to authenticated;
