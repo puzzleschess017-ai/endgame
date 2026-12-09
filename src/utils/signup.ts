@@ -31,3 +31,19 @@ export function showsSignupPrompt(path: string): boolean {
 export function signUpHref(path: string): string {
   return `/login?tab=signup&next=${encodeURIComponent(path)}`;
 }
+
+/**
+ * The name a new account is greeted with when the sign-up form asks only for the email and password: the part of the
+ * address before the @, without digits and dots ("ana.petrovic92@…" → "Ana Petrovic"). It can be changed later in the
+ * profile menu (Change name).
+ */
+export function nameFromEmail(email: string): string {
+  const local = email.trim().split('@')[0] ?? '';
+  const words = local
+    .replace(/[0-9]+/g, ' ')
+    .split(/[._\-+\s]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  const name = words.join(' ').slice(0, 32).trim();
+  return name || 'Chess player';
+}

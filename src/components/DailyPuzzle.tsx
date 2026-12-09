@@ -163,6 +163,21 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const finished = phase === 'solved' || phase === 'failed' || phase === 'done' || phase === 'practiced';
   // Read again when the puzzle is played: the day just played counts.
   const streak = useMemo(() => (day ? dailyStreak(loadDailyStore(), day) : null), [day, phase]);
+  // On a phone the result sits under the board, below the bottom of the screen: once the puzzle is over it slides
+  // into view, so "Checkmate!" and the next step are seen (most visitors come from Instagram on a phone).
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const justPlayed = phase === 'solved' || phase === 'failed' || phase === 'practiced';
+  useEffect(() => {
+    if (!justPlayed) return;
+    if (!window.matchMedia?.('(max-width: 1023px)').matches) return;
+    const t = window.setTimeout(() => {
+      const el = resultRef.current;
+      if (!el) return;
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }, 650);
+    return () => window.clearTimeout(t);
+  }, [justPlayed, phase]);
   const dateLabel = day
     ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
     : '';
@@ -172,7 +187,17 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      board={<ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
+      board={
+        <>
+          {/* On a phone the task is said above the board, where the eye already is (the panel is under the board). */}
+          {side && !finished && (
+            <p className="lg:hidden text-center text-lg font-bold text-white tracking-tight -mb-1" data-testid="daily-task-mobile">
+              Mate in 2<span className="text-[#39ff88]">, {side} to play</span>
+            </p>
+          )}
+          <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
+        </>
+      }
       panel={
       <section id={id} aria-label="Daily puzzle" data-testid="daily-puzzle" className={CARD_CLASS}>
         <div className="flex flex-col gap-1.5">
@@ -201,7 +226,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         {(phase === 'solved' || phase === 'done') && (
           // One card for the result: what happened, the streak, and when the next puzzle comes.
           <div
-            className="flex flex-col gap-2 rounded-xl border border-[#39ff88]/35 bg-[#39ff88]/[0.07] px-4 py-3.5"
+            ref={resultRef}
+            className="scroll-mt-28 lg:scroll-mt-3 flex flex-col gap-2 rounded-xl border border-[#39ff88]/35 bg-[#39ff88]/[0.07] px-4 py-3.5"
             data-testid={phase === 'solved' ? 'daily-solved' : 'daily-done'}
           >
             <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
@@ -218,7 +244,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         )}
 
         {phase === 'failed' && (
-          <div className="flex flex-col gap-3" data-testid="daily-failed">
+          <div ref={resultRef} className="scroll-mt-28 lg:scroll-mt-3 flex flex-col gap-3" data-testid="daily-failed">
             <p className="flex items-center gap-2 text-lg font-bold text-rose-300">
               <XCircle className="w-5 h-5" aria-hidden="true" /> Not this time.
             </p>
@@ -246,7 +272,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         )}
 
         {phase === 'practiced' && (
-          <div className="flex flex-col gap-2" data-testid="daily-practiced">
+          <div ref={resultRef} className="scroll-mt-28 lg:scroll-mt-3 flex flex-col gap-2" data-testid="daily-practiced">
             <p className="flex items-center gap-2 text-lg font-bold text-white">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate, with the arrow&apos;s help.
             </p>
