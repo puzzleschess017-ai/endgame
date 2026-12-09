@@ -2,7 +2,7 @@
 // colours and pieces, who is to play, and a click opens /daily to solve it.
 import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { BOARD_THEME_PALETTES } from './ChessboardPanel';
+import { BOARD_THEME_PALETTES } from '../utils/appearance';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';

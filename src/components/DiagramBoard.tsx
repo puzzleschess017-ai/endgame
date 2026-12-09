@@ -1,9 +1,9 @@
 // A small read-only chessboard for the theory pages: a picture of a position with optional arrows.
 // Plain SVG (no chessground), so it costs nothing to load and prints well.
 
-const LIGHT = '#f0d9b5';
-const DARK = '#b58863';
-const PIECE_SET = 'cburnett';
+import { useState } from 'react';
+import { BOARD_THEME_PALETTES, loadAppearanceSettings } from '../utils/appearance';
+
 const SQUARE = 10;
 const MARGIN = 4; // room for the coordinates
 
@@ -68,6 +68,9 @@ interface DiagramBoardProps {
 }
 
 export default function DiagramBoard({ fen, arrows = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
+  // The board colours and pieces chosen in the board settings, like every other board of the site.
+  const [{ boardTheme, pieceSet }] = useState(() => loadAppearanceSettings());
+  const palette = BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.green;
   const flipped = orientation === 'black';
   const size = MARGIN + SQUARE * 8;
   const files = flipped ? 'hgfedcba' : 'abcdefgh';
@@ -95,7 +98,7 @@ export default function DiagramBoard({ fen, arrows = [], orientation = 'white', 
             y={row * SQUARE}
             width={SQUARE}
             height={SQUARE}
-            fill={(row + col) % 2 === 0 ? LIGHT : DARK}
+            fill={(row + col) % 2 === 0 ? palette.light : palette.dark}
           />
         );
       })}
@@ -115,7 +118,7 @@ export default function DiagramBoard({ fen, arrows = [], orientation = 'white', 
         return (
           <image
             key={piece.square}
-            href={`/pieces/${PIECE_SET}/${piece.code}.svg`}
+            href={`/pieces/${pieceSet}/${piece.code}.svg`}
             x={c.x - SQUARE / 2}
             y={c.y - SQUARE / 2}
             width={SQUARE}

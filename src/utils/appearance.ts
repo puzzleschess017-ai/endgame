@@ -188,3 +188,59 @@ export function savePieceSet(pieceSet: PieceSet): void {
     saveAppearanceSettings({ ...current, pieceSet });
   } catch {}
 }
+
+/** The colours of each board theme, for every board of the site (the big board and the small pictures). */
+export const BOARD_THEME_PALETTES: Record<
+  BoardTheme,
+  { light: string; dark: string; lastMove: string; coordLight: string; coordDark: string }
+> = {
+  green: {
+    light: '#eeeed2',
+    dark: '#769656',
+    lastMove: 'rgba(155, 199, 0, 0.42)',
+    coordLight: '#5b783e',
+    coordDark: '#eeeed2',
+  },
+  brown: {
+    light: '#f0d9b5',
+    dark: '#b58863',
+    lastMove: 'rgba(155, 199, 0, 0.42)',
+    coordLight: '#8a6142',
+    coordDark: '#f0d9b5',
+  },
+  maple: {
+    light: '#debd91',
+    dark: '#b87541',
+    lastMove: 'rgba(155, 199, 0, 0.42)',
+    coordLight: '#8c5426',
+    coordDark: '#debd91',
+  },
+  blue: {
+    light: '#dee3e6',
+    dark: '#8ca2ad',
+    lastMove: 'rgba(155, 199, 0, 0.41)',
+    coordLight: '#4f6773',
+    coordDark: '#dee3e6',
+  },
+  purple: {
+    light: '#e6dff0',
+    dark: '#7d5ba6',
+    lastMove: 'rgba(210, 185, 40, 0.42)',
+    coordLight: '#553978',
+    coordDark: '#e6dff0',
+  },
+  grey: {
+    light: '#e0e0e0',
+    dark: '#888888',
+    lastMove: 'rgba(165, 199, 40, 0.42)',
+    coordLight: '#525252',
+    coordDark: '#e0e0e0',
+  },
+  pink: {
+    light: '#f4e1e6',
+    dark: '#c26a85',
+    lastMove: 'rgba(215, 185, 45, 0.42)',
+    coordLight: '#823952',
+    coordDark: '#f4e1e6',
+  },
+};
