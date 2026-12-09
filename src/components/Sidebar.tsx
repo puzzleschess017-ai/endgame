@@ -28,7 +28,7 @@ import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutAndSync } from '../sync';
 import SoundMenu from './SoundMenu';
-import { useShowsSignUp } from './SignUpPrompt';
+import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
 import { signUpHref } from '../utils/signup';
 import { isMembersOnlyPath } from '../site';
@@ -442,14 +442,14 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
  * to the sign-in page, so a second Login button beside it only repeated it.
  */
 /** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
-export function TopLogin({ compact = false }: { compact?: boolean }) {
+export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
   return (
     <a
       href="/login?next=%2F"
       data-testid="top-login"
-      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact ? 'min-h-[38px] px-3' : 'min-h-[40px] px-3.5'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
+      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact === 'tight' ? 'min-h-[38px] px-2.5' : compact ? 'min-h-[38px] px-3' : 'min-h-[40px] px-3.5'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
     >
-      <LogIn className="w-4 h-4" aria-hidden="true" /> Login
+      {compact !== 'tight' && <LogIn className="w-4 h-4" aria-hidden="true" />} Login
     </a>
   );
 }
@@ -543,13 +543,24 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           </span>
         </a>
 
-        <div className="xl:hidden flex items-center gap-1.5 sm:gap-2 shrink-0" data-testid="topbar-controls">
-          <LevelBadge compact />
+        <div className={`xl:hidden flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} sm:gap-2 shrink-0`} data-testid="topbar-controls">
+          {/* A guest on a training page has Create account here instead of the level square on a phone (there is no
+              room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
+          <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
+            <LevelBadge compact />
+          </span>
           <LanguageSwitcher compact />
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
-          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact />}
+          {/* A guest on a training page: Create account in the bar itself (it had a row of its own above the board). */}
+          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={showsSignUp ? 'tight' : true} />}
+          {showsSignUp && <SignUpPrompt path={path} compact />}
           {/* The volume only where sounds play: the training boards. */}
-          {playsSounds(path) && <SoundMenu />}
+          {playsSounds(path) && (
+            // The narrowest phones have no room for it beside Create account (the sound stays on).
+            <span className={showsSignUp ? 'max-[379px]:hidden contents' : 'contents'}>
+              <SoundMenu />
+            </span>
+          )}
         </div>
 
         <nav

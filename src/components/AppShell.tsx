@@ -58,8 +58,6 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
           <div className="min-w-0 flex-1">{heading}</div>
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
-        {/* On small screens (where the account buttons are in the top bar) the button gets a row of its own. */}
-        <SignUpPrompt path={path} className="xl:hidden ml-auto mb-4 w-fit" />
         {heading && <div className="xl:hidden mb-6">{heading}</div>}
         {children}
         <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
