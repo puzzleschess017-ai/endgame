@@ -21,7 +21,7 @@ import {
 import { appPathname } from '../i18n/paths.ts';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
-const LINK = 'inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
+const LINK = 'inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
 
 function ArchiveIndex() {
   const days = archiveDays();

@@ -314,7 +314,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           />
         )}
 
-        <a href="/daily/archive" className="self-center text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
+        <a href="/daily/archive" className="self-center py-2.5 text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
           Past puzzles and their solutions
         </a>
       </section>

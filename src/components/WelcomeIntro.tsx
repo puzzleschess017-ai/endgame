@@ -325,8 +325,9 @@ export default function WelcomeIntro({
           )}
         </div>
         {heroAside ? (
-          // Something to do right away (the daily puzzle), on every screen size: under the text on a phone.
-          <div className="flex justify-center" data-testid="welcome-aside">
+          // Something to do right away (the daily puzzle), on every screen size: on a phone above the text, so a visitor
+          // from Instagram sees a puzzle on the first screen.
+          <div className="flex justify-center max-lg:order-first" data-testid="welcome-aside">
             {heroAside}
           </div>
         ) : (
@@ -420,7 +421,7 @@ export default function WelcomeIntro({
           text="Memorize the position, then the pieces vanish and you find the checkmate from memory. It is the skill behind calculating long lines, and it can be trained."
         />
         {GUIDES.find((guide) => guide.id === 'blindfold')!.extra}
-        <a href="/blindfold" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-pink-300 no-underline hover:underline underline-offset-2">
+        <a href="/blindfold" className="self-center inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-pink-300 no-underline hover:underline underline-offset-2">
           Try blindfold training <ArrowRight className="w-4 h-4" aria-hidden={true} />
         </a>
       </section>
@@ -433,7 +434,7 @@ export default function WelcomeIntro({
           text="Openings, endgames, tactics and checkmate patterns as PDF files, with exercises and solutions. Yours to keep."
         />
         {GUIDES.find((guide) => guide.id === 'books')!.extra}
-        <a href="/ebooks" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-fuchsia-300 no-underline hover:underline underline-offset-2">
+        <a href="/ebooks" className="self-center inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-fuchsia-300 no-underline hover:underline underline-offset-2">
           See the books <ArrowRight className="w-4 h-4" aria-hidden={true} />
         </a>
       </section>
