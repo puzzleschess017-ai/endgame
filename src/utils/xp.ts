@@ -5,7 +5,6 @@
 // - a puzzle solved in Puzzle Streak, Survival, Woodpecker or the daily puzzle: by its difficulty (xpForPuzzle);
 // - the daily puzzle, the first time it is solved that day: a bonus (DAILY_BONUS_XP);
 // - coordinates, blindfold and the other drills: a few XP for each right answer (recordActivity, src/utils/activity.ts).
-import { track } from './track';
 import { dayKey } from './activity.ts';
 
 export const XP_STORAGE_KEY = 'ctg_xp_v1';
@@ -192,7 +191,6 @@ export function addXp(amount: number, now: number = Date.now()): XpGain | null {
     return null;
   }
   announceProgress();
-  track('solved');
   return {
     gained: after.total - before.total,
     before: before.total,

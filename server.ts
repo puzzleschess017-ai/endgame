@@ -43,7 +43,6 @@ import {
   safeNext,
   sealFlow,
 } from './server/lichess.ts';
-import { createEventCounter } from './server/track.ts';
 import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
 import { translateHtml, translator } from './server/i18n.ts';
 import { splitLangPath } from './src/i18n/paths.ts';
@@ -580,17 +579,6 @@ async function startServer() {
         error: err instanceof Error ? err.message : 'Failed to load database stats',
       });
     }
-  });
-
-  // Counting for the owner's stats page (/admin): one number per day, kind and source; see server/track.ts.
-  const countEvent = createEventCounter({
-    url: process.env.SUPABASE_URL?.trim() || process.env.VITE_SUPABASE_URL?.trim() || DEFAULT_SUPABASE_URL,
-    key: process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || DEFAULT_SUPABASE_KEY,
-  });
-  app.post('/api/e', (req, res) => {
-    res.status(204).end();
-    const address = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '';
-    void countEvent(req.body, address);
   });
 
   // Woodpecker sets and Blindfold levels depend on the plan (guest, signed in, Premium): see src/utils/access.ts.
