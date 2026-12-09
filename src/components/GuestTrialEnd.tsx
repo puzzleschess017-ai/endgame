@@ -1,8 +1,11 @@
+import { useEffect } from 'react';
 import { START_BUTTON_CLASS } from './panelUi';
+import { track } from '../utils/track';
 import { signUpLink } from '../utils/guestTrial';
 
 /** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
 export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
+  useEffect(() => track('prompt'), []);
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-4" data-testid="guest-trial-end">
       <p className="text-sm font-semibold text-white leading-relaxed">{text}</p>
