@@ -50,7 +50,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
   const path = currentPath();
   const showsSignUp = useShowsSignUp(path);
   return (
-    <div className="min-h-screen app-bg text-white xl:flex">
+    <div className="min-h-screen text-white xl:flex">
       <MemoSidebar username={username} />
       <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
         {/* On big screens the account buttons sit at the top right of the page (on small screens they are in the top bar). */}
