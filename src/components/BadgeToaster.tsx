@@ -42,7 +42,8 @@ function moreBadges(count: number): Badge {
 }
 
 /**
- * "New badge!": a small message at the bottom of the screen when a badge is earned, on any page. It looks again
+ * "New badge!": a small message at the bottom of the screen (at the top on a phone, where the board, the result and the
+ * buttons are under it) when a badge is earned, on any page. It looks again
  * whenever a result is saved (the "ctg:progress" event) and when results arrive from another tab.
  */
 export default function BadgeToaster() {
@@ -80,20 +81,22 @@ export default function BadgeToaster() {
 
   const current = queue[0];
   useEffect(() => {
-    if (!current) return;
+    if (!current || window.location.pathname.startsWith('/login')) return;
     timer.current = window.setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS);
     return () => {
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
   }, [current]);
 
-  if (!current) return null;
+  // Not on the login page: there it covered the Create account button. The badge waits and shows on the next page.
+  const onLogin = typeof window !== 'undefined' && window.location.pathname.startsWith('/login');
+  if (!current || onLogin) return null;
   return (
     <div
       role="status"
       aria-live="polite"
       data-testid="badge-toast"
-      className="badge-toast fixed z-[60] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
+      className="badge-toast fixed z-[60] inset-x-0 mx-auto top-[max(0.75rem,env(safe-area-inset-top))] lg:top-auto lg:bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">

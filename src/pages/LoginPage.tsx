@@ -6,6 +6,7 @@ import { auth, useAuth } from '../auth';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { signOutAndSync, useSyncState } from '../sync';
 import { readSavedUsername } from '../utils/profile';
+import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 
 type Mode = 'signin' | 'signup';
@@ -44,7 +45,6 @@ export default function LoginPage() {
   const state = useAuth();
   const syncState = useSyncState();
   const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(window.location.search).get('tab') === 'signup' ? 'signup' : 'signin'));
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -107,10 +107,6 @@ export default function LoginPage() {
     if (busy) return;
     setError(null);
     setNotice(null);
-    if (mode === 'signup' && !name.trim()) {
-      setError('Please enter the name you want to be greeted with.');
-      return;
-    }
     setBusy(true);
     try {
       if (mode === 'signin') {
@@ -118,7 +114,7 @@ export default function LoginPage() {
         if (result.ok) goNext();
         else setError(result.error);
       } else {
-        const result = await auth.signUp(email, password, name);
+        const result = await auth.signUp(email, password, nameFromEmail(email));
         if (!result.ok) setError(result.error);
         else if (result.value.session) goNext();
         else {
@@ -200,9 +196,11 @@ export default function LoginPage() {
         ) : (
           <div className={FORM_CARD_CLASS}>
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">Welcome</h2>
+              <h2 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h2>
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
-                Login to keep your results on every device and unlock more training options.
+                {mode === 'signup'
+                  ? 'Only an email and a password. Your puzzles, streak and XP are saved on every device.'
+                  : 'Login to keep your results on every device and unlock more training options.'}
               </p>
             </div>
 
@@ -216,24 +214,6 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
-              {mode === 'signup' && (
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="auth-name" className="text-[13px] font-bold text-white">
-                    Your name
-                  </label>
-                  <input
-                    id="auth-name"
-                    data-testid="auth-name"
-                    type="text"
-                    maxLength={32}
-                    autoComplete="nickname"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="How should we greet you?"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-              )}
               <div className="flex flex-col gap-1">
                 <label htmlFor="auth-email" className="text-[13px] font-bold text-white">
                   Email
