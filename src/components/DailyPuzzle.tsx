@@ -198,25 +198,22 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {phase === 'done' && (
-          <div className="flex flex-col gap-2" data-testid="daily-done">
+        {(phase === 'solved' || phase === 'done') && (
+          // One card for the result: what happened, the streak, and when the next puzzle comes.
+          <div
+            className="flex flex-col gap-2 rounded-xl border border-[#39ff88]/35 bg-[#39ff88]/[0.07] px-4 py-3.5"
+            data-testid={phase === 'solved' ? 'daily-solved' : 'daily-done'}
+          >
             <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
-              <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved today&apos;s puzzle!
+              <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+              {phase === 'solved' ? 'Checkmate! Well done.' : <>You solved today&apos;s puzzle!</>}
             </p>
-            <p className="text-sm font-medium text-white/70">
-              The next one comes in {untilNextPuzzle(new Date())}. Until then, keep going:
-            </p>
-          </div>
-        )}
-
-        {phase === 'solved' && (
-          <div className="flex flex-col gap-3" data-testid="daily-solved">
-            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
-              <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate! Well done.
-            </p>
-            <p className="text-sm font-medium text-white/70">
-              The next puzzle comes in {untilNextPuzzle(new Date())}. Until then, keep going:
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              {streak && <DailyStreakNote streak={streak} compact />}
+              <span className="text-[13px] font-medium text-white/60">
+                The next puzzle comes in {untilNextPuzzle(new Date())}.
+              </span>
+            </div>
           </div>
         )}
 
@@ -259,31 +256,36 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {finished && streak && (
+        {(phase === 'failed' || phase === 'practiced') && streak && (
           <div className="flex flex-col items-center gap-1.5">
             <DailyStreakNote streak={streak} />
           </div>
-        )}
-
-        {day && finished && (
-          <ShareButton
-            text={dailyShareText(day, phase === 'solved' || phase === 'done' ? 'solved' : 'failed', phase === 'solved' ? firstTry : null)}
-            card={dailyCard(phase === 'solved' || phase === 'done' ? 'solved' : 'failed', streak?.current ?? 0)}
-          />
         )}
 
         {/* A guest who just solved it is at the best moment to hear what an account keeps. */}
         {tier === 'guest' && phase === 'solved' && (
           <GuestTrialEnd
             path="/daily"
-            text="Solved! Create a free account to keep your daily puzzles and all your training results on every device."
+            text="Create a free account to keep your daily puzzles, your streak and all your training results on every device."
           />
         )}
 
+        {/* One green button on the screen: for a guest who just solved it that is "Create a free account". */}
         {finished && (
-          <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
+          <a
+            href="/woodpecker"
+            className={`${tier === 'guest' && phase === 'solved' ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 text-center no-underline`}
+          >
             Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
+        )}
+
+        {day && finished && (
+          <ShareButton
+            compact
+            text={dailyShareText(day, phase === 'solved' || phase === 'done' ? 'solved' : 'failed', phase === 'solved' ? firstTry : null)}
+            card={dailyCard(phase === 'solved' || phase === 'done' ? 'solved' : 'failed', streak?.current ?? 0)}
+          />
         )}
 
         <a href="/daily/archive" className="self-center text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
