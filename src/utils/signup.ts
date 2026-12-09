@@ -31,11 +31,3 @@ export function showsSignupPrompt(path: string): boolean {
 export function signUpHref(path: string): string {
   return `/login?tab=signup&next=${encodeURIComponent(path)}`;
 }
-
-/** The training modes: they show the level at the top from the start, even before the first XP. */
-const TRAINING_PREFIXES = ['/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/daily'];
-
-export function isTrainingPath(path: string): boolean {
-  const clean = path.replace(/\/+$/, '') || '/';
-  return TRAINING_PREFIXES.some((prefix) => clean === prefix || clean.startsWith(`${prefix}/`));
-}
