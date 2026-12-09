@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import { supabaseConfig, useAuth } from '../auth';
 import { setPageTitle } from '../utils/pageTitle';
 import { readSavedUsername } from '../utils/profile';
+import { setCountingOff } from '../utils/track';
 import { funnelTotals, newAccountsSince, sourceRows, dailyRows, type Overview, type AdminUser } from '../utils/adminStats';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
@@ -41,6 +42,8 @@ export default function AdminPage() {
         if (!live) return;
         if (res.status === 401 || res.status === 403) return setLoad({ state: 'error', message: 'This page is only for the site owner.' });
         if (!res.ok) return setLoad({ state: 'error', message: `Could not load the stats (${res.status}). Is the stats part of supabase/schema.sql set up?` });
+        // The owner is here: their own visits on this device are not counted from now on.
+        setCountingOff(true);
         setLoad({ state: 'ok', data: (await res.json()) as Overview });
       })
       .catch(() => live && setLoad({ state: 'error', message: 'Could not reach the server.' }));
@@ -62,6 +65,11 @@ export default function AdminPage() {
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Site stats</h2>
             <p className="mt-1.5 text-sm font-medium text-white/60">Counts start on the day this page went live. Days are UTC.</p>
+            {data && (
+              <p className="mt-1 text-sm font-semibold text-[#39ff88]" data-testid="admin-not-counted">
+                Your own visits on this device are not counted. Open this page once on each of your devices.
+              </p>
+            )}
           </div>
           <div className="flex gap-1.5" role="group" aria-label="Period">
             {[1, 7, 30].map((d) => (

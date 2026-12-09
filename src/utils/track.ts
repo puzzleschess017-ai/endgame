@@ -43,12 +43,33 @@ export function sourceOf(search: string, referrer: string, userAgent: string, ow
   return fromName(host) ?? 'other';
 }
 
+/** Set on the owner's devices when they open /admin: their own visits are not counted. */
+export const NO_COUNT_KEY = 'ctg_no_count_v1';
+
+export function setCountingOff(off: boolean): void {
+  try {
+    if (off) localStorage.setItem(NO_COUNT_KEY, '1');
+    else localStorage.removeItem(NO_COUNT_KEY);
+  } catch {
+    // storage blocked: nothing to remember
+  }
+}
+
+export function isCountingOff(): boolean {
+  try {
+    return localStorage.getItem(NO_COUNT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 const sent = new Set<TrackEvent>();
 let source: TrackSource | null = null;
 
 function enabled(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   if (navigator.webdriver) return false; // test robots
+  if (isCountingOff()) return false; // the owner
   return !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
 }
 

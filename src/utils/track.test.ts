@@ -38,3 +38,20 @@ describe('isTrainingPath', () => {
     }
   });
 });
+
+describe('the owner is not counted', () => {
+  it('remembers on this device that counting is off', async () => {
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    const { isCountingOff, setCountingOff } = await import('./track.ts');
+    assert.equal(isCountingOff(), false);
+    setCountingOff(true);
+    assert.equal(isCountingOff(), true);
+    setCountingOff(false);
+    assert.equal(isCountingOff(), false);
+  });
+});
