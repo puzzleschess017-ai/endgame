@@ -546,9 +546,14 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
             className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
             draggable={false}
           />
-          {/* On a training page the volume button needs the room: there a narrow phone shows the logo alone. */}
-          <span className={`flex-col leading-tight min-w-0 ${playsSounds(path) ? 'hidden min-[430px]:flex' : 'flex'}`}>
-            <span className="block text-[clamp(14px,4.1vw,16px)] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">Chess Tactics Guide</span>
+          {/* On a phone the name is on two lines ("Chess Tactics" / "Guide"), so it is never cut off beside the level and
+              the buttons; from a tablet on, one line. A very narrow phone shows the logo alone, and so does a phone on a training
+              page, where the volume button needs the room. */}
+          <span className={`hidden flex-col leading-[1.05] min-w-0 ${playsSounds(path) ? 'min-[430px]:flex' : 'min-[375px]:flex'}`} data-testid="topbar-name-text" translate="no">
+            <span className="block text-[15px] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap">
+              Chess Tactics<span className="sm:hidden"><br /></span>
+              <span className="hidden sm:inline"> </span>Guide
+            </span>
           </span>
         </a>
 
