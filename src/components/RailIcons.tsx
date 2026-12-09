@@ -1,7 +1,7 @@
 // The big icons of the menu rail on big screens (src/components/Sidebar.tsx): one per group, all in one style.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'stats' | 'premium';
+export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'premium';
 
 const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode }> = {
   home: { top: '#2dd4bf', bottom: '#0f766e', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
@@ -51,17 +51,6 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
         <rect x="3" y="4" width="4.5" height="16.5" rx="1" />
         <rect x="8.5" y="2.5" width="4.5" height="18" rx="1" />
         <rect x="14.2" y="4.6" width="4.5" height="16.4" rx="1" transform="rotate(-14 16.4 12.8)" />
-      </>
-    ),
-  },
-  stats: {
-    top: '#7dd3fc',
-    bottom: '#0284c7',
-    body: (
-      <>
-        <rect x="3" y="13" width="4.5" height="8" rx="1.2" />
-        <rect x="9.75" y="8" width="4.5" height="13" rx="1.2" />
-        <rect x="16.5" y="3" width="4.5" height="18" rx="1.2" />
       </>
     ),
   },

@@ -636,3 +636,7 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { color: #39ff88; }
 }
+/* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
+@media (hover: hover) {
+  .nav-item:hover { background-color: rgba(57, 255, 136, 0.12); border-color: rgba(57, 255, 136, 0.4); color: #fff; }
+}

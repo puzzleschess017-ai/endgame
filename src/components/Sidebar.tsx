@@ -295,7 +295,8 @@ function railItemState(active: boolean, open = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home, Play, Premium and Stats are links; every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home, Play and Premium are links (the statistics are in the
+ * profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean; showsSignUp: boolean }) {
@@ -401,7 +402,6 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
         })}
         {/* Premium has one page only, so the icon opens it straight away. */}
         {link('/pricing', 'Premium', 'premium', path === '/pricing')}
-        {link('/statistics', 'Stats', 'stats', path === '/statistics')}
       </nav>
       {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
       {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
