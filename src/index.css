@@ -629,3 +629,47 @@
 @media (prefers-reduced-motion: reduce) {
   .station-pulse { animation: none; }
 }
+
+/* A solved puzzle (src/components/SolveCelebration.tsx): the board glows green for a moment, the XP flies to the level. */
+.solve-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  border-radius: inherit;
+  animation: solve-flash 0.9s ease-out both;
+}
+@keyframes solve-flash {
+  0% { background: rgba(57, 255, 136, 0); box-shadow: inset 0 0 0 0 rgba(57, 255, 136, 0); }
+  18% { background: rgba(57, 255, 136, 0.22); box-shadow: inset 0 0 0 6px rgba(57, 255, 136, 0.85); }
+  100% { background: rgba(57, 255, 136, 0); box-shadow: inset 0 0 0 0 rgba(57, 255, 136, 0); }
+}
+.xp-fly {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #2a1c00;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.35), 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+.level-badge-bump {
+  animation: xp-bump 0.45s ease-out;
+}
+/* "Level up!": the new rank's piece in a gold ring that glows once. */
+@keyframes level-ring {
+  0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+  100% { box-shadow: 0 0 0 16px rgba(251, 191, 36, 0); }
+}
+.level-ring {
+  animation: level-ring 1.2s ease-out 0.3s 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .solve-flash, .level-badge-bump, .level-ring { animation: none; }
+}

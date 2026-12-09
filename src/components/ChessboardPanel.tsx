@@ -746,6 +746,7 @@ function ChessboardPanel({
       >
         <div ref={stageRef} className="relative w-full aspect-square flex items-center justify-center">
           <div
+            data-board-frame
             style={boardPx ? { width: `${boardPx}px`, height: `${boardPx}px` } : undefined}
             className={
               boardPx
