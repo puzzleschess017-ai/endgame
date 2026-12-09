@@ -200,14 +200,27 @@ export function addXp(amount: number, now: number = Date.now()): XpGain | null {
   };
 }
 
+/** Sent when a puzzle or an answer is solved, with the XP it gave: the board flashes and the XP flies to the level. */
+export const SOLVED_EVENT = 'ctg:solved';
+
+function announceSolved(gain: XpGain | null): XpGain | null {
+  if (!gain) return gain;
+  try {
+    window.dispatchEvent(new CustomEvent(SOLVED_EVENT, { detail: { gained: gain.gained } }));
+  } catch {
+    // not in a browser
+  }
+  return gain;
+}
+
 /** XP for one right answer of blindfold or a drill, saved at once (so the XP of the session grows as you play). */
 export function awardAnswer(mode: 'blindfold' | 'drills', now: number = Date.now()): XpGain | null {
-  return addXp(DRILL_XP[mode], now);
+  return announceSolved(addXp(DRILL_XP[mode], now));
 }
 
 /** XP for a solved puzzle, saved. */
 export function awardPuzzle(puzzle: { rating: number }, now: number = Date.now()): XpGain | null {
-  return addXp(xpForPuzzle(puzzle.rating), now);
+  return announceSolved(addXp(xpForPuzzle(puzzle.rating), now));
 }
 
 export const LEVEL_SEEN_KEY = 'ctg_level_seen_v1';

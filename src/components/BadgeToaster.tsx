@@ -6,6 +6,9 @@ import { levelFor, levelTitle, loadSeenLevel, loadXp, PROGRESS_EVENT, saveSeenLe
 
 const SHOW_MS = 6000;
 
+/** The piece of each rank, for "Level up!". */
+const RANK_PIECE: Record<string, string> = { Pawn: 'wP', Knight: 'wN', Bishop: 'wB', Rook: 'wR', Queen: 'wQ', King: 'wK', Grandmaster: 'wK' };
+
 /** A message: a badge, or a new level ("Level up!"). */
 type Toast = Badge & { kicker?: string };
 
@@ -95,7 +98,14 @@ export default function BadgeToaster() {
       data-testid="badge-toast"
       className="badge-toast fixed z-[60] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
     >
-      <BadgeIcon group={current.group} earned size={52} />
+      {current.group === 'level' ? (
+        // A new level shows the piece of its rank (Pawn, Knight... King) in a gold ring that glows.
+        <span className="level-ring shrink-0 w-[52px] h-[52px] rounded-full flex items-center justify-center" style={{ background: 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)', boxShadow: 'inset 0 0 0 2px #fbbf24' }}>
+          <img src={`/pieces/cburnett/${RANK_PIECE[current.description] ?? 'wP'}.svg`} alt="" className="w-9 h-9" draggable={false} />
+        </span>
+      ) : (
+        <BadgeIcon group={current.group} earned size={52} />
+      )}
       <div className="min-w-0 flex-1">
         <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-amber-300' : 'text-[#39ff88]'}`}>{current.kicker ?? 'New badge!'}</p>
         <p className="text-base font-bold text-white leading-tight">{current.name}</p>

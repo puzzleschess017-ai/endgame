@@ -9,6 +9,7 @@ import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 import { appPathname } from './i18n/paths.ts';
+import SolveCelebration from './components/SolveCelebration';
 import { currentLang } from './i18n/index.ts';
 
 // One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
@@ -153,6 +154,7 @@ function App() {
       <Suspense fallback={null}>
         <BadgeToaster />
       </Suspense>
+      <SolveCelebration />
     </ReloadOnChunkError>
   );
 }
