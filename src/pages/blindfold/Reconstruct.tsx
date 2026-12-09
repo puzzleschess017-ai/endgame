@@ -335,6 +335,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
 
   return (
     <TrainerLayout
+      setupFirst={phase === 'setup'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

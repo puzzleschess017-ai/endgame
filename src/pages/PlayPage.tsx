@@ -539,6 +539,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
 
   return (
     <TrainerLayout
+      setupFirst={!game}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

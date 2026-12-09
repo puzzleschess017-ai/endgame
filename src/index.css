@@ -640,3 +640,13 @@
 @media (hover: hover) {
   .nav-item:hover { background-color: rgba(57, 255, 136, 0.12); border-color: rgba(57, 255, 136, 0.4); color: #fff; }
 }
+
+/* On a phone, iOS zooms the whole page in when a field with text under 16px is tapped (the email and password on
+   the sign-up form were 15px), and the page stays zoomed. 16px on touch screens stops that. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
