@@ -41,10 +41,8 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Colour of the icon. Every entry has its own. */
+  /** Colour of the icon on the Statistics page (the menu itself draws every icon in one style). */
   iconClass: string;
-  /** Soft background behind the icon. */
-  chipClass: string;
 }
 
 export interface NavGroup {
@@ -60,7 +58,6 @@ export const HOME_ITEM: NavItem = {
   label: 'Home',
   icon: House,
   iconClass: 'text-[#39ff88]',
-  chipClass: 'bg-[#39ff88]/15',
 };
 
 /** The same page is "Home" for a guest and the "Dashboard" of someone signed in. */
@@ -73,7 +70,6 @@ export const PLAY_ITEM: NavItem = {
   label: 'Play vs Computer',
   icon: Bot,
   iconClass: 'text-[#39ff88]',
-  chipClass: 'bg-[#39ff88]/15',
 };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -87,7 +83,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Woodpecker Method',
         icon: Repeat,
         iconClass: 'text-amber-300',
-        chipClass: 'bg-amber-400/15',
       },
       {
         id: 'streak',
@@ -95,7 +90,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Streak',
         icon: Flame,
         iconClass: 'text-orange-400',
-        chipClass: 'bg-orange-500/15',
       },
       {
         id: 'survival',
@@ -103,7 +97,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Survival',
         icon: Heart,
         iconClass: 'text-rose-400',
-        chipClass: 'bg-rose-500/15',
       },
     ],
   },
@@ -117,7 +110,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Coordinate Training',
         icon: Crosshair,
         iconClass: 'text-violet-400',
-        chipClass: 'bg-violet-500/15',
       },
       {
         id: 'blindfold',
@@ -125,7 +117,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Blindfold Training',
         icon: EyeOff,
         iconClass: 'text-pink-400',
-        chipClass: 'bg-pink-500/15',
       },
       {
         id: 'blindfold-play',
@@ -133,7 +124,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Blindfold vs Computer',
         icon: Bot,
         iconClass: 'text-pink-300',
-        chipClass: 'bg-pink-500/15',
       },
       {
         id: 'blindfold-daily',
@@ -141,7 +131,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Daily Blindfold Puzzle',
         icon: CalendarDays,
         iconClass: 'text-pink-300',
-        chipClass: 'bg-pink-500/15',
       },
     ],
   },
@@ -155,7 +144,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Board Editor',
         icon: PencilLine,
         iconClass: 'text-lime-300',
-        chipClass: 'bg-lime-400/15',
       },
       {
         id: 'analysis',
@@ -163,7 +151,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Board Analysis',
         icon: Cpu,
         iconClass: 'text-cyan-300',
-        chipClass: 'bg-cyan-400/15',
       },
     ],
   },
@@ -177,7 +164,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Endgame Theory',
         icon: BookOpen,
         iconClass: 'text-yellow-300',
-        chipClass: 'bg-yellow-400/15',
       },
       {
         id: 'openings',
@@ -185,7 +171,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Opening Theory',
         icon: Library,
         iconClass: 'text-orange-300',
-        chipClass: 'bg-orange-400/15',
       },
       {
         id: 'tactics',
@@ -193,7 +178,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Tactics Theory',
         icon: Swords,
         iconClass: 'text-emerald-300',
-        chipClass: 'bg-emerald-400/15',
       },
       {
         id: 'guides',
@@ -201,7 +185,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Training Guides',
         icon: GraduationCap,
         iconClass: 'text-sky-300',
-        chipClass: 'bg-sky-400/15',
       },
       {
         id: 'ebooks',
@@ -209,7 +192,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'eBooks',
         icon: BookMarked,
         iconClass: 'text-rose-300',
-        chipClass: 'bg-rose-400/15',
       },
     ],
   },
@@ -223,7 +205,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Pricing',
         icon: Crown,
         iconClass: 'text-amber-300',
-        chipClass: 'bg-amber-400/15',
       },
     ],
   },
@@ -284,8 +265,16 @@ function NavLink({ item, active, hideOnPhone }: { item: NavItem; active: boolean
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
       }`}
     >
-      <span className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${item.chipClass}`}>
-        <Icon className={`w-[17px] h-[17px] ${item.iconClass}`} aria-hidden="true" />
+      {/* One style for every entry: a grey icon, green for the page you are on (Premium keeps its gold crown). */}
+      <span
+        className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+          item.href === '/pricing' ? 'bg-amber-400/12' : active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'
+        }`}
+      >
+        <Icon
+          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-amber-300' : active ? 'text-[#39ff88]' : 'text-white/70'}`}
+          aria-hidden="true"
+        />
       </span>
       {tr(item.label)}
     </a>
@@ -364,7 +353,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => setOpen(null)}>
-      <RailIcon name={icon} />
+      <RailIcon name={icon} active={active} />
       {tr(label)}
     </a>
   );
@@ -409,7 +398,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} active={active || isOpen} />
               {tr(group.label)}
             </button>
           );
