@@ -524,7 +524,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
     <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
     <aside data-site-menu className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
-        {/* One row on a phone: the logo and the name on the left, the language and Login (or the account) on the right. */}
+        {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
         <a
           href="/"
           className="side-logo flex items-center gap-2 sm:gap-3 min-w-0 flex-1 xl:flex-none xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
@@ -536,9 +536,10 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
             className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
             draggable={false}
           />
-          {/* On a training page the volume button needs the room: there a narrow phone shows the logo alone. */}
-          <span className={`flex-col leading-tight min-w-0 ${playsSounds(path) ? 'hidden min-[430px]:flex' : 'flex'}`}>
-            <span className="block text-[clamp(14px,4.1vw,16px)] sm:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate">Chess Tactics Guide</span>
+          {/* On a phone the logo stands alone (the name would be cut off beside the level and the buttons); from a
+              tablet on, the name on one line. */}
+          <span className="hidden sm:flex min-w-0" data-testid="topbar-name-text" translate="no">
+            <span className="block text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</span>
           </span>
         </a>
 
