@@ -26,7 +26,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I cancel?',
-    a: 'Yes, at any time. With Premium, the “Your subscription” section at the top of this page has a Cancel button. Cancelling stops the next payment, and you keep Premium until the end of the period you have already paid for. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page. Your first payment can be refunded within 7 days; see the Refund and Cancellation Policy.',
+    a: 'Yes, at any time. With Premium, the “Your subscription” section of this page, under the plans has a Cancel button. Cancelling stops the next payment, and you keep Premium until the end of the period you have already paid for. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page. Your first payment can be refunded within 7 days; see the Refund and Cancellation Policy.',
   },
   {
     q: 'What happens to my results if Premium ends?',
@@ -81,16 +81,6 @@ export default function PricingPage() {
           </div>
         </header>
 
-        {isPremium && (
-          <p
-            data-testid="pricing-has-premium"
-            className={`${CARD} border-[#39ff88]/40 px-5 py-3 flex items-center gap-2 text-sm font-bold text-[#39ff88]`}
-          >
-            <Check className="w-4 h-4" aria-hidden="true" /> You have Premium. Thank you!
-          </p>
-        )}
-        {isPremium && signedIn && <SubscriptionCard />}
-
         <PricingPlans
           action={(plan) =>
             plan === 'free' ? (
@@ -104,6 +94,17 @@ export default function PricingPage() {
             ) : null
           }
         />
+
+        {/* Under the plans, so the prices and the buy buttons are the first thing on the page. */}
+        {isPremium && (
+          <p
+            data-testid="pricing-has-premium"
+            className={`${CARD} border-[#39ff88]/40 px-5 py-3 flex items-center gap-2 text-sm font-bold text-[#39ff88]`}
+          >
+            <Check className="w-4 h-4" aria-hidden="true" /> You have Premium. Thank you!
+          </p>
+        )}
+        {isPremium && signedIn && <SubscriptionCard />}
 
         <section className={`${CARD} p-3 sm:p-5`} aria-labelledby="compare-title">
           <h2 id="compare-title" className="px-2 pt-1 pb-3 text-xl font-bold text-white tracking-tight">
