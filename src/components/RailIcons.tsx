@@ -1,5 +1,5 @@
-// The big two-tone icons of the menu rail on big screens (src/components/Sidebar.tsx): one per group.
-import { useId, type ReactNode } from 'react';
+// The big icons of the menu rail on big screens (src/components/Sidebar.tsx): one per group, all in one style.
+import type { ReactNode } from 'react';
 
 export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'stats' | 'premium';
 
@@ -68,18 +68,15 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
   premium: { top: '#fde047', bottom: '#ca8a04', body: <path d="M2.5 8.5 7.5 12l4.5-7 4.5 7 5-3.5-2 11h-15z" /> },
 };
 
-export function RailIcon({ name, size = 32 }: { name: RailIconName; size?: number }) {
-  const id = `rail-${name}-${useId().replace(/:/g, '')}`;
-  const icon = ICONS[name];
+/**
+ * One style for the whole menu: a solid icon in the colour of its text (grey, white on hover), green for the page you are
+ * on. Premium keeps its gold crown, the colour of Premium everywhere on the site.
+ */
+export function RailIcon({ name, size = 32, active = false }: { name: RailIconName; size?: number; active?: boolean }) {
+  const colour = name === 'premium' ? '#fbbf24' : active ? '#39ff88' : 'currentColor';
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={icon.top} />
-          <stop offset="1" stopColor={icon.bottom} />
-        </linearGradient>
-      </defs>
-      <g fill={`url(#${id})`}>{icon.body}</g>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined}>
+      <g fill={colour}>{ICONS[name].body}</g>
     </svg>
   );
 }
