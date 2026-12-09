@@ -629,3 +629,14 @@
 @media (prefers-reduced-motion: reduce) {
   .station-pulse { animation: none; }
 }
+
+/* The menu: an icon turns green when pointed at, the same for every entry (links and groups alike). */
+@media (hover: hover) {
+  .rail-item:hover svg:not([data-premium]) g { fill: #39ff88; }
+  .nav-item:hover .nav-chip:not([data-premium]) { background-color: rgba(57, 255, 136, 0.15); }
+  .nav-item:hover .nav-chip:not([data-premium]) svg { color: #39ff88; }
+}
+/* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
+@media (hover: hover) {
+  .nav-item:hover { background-color: rgba(57, 255, 136, 0.12); border-color: rgba(57, 255, 136, 0.4); color: #fff; }
+}

@@ -1,7 +1,7 @@
 // The big icons of the menu rail on big screens (src/components/Sidebar.tsx): one per group, all in one style.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'stats' | 'premium';
+export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'premium';
 
 const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode }> = {
   home: { top: '#2dd4bf', bottom: '#0f766e', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
@@ -54,28 +54,19 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
       </>
     ),
   },
-  stats: {
-    top: '#7dd3fc',
-    bottom: '#0284c7',
-    body: (
-      <>
-        <rect x="3" y="13" width="4.5" height="8" rx="1.2" />
-        <rect x="9.75" y="8" width="4.5" height="13" rx="1.2" />
-        <rect x="16.5" y="3" width="4.5" height="18" rx="1.2" />
-      </>
-    ),
-  },
   premium: { top: '#fde047', bottom: '#ca8a04', body: <path d="M2.5 8.5 7.5 12l4.5-7 4.5 7 5-3.5-2 11h-15z" /> },
 };
 
 /**
- * One style for the whole menu: a solid icon in the colour of its text (grey, white on hover), green for the page you are
- * on. Premium keeps its gold crown, the colour of Premium everywhere on the site.
+ * One style for the whole menu: a solid grey icon that turns green when you point at it (index.css, .rail-item:hover)
+ * and stays green for the page you are on. Premium is the exception: its crown is always gold.
  */
 export function RailIcon({ name, size = 32, active = false }: { name: RailIconName; size?: number; active?: boolean }) {
-  const colour = name === 'premium' ? '#fbbf24' : active ? '#39ff88' : 'currentColor';
+  // Premium keeps its gold crown, the colour of Premium everywhere on the site.
+  const premium = name === 'premium';
+  const colour = premium ? '#fbbf24' : active ? '#39ff88' : 'currentColor';
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined} data-premium={premium || undefined}>
       <g fill={colour}>{ICONS[name].body}</g>
     </svg>
   );
