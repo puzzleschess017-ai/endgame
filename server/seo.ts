@@ -11,6 +11,21 @@ export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
 /** The picture a shared link shows (WhatsApp, Discord, Instagram, X …): 1200×630, made from the site's own look. */
 const SHARE_IMAGE_PATH = '/assets/social-card.png';
+
+/** A share picture of its own for each training mode (made by scripts/make-share-cards.py); every other page uses the site's. */
+const MODE_IMAGES: Record<string, string> = {
+  '/woodpecker': '/assets/og/woodpecker.jpg',
+  '/streak': '/assets/og/streak.jpg',
+  '/survival': '/assets/og/survival.jpg',
+  '/blindfold': '/assets/og/blindfold.jpg',
+  '/daily': '/assets/og/daily.jpg',
+  '/coordinates': '/assets/og/coordinates.jpg',
+};
+
+/** The picture shown when a page is shared (WhatsApp, Instagram, Viber...). */
+export function shareImagePath(path: string | undefined): string {
+  return (path && MODE_IMAGES[path]) || SHARE_IMAGE_PATH;
+}
 // The logo on the site's dark background: the plain logo has white letters that vanish on a white page.
 const LOGO_PATH = '/icon-512.png';
 
@@ -812,7 +827,7 @@ export function renderPage(
   const description = escapeHtml((lang !== 'en' && language?.translate(rawDescription)) || rawDescription);
   // The address of this page in this language; an English-only page in another language points to the English one.
   const url = page ? absolute(siteUrl, localized ? lang : 'en', page.path) : null;
-  const image = siteUrl + SHARE_IMAGE_PATH;
+  const image = siteUrl + shareImagePath(page?.path);
   const robots = page && page.indexable && localized ? 'index, follow' : 'noindex, follow';
   // Every language of the page, so search engines show each searcher the right one; x-default is the English one.
   const alternates =
@@ -837,7 +852,7 @@ export function renderPage(
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${SITE_NAME}: Train tactics. Every day." />`,
+    `<meta property="og:image:alt" content="${page && MODE_IMAGES[page.path] ? title : `${SITE_NAME}: Train tactics. Every day.`}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
