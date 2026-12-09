@@ -69,11 +69,11 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
 };
 
 /**
- * One style for the whole menu: a solid icon in the colour of its text (grey, white on hover), green for the page you are
- * on. Premium keeps its gold crown, the colour of Premium everywhere on the site.
+ * One style for the whole menu, Premium included: a solid grey icon that turns green when you point at it (index.css,
+ * .rail-item:hover) and stays green for the page you are on.
  */
 export function RailIcon({ name, size = 32, active = false }: { name: RailIconName; size?: number; active?: boolean }) {
-  const colour = name === 'premium' ? '#fbbf24' : active ? '#39ff88' : 'currentColor';
+  const colour = active ? '#39ff88' : 'currentColor';
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined}>
       <g fill={colour}>{ICONS[name].body}</g>
