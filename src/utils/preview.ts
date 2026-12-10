@@ -1,7 +1,7 @@
 // The position on the board before a run starts. Each mode has one of its own that always stays the same, and the
-// four differ, so Woodpecker, Puzzle Streak, Puzzle Survival and the daily puzzle do not look alike. (Blindfold starts with an empty board.)
+// five differ, so Woodpecker, Puzzle Streak, Puzzle Survival, the daily puzzle and Review do not look alike. (Blindfold starts with an empty board.)
 // All are ordinary positions that are not over: both kings, the side to move is not in check.
-export type PreviewMode = 'woodpecker' | 'streak' | 'survival' | 'daily';
+export type PreviewMode = 'woodpecker' | 'streak' | 'survival' | 'daily' | 'review';
 
 export const PREVIEW_BY_MODE: Readonly<Record<PreviewMode, string>> = {
   // a rook ending, the kind of position Woodpecker trains
@@ -12,6 +12,8 @@ export const PREVIEW_BY_MODE: Readonly<Record<PreviewMode, string>> = {
   survival: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   // the Ruy Lopez, while the daily puzzle loads
   daily: 'r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
+  // the Queen's Gambit Declined, while the review waits to start
+  review: 'rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4',
 };
 
 /** The position the board of a mode shows while it waits for a run to start. */

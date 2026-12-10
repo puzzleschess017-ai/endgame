@@ -23,6 +23,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/coordinates': 'src/pages/CoordinatesPage.tsx',
   '/daily': 'src/pages/DailyPage.tsx',
   '/streak': 'src/pages/StreakPage.tsx',
+  '/review': 'src/pages/ReviewPage.tsx',
   '/survival': 'src/pages/SurvivalPage.tsx',
   '/blindfold': 'src/pages/BlindfoldPage.tsx',
   '/statistics': 'src/pages/StatisticsPage.tsx',

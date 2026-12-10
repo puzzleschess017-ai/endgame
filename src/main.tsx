@@ -36,6 +36,7 @@ const PAGES: Record<string, ComponentType> = {
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/daily/archive': lazy(() => import('./pages/DailyArchivePage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
+  '/review': lazy(() => import('./pages/ReviewPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
   '/blindfold/play': lazy(() => import('./pages/PlayPage.tsx').then((m) => ({ default: () => <m.default blindfold /> }))),

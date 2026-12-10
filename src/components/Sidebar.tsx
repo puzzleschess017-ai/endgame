@@ -20,6 +20,7 @@ import {
   LogOut,
   PencilLine,
   Repeat,
+  RotateCcw,
   Swords,
   type LucideIcon,
   LogIn,
@@ -97,6 +98,13 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Survival',
         icon: Heart,
         iconClass: 'text-rose-400',
+      },
+      {
+        id: 'review',
+        href: '/review',
+        label: 'Review Mistakes',
+        icon: RotateCcw,
+        iconClass: 'text-sky-300',
       },
     ],
   },
@@ -455,7 +463,7 @@ export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
 }
 
 /** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/play', '/daily', '/blindfold', '/coordinates'];
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/review', '/play', '/daily', '/blindfold', '/coordinates'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';

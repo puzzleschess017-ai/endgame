@@ -13,6 +13,7 @@ import { playMoveSound } from '../utils/sound';
 import { previewFen, type PreviewMode } from '../utils/preview';
 import { awardPuzzle, type XpGain } from '../utils/xp';
 import { recordMotifResult } from '../utils/motifStats';
+import { recordMistake } from '../utils/mistakeReview';
 
 
 const SETUP_MOVE_DELAY_MS = 200;
@@ -48,6 +49,8 @@ interface Options {
   hintOnFail?: boolean;
   /** Whether solving the current puzzle gives XP (default true). Read when it is solved. */
   awardXp?: () => boolean;
+  /** A missed puzzle joins the review queue (src/utils/mistakeReview.ts); default true, false on the review page itself. */
+  recordMistakes?: boolean;
 }
 
 function previewBoard(fen: string): SolverBoard {
@@ -65,7 +68,9 @@ function previewBoard(fen: string): SolverBoard {
 const colorOf = (chess: Chess): Color => (chess.turn() === 'w' ? 'white' : 'black');
 const asKey = (square: string) => square as Key;
 
-export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = true, awardXp }: Options) {
+export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = true, awardXp, recordMistakes = true }: Options) {
+  const recordMistakesRef = useRef(recordMistakes);
+  recordMistakesRef.current = recordMistakes;
   const [board, setBoard] = useState<SolverBoard>(() => previewBoard(previewFen(mode)));
   const [syncToken, setSyncToken] = useState(0);
   const [hintArrow, setHintArrow] = useState<[Key, Key] | null>(null);
@@ -214,6 +219,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
         }));
         setSyncToken((t) => t + 1);
         recordMotifResult(puzzle.themes, false);
+        if (recordMistakesRef.current) recordMistake(puzzle);
         onFailedRef.current(puzzle, { expectedUci, expectedSan: expectedMove?.san ?? expectedUci });
         return;
       }

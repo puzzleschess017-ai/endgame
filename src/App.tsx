@@ -31,6 +31,7 @@ import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
 import { setPageTitle } from './utils/pageTitle';
 import { recordMotifResult } from './utils/motifStats';
+import { recordMistake } from './utils/mistakeReview';
 import { isMotif } from './utils/motifs';
 
 
@@ -419,6 +420,8 @@ export default function App() {
         // XP only for a puzzle solved without a mistake or the hint arrow.
         if (!session.currentPuzzleFailed) awardPuzzle(currentPuzzle);
         recordMotifResult(currentPuzzle.themes, !session.currentPuzzleFailed);
+        // Missed (a wrong move or the hint) in this cycle: it also comes back in Review.
+        if (session.currentPuzzleFailed) recordMistake(currentPuzzle);
         setFeedback({ type: 'solved', message: 'Puzzle solved' });
 
         const nextCorrect = session.currentPuzzleFailed
