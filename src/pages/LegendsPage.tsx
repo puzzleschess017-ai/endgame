@@ -1,0 +1,417 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from 'lucide-react';
+import AppShell from '../components/AppShell';
+import DiagramBoard from '../components/DiagramBoard';
+import { SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from '../components/panelUi';
+import { appPathname } from '../i18n/paths.ts';
+import { setPageTitle } from '../utils/pageTitle';
+import {
+  LEGENDS,
+  LEGENDS_BASE,
+  LEGENDS_INDEX_DESCRIPTION,
+  gamePath,
+  gamePgn,
+  gamePositions,
+  gameTitle,
+  legendPath,
+  legendsRoute,
+  legendsTitle,
+  moveLabel,
+  type Legend,
+  type LegendGame,
+} from '../legends';
+
+const PROSE = 'text-[16px] font-medium leading-[1.75] text-white/80';
+const CARD = 'rounded-2xl border border-white/10 bg-[#16233b]';
+const ICON_BUTTON =
+  'flex h-11 flex-1 items-center justify-center rounded-xl border border-white/15 bg-[#101b2f] text-white hover:border-[#39ff88]/60 hover:text-[#39ff88] disabled:opacity-35 disabled:hover:border-white/15 disabled:hover:text-white';
+
+/** How long autoplay waits on a move, and longer on a move with a note (time to read it). */
+const AUTOPLAY_MS = 1100;
+const AUTOPLAY_NOTE_MS = 3200;
+
+function Breadcrumb({ href, label }: { href: string; label: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className="text-sm font-semibold">
+      <a href={href} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#39ff88]">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {label}
+      </a>
+    </nav>
+  );
+}
+
+/** The position a game is known for: on cards. */
+function featuredFen(game: LegendGame): string {
+  return gamePositions(game.moves.slice(0, game.featuredPly + 1)).slice(-1)[0].fen;
+}
+
+function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
+  return game.black === legend.name ? 'black' : 'white';
+}
+
+function IndexView() {
+  return (
+    <article className="mx-auto flex w-full max-w-[860px] flex-col gap-7" data-testid="legends-index">
+      <header className="flex flex-col gap-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Library</span>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess Legends</h1>
+        <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
+      </header>
+      <ul className="flex flex-col gap-4">
+        {LEGENDS.map((legend) => {
+          const first = legend.games.find((g) => g.slug.includes('smyslov')) ?? legend.games[0];
+          return (
+            <li key={legend.slug}>
+              <a
+                href={legendPath(legend)}
+                className={`${CARD} group flex flex-col gap-4 p-4 no-underline hover:border-[#39ff88]/60 sm:flex-row sm:items-center`}
+                data-testid="legend-card"
+              >
+                <span className="shrink-0 self-center" aria-hidden="true">
+                  <DiagramBoard fen={featuredFen(first)} orientation={sideOf(legend, first)} label="" className="w-[150px]" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+                    <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                    {`${legend.born}–${legend.died ?? ''}`}
+                  </span>
+                  <span className="text-2xl font-bold text-white">{legend.name}</span>
+                  {legend.nickname && <span className="text-sm font-semibold text-[#39ff88]">{legend.nickname}</span>}
+                  <span className="text-sm font-medium leading-snug text-white/65">{legend.summary}</span>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
+                    {`Life and ${legend.games.length} best games`}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-sm font-medium text-white/50">More players are coming.</p>
+    </article>
+  );
+}
+
+function PlayerView({ legend }: { legend: Legend }) {
+  return (
+    <article className="mx-auto flex w-full max-w-[860px] flex-col gap-8" data-testid="legend">
+      <Breadcrumb href={LEGENDS_BASE} label="Chess Legends" />
+      <header className="flex flex-col gap-3">
+        {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{legend.nickname}</span>}
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">{legend.name}</h1>
+        <p className="text-lg font-medium leading-relaxed text-white/75">{legend.summary}</p>
+      </header>
+
+      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-testid="legend-facts">
+        {legend.facts.map((fact) => (
+          <div key={fact.label} className={`${CARD} px-4 py-3`}>
+            <dt className="text-xs font-bold uppercase tracking-wider text-white/50">{fact.label}</dt>
+            <dd className="mt-1 text-[15px] font-bold leading-snug text-white">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <a href="#games" className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline sm:self-start sm:px-6`}>
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        {`See his ${legend.games.length} best games`}
+      </a>
+
+      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7">
+        {legend.sections.map((section) => (
+          <section key={section.heading} className="flex flex-col gap-4" data-testid="legend-section">
+            <h2 className="text-2xl font-bold tracking-tight text-white">{section.heading}</h2>
+            {section.paragraphs.map((text) => (
+              <p key={text} className={PROSE}>
+                {text}
+              </p>
+            ))}
+          </section>
+        ))}
+      </div>
+
+      <section id="games" className="flex scroll-mt-24 flex-col gap-4" aria-label="Best games">
+        <h2 className="text-2xl font-bold tracking-tight text-white">{`His ${legend.games.length} most beautiful games`}</h2>
+        <p className="text-sm font-medium text-white/60">Every game has a board to step through, with notes at the key moments.</p>
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {legend.games.map((game, i) => (
+            <li key={game.slug}>
+              <a
+                href={gamePath(legend, game)}
+                className={`${CARD} group flex h-full items-center gap-4 p-3 no-underline hover:border-[#39ff88]/60`}
+                data-testid="game-card"
+              >
+                <span className="shrink-0" aria-hidden="true">
+                  <DiagramBoard fen={featuredFen(game)} orientation={sideOf(legend, game)} label="" className="w-[104px]" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-xs font-bold tabular-nums text-[#39ff88]">{`${i + 1}. ${game.place}`}</span>
+                  <span className="text-base font-bold leading-snug text-white">{gameTitle(game)}</span>
+                  <span className="text-sm font-medium leading-snug text-white/60">{game.headline}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </article>
+  );
+}
+
+function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; index: number }) {
+  const positions = useMemo(() => gamePositions(game.moves), [game.moves]);
+  const notes = useMemo(() => new Map(game.notes.map((n) => [n.ply, n])), [game.notes]);
+  // -1: the start position; otherwise the index of the last move played.
+  const [ply, setPly] = useState(-1);
+  const [orientation, setOrientation] = useState<'white' | 'black'>(() => sideOf(legend, game));
+  const [playing, setPlaying] = useState(false);
+  const last = game.moves.length - 1;
+  const go = useCallback((next: number) => setPly(Math.max(-1, Math.min(last, next))), [last]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setPlaying(false);
+        setPly((p) => Math.min(last, p + 1));
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setPlaying(false);
+        setPly((p) => Math.max(-1, p - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [last]);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (ply >= last) {
+      setPlaying(false);
+      return;
+    }
+    const id = window.setTimeout(() => setPly((p) => p + 1), notes.has(ply) ? AUTOPLAY_NOTE_MS : AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [playing, ply, last, notes]);
+
+  // The current move stays in view in the move list (inside the list only: the page does not jump).
+  useEffect(() => {
+    const list = document.querySelector('[data-testid="move-list"]');
+    const current = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (list && current) {
+      const top = current.offsetTop - list.clientHeight / 2;
+      list.scrollTo({ top, behavior: 'smooth' });
+    }
+  }, [ply]);
+
+  const position = positions[ply + 1];
+  const note = ply >= 0 ? notes.get(ply) : undefined;
+  const keyMoments = game.notes.filter((n) => n.key);
+  const previous = legend.games[index - 1];
+  const next = legend.games[index + 1];
+  const analysisHref = `/analysis?pgn=${encodeURIComponent(gamePgn(game))}`;
+
+  const rows: Array<{ number: number; white?: number; black?: number }> = [];
+  for (let i = 0; i <= last; i += 2) rows.push({ number: i / 2 + 1, white: i, black: i + 1 <= last ? i + 1 : undefined });
+
+  const moveButton = (i: number | undefined) => {
+    if (i === undefined) return <span />;
+    const n = notes.get(i);
+    const current = i === ply;
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setPlaying(false);
+          go(i);
+        }}
+        aria-current={current ? 'true' : undefined}
+        className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
+          current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
+        }`}
+      >
+        {game.moves[i]}
+        {n && !current && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-label="note" />}
+      </button>
+    );
+  };
+
+  return (
+    <article className="mx-auto flex w-full max-w-[1080px] flex-col gap-6" data-testid="legend-game">
+      <div className="flex items-center justify-between gap-3">
+        <Breadcrumb href={legendPath(legend)} label={legend.name} />
+        <span className="text-sm font-semibold text-white/50 tabular-nums">{`Game ${index + 1} of ${legend.games.length}`}</span>
+      </div>
+
+      <header className="flex max-w-[760px] flex-col gap-2.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{`${game.event} · ${game.result}`}</span>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[38px]">{`${gameTitle(game)}, ${game.place}`}</h1>
+        <p className="text-lg font-semibold leading-snug text-white/80">{game.headline}</p>
+        <p className="text-sm font-medium text-white/50">{`${game.white} – ${game.black} · ${game.opening}`}</p>
+      </header>
+
+      <div className="flex max-w-[760px] flex-col gap-3">
+        {game.intro.map((text) => (
+          <p key={text} className={PROSE}>
+            {text}
+          </p>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-3">
+          <DiagramBoard
+            fen={position.fen}
+            orientation={orientation}
+            highlight={position.from && position.to ? [position.from, position.to] : []}
+            className="mx-auto w-full max-w-[520px]"
+          />
+          <div className="flex gap-2" role="group" aria-label="Moves">
+            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(-1); }} disabled={ply < 0} aria-label="Start">
+              <ChevronFirst className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(ply - 1); }} disabled={ply < 0} aria-label="Previous move" data-testid="prev-move">
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`${ICON_BUTTON} !flex-[1.4] !border-[#39ff88]/50 !text-[#39ff88]`}
+              onClick={() => (ply >= last ? (go(-1), setPlaying(true)) : setPlaying((p) => !p))}
+              aria-label={playing ? 'Pause' : 'Play'}
+              data-testid="autoplay"
+            >
+              {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+            </button>
+            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(ply + 1); }} disabled={ply >= last} aria-label="Next move" data-testid="next-move">
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(last); }} disabled={ply >= last} aria-label="End">
+              <ChevronLast className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button type="button" className={ICON_BUTTON} onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))} aria-label="Flip the board">
+              <RotateCcw className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <p className="hidden text-center text-xs font-medium text-white/40 lg:block">Use the ← and → keys to step through the moves.</p>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className={`${CARD} min-h-[132px] p-4`} aria-live="polite" data-testid="game-note">
+            {ply < 0 ? (
+              <>
+                <p className="text-sm font-bold text-[#39ff88]">Start position</p>
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-white/75">Press play, or step through the moves. Notes appear at the key moments.</p>
+              </>
+            ) : (
+              <>
+                {/* A note that starts with its own move ("19.Qxf7!! ...") needs no separate label. */}
+                {!note?.text.startsWith(moveLabel(ply, game.moves[ply])) && (
+                  <p className="mb-1.5 text-sm font-bold tabular-nums text-[#39ff88]">{`${moveLabel(ply, game.moves[ply])}${ply === last ? `  ${game.result}` : ''}`}</p>
+                )}
+                {note ? (
+                  <p className="text-[15px] font-medium leading-relaxed text-white/85">{note.text}</p>
+                ) : (
+                  <p className="text-[15px] font-medium leading-relaxed text-white/45">{ply === last ? 'The end of the game.' : 'Keep going: the next note is a few moves ahead.'}</p>
+                )}
+              </>
+            )}
+          </div>
+
+          {keyMoments.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2" data-testid="key-moments">
+              <span className="text-xs font-bold uppercase tracking-wider text-white/45">Key moments</span>
+              {keyMoments.map((n) => (
+                <button
+                  key={n.ply}
+                  type="button"
+                  onClick={() => { setPlaying(false); go(n.ply); }}
+                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0b1424]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
+                >
+                  {moveLabel(n.ply, n.san)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className={`${CARD} relative max-h-[300px] overflow-y-auto p-2 lg:max-h-[360px]`} data-testid="move-list">
+            <ol className="grid grid-cols-[2.4rem_1fr_1fr] gap-y-0.5">
+              {rows.map((row) => (
+                <li key={row.number} className="contents">
+                  <span className="py-1 pl-1 text-sm font-semibold tabular-nums text-white/40">{`${row.number}.`}</span>
+                  {moveButton(row.white)}
+                  {moveButton(row.black)}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <section className="flex flex-col gap-3 border-t border-white/10 pt-6" aria-label="Train it">
+        <h2 className="text-lg font-bold text-white">Want to find moves like these?</h2>
+        <p className="text-sm font-medium leading-relaxed text-white/70">
+          Tal saw combinations because he had seen thousands of patterns. Solving the same puzzles again and again builds that memory.
+        </p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <a href="/woodpecker" className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
+            <Repeat className="h-4 w-4" aria-hidden="true" />
+            Train tactics: Woodpecker Method
+          </a>
+          <a href={analysisHref} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="game-analysis">
+            Open in Board Analysis
+          </a>
+        </div>
+      </section>
+
+      <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="More games">
+        {previous ? (
+          <a href={gamePath(legend, previous)} className={`${CARD} flex items-center gap-3 p-4 no-underline hover:border-[#39ff88]/60`}>
+            <ArrowLeft className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+            <span className="min-w-0">
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">Previous game</span>
+              <span className="block truncate text-base font-bold text-white">{`${gameTitle(previous)}, ${previous.place}`}</span>
+            </span>
+          </a>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
+        {next ? (
+          <a href={gamePath(legend, next)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
+            <span className="min-w-0">
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">Next game</span>
+              <span className="block truncate text-base font-bold text-white">{`${gameTitle(next)}, ${next.place}`}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+          </a>
+        ) : (
+          <a href={legendPath(legend)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
+            <span className="min-w-0">
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">All games</span>
+              <span className="block truncate text-base font-bold text-white">{legend.name}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+          </a>
+        )}
+      </nav>
+    </article>
+  );
+}
+
+/** /legends, /legends/<player> and /legends/<player>/<game>. An unknown address under /legends shows the index. */
+export default function LegendsPage() {
+  const route = legendsRoute(appPathname()) ?? { kind: 'index' as const };
+  const title = legendsTitle(route);
+  useEffect(() => setPageTitle(title), [title]);
+  return (
+    <AppShell>
+      <div className="mx-auto w-full max-w-[1080px]">
+        {route.kind === 'index' && <IndexView />}
+        {route.kind === 'player' && <PlayerView legend={route.legend} />}
+        {route.kind === 'game' && <GameView key={route.game.slug} legend={route.legend} game={route.game} index={route.index} />}
+      </div>
+    </AppShell>
+  );
+}

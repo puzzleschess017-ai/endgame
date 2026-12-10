@@ -17,6 +17,7 @@ import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
+import { LEGENDS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS, GUIDES];
@@ -220,12 +221,55 @@ export function contentFor(pathname: string, daily?: DailyToday, archive?: Archi
   const text = appTexts(daily)[path];
   if (text) return wrap(appHtml(path, text));
   if (path === '/blindfold/guide') return wrap(guideHtml());
+  const legends = legendsRoute(path);
+  if (legends) return wrap(legendsHtml(legends));
   for (const collection of COLLECTIONS) {
     if (path === collection.base) return wrap(indexHtml(collection));
     const lesson = collection.forPath(path);
     if (lesson) return wrap(lessonHtml(collection, lesson));
   }
   return undefined;
+}
+
+/** The chess legends (src/legends): the same text as the pages, and every game's moves with its notes. */
+function legendsHtml(route: NonNullable<ReturnType<typeof legendsRoute>>): string {
+  const gameLink = (legend: Legend, game: LegendGame) =>
+    `<li><a href="${gamePath(legend, game)}">${escapeHtml(`${gameTitle(game)}, ${game.place}`)}</a>: ${escapeHtml(game.headline)}</li>`;
+  if (route.kind === 'index') {
+    const items = LEGENDS.map((legend) => `<li><a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a>: ${escapeHtml(legend.summary)}</li>`);
+    return ['<h1>Chess Legends</h1>', `<p>${escapeHtml(LEGENDS_INDEX_DESCRIPTION)}</p>`, `<ul>${items.join('')}</ul>`].join('\n');
+  }
+  const { legend } = route;
+  if (route.kind === 'player') {
+    const parts = [
+      '<nav aria-label="Breadcrumb"><a href="/legends">Chess Legends</a></nav>',
+      `<h1>${escapeHtml(legend.name)}</h1>`,
+      `<p>${escapeHtml(legend.summary)}</p>`,
+      `<ul>${legend.facts.map((fact) => `<li>${escapeHtml(fact.label)}: ${escapeHtml(fact.value)}</li>`).join('')}</ul>`,
+    ];
+    for (const section of legend.sections) {
+      parts.push(`<h2>${escapeHtml(section.heading)}</h2>`, ...section.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`));
+    }
+    parts.push(`<h2>${escapeHtml(`His ${legend.games.length} most beautiful games`)}</h2>`, `<ol>${legend.games.map((game) => gameLink(legend, game)).join('')}</ol>`);
+    return parts.join('\n');
+  }
+  const { game, index } = route;
+  const moves = game.moves.map((san, ply) => (ply % 2 === 0 ? `${ply / 2 + 1}.${san}` : san)).join(' ');
+  const parts = [
+    `<nav aria-label="Breadcrumb"><a href="/legends">Chess Legends</a> › <a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a></nav>`,
+    `<h1>${escapeHtml(`${gameTitle(game)}, ${game.place}`)}</h1>`,
+    `<p>${escapeHtml(`${game.white} – ${game.black}, ${game.event}, ${game.result}. ${game.opening}.`)}</p>`,
+    `<p>${escapeHtml(game.headline)}</p>`,
+    ...game.intro.map((text) => `<p>${escapeHtml(text)}</p>`),
+    '<h2>The key moments</h2>',
+    `<ul>${game.notes.map((note) => `<li>${escapeHtml(note.text.startsWith(moveLabel(note.ply, note.san)) ? note.text : `${moveLabel(note.ply, note.san)}: ${note.text}`)}</li>`).join('')}</ul>`,
+    '<h2>The moves</h2>',
+    `<p>${escapeHtml(`${moves} ${game.result}`)}</p>`,
+    `<p>More games of ${escapeHtml(legend.name)}:</p>`,
+    `<ul>${legend.games.filter((_, i) => i !== index).map((other) => gameLink(legend, other)).join('')}</ul>`,
+    '<p><a href="/woodpecker">Train tactics with the Woodpecker Method</a></p>',
+  ];
+  return parts.join('\n');
 }
 
 /** The blindfold guide (utils/blindfoldGuide.ts): the same headings, text and links as the page. */

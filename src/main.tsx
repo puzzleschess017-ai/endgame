@@ -55,6 +55,7 @@ const PAGES: Record<string, ComponentType> = {
   '/openings': lazy(() => import('./pages/theory/OpeningTheoryPage.tsx')),
   '/tactics': lazy(() => import('./pages/theory/TacticsTheoryPage.tsx')),
   '/guides': lazy(() => import('./pages/theory/GuidesPage.tsx')),
+  '/legends': lazy(() => import('./pages/LegendsPage.tsx')),
   '/ebooks': lazy(() => import('./pages/EbooksPage.tsx')),
   '/pricing': lazy(() => import('./pages/PricingPage.tsx')),
   '/about': lazy(() => import('./pages/legal/AboutPage.tsx')),
