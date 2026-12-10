@@ -28,6 +28,9 @@ import {
   MATE_IN_OPTIONS,
   MEMORIZE_OPTIONS,
   ROUND_SIZE,
+  SHOW_AS_OPTIONS,
+  opponentMoveSan,
+  pieceList,
   checkStep,
   fetchBlindfoldRound,
   levelDescription,
@@ -40,7 +43,32 @@ import {
   stepView,
   type BlindfoldItem,
   type BlindfoldSettings,
+  type ShowAs,
 } from '../../utils/blindfold';
+
+const SHOW_AS_LABEL: Record<ShowAs, string> = { board: 'Board', list: 'Piece list', ahead: 'Moves ahead' };
+const SHOW_AS_HINT: Record<ShowAs, string> = {
+  board: 'See the position, then the pieces vanish',
+  list: 'Only a list of the pieces, no board',
+  ahead: 'The board before the opponent’s move; the move is only text',
+};
+
+/** The pieces of a position as two lines of text (for "Piece list"). */
+function PieceListView({ fen }: { fen: string }) {
+  const list = pieceList(fen);
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 flex flex-col gap-1.5 font-mono text-[15px] leading-relaxed" data-testid="piece-list">
+      <p>
+        <span className="font-sans font-bold text-white/70 mr-2">White</span>
+        <span className="text-white">{list.white}</span>
+      </p>
+      <p>
+        <span className="font-sans font-bold text-white/70 mr-2">Black</span>
+        <span className="text-white">{list.black}</span>
+      </p>
+    </div>
+  );
+}
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
@@ -138,6 +166,11 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     setText('');
     setHint(null);
     setFeedback(null);
+    // Moves ahead: the old position stays on the board the whole time, so there is nothing to memorize first.
+    if ((settingsRef.current.show ?? 'board') === 'ahead') {
+      go('answer');
+      return;
+    }
     const ms = settingsRef.current.memorize * 1000;
     endAtRef.current = performance.now() + ms;
     setMsLeft(ms);
@@ -292,9 +325,13 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   let orientation: 'white' | 'black' = 'white';
   let lastMove: [Key, Key] | undefined;
   let arrow: [Key, Key] | null = null;
+  const show: ShowAs = settings.show ?? 'board';
   if (current && running) {
     orientation = current.position.playerColor;
-    if (phase === 'answer') {
+    if (phase === 'answer' && show === 'ahead') {
+      // The position before the opponent's move stays; everything after it is text.
+      boardFen = current.puzzle.fen;
+    } else if (phase === 'answer' || (phase === 'memorize' && show === 'list')) {
       boardFen = EMPTY_FEN;
     } else {
       // While memorizing (step 0) and at the end: the position the player faced, with the wanted move.
@@ -348,6 +385,26 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </p>
               </div>
 
+              <SettingRow label="Position">
+                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
+                  {SHOW_AS_OPTIONS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      data-testid={`show-${option}`}
+                      aria-pressed={show === option}
+                      title={SHOW_AS_HINT[option]}
+                      disabled={phase === 'loading'}
+                      onClick={() => setSettings({ ...settings, show: option })}
+                      className={segmentClass(show === option, true, true)}
+                    >
+                      {SHOW_AS_LABEL[option]}
+                    </button>
+                  ))}
+                </div>
+              </SettingRow>
+              <p className="-mt-2 text-xs font-semibold text-white/65">{SHOW_AS_HINT[show]}</p>
+
               <SettingRow label="Mate in">
                 <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {MATE_IN_OPTIONS.map((moves) => {
@@ -399,6 +456,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
 
+              {show !== 'ahead' && (
               <SettingRow label="Memorize">
                 <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {MEMORIZE_OPTIONS.map((seconds) => {
@@ -423,6 +481,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   })}
                 </div>
               </SettingRow>
+              )}
 
               <UnlockNotice notice={locks.notice} />
               <UnlockLinks tier={tier} accountLink={false} />
@@ -491,8 +550,16 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
                     {sideName} to move and mate in {current.position.mateIn}.
                   </p>
+                  {show === 'list' && (
+                    <>
+                      <PieceListView fen={current.position.fen} />
+                      <p className="text-sm font-medium text-white/75">
+                        {`The opponent just played ${opponentMoveSan(current.puzzle)}.`}
+                      </p>
+                    </>
+                  )}
                   <button type="button" onClick={hidePieces} className={SECONDARY_BUTTON_CLASS}>
-                    I’m ready, hide the pieces
+                    {show === 'list' ? 'I’m ready, hide the list' : 'I’m ready, hide the pieces'}
                   </button>
                 </div>
               )}
@@ -510,6 +577,11 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       ? `${sideName} to move. Move ${step + 1} of ${current.position.mateIn}: type your move.`
                       : `${sideName} to move. Type the checkmate.`}
                   </p>
+                  {show === 'ahead' && (
+                    <p className="text-sm font-medium text-white/80 rounded-xl border border-sky-300/30 bg-sky-300/[0.07] px-3.5 py-2.5" data-testid="ahead-note">
+                      {`The board shows the position before the opponent’s move. The opponent plays ${opponentMoveSan(current.puzzle)}: see it in your head and find the mate from there.`}
+                    </p>
+                  )}
                   {played.length > 0 && (
                     <p className="text-sm font-medium text-white/75" data-testid="played">
                       Moves so far: <span className="font-bold text-white">{played.join(' ')}</span>. The opponent

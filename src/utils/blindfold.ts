@@ -23,13 +23,27 @@ export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 20];
 /** A round is this many puzzles. */
 export const ROUND_SIZE = 10;
 
+/**
+ * How the position is given: `board` (seen on the board, then the pieces vanish), `list` (a list of the pieces, no
+ * board), `ahead` (the board before the opponent's move stays, the move itself is only given as text: see it in your
+ * head and find the mate from there).
+ */
+export type ShowAs = 'board' | 'list' | 'ahead';
+export const SHOW_AS_OPTIONS: ShowAs[] = ['board', 'list', 'ahead'];
+
+export function isShowAs(value: unknown): value is ShowAs {
+  return value === 'board' || value === 'list' || value === 'ahead';
+}
+
 export interface BlindfoldSettings {
   level: BlindfoldLevel;
   memorize: MemorizeSeconds;
   mateIn: MateIn;
+  /** Missing in settings saved before it existed: the board. */
+  show?: ShowAs;
 }
 
-export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 10, mateIn: 1 };
+export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 10, mateIn: 1, show: 'board' };
 
 export const BLINDFOLD_SETTINGS_STORAGE_KEY = 'ctg_blindfold_settings_v1';
 export const BLINDFOLD_BEST_STORAGE_KEY = 'ctg_blindfold_best_v1';
@@ -67,7 +81,34 @@ export function loadBlindfoldSettings(): BlindfoldSettings {
     level: isBlindfoldLevel(saved?.level) ? saved.level : DEFAULT_BLINDFOLD_SETTINGS.level,
     memorize: isMemorizeSeconds(saved?.memorize) ? saved.memorize : DEFAULT_BLINDFOLD_SETTINGS.memorize,
     mateIn: isMateIn(saved?.mateIn) ? saved.mateIn : DEFAULT_BLINDFOLD_SETTINGS.mateIn,
+    show: isShowAs(saved?.show) ? saved.show : 'board',
   };
+}
+
+const PIECE_ORDER = ['k', 'q', 'r', 'b', 'n', 'p'] as const;
+
+/**
+ * The pieces of a position as text, the way a blindfold player reads them: king, queen, rooks, bishops, knights
+ * (letter + square), then the pawns (square only), each side on its own line: "Kg1 Qd1 Rf1 a2 b2 h3".
+ */
+export function pieceList(fen: string): { white: string; black: string } {
+  const board = new Chess(fen).board();
+  const sides: Record<'w' | 'b', Array<{ type: string; square: string }>> = { w: [], b: [] };
+  for (const row of board) for (const cell of row) if (cell) sides[cell.color].push({ type: cell.type, square: cell.square });
+  const text = (list: Array<{ type: string; square: string }>) =>
+    list
+      .sort((a, b) => PIECE_ORDER.indexOf(a.type as never) - PIECE_ORDER.indexOf(b.type as never) || a.square.localeCompare(b.square))
+      .map((p) => (p.type === 'p' ? p.square : p.type.toUpperCase() + p.square))
+      .join(' ');
+  return { white: text(sides.w), black: text(sides.b) };
+}
+
+/** The opponent's move that starts a puzzle, in the usual notation (e.g. "Qxe4"). */
+export function opponentMoveSan(puzzle: Pick<Puzzle, 'fen' | 'moves'>): string {
+  const chess = new Chess(puzzle.fen);
+  const uci = puzzle.moves[0];
+  const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return move.san;
 }
 
 export function saveBlindfoldSettings(settings: BlindfoldSettings): void {
