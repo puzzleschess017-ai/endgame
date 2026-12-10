@@ -20,6 +20,7 @@ import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import { EBOOKS } from '../utils/ebooks';
 import { loadPieceSprites } from '../utils/forceDark';
+import { DEFAULT_APPEARANCE } from '../utils/appearance';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
@@ -56,8 +57,9 @@ const BLINDFOLD_STEPS = [
 const MINI_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR';
 const MINI_MATE = 'Qxf7#';
 
-const MINI_LIGHT = '#eeeed2';
-const MINI_DARK = '#779656';
+// The small boards on Home use the default look of the site (Maple board, Merida pieces).
+const MINI_LIGHT = '#debd91';
+const MINI_DARK = '#b87541';
 
 /**
  * A small board for the steps, drawn from a FEN (pieces only; "" for an empty one). Drawn on a canvas like the big
@@ -110,7 +112,7 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
     const codes = [...new Set(squares.filter((c): c is string => c !== null))];
     draw(new Map());
     if (codes.length > 0) {
-      loadPieceSprites('cburnett', codes, Math.max(24, Math.ceil(sq))).then(draw).catch(() => {});
+      loadPieceSprites(DEFAULT_APPEARANCE.pieceSet, codes, Math.max(24, Math.ceil(sq))).then(draw).catch(() => {});
     }
     return () => {
       cancelled = true;

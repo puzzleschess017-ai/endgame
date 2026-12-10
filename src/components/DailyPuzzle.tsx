@@ -124,12 +124,18 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
     void fetchDaily();
   }, [fetchDaily]);
 
+  const taskRef = useRef<HTMLParagraphElement | null>(null);
   const retry = () => {
     if (!puzzle || (day && loadDailyResult(day) === 'solved')) return;
     setAnswer(null);
     setArrowShown(false);
     setPhase('playing');
     loadPuzzle(puzzle);
+    // On a phone the Try again button is under the board: go back up to the task and the board.
+    if (window.matchMedia?.('(max-width: 1023px)').matches) {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      taskRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
   };
 
   const showArrow = () => {
@@ -191,11 +197,16 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         <>
           {/* On a phone the task is said above the board, where the eye already is (the panel is under the board). It stays
               after the mate: taking it away moved the page up a line just before the result slid into view. */}
-          {side && (
-            <p className="lg:hidden text-center text-lg font-bold text-white tracking-tight -mb-1" data-testid="daily-task-mobile">
-              Mate in 2<span className="text-[#39ff88]">, {side} to play</span>
-            </p>
-          )}
+          {/* Shown from the start (empty until the puzzle is known), so the board never moves down under a finger. */}
+          <p ref={taskRef} className="scroll-mt-3 lg:hidden text-center text-lg font-bold text-white tracking-tight -mb-1" data-testid="daily-task-mobile">
+            {side ? (
+              <>
+                Mate in 2<span className="text-[#39ff88]">, {side} to play</span>
+              </>
+            ) : (
+              '\u00a0'
+            )}
+          </p>
           <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
         </>
       }
