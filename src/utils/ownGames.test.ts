@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { findMistakes, gamePositions, isUsername, parseChessComGames, parseLichessGames, scoreOf, verdictFromLines, type OwnGame, type Verdict } from './ownGames.ts';
+import { findMissed, gamePositions, isUsername, parseChessComGames, parseLichessGames, scoreOf, verdictFromLines, type OwnGame, type Verdict } from './ownGames.ts';
 
 const SCHOLAR = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
-const game = (color: 'white' | 'black'): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'x', moves: SCHOLAR, playedAt: 0 });
+const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3'];
+const game = (color: 'white' | 'black', moves = SCHOLAR): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'x', moves, playedAt: 0 });
 const v = (cp: number | null, best: string, mate: number | null = null): Verdict => ({ cp, mate, best });
+const mate1: Verdict = { cp: null, mate: 1, best: 'h5f7', pv: ['h5f7'] };
+const tactic = (cp: number, second: number): Verdict => ({ cp, mate: null, best: 'h5f7', pv: ['h5f7'], second });
 
 describe('own games', () => {
   it('lists the positions before every move', () => {
@@ -17,24 +20,40 @@ describe('own games', () => {
     assert.ok(scoreOf({ cp: null, mate: 1 }) > scoreOf({ cp: 900, mate: null }));
     assert.ok(scoreOf({ cp: null, mate: -2 }) < scoreOf({ cp: -900, mate: null }));
   });
-  it('finds the move that allowed mate, as a puzzle from the position before the opponent move', () => {
-    const p = gamePositions(SCHOLAR);
-    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7'), v(null, 'h5f7', 1)];
-    const found = findMistakes(game('black'), p, verdicts, null);
+  it('finds a missed mate, as a puzzle from the position before the opponent move', () => {
+    const p = gamePositions(MISSED);
+    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7'), mate1];
+    const found = findMissed(game('white', MISSED), p, verdicts, v(-500, 'a7a6'));
     assert.equal(found.length, 1);
-    assert.deepEqual(found[0].moves, ['f1c4', 'd8e7']);
-    assert.equal(found[0].fen, p[4].fen);
-    assert.equal(found[0].played, 'Nf6');
-    assert.equal(found[0].loss, 1000);
+    assert.deepEqual([found[0].kind, found[0].mateIn, found[0].played], ['mate', 1, 'Nc3']);
+    assert.deepEqual(found[0].moves, ['g8f6', 'h5f7']);
+    assert.equal(found[0].fen, p[5].fen);
   });
-  it('leaves out small slips, the opponent\'s moves and positions already lost', () => {
-    const p = gamePositions(SCHOLAR);
-    const quiet = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'f8c5'), v(100, 'h5f7')];
-    assert.equal(findMistakes(game('black'), p, quiet, null).length, 0);
-    const lost = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-800, 'd8e7'), v(1200, 'h5f7')];
-    assert.equal(findMistakes(game('black'), p, lost, null).length, 0);
-    const asWhite = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7'), v(null, 'h5f7', 1)];
-    assert.equal(findMistakes(game('white'), p, asWhite, null).length, 0);
+  it('finds a missed tactic: a chance the opponent gave, one clear winning move', () => {
+    const p = gamePositions(MISSED);
+    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), tactic(400, 100)];
+    const found = findMissed(game('white', MISSED), p, verdicts, v(-50, 'a7a6'));
+    assert.equal(found.length, 1);
+    assert.deepEqual([found[0].kind, found[0].gain, found[0].moves], ['tactic', 400, ['g8f6', 'h5f7']]);
+  });
+  it('leaves out plain mistakes: already winning, several good moves, no chance from the opponent, small losses', () => {
+    const p = gamePositions(MISSED);
+    const run = (prev: number, now: Verdict, after: number) =>
+      findMissed(game('white', MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(prev, 'd8e7'), now], v(after, 'a7a6')).length;
+    assert.equal(run(-20, tactic(400, 100), -50), 1);
+    assert.equal(run(-400, tactic(700, 100), -50), 0, 'already winning');
+    assert.equal(run(-20, tactic(400, 350), -50), 0, 'another move as good');
+    assert.equal(run(-250, tactic(400, 100), -50), 0, 'the chance was there before');
+    assert.equal(run(-20, tactic(400, 100), -300), 0, 'the move played was nearly as good');
+    assert.equal(run(500, tactic(-300, -600), 600), 0, 'a lost position');
+  });
+  it('needs the whole mating line, and ignores the opponent\'s moves', () => {
+    const p = gamePositions(MISSED);
+    const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7')];
+    const short: Verdict = { cp: null, mate: 2, best: 'h5f7', pv: ['h5f7'] };
+    assert.equal(findMissed(game('white', MISSED), p, [...base, short], v(-500, 'a7a6')).length, 0);
+    assert.equal(findMissed(game('black', MISSED), p, [...base, mate1], v(-500, 'a7a6')).length, 0);
+    assert.equal(findMissed(game('white', SCHOLAR), gamePositions(SCHOLAR), [...base, mate1], null).length, 0, 'the mate was played');
   });
   it('reads Lichess and Chess.com games of the player, standard chess only', () => {
     const ndjson = [
@@ -73,20 +92,12 @@ describe('moves as good as the best one', () => {
     ]);
     assert.deepEqual(v2.good, ['h5e5']);
   });
-  it('a played move that was as good is no mistake, and the others are kept as answers', () => {
-    const p = gamePositions(SCHOLAR);
-    const good = (best: string, alts: string[]): Verdict => ({ cp: -60, mate: null, best, good: alts });
-    const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4')];
-    const found = findMistakes(game('black'), p, [...base, good('d8e7', ['g7g6']), v(null, 'h5f7', 1)], null);
-    assert.deepEqual(found[0].alternatives, ['g7g6']);
-    assert.equal(findMistakes(game('black'), p, [...base, good('d8e7', ['g8f6']), v(null, 'h5f7', 1)], null).length, 0);
+  it('keeps the runner-up score and the best line', () => {
+    const v1 = verdictFromLines([
+      { cp: 320, mate: null, pv: ['d8e7', 'a2a3'] },
+      { cp: 90, mate: null, pv: ['g7g6'] },
+    ]);
+    assert.deepEqual([v1.second, v1.pv], [90, ['d8e7', 'a2a3']]);
   });
 });
 
-describe('moves that allow mate', () => {
-  it('count even when the player was already worse', () => {
-    const p = gamePositions(SCHOLAR);
-    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-600, 'd8e7'), v(null, 'h5f7', 1)];
-    assert.equal(findMistakes(game('black'), p, verdicts, null).length, 1);
-  });
-});
