@@ -72,24 +72,22 @@ function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
 
 function IndexView() {
   return (
-    <article className="mx-auto flex w-full max-w-[860px] flex-col gap-7" data-testid="legends-index">
+    <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
       <header className="flex flex-col gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Library</span>
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess Legends</h1>
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>
-      <ul className="flex flex-col gap-4">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {LEGENDS.map((legend) => {
           return (
-            <li key={legend.slug}>
+            <li key={legend.slug} className="flex">
               <a
                 href={legendPath(legend)}
-                className={`${CARD} group flex flex-col gap-4 p-4 no-underline hover:border-[#39ff88]/60 sm:flex-row sm:items-center`}
+                className={`${CARD} group flex w-full flex-col gap-4 p-4 no-underline hover:border-[#39ff88]/60`}
                 data-testid="legend-card"
               >
-                <span className="shrink-0 self-center">
-                  <Portrait legend={legend} className="h-[180px] w-[150px]" />
-                </span>
+                <Portrait legend={legend} className="aspect-[5/6] w-full" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
                     <Crown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -98,7 +96,7 @@ function IndexView() {
                   <span className="text-2xl font-bold text-white">{legend.name}</span>
                   {legend.nickname && <span className="text-sm font-semibold text-[#39ff88]">{legend.nickname}</span>}
                   <span className="text-sm font-medium leading-snug text-white/65">{legend.summary}</span>
-                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-[#39ff88]">
                     {`Life and ${legend.games.length} best games`}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>

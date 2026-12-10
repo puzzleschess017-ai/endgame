@@ -291,6 +291,7 @@ export const MORPHY: Legend = {
   birthDate: "1837-06-22",
   deathDate: "1884-07-10",
   nickname: "The Pride and Sorrow of Chess",
+  photo: { src: '/assets/legends/paul-morphy.jpg', credit: 'Engraving, 19th century (public domain)' },
   summary: "The American genius of the 1850s: in two years he beat every leading player in the world, then walked away from chess for good.",
   description: "Paul Morphy: the New Orleans prodigy who beat the best players of Europe in 1858, and his 10 most brilliant games with a board and notes.",
   facts: [

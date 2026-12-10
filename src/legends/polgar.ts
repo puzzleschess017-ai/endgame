@@ -292,6 +292,7 @@ export const POLGAR: Legend = {
   born: "1976",
   birthDate: "1976-07-23",
   nickname: "The Queen of Chess",
+  photo: { src: '/assets/legends/judit-polgar.jpg', credit: 'Photo: Ygrek (CC BY 3.0), 2008' },
   summary: "The youngest grandmaster of her time and the only woman ever in the world top ten: a fearless attacker who beat eleven world champions.",
   description: "Judit Polgár: the youngest grandmaster of her time, the only woman in the world top ten, and her 10 best games with a board and notes.",
   facts: [

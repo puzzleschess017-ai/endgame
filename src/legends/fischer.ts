@@ -277,6 +277,7 @@ export const FISCHER: Legend = {
   birthDate: "1943-03-09",
   deathDate: "2008-01-17",
   nickname: "The American legend",
+  photo: { src: '/assets/legends/bobby-fischer.jpg', credit: 'Photo: Associated Press (public domain), 1966' },
   summary: "The eleventh world champion: a chess prodigy from Brooklyn who beat the whole Soviet school on his own and won the title in 1972.",
   description: "Bobby Fischer: the Game of the Century at 13, the 1972 match in Reykjavik, and his 10 best games with a board and notes.",
   facts: [
