@@ -306,3 +306,11 @@ describe('pages in other languages', () => {
     assert.doesNotMatch(html, /hreflang/);
   });
 });
+
+describe('public folder', () => {
+  it('has no folder named like a page (the static server would redirect /legends to /legends/ and loop)', async () => {
+    const { readdirSync } = await import('node:fs');
+    const folders = readdirSync(new URL('../public', import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => '/' + d.name);
+    for (const folder of folders) assert.ok(!PAGES.some((p) => p.path === folder || p.path.startsWith(folder + '/')), folder);
+  });
+});

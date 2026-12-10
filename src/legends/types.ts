@@ -51,7 +51,7 @@ export interface Legend {
   deathDate?: string;
   nickname?: string;
   /**
-   * A portrait (a file in public/legends/). Only a photo we may use: public domain or a free licence, with the
+   * A portrait (a file in public/assets/legends/: not public/legends, which the server would take for the /legends page). Only a photo we may use: public domain or a free licence, with the
    * credit the licence asks for. Without one, the page shows the player's initials.
    */
   photo?: { src: string; credit: string };
