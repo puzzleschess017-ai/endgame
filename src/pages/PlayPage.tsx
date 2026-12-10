@@ -562,7 +562,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
           orientation={orientation}
           turnColor={turn}
           dests={dests}
-          lastMove={last ? [last.from as Key, last.to as Key] : undefined}
+          // Blindfold: no marked squares of the last move while the pieces are hidden (they would show where it was).
+          lastMove={last && !hidden ? [last.from as Key, last.to as Key] : undefined}
           check={chess.inCheck() && !hidden ? turn : false}
           hintArrow={null}
           viewOnly={blindfold || !playerToMove}
