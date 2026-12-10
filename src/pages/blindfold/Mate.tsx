@@ -403,7 +403,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       title={SHOW_AS_HINT[option]}
                       disabled={phase === 'loading'}
                       onClick={() => setSettings({ ...settings, show: option })}
-                      className={segmentClass(show === option, true, true)}
+                      // Longer words ("Moves ahead", and more so in other languages) wrap instead of spilling out.
+                      className={`${segmentClass(show === option, true, true)} !whitespace-normal !text-[13px] leading-tight text-center [hyphens:auto] [overflow-wrap:anywhere]`}
                     >
                       {SHOW_AS_LABEL[option]}
                     </button>
