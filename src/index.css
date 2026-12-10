@@ -29,8 +29,9 @@
   /* The gradient sits on its own fixed layer behind the page, painted once. It looks the
      same as a fixed background but that made the browser paint the whole screen again on every scroll and hover, so the mouse and the pieces
      felt laggy (about 14 times more painting, measured). Only <body> carries this class. */
+  /* The colour itself is on <html> (index.html): a background on <body> would paint over the gradient layer. */
   .app-bg {
-    background-color: #101b2f;
+    background-color: transparent;
   }
   .app-bg::before {
     content: '';

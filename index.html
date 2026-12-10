@@ -7,8 +7,9 @@
     <meta name="color-scheme" content="dark" />
     <!-- The colour of the browser's own bar (Instagram's in-app browser, Chrome on Android). -->
     <meta name="theme-color" content="#101b2f" />
-    <!-- Dark from the very first paint: before the stylesheet arrives the page was white on a phone. -->
-    <style>html,body{background:#101b2f;color:#fff;margin:0}</style>
+    <!-- Dark from the very first paint: before the stylesheet arrives the page was white on a phone. Only <html> gets the colour:
+         a background on <body> would cover the page gradient (the fixed .app-bg::before layer in src/index.css). -->
+    <style>html{background:#101b2f}body{color:#fff;margin:0}</style>
     <meta name="google-site-verification" content="07clPjdE2SN0FYlzqeSGVQe7R23TdFyBIb2eRZ_qsWg" />
 
     <title>Chess Tactics Guide</title>

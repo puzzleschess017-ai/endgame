@@ -11,3 +11,15 @@ test('the page gradient is a fixed layer, not a fixed background (that repaints 
   // Only <body> paints it: a second copy in the app shell would hide the layer behind its own background.
   assert.doesNotMatch(shell, /app-bg/);
 });
+
+test('only <html> has the dark colour, so nothing paints over the gradient layer', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /(^|[,{}\s])body\s*(,[^{]*)?\{[^}]*background/);
+  assert.match(html, /html\{background:#101b2f\}/);
+  assert.match(css, /\.app-bg \{\s*background-color: transparent;/);
+});
+
+test('no blur on the floating buttons of Home (a blur on a fixed element is drawn again on every scroll)', () => {
+  const social = readFileSync(new URL('./FloatingSocial.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(social, /backdrop-blur/);
+});

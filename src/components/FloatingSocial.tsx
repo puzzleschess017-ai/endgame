@@ -7,7 +7,7 @@ const STYLE: Record<string, { icon: typeof Instagram; text: string; ring: string
 };
 
 const PILL =
-  'inline-flex items-center gap-2 rounded-xl border bg-[#0b1424]/95 backdrop-blur px-4 py-2.5 text-sm font-bold no-underline ' +
+  'inline-flex items-center gap-2 rounded-xl border bg-[#0b1424] px-4 py-2.5 text-sm font-bold no-underline ' +
   'shadow-[0_8px_24px_rgba(4,9,20,0.5)] transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /**
