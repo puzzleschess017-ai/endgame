@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, describe, it, test } from 'node:test';
 import {
   BLINDFOLD_BEST_STORAGE_KEY,
   BLINDFOLD_SETTINGS_STORAGE_KEY,
   checkAnswer,
+  isShowAs,
+  opponentMoveSan,
+  pieceList,
   fetchBlindfoldRound,
   levelDescription,
   levelLabel,
@@ -88,16 +91,16 @@ test('preparePosition plays the opponent move and finds the mate', () => {
 });
 
 test('settings: defaults, saving, junk in storage', () => {
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1 });
-  saveBlindfoldSettings({ level: 6, memorize: 20, mateIn: 3 });
-  assert.deepEqual(loadBlindfoldSettings(), { level: 6, memorize: 20, mateIn: 3 });
-  store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 9, memorize: 3, mateIn: 4 }));
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1 });
-  // saved before mate in 2 and 3 existed
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
+  saveBlindfoldSettings({ level: 6, memorize: 20, mateIn: 3, show: 'list' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 6, memorize: 20, mateIn: 3, show: 'list' });
+  store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 9, memorize: 3, mateIn: 4, show: 'grid' }));
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
+  // saved before mate in 2 and 3 (and the ways of showing the position) existed
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 7, memorize: 5 }));
-  assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 5, mateIn: 1 });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 5, mateIn: 1, show: 'board' });
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, 'not json');
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1 });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
 });
 
 test('best score is kept per level and only improves', () => {
@@ -232,4 +235,19 @@ test('fetchBlindfoldRound asks for the right level and reports errors', async ()
   assert.equal(url, '/api/puzzles/blindfold?maxPieces=6&count=3');
   await assert.rejects(fetchBlindfoldRound(8, 10, fakeFetch(500, { error: 'No puzzles available for this level.' })), /No puzzles available/);
   await assert.rejects(fetchBlindfoldRound(8, 10, fakeFetch(200, { puzzles: [] })), /No usable puzzles/);
+});
+
+describe('piece list and moves ahead', () => {
+  it('lists the pieces king first, pawns last', () => {
+    const list = pieceList('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1');
+    assert.equal(list.white, 'Kg1 Rd1 f2 g2 h2');
+    assert.equal(list.black, 'Kg8 f7 g7 h7');
+  });
+  it('gives the opening move of a puzzle in the usual notation', () => {
+    assert.equal(opponentMoveSan({ fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', moves: ['g1f3', 'd7d5'] }), 'Nf3');
+  });
+  it('reads the saved way of showing the position', () => {
+    assert.equal(isShowAs('list'), true);
+    assert.equal(isShowAs('grid'), false);
+  });
 });
