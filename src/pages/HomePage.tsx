@@ -141,8 +141,6 @@ export default function HomePage() {
               </div>
             </section>
 
-            <BadgesSection badges={badges} />
-
             <section className="flex flex-col gap-4" aria-label="Training analytics">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -205,6 +203,9 @@ export default function HomePage() {
                 />
               </div>
             </section>
+
+            {/* The badges come after the analytics. */}
+            <BadgesSection badges={badges} />
           </>
         )}
       </div>
