@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { findMissed, gamePositions, isUsername, parseChessComGames, parseLichessGames, scoreOf, verdictFromLines, type OwnGame, type Verdict } from './ownGames.ts';
+import { winChance, findMissed, gamePositions, isUsername, parseChessComGames, parseLichessGames, scoreOf, verdictFromLines, type OwnGame, type Verdict } from './ownGames.ts';
 
 const SCHOLAR = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
 const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3'];
@@ -36,16 +36,20 @@ describe('own games', () => {
     assert.equal(found.length, 1);
     assert.deepEqual([found[0].kind, found[0].gain, found[0].moves], ['tactic', 400, ['g8f6', 'h5f7']]);
   });
-  it('leaves out plain mistakes: already winning, several good moves, no chance from the opponent, small losses', () => {
+  it('leaves out slips when far ahead, several good moves, small losses and defending a lost position', () => {
     const p = gamePositions(MISSED);
     const run = (prev: number, now: Verdict, after: number) =>
       findMissed(game('white', MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(prev, 'd8e7'), now], v(after, 'a7a6')).length;
     assert.equal(run(-20, tactic(400, 100), -50), 1);
-    assert.equal(run(-400, tactic(700, 100), -50), 0, 'already winning');
+    assert.equal(run(-250, tactic(400, 100), -50), 1, 'a chance that was there before counts too (a missed capture)');
+    assert.equal(run(-900, tactic(1200, 100), -900), 0, 'still far ahead after the move played');
     assert.equal(run(-20, tactic(400, 350), -50), 0, 'another move as good');
-    assert.equal(run(-250, tactic(400, 100), -50), 0, 'the chance was there before');
     assert.equal(run(-20, tactic(400, 100), -300), 0, 'the move played was nearly as good');
     assert.equal(run(500, tactic(-300, -600), 600), 0, 'a lost position');
+  });
+  it('weighs two pawns more in a level position than a rook up', () => {
+    assert.ok(winChance(200) - winChance(0) > winChance(1100) - winChance(900));
+    assert.equal(winChance(0), 0.5);
   });
   it('needs the whole mating line, and ignores the opponent\'s moves', () => {
     const p = gamePositions(MISSED);

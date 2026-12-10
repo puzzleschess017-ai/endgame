@@ -60,7 +60,7 @@ function missedLabel(p: OwnPuzzle): string {
 
 /** The task while solving. */
 function taskOf(p: OwnPuzzle): string {
-  return p.kind === 'mate' ? `You missed a mate in ${p.mateIn} here. Find it.` : 'Your opponent just made a mistake. Find the winning move.';
+  return p.kind === 'mate' ? `You missed a mate in ${p.mateIn} here. Find it.` : 'There was a winning move here. Find it.';
 }
 
 /**
@@ -212,8 +212,8 @@ export default function OwnGamesPage() {
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">Puzzles from your games</h2>
             <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
-              The engine goes through your recent games and finds the chances you missed: a mate in 1, 2 or 3, or a tactic (a fork, a pin, a
-              free piece) after your opponent's mistake. Each one becomes a puzzle.
+              The engine goes through your recent games and finds the chances you missed: a mate in 1, 2 or 3, or a winning tactic (a fork, a
+              pin, a free piece) that you did not play. Each one becomes a puzzle.
             </p>
           </div>
 
