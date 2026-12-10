@@ -30,6 +30,8 @@ import { nextCycle, resumeAfterReview, reviewSession, trimOldAttempts, type Revi
 import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
 import { setPageTitle } from './utils/pageTitle';
+import { recordMotifResult } from './utils/motifStats';
+import { isMotif } from './utils/motifs';
 
 
 interface BoardState {
@@ -48,7 +50,12 @@ export default function App() {
   const [username] = useState<string>(() => readSavedUsername());
 
   const { tier } = useAuth();
-  const [config, setConfig] = useState<TrainingConfig>(() => defaultWoodpecker(tier));
+  // /woodpecker?motif=pin (the Dashboard's "Train this motif") opens the setup with that motif chosen.
+  const [config, setConfig] = useState<TrainingConfig>(() => {
+    const base = defaultWoodpecker(tier);
+    const asked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('motif') : null;
+    return isMotif(asked) ? { ...base, puzzleMode: 'classic', motif: asked } : base;
+  });
   const [session, setSession] = useState<TrainingSession | null>(() => loadSessionFromStorage());
   const [appearance, setAppearance] = useAppearance();
   const [loading, setLoading] = useState(false);
@@ -93,7 +100,7 @@ export default function App() {
 
   // Signing out (here or in another tab) closes the choices that need an account.
   useEffect(() => {
-    if (!checkWoodpecker(tier, config).ok) setConfig(defaultWoodpecker(tier));
+    if (!checkWoodpecker(tier, config).ok) setConfig((c) => ({ ...defaultWoodpecker(tier), ...(c.motif ? { motif: c.motif } : {}) }));
   }, [tier, config]);
 
   // The tab title: the server writes it for the first page load, and a click from another page does not load it again.
@@ -411,6 +418,7 @@ export default function App() {
         }));
         // XP only for a puzzle solved without a mistake or the hint arrow.
         if (!session.currentPuzzleFailed) awardPuzzle(currentPuzzle);
+        recordMotifResult(currentPuzzle.themes, !session.currentPuzzleFailed);
         setFeedback({ type: 'solved', message: 'Puzzle solved' });
 
         const nextCorrect = session.currentPuzzleFailed

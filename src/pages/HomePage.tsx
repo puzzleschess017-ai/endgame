@@ -4,6 +4,8 @@ import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import BadgesSection from '../components/BadgesSection';
+import MotifSection from '../components/MotifSection';
+import { loadMotifStats } from '../utils/motifStats';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import { findResume, nextBadge } from '../utils/resume';
@@ -58,6 +60,7 @@ export default function HomePage() {
   }, []);
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
+  const motifStats = useMemo(() => loadMotifStats(), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
@@ -203,6 +206,8 @@ export default function HomePage() {
                 />
               </div>
             </section>
+
+            <MotifSection stats={motifStats} />
 
             {/* The badges come after the analytics. */}
             <BadgesSection badges={badges} />
