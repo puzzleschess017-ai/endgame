@@ -19,7 +19,7 @@ import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import { setPageTitle } from '../utils/pageTitle';
 import { UciEngine, EngineMissingError } from '../engine/client';
 import {
-  findMistakes,
+  findMissed,
   verdictFromLines,
   gamePositions,
   isUsername,
@@ -35,8 +35,8 @@ import {
 const INPUT_CLASS =
   'flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
-/** How deep the engine looks at each position: enough to see two-pawn mistakes, fast enough for 20 games. */
-const DEPTH = 11;
+/** How deep the engine looks at each position: enough to see short mates and tactics, fast enough for 20 games. */
+const DEPTH = 12;
 const COUNTS = [10, 20] as const;
 
 type Phase = 'form' | 'loading' | 'analysing' | 'list' | 'training' | 'result';
@@ -53,9 +53,14 @@ function verdictOf(engine: UciEngine, fen: string): Promise<Verdict> {
   });
 }
 
-/** What the miss cost, short: "−2.4" (pawns) or "mate". */
-function cost(loss: number): string {
-  return loss >= 1000 ? '−10+' : `−${(loss / 100).toFixed(1)}`;
+/** What was missed, short: "Missed mate in 2" or "Missed tactic". */
+function missedLabel(p: OwnPuzzle): string {
+  return p.kind === 'mate' ? `Missed mate in ${p.mateIn}` : 'Missed tactic';
+}
+
+/** The task while solving. */
+function taskOf(p: OwnPuzzle): string {
+  return p.kind === 'mate' ? `You missed a mate in ${p.mateIn} here. Find it.` : 'Your opponent just made a mistake. Find the winning move.';
 }
 
 /**
@@ -140,7 +145,7 @@ export default function OwnGamesPage() {
         verdicts.push(await verdictOf(engineRef.current, positions[i].fen));
       }
       if (cancelRef.current) break;
-      const puzzles = findMistakes(game, positions, verdicts, null);
+      const puzzles = findMissed(game, positions, verdicts, null);
       found += puzzles.length;
       current = { ...current, analysed: [...current.analysed, game.id], puzzles: [...puzzles, ...current.puzzles].slice(0, 300) };
       setStore(current);
@@ -207,8 +212,8 @@ export default function OwnGamesPage() {
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">Puzzles from your games</h2>
             <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
-              The engine goes through your recent games and finds the moves where you missed something. Each one becomes a puzzle: find the
-              move you missed.
+              The engine goes through your recent games and finds the chances you missed: a mate in 1, 2 or 3, or a tactic (a fork, a pin, a
+              free piece) after your opponent's mistake. Each one becomes a puzzle.
             </p>
           </div>
 
@@ -258,7 +263,7 @@ export default function OwnGamesPage() {
               )}
               <button type="submit" disabled={phase === 'loading'} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="own-analyse">
                 <Search className="w-4 h-4" aria-hidden="true" />
-                {phase === 'loading' ? 'Loading your games…' : 'Find my mistakes'}
+                {phase === 'loading' ? 'Loading your games…' : 'Find my missed chances'}
               </button>
               <p className="text-xs font-medium text-white/55">The search runs in this browser and takes about a minute for 10 games.</p>
               {store && store.puzzles.length > 0 && (
@@ -303,8 +308,8 @@ export default function OwnGamesPage() {
                   <li key={p.puzzleId} className="flex items-center justify-between gap-3 rounded-lg bg-[#101b2f] border border-white/10 px-3 py-2 text-sm">
                     <span className="text-white/85">
                       {p.solved ? <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5 text-[#39ff88]" aria-hidden="true" /> : null}
-                      {`You played ${p.played}`}
-                      <span className="ml-2 font-bold tabular-nums text-rose-300">{cost(p.loss)}</span>
+                      {missedLabel(p)}
+                      {p.kind === 'tactic' && <span className="ml-2 font-bold tabular-nums text-[#39ff88]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
                     </span>
                     <a href={p.gameUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 inline-flex items-center gap-1 text-white/60 hover:text-white">
                       Game <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -327,7 +332,7 @@ export default function OwnGamesPage() {
               </div>
               {phase === 'training' && (
                 <p className="text-center text-sm font-semibold text-white/80" aria-live="polite">
-                  {`You played ${current.played} here. Find the better move.`}
+                  {taskOf(current)}
                 </p>
               )}
               {phase === 'result' && outcome && (
@@ -342,6 +347,7 @@ export default function OwnGamesPage() {
                       {outcome.answer ? `Not this time: the move was ${outcome.answer}.` : 'Not this time.'}
                     </p>
                   )}
+                  <p className="text-sm font-medium text-white/70">{`In the game you played ${current.played}.`}</p>
                   <a href={current.gameUrl} target="_blank" rel="noopener noreferrer" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 no-underline`}>
                     Open the game <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   </a>
