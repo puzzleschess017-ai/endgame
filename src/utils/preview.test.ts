@@ -6,7 +6,7 @@ import { PREVIEW_BY_MODE, previewFen, type PreviewMode } from './preview.ts';
 const MODES = Object.keys(PREVIEW_BY_MODE) as PreviewMode[];
 
 test('every waiting position is an ordinary position that is not over', () => {
-  assert.equal(MODES.length, 4);
+  assert.equal(MODES.length, 5);
   for (const mode of MODES) {
     const chess = new Chess(PREVIEW_BY_MODE[mode]);
     assert.equal(chess.isGameOver(), false, mode);
@@ -15,7 +15,7 @@ test('every waiting position is an ordinary position that is not over', () => {
   }
 });
 
-test('the four modes have four different positions, and each one stays the same', () => {
-  assert.equal(new Set(MODES.map((m) => previewFen(m))).size, 4);
+test('the five modes have five different positions, and each one stays the same', () => {
+  assert.equal(new Set(MODES.map((m) => previewFen(m))).size, 5);
   for (const mode of MODES) assert.equal(previewFen(mode), previewFen(mode));
 });

@@ -4,7 +4,7 @@
 
 import { addXp, DRILL_XP } from './xp.ts';
 
-export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'blindfold' | 'drills' | 'daily';
+export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'blindfold' | 'drills' | 'daily' | 'review';
 
 export const ACTIVITY_STORAGE_KEY = 'ctg_activity_v1';
 export const ACTIVITY_DAYS_KEPT = 400;

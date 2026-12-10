@@ -607,6 +607,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.1,
   },
   {
+    path: '/review',
+    title: 'Review Your Mistakes | Chess Tactics Guide',
+    description: 'The chess puzzles you missed come back tomorrow, after 3 days and after 7, until you solve them every time.',
+    indexable: false,
+    kind: 'app',
+    priority: 0.1,
+  },
+  {
     path: '/levels',
     title: 'Levels | Chess Tactics Guide',
     description: 'Earn XP by solving chess puzzles and level up from Pawn to Grandmaster. See every level and how to earn XP.',
