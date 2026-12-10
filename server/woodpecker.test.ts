@@ -71,3 +71,15 @@ test('parseSampleQuery accepts 300 and 500 puzzles, and still refuses other coun
     assert.equal(parseSampleQuery({ count, difficulty: 'easy' }).ok, false, count);
   }
 });
+
+test('parseSampleQuery: motif is optional, a Lichess theme from the list, nothing else', () => {
+  const none = parseSampleQuery({ count: '10', difficulty: 'easy' });
+  assert.ok(none.ok && none.motif === null);
+  const empty = parseSampleQuery({ count: '10', difficulty: 'easy', motif: '' });
+  assert.ok(empty.ok && empty.motif === null);
+  const fork = parseSampleQuery({ count: '50', difficulty: 'medium', motif: 'fork' });
+  assert.ok(fork.ok && fork.motif === 'fork');
+  for (const motif of ['Fork', 'castling', "pin%' --", 5]) {
+    assert.equal(parseSampleQuery({ count: '10', difficulty: 'easy', motif }).ok, false, String(motif));
+  }
+});

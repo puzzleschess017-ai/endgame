@@ -1,5 +1,7 @@
 /** Rules for the puzzle sets Woodpecker asks for (`GET /api/puzzles/sample`). */
 
+import { isMotif, type Motif } from '../src/utils/motifs.ts';
+
 export const SAMPLE_COUNTS = [10, 50, 100, 200, 300, 500] as const;
 
 /** The four rating bands, in order. Mixed draws from all of them. */
@@ -18,7 +20,7 @@ export type SampleMode = (typeof SAMPLE_MODES)[number];
 export const DEFAULT_SAMPLE_MODE: SampleMode = 'endgame';
 
 export type SampleQuery =
-  | { ok: true; count: number; difficulty: SampleDifficulty; mode: SampleMode }
+  | { ok: true; count: number; difficulty: SampleDifficulty; mode: SampleMode; motif: Motif | null }
   | { ok: false; error: string };
 
 /** Checks the query string of the sample endpoint. `mode` is optional and defaults to endgame. */
@@ -26,6 +28,7 @@ export function parseSampleQuery(query: {
   count?: unknown;
   difficulty?: unknown;
   mode?: unknown;
+  motif?: unknown;
 }): SampleQuery {
   const count = Number(query.count);
   if (!Number.isInteger(count) || !(SAMPLE_COUNTS as readonly number[]).includes(count)) {
@@ -46,7 +49,13 @@ export function parseSampleQuery(query: {
     }
     mode = requested as SampleMode;
   }
-  return { ok: true, count, difficulty: difficulty as SampleDifficulty, mode };
+  // Optional: one tactical motif (a Lichess theme). Anything not on the list is refused.
+  let motif: Motif | null = null;
+  if (query.motif !== undefined && query.motif !== '') {
+    if (!isMotif(query.motif)) return { ok: false, error: 'Invalid motif.' };
+    motif = query.motif;
+  }
+  return { ok: true, count, difficulty: difficulty as SampleDifficulty, mode, motif };
 }
 
 /**
