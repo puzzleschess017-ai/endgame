@@ -71,8 +71,8 @@ export const PIECE_SETS: Array<{ id: PieceSet; name: string }> = [
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   boardSize: DEFAULT_BOARD_SIZE,
-  boardTheme: 'green',
-  pieceSet: 'cburnett',
+  boardTheme: 'maple',
+  pieceSet: 'merida',
 };
 
 const VALID_THEMES = new Set<BoardTheme>(['green', 'brown', 'maple', 'blue', 'purple', 'grey', 'pink']);

@@ -587,7 +587,16 @@ function ChessboardPanel({
 
     drawPiecesRef.current();
 
+    // The board keeps where it is on the screen and measures it again only on a resize or a scroll. Something
+    // above it that appears later (a line of text, a message) moves it without either, and a tap then landed on the
+    // square below (on a phone, the first taps did nothing). Measured again at the start of every touch or click.
+    const freshBounds = () => api.state.dom.bounds.clear();
+    el.addEventListener('touchstart', freshBounds, { capture: true, passive: true });
+    el.addEventListener('mousedown', freshBounds, { capture: true });
+
     return () => {
+      el.removeEventListener('touchstart', freshBounds, { capture: true });
+      el.removeEventListener('mousedown', freshBounds, { capture: true });
       if (pendingRaf !== null) window.cancelAnimationFrame(pendingRaf);
       observer?.disconnect();
       api.destroy();
