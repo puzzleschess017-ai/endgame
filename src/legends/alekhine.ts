@@ -290,6 +290,7 @@ export const ALEKHINE: Legend = {
   birthDate: "1892-10-31",
   deathDate: "1946-03-24",
   nickname: "The attacking genius",
+  photo: { src: '/assets/legends/alexander-alekhine.jpg', credit: 'Photo: Bain Collection, Library of Congress (public domain); colourised by JesusAngelRey' },
   summary: "The fourth world champion: a ferocious attacker and a tireless worker who beat Capablanca in 1927. He is the only world champion who died holding the title.",
   description: "Alexander Alekhine: the attacking genius who beat Capablanca and died as world champion. His life story and 10 best games with notes.",
   facts: [

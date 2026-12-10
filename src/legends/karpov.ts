@@ -291,6 +291,7 @@ export const KARPOV: Legend = {
   born: "1951",
   birthDate: "1951-05-23",
   nickname: "The boa constrictor",
+  photo: { src: '/assets/legends/anatoly-karpov.jpg', credit: 'Photo: Veni Markovski (CC BY-SA 4.0), 2017' },
   summary: "The twelfth world champion, famous for slowly squeezing his opponents. He won more than 160 tournaments and played five title matches against Kasparov.",
   description: "Anatoly Karpov: the twelfth world champion, master of slow pressure and rival of Kasparov. His life story and 10 best games with notes.",
   facts: [
