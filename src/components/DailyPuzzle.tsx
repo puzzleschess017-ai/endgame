@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowRight, CalendarDays, CheckCircle2, Eye, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import ChessboardPanel from './ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import TrainerLayout from './TrainerLayout';
@@ -37,6 +37,35 @@ function dailyCard(result: 'solved' | 'failed', days: number): ShareCardSpec {
 // done: solved earlier today in this browser, so the puzzle shows its final position and can not be played again.
 // practiced: solved after the solution arrow was shown, so it does not count as solved.
 type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done' | 'practiced';
+
+/**
+ * "Mate in 2" and, beside it, who plays: a small chip with a dot in the colour of the side to play. After a miss the
+ * chip turns red for a moment ("Wrong move, try again"); the chip keeps its size, so nothing around it moves.
+ */
+function TaskLine({ side, wrong }: { side: 'White' | 'Black'; wrong: boolean }) {
+  return (
+    <>
+      <span className="text-lg lg:text-xl font-bold text-white tracking-tight">Mate in 2</span>
+      {wrong ? (
+        <span
+          className="inline-flex items-center gap-1.5 h-[30px] rounded-full px-3 text-sm font-bold bg-rose-500/15 border border-rose-400/45 text-rose-200"
+          role="status"
+          data-testid="daily-wrong"
+        >
+          <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" /> Wrong move, try again
+        </span>
+      ) : (
+        <span className="inline-flex items-center gap-2 h-[30px] rounded-full px-3 text-sm font-bold bg-white/[0.08] border border-white/15 text-white/90">
+          <span
+            className={`w-3 h-3 rounded-full shrink-0 ${side === 'White' ? 'bg-white' : 'bg-[#0b0f17] ring-1 ring-white/70'}`}
+            aria-hidden="true"
+          />
+          {side === 'White' ? 'White to play' : 'Black to play'}
+        </span>
+      )}
+    </>
+  );
+}
 
 /**
  * Today's puzzle (the same for everybody), playable straight away: no account, no setup. Same frame as the
@@ -79,9 +108,13 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       return d;
     });
   }, []);
+  // A miss changes nothing on the page: the move goes back after a moment, "Wrong move" shows above the board for a
+  // few seconds, and the puzzle is played on until it is solved (only the mate moves the page down to the result).
+  const [misses, setMisses] = useState(0);
+  const [wrongShown, setWrongShown] = useState(false);
   const onFailed = useCallback((_p: Puzzle, info: FailedInfo) => {
     setAnswer(info.expectedSan);
-    setPhase('failed');
+    setMisses((n) => n + 1);
     setDay((d) => {
       // A first try that failed is remembered; solving it later the same day still counts as solved.
       if (d && loadDailyResult(d) !== 'solved') saveDailyResult(d, 'failed');
@@ -124,24 +157,34 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
     void fetchDaily();
   }, [fetchDaily]);
 
-  const taskRef = useRef<HTMLParagraphElement | null>(null);
+  const taskRef = useRef<HTMLDivElement | null>(null);
   const retry = () => {
     if (!puzzle || (day && loadDailyResult(day) === 'solved')) return;
-    setAnswer(null);
-    setArrowShown(false);
     setPhase('playing');
     loadPuzzle(puzzle);
-    // On a phone the Try again button is under the board: go back up to the task and the board.
-    if (window.matchMedia?.('(max-width: 1023px)').matches) {
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      taskRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }
+    // The arrow, once shown, stays on the board for the next try.
+    if (arrowShown) window.setTimeout(() => solver.showHint(), 0);
   };
+  const retryRef = useRef(retry);
+  retryRef.current = retry;
+
+  // After a miss: the wrong move stays a moment, then the position comes back; "Wrong move" shows for a while.
+  useEffect(() => {
+    if (misses === 0) return;
+    setWrongShown(true);
+    const back = window.setTimeout(() => retryRef.current(), 700);
+    const hide = window.setTimeout(() => setWrongShown(false), 2600);
+    return () => {
+      window.clearTimeout(back);
+      window.clearTimeout(hide);
+    };
+  }, [misses]);
 
   const showArrow = () => {
     if (day) saveDailyRevealed(day);
     setRevealed(true);
     setArrowShown(true);
+    setWrongShown(false);
     solver.showHint();
   };
 
@@ -198,15 +241,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           {/* On a phone the task is said above the board, where the eye already is (the panel is under the board). It stays
               after the mate: taking it away moved the page up a line just before the result slid into view. */}
           {/* Shown from the start (empty until the puzzle is known), so the board never moves down under a finger. */}
-          <p ref={taskRef} className="scroll-mt-3 lg:hidden text-center text-lg font-bold text-white tracking-tight -mb-1" data-testid="daily-task-mobile">
-            {side ? (
-              <>
-                Mate in 2<span className="text-[#39ff88]">, {side} to play</span>
-              </>
-            ) : (
-              '\u00a0'
-            )}
-          </p>
+          <div ref={taskRef} className="scroll-mt-3 lg:hidden flex items-center justify-center gap-2.5 min-h-[34px] -mb-1" data-testid="daily-task-mobile">
+            {side && <TaskLine side={side} wrong={wrongShown} />}
+          </div>
           <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
         </>
       }
@@ -216,8 +253,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle{dateLabel && ` · ${dateLabel}`}
           </span>
-          <h2 className="text-xl font-bold text-white tracking-tight">
-            Mate in 2{side && <span className="text-white/70">, {side} to play</span>}
+          <h2 className="flex flex-wrap items-center gap-2.5 text-xl font-bold text-white tracking-tight">
+            {side ? <TaskLine side={side} wrong={wrongShown} /> : 'Mate in 2'}
           </h2>
           <p className="text-sm font-medium text-white/70 leading-relaxed">
             A new puzzle every day, the same one for everybody. Your opponent has just moved: find the checkmate.
@@ -255,32 +292,23 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
-        {phase === 'failed' && (
-          <div ref={resultRef} className="scroll-mt-28 lg:scroll-mt-3 flex flex-col gap-3" data-testid="daily-failed">
-            <p className="flex items-center gap-2 text-lg font-bold text-rose-300">
-              <XCircle className="w-5 h-5" aria-hidden="true" /> Not this time.
+        {phase === 'playing' && misses > 0 && !arrowShown && (
+          // After a miss: nothing moves; a quiet line, and the arrow for someone who is stuck.
+          <div className="flex flex-col gap-2" data-testid="daily-missed">
+            <p className="text-sm font-medium text-white/70">
+              {revealed ? 'You saw the solution today, so a solve now is practice only.' : 'Not that one. Keep trying, or show the right move (then it no longer counts as solved).'}
             </p>
-            {arrowShown ? (
-              <p className="text-sm font-medium text-white/70">
-                The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}.{' '}
-                <span className="block mt-1">Solving it now is practice: it does not count as solved.</span>
-              </p>
-            ) : (
-              <p className="text-sm font-medium text-white/70">
-                {revealed
-                  ? 'You saw the solution today, so a solve now is practice only.'
-                  : 'Try again, or show the right move (then it no longer counts as solved).'}
-              </p>
-            )}
-            <button type="button" onClick={retry} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-              <RotateCcw className="w-4 h-4" aria-hidden="true" /> Try again
+            <button type="button" onClick={showArrow} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="daily-show-arrow">
+              <Eye className="w-4 h-4" aria-hidden="true" /> Show arrow
             </button>
-            {!arrowShown && (
-              <button type="button" onClick={showArrow} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="daily-show-arrow">
-                <Eye className="w-4 h-4" aria-hidden="true" /> Show arrow
-              </button>
-            )}
           </div>
+        )}
+
+        {phase === 'playing' && arrowShown && (
+          <p className="text-sm font-medium text-white/70" data-testid="daily-arrow-note">
+            The arrow shows the right move{answer && <>: <strong className="text-white">{answer}</strong></>}.{' '}
+            <span className="block mt-1">Solving it now is practice: it does not count as solved.</span>
+          </p>
         )}
 
         {phase === 'practiced' && (
