@@ -2,8 +2,12 @@
 // /legends/<player>/<game> (one game to step through).
 
 import { Chess } from 'chess.js';
+import { ALEKHINE } from './alekhine.ts';
+import { BOTVINNIK } from './botvinnik.ts';
 import { CAPABLANCA } from './capablanca.ts';
 import { FISCHER } from './fischer.ts';
+import { KARPOV } from './karpov.ts';
+import { LASKER } from './lasker.ts';
 import { MORPHY } from './morphy.ts';
 import { POLGAR } from './polgar.ts';
 import { TAL } from './tal.ts';
@@ -13,7 +17,7 @@ export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
 
 export const LEGENDS_BASE = '/legends';
 // In order of birth.
-export const LEGENDS: Legend[] = [MORPHY, CAPABLANCA, TAL, FISCHER, POLGAR];
+export const LEGENDS: Legend[] = [MORPHY, LASKER, CAPABLANCA, ALEKHINE, BOTVINNIK, TAL, FISCHER, KARPOV, POLGAR];
 
 export function legendPath(legend: Pick<Legend, 'slug'>): string {
   return `${LEGENDS_BASE}/${legend.slug}`;
