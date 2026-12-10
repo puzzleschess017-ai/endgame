@@ -1,5 +1,5 @@
-// Moves read aloud (blindfold training): a move in the usual notation ("Nxf3+") becomes words in the site's language
-// ("Knight takes f 3, check") and the browser's own speech says it. Off by default; the choice is kept in the browser.
+// Moves read aloud (blindfold training): a move in the usual notation ("Nxf3+") becomes words ("Knight takes f 3,
+// check") and the browser's own speech says them, in English whatever the site's language. Off by default; the choice is kept in the browser.
 // Browsers without speech simply say nothing.
 
 export type SpeechLang = 'en' | 'sr' | 'de' | 'es' | 'fr' | 'pt' | 'ru' | 'hi' | 'ja' | 'zh';
@@ -89,9 +89,13 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 
-/** Says a move (in the usual notation) aloud in the site's language, when reading aloud is on. */
-export function speakMove(san: string, lang: string, force = false): void {
+/**
+ * Says a move (in the usual notation) aloud, when reading aloud is on. Always in English: the browsers' voices for
+ * other languages (Serbian above all) read chess moves badly. `_lang` is kept for the callers.
+ */
+export function speakMove(san: string, _lang?: string, force = false): void {
   if (!san || !canSpeak() || (!force && !loadSpeakMoves())) return;
+  const lang = 'en';
   const words = sanToWords(san, lang);
   try {
     window.speechSynthesis.cancel();

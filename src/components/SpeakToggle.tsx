@@ -22,7 +22,7 @@ export default function SpeakToggle() {
       }`}
     >
       {on ? <Volume2 className="w-4 h-4" aria-hidden="true" /> : <VolumeX className="w-4 h-4" aria-hidden="true" />}
-      {on ? 'Moves read aloud: on' : 'Read moves aloud'}
+      {on ? 'Moves read aloud (English): on' : 'Read moves aloud (English)'}
     </button>
   );
 }
