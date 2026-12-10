@@ -86,7 +86,8 @@ function ArchiveDay({ day }: { day: string }) {
         <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
           <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle archive
         </span>
-        <h1 className="text-3xl font-bold tracking-tight text-white">Daily Chess Puzzle, {formatDay(day)}</h1>
+        {/* One text each (not split around the date, the move or the rating), so the page translates as whole sentences. */}
+        <h1 className="text-3xl font-bold tracking-tight text-white">{`Daily Chess Puzzle, ${formatDay(day)}`}</h1>
       </div>
 
       <section className={`${CARD} p-5 sm:p-7 grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] items-start`}>
@@ -98,10 +99,10 @@ function ArchiveDay({ day }: { day: string }) {
           {failed && <p className="text-sm font-medium text-rose-300">The puzzle could not be loaded.</p>}
           {loaded && (
             <>
-              <h2 className="text-xl font-bold text-white tracking-tight">{loaded.puzzle.side} to play and mate in 2</h2>
+              <h2 className="text-xl font-bold text-white tracking-tight">{`${loaded.puzzle.side} to play and mate in 2`}</h2>
               <p className="text-[15px] font-medium leading-relaxed text-white/75">
-                Your opponent has just played <strong className="text-white">{loaded.puzzle.opponentMove}</strong>. A popular puzzle from the
-                Lichess puzzle database, rated {loaded.rating}.
+                <span className="text-white">{`Your opponent has just played ${loaded.puzzle.opponentMove}.`}</span>{' '}
+                <span>{`A popular puzzle from the Lichess puzzle database, rated ${loaded.rating}.`}</span>
               </p>
               {shown ? (
                 <div className="rounded-xl bg-[#101b2f] border border-white/10 px-4 py-3" data-testid="archive-solution">
