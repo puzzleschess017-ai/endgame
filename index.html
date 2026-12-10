@@ -5,6 +5,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <!-- The colour of the browser's own bar (Instagram's in-app browser, Chrome on Android). -->
+    <meta name="theme-color" content="#101b2f" />
+    <!-- Dark from the very first paint: before the stylesheet arrives the page was white on a phone. -->
+    <style>html,body{background:#101b2f;color:#fff;margin:0}</style>
     <meta name="google-site-verification" content="07clPjdE2SN0FYlzqeSGVQe7R23TdFyBIb2eRZ_qsWg" />
 
     <title>Chess Tactics Guide</title>
@@ -34,6 +38,12 @@
   <body class="app-bg text-white antialiased selection:bg-[#39ff88]/30 selection:text-white">
 
 
+    <!-- While the app loads (a second or two on a phone): the logo in the middle of the dark page, not an empty screen.
+         The app takes it away once a page has drawn (src/main.tsx). -->
+    <div id="boot" aria-hidden="true" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1">
+      <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="" width="72" height="72" style="width:72px;height:72px;object-fit:contain;animation:boot-pulse 1.2s ease-in-out infinite" />
+      <style>@keyframes boot-pulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){#boot img{animation:none}}</style>
+    </div>
     <div id="root"></div>
 
     <!-- For visitors and crawlers that do not run JavaScript: what the site is and where its pages are. -->
