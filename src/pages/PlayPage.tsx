@@ -14,6 +14,9 @@ import { BOT_LEVELS, ChessBot, botLevel } from '../engine/bot';
 import { EngineMissingError } from '../engine/client';
 import { createAnalysis, currentFen, exportPgn, lastMoveAt, moveRows, playMove, statusAt, type Analysis } from '../utils/analysis';
 import { playTyped } from '../utils/blindfold';
+import SpeakToggle from '../components/SpeakToggle';
+import { speakMove } from '../utils/speech';
+import { currentLang } from '../i18n';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
@@ -163,6 +166,15 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         const wait = Math.max(0, 350 - (Date.now() - started));
         window.setTimeout(() => {
           if (cancelled) return;
+          // Blindfold: the computer's move is also said aloud (when the player turned that on).
+          if (blindfold) {
+            try {
+              const san = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san;
+              speakMove(san, currentLang);
+            } catch {
+              // not a legal move here: nothing to say
+            }
+          }
           setGame((g) => {
             if (!g || currentFen(g.analysis) !== fen) return g;
             const result = playMove(g.analysis, uci.slice(0, 2), uci.slice(2, 4), uci.length > 4 ? (uci[4] as 'q' | 'r' | 'b' | 'n') : undefined);
@@ -313,6 +325,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
           The pieces stay hidden. Follow the moves in the list and type yours, for example e4 or Nf3. If you get lost, you can peek at the board.
         </p>
       )}
+      {blindfold && <SpeakToggle />}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-bold text-white" id="level-label">
