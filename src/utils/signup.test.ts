@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { nameFromEmail, showsSignupPrompt, signUpHref } from './signup.ts';
+import { afterSignIn, nameFromEmail, showsSignupPrompt, signUpHref } from './signup.ts';
 
 describe('showsSignupPrompt', () => {
   it('the training pages, the tools and the whole library', () => {
@@ -29,6 +29,12 @@ describe('signUpHref', () => {
   it('opens the sign-up tab and comes back to the page', () => {
     assert.equal(signUpHref('/streak'), '/login?tab=signup&next=%2Fstreak');
     assert.equal(signUpHref('/endgames/lucena-position'), '/login?tab=signup&next=%2Fendgames%2Flucena-position');
+  });
+  it('sends a new account from the daily puzzle to the Dashboard', () => {
+    assert.equal(signUpHref('/daily'), '/login?tab=signup&next=%2F');
+    assert.equal(afterSignIn('/daily/'), '/');
+    assert.equal(afterSignIn('/daily/archive'), '/daily/archive');
+    assert.equal(afterSignIn('/streak'), '/streak');
   });
 });
 
