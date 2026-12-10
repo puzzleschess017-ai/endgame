@@ -293,6 +293,7 @@ export const BOTVINNIK: Legend = {
   birthDate: "1911-08-17",
   deathDate: "1995-05-05",
   nickname: "The patriarch",
+  photo: { src: '/assets/legends/mikhail-botvinnik.jpg', credit: 'Photo: Harry Pot / Anefo, Nationaal Archief (CC BY-SA 3.0 NL), 1962' },
   summary: "The sixth world champion and the founder of the Soviet chess school: an engineer who prepared like a scientist and later taught Karpov, Kasparov and Kramnik.",
   description: "Mikhail Botvinnik: engineer, three-time world champion and teacher of champions. His life story and 10 best games with a board and notes.",
   facts: [
