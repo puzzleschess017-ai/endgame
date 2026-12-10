@@ -46,6 +46,26 @@ function featuredFen(game: LegendGame): string {
   return gamePositions(game.moves.slice(0, game.featuredPly + 1)).slice(-1)[0].fen;
 }
 
+/** The player's portrait, or their initials on a dark tile when there is no photo yet. */
+function Portrait({ legend, className }: { legend: Legend; className: string }) {
+  if (legend.photo) {
+    return <img src={legend.photo.src} alt={legend.name} className={`${className} rounded-2xl object-cover object-top shadow-[0_0_0_1px_rgba(255,255,255,0.12)]`} loading="lazy" />;
+  }
+  const initials = legend.name
+    .split(' ')
+    .map((part) => part[0])
+    .join('');
+  return (
+    <span
+      className={`${className} flex flex-col items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[radial-gradient(circle_at_50%_30%,#2a3a5c,#101b2f)]`}
+      aria-hidden="true"
+    >
+      <Crown className="h-7 w-7 text-amber-300" />
+      <span className="text-4xl font-extrabold tracking-tight text-white">{initials}</span>
+    </span>
+  );
+}
+
 function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
   return game.black === legend.name ? 'black' : 'white';
 }
@@ -60,7 +80,6 @@ function IndexView() {
       </header>
       <ul className="flex flex-col gap-4">
         {LEGENDS.map((legend) => {
-          const first = legend.games.find((g) => g.slug.includes('smyslov')) ?? legend.games[0];
           return (
             <li key={legend.slug}>
               <a
@@ -68,8 +87,8 @@ function IndexView() {
                 className={`${CARD} group flex flex-col gap-4 p-4 no-underline hover:border-[#39ff88]/60 sm:flex-row sm:items-center`}
                 data-testid="legend-card"
               >
-                <span className="shrink-0 self-center" aria-hidden="true">
-                  <DiagramBoard fen={featuredFen(first)} orientation={sideOf(legend, first)} label="" className="w-[150px]" />
+                <span className="shrink-0 self-center">
+                  <Portrait legend={legend} className="h-[180px] w-[150px]" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
@@ -98,10 +117,16 @@ function PlayerView({ legend }: { legend: Legend }) {
   return (
     <article className="mx-auto flex w-full max-w-[860px] flex-col gap-8" data-testid="legend">
       <Breadcrumb href={LEGENDS_BASE} label="Chess Legends" />
-      <header className="flex flex-col gap-3">
-        {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{legend.nickname}</span>}
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">{legend.name}</h1>
-        <p className="text-lg font-medium leading-relaxed text-white/75">{legend.summary}</p>
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <figure className="flex shrink-0 flex-col items-center gap-1.5 self-center sm:self-auto">
+          <Portrait legend={legend} className="h-[230px] w-[190px]" />
+          {legend.photo && <figcaption className="max-w-[190px] text-center text-[11px] font-medium text-white/40">{legend.photo.credit}</figcaption>}
+        </figure>
+        <div className="flex flex-col gap-3">
+          {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{legend.nickname}</span>}
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">{legend.name}</h1>
+          <p className="text-lg font-medium leading-relaxed text-white/75">{legend.summary}</p>
+        </div>
       </header>
 
       <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" data-testid="legend-facts">

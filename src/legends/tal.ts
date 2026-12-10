@@ -321,6 +321,9 @@ export const TAL: Legend = {
   birthDate: '1936-11-09',
   deathDate: '1992-06-28',
   nickname: 'The Magician from Riga',
+  // Tal at his match against Timman, 21 December 1988. Rob C. Croes for Anefo, Dutch National Archives (Nationaal
+  // Archief, 2.24.01.05, 934-3784), dedicated to the public domain (CC0) on Wikimedia Commons.
+  photo: { src: '/assets/legends/mikhail-tal.jpg', credit: 'Photo: Rob C. Croes / Anefo, Nationaal Archief (CC0), 1988' },
   summary:
     'The eighth world champion and one of the greatest attacking players ever: sacrifices, complications and games that still look like magic.',
   description:
