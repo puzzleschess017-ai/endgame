@@ -37,7 +37,7 @@ const INPUT_CLASS =
 
 /** How deep the engine looks at each position: enough to see short mates and tactics, fast enough for 20 games. */
 const DEPTH = 12;
-const COUNTS = [10, 20] as const;
+const COUNTS = [10, 20, 50] as const;
 
 type Phase = 'form' | 'loading' | 'analysing' | 'list' | 'training' | 'result';
 
@@ -226,7 +226,7 @@ export default function OwnGamesPage() {
               }}
             >
               <SettingRow label="Site">
-                <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
+                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {(['lichess', 'chesscom'] as GameSite[]).map((s) => (
                     <button key={s} type="button" aria-pressed={site === s} data-testid={`site-${s}`} onClick={() => setSite(s)} className={segmentClass(site === s, true, true)}>
                       {SITE_LABEL[s]}
@@ -247,15 +247,16 @@ export default function OwnGamesPage() {
                   className={INPUT_CLASS}
                 />
               </label>
-              <SettingRow label="Games">
-                <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
+              <SettingRow label="Last games">
+                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {COUNTS.map((n) => (
                     <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)} className={segmentClass(count === n, true, true)}>
-                      {`Last ${n}`}
+                      {String(n)}
                     </button>
                   ))}
                 </div>
               </SettingRow>
+              {count === 50 && <p className="text-sm font-medium text-white/60">50 games take about 10 minutes. You can stop at any time; what is found so far is kept.</p>}
               {error && (
                 <p role="alert" className="text-sm font-medium text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
                   {error}

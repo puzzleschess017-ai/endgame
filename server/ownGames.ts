@@ -4,7 +4,7 @@
 
 import { isUsername, parseChessComGames, parseLichessGames, type GameSite, type OwnGame } from '../src/utils/ownGames.ts';
 
-export const MAX_GAMES = 20;
+export const MAX_GAMES = 50;
 const TIMEOUT_MS = 12000;
 const USER_AGENT = 'ChessTacticsGuide/1.0 (+https://www.chesstacticsguide.com/contact)';
 

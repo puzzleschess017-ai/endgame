@@ -96,12 +96,12 @@ export function winChance(score: number): number {
   const cp = Math.max(-2000, Math.min(2000, score));
   return 1 / (1 + Math.exp(-0.00368208 * cp));
 }
-/** A missed tactic: the best move left the player clearly better (about +1.7 or more) ... */
-export const TACTIC_WIN = 0.65;
+/** A missed tactic: the best move left the player clearly better (about +1.3 or more) ... */
+export const TACTIC_WIN = 0.62;
 /** ... the move played threw at least this much of the chance to win away ... */
-export const MISTAKE_DROP = 0.15;
+export const MISTAKE_DROP = 0.12;
 /** ... and the best move was the only good one: the next best was at least this much worse. */
-export const ONLY_MOVE = 0.13;
+export const ONLY_MOVE = 0.1;
 /** At most this many puzzles from one game: the biggest misses. */
 export const PER_GAME = 3;
 
