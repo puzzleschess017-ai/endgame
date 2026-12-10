@@ -157,4 +157,23 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+const rootEl = document.getElementById('root')!;
+createRoot(rootEl).render(<App />);
+
+// The logo shown while the app loads (index.html) goes once a page has drawn something of its own in #root (the
+// text the server wrote there is hidden and does not count), and after 10 seconds in any case.
+const boot = document.getElementById('boot');
+if (boot) {
+  const drawn = () => Array.from(rootEl.children).some((el) => !el.hasAttribute('data-prerendered') && el.tagName !== 'STYLE');
+  const done = () => {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    boot.remove();
+  };
+  const observer = new MutationObserver(() => {
+    if (drawn()) done();
+  });
+  observer.observe(rootEl, { childList: true, subtree: true });
+  const timer = window.setTimeout(done, 10000);
+  if (drawn()) done();
+}
