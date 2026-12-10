@@ -6,6 +6,7 @@ import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { LOCALIZED_LANGS, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, archiveTitle, formatDay, isArchiveDay } from '../src/utils/dailyArchive.ts';
+import { LEGENDS, LEGENDS_BASE, LEGENDS_INDEX_DESCRIPTION, gamePath, legendPath, legendsTitle } from '../src/legends/index.ts';
 
 export const DEFAULT_SITE_URL = 'https://chesstacticsguide.com';
 export const SITE_NAME = 'Chess Tactics Guide';
@@ -44,6 +45,8 @@ export interface PageMeta {
    * teaches the search engine to ignore all of them.
    */
   lastmod?: string;
+  /** The person a page is about (a chess legend): written into its structured data. */
+  person?: { name: string; birthDate: string; deathDate?: string; alternateName?: string };
 }
 
 export const PAGES: PageMeta[] = [
@@ -640,8 +643,32 @@ export const PAGES: PageMeta[] = [
   },
 ];
 
+// The chess legends (src/legends): the section, each player and each game.
+PAGES.push(
+  { path: LEGENDS_BASE, title: legendsTitle({ kind: 'index' }), description: LEGENDS_INDEX_DESCRIPTION, indexable: true, kind: 'info', priority: 0.7 },
+  ...LEGENDS.flatMap((legend): PageMeta[] => [
+    {
+      path: legendPath(legend),
+      title: legendsTitle({ kind: 'player', legend }),
+      description: legend.description,
+      indexable: true,
+      kind: 'article',
+      priority: 0.7,
+      person: { name: legend.name, birthDate: legend.birthDate, deathDate: legend.deathDate, alternateName: legend.nickname },
+    },
+    ...legend.games.map((game, index) => ({
+      path: gamePath(legend, game),
+      title: legendsTitle({ kind: 'game', legend, game, index }),
+      description: game.description,
+      indexable: true,
+      kind: 'article' as const,
+      priority: 0.6,
+    })),
+  ]),
+);
+
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-08' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-08', '/legends': '2026-12-10' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;
@@ -690,9 +717,12 @@ function breadcrumb(page: PageMeta, siteUrl: string): Record<string, unknown> | 
   const parts = page.path.split('/').filter(Boolean);
   if (parts.length === 0 || !THEORY_LASTMOD['/' + parts[0]]) return null;
   const trail: Array<{ name: string; url: string }> = [{ name: SITE_NAME, url: siteUrl + '/' }];
-  const section = PAGES.find((p) => p.path === '/' + parts[0]);
-  if (section) trail.push({ name: section.title.split(' | ')[0], url: siteUrl + section.path });
-  if (parts.length > 1) trail.push({ name: page.title.split(' | ')[0], url: siteUrl + page.path });
+  // Every level of the path that is a page of its own: Home > Chess Legends > Mikhail Tal > one game.
+  for (let i = 1; i <= parts.length; i++) {
+    const path = '/' + parts.slice(0, i).join('/');
+    const level = i === parts.length ? page : PAGES.find((p) => p.path === path);
+    if (level) trail.push({ name: level.title.split(' | ')[0], url: siteUrl + level.path });
+  }
   return {
     '@type': 'BreadcrumbList',
     itemListElement: trail.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: item.url })),
@@ -714,6 +744,7 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
             description: page.description,
             image: siteUrl + SHARE_IMAGE_PATH,
             ...(page.lastmod ? { dateModified: page.lastmod } : {}),
+            ...(page.person ? { about: { '@type': 'Person', ...page.person, jobTitle: 'Chess player' } } : {}),
             inLanguage: 'en',
             author: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
             publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
@@ -789,7 +820,7 @@ export function searchTitle(title: string): string {
  * list them, so no half-English page is indexed as Russian or Japanese.
  */
 /** Sections written in English only for now (the training guides): every page under them is English-only. */
-const ENGLISH_ONLY_SECTIONS = ['/guides'];
+const ENGLISH_ONLY_SECTIONS = ['/guides', LEGENDS_BASE];
 const ENGLISH_ONLY = ['/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', ARCHIVE_INDEX_PATH];
 
 /** True for a page that has an address in every language (/ru/woodpecker...). */

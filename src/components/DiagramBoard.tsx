@@ -59,6 +59,8 @@ function center(square: string, flipped: boolean): { x: number; y: number } | nu
 interface DiagramBoardProps {
   fen: string;
   arrows?: Array<[string, string]>;
+  /** Squares tinted to show the last move (from and to). */
+  highlight?: string[];
   /** The side at the bottom. Default: white, or black when only Black is to move. */
   orientation?: 'white' | 'black';
   /** Text for screen readers. Built from the position when left out. */
@@ -67,7 +69,7 @@ interface DiagramBoardProps {
   className?: string;
 }
 
-export default function DiagramBoard({ fen, arrows = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
+export default function DiagramBoard({ fen, arrows = [], highlight = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
   // The board colours and pieces chosen in the board settings, like every other board of the site.
   const [{ boardTheme, pieceSet }] = useState(() => loadAppearanceSettings());
   const palette = BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.green;
@@ -101,6 +103,11 @@ export default function DiagramBoard({ fen, arrows = [], orientation = 'white', 
             fill={(row + col) % 2 === 0 ? palette.light : palette.dark}
           />
         );
+      })}
+      {highlight.map((square) => {
+        const c = center(square, flipped);
+        if (!c) return null;
+        return <rect key={`hl-${square}`} x={c.x - SQUARE / 2} y={c.y - SQUARE / 2} width={SQUARE} height={SQUARE} fill="rgba(255, 214, 0, 0.38)" data-testid="diagram-highlight" />;
       })}
       {ranks.split('').map((rank, row) => (
         <text key={rank} x={MARGIN - 1.2} y={row * SQUARE + SQUARE / 2 + 1} fontSize="2.8" textAnchor="end" fill="#9aa5b8">

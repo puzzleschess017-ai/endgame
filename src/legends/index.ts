@@ -1,0 +1,88 @@
+// The chess legends section: /legends (all players), /legends/<player> (life and games) and
+// /legends/<player>/<game> (one game to step through).
+
+import { Chess } from 'chess.js';
+import { TAL } from './tal.ts';
+import type { Legend, LegendGame } from './types.ts';
+
+export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
+
+export const LEGENDS_BASE = '/legends';
+export const LEGENDS: Legend[] = [TAL];
+
+export function legendPath(legend: Pick<Legend, 'slug'>): string {
+  return `${LEGENDS_BASE}/${legend.slug}`;
+}
+
+export function gamePath(legend: Pick<Legend, 'slug'>, game: Pick<LegendGame, 'slug'>): string {
+  return `${legendPath(legend)}/${game.slug}`;
+}
+
+export type LegendsRoute =
+  | { kind: 'index' }
+  | { kind: 'player'; legend: Legend }
+  | { kind: 'game'; legend: Legend; game: LegendGame; index: number };
+
+/** What a path under /legends shows, or null for an address that is not a page. */
+export function legendsRoute(pathname: string): LegendsRoute | null {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === LEGENDS_BASE) return { kind: 'index' };
+  if (!path.startsWith(`${LEGENDS_BASE}/`)) return null;
+  const [playerSlug, gameSlug, ...rest] = path.slice(LEGENDS_BASE.length + 1).split('/');
+  if (rest.length) return null;
+  const legend = LEGENDS.find((l) => l.slug === playerSlug);
+  if (!legend) return null;
+  if (!gameSlug) return { kind: 'player', legend };
+  const index = legend.games.findIndex((g) => g.slug === gameSlug);
+  return index < 0 ? null : { kind: 'game', legend, game: legend.games[index], index };
+}
+
+/** "Tal vs Smyslov": the surnames, for titles and cards. */
+export function gameTitle(game: Pick<LegendGame, 'white' | 'black'>): string {
+  const surname = (name: string) => name.split(' ').slice(-1)[0];
+  return `${surname(game.white)} vs ${surname(game.black)}`;
+}
+
+export interface GamePosition {
+  /** The position after the move (ply -1: the start position). */
+  fen: string;
+  /** The move that led here, as squares (for the highlight). */
+  from?: string;
+  to?: string;
+}
+
+/** Every position of a game: index 0 is the start, index i+1 the position after move i. */
+export function gamePositions(moves: string[]): GamePosition[] {
+  const board = new Chess();
+  const out: GamePosition[] = [{ fen: board.fen() }];
+  for (const san of moves) {
+    const move = board.move(san);
+    out.push({ fen: board.fen(), from: move.from, to: move.to });
+  }
+  return out;
+}
+
+/** "19.Qxf7" or "11...Nxd5": a move with its number. */
+export function moveLabel(ply: number, san: string): string {
+  const number = Math.floor(ply / 2) + 1;
+  return ply % 2 === 0 ? `${number}.${san}` : `${number}...${san}`;
+}
+
+/** The game as PGN text, for Board Analysis and for copying. */
+export function gamePgn(game: LegendGame): string {
+  const parts: string[] = [];
+  game.moves.forEach((san, ply) => parts.push(ply % 2 === 0 ? `${ply / 2 + 1}. ${san}` : san));
+  return `${parts.join(' ')} ${game.result}`;
+}
+
+const SUFFIX = ' | Chess Tactics Guide';
+
+/** The title of each page of the section (the page and the server use the same one). */
+export function legendsTitle(route: LegendsRoute): string {
+  if (route.kind === 'index') return `Chess Legends: Great Players and Best Games${SUFFIX}`;
+  if (route.kind === 'player') return `${route.legend.name}: Biography and ${route.legend.games.length} Best Games${SUFFIX}`;
+  return `${gameTitle(route.game)} ${route.game.year}: Annotated Game${SUFFIX}`;
+}
+
+export const LEGENDS_INDEX_DESCRIPTION =
+  'The lives and the most beautiful games of the great chess players, each game with a board to step through and notes at the key moments.';

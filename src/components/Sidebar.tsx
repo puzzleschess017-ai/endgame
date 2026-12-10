@@ -202,6 +202,13 @@ export const NAV_GROUPS: NavGroup[] = [
         iconClass: 'text-sky-300',
       },
       {
+        id: 'legends',
+        href: '/legends',
+        label: 'Chess Legends',
+        icon: Crown,
+        iconClass: 'text-amber-300',
+      },
+      {
         id: 'ebooks',
         href: '/ebooks',
         label: 'eBooks',
@@ -240,7 +247,8 @@ function isActive(item: NavItem, path: string): boolean {
     (item.id === 'theory' && path.startsWith('/endgames/')) ||
     (item.id === 'openings' && path.startsWith('/openings/')) ||
     (item.id === 'tactics' && path.startsWith('/tactics/')) ||
-    (item.id === 'guides' && path.startsWith('/guides/'))
+    (item.id === 'guides' && path.startsWith('/guides/')) ||
+    (item.id === 'legends' && path.startsWith('/legends/'))
   );
 }
 

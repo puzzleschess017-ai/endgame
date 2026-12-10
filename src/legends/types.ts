@@ -1,0 +1,59 @@
+// Chess legends: a short biography of a great player and their most beautiful games, each with a board to step
+// through the moves and notes at the key moments. The data (src/legends/<player>.ts) is shared by the page
+// (src/pages/LegendsPage.tsx), the text the server writes for search engines (server/prerender.ts) and the page
+// titles (server/seo.ts).
+
+export interface LegendSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+/** A note shown when the board reaches a move. `ply` counts the moves of both sides from 0 (White's first move). */
+export interface GameNote {
+  ply: number;
+  /** The move at that ply, as in `moves` (a test checks it, so a note can never point at the wrong move). */
+  san: string;
+  text: string;
+  /** One of the moments the game is famous for: marked in the move list. */
+  key?: boolean;
+}
+
+export interface LegendGame {
+  slug: string;
+  white: string;
+  black: string;
+  /** "Bled 1959": where and when, for titles. */
+  place: string;
+  year: number;
+  event: string;
+  result: '1-0' | '0-1' | '1/2-1/2';
+  opening: string;
+  /** One line for cards and the page title: what the game is famous for. */
+  headline: string;
+  /** Search-result description (about 150 characters). */
+  description: string;
+  intro: string[];
+  /** The moves in SAN, both sides, from the start position. */
+  moves: string[];
+  notes: GameNote[];
+  /** The move whose position stands for the game on cards (usually the famous one). */
+  featuredPly: number;
+}
+
+export interface Legend {
+  slug: string;
+  name: string;
+  /** "Mikhail Tal (1936–1992)" style years. */
+  born: string;
+  died?: string;
+  /** ISO dates for structured data. */
+  birthDate: string;
+  deathDate?: string;
+  nickname?: string;
+  /** One or two sentences for the index card and the top of the page. */
+  summary: string;
+  description: string;
+  facts: Array<{ label: string; value: string }>;
+  sections: LegendSection[];
+  games: LegendGame[];
+}
