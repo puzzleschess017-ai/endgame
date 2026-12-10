@@ -2,13 +2,18 @@
 // /legends/<player>/<game> (one game to step through).
 
 import { Chess } from 'chess.js';
+import { CAPABLANCA } from './capablanca.ts';
+import { FISCHER } from './fischer.ts';
+import { MORPHY } from './morphy.ts';
+import { POLGAR } from './polgar.ts';
 import { TAL } from './tal.ts';
 import type { Legend, LegendGame } from './types.ts';
 
 export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
 
 export const LEGENDS_BASE = '/legends';
-export const LEGENDS: Legend[] = [TAL];
+// In order of birth.
+export const LEGENDS: Legend[] = [MORPHY, CAPABLANCA, TAL, FISCHER, POLGAR];
 
 export function legendPath(legend: Pick<Legend, 'slug'>): string {
   return `${LEGENDS_BASE}/${legend.slug}`;
@@ -80,7 +85,11 @@ const SUFFIX = ' | Chess Tactics Guide';
 /** The title of each page of the section (the page and the server use the same one). */
 export function legendsTitle(route: LegendsRoute): string {
   if (route.kind === 'index') return `Chess Legends: Great Players and Best Games${SUFFIX}`;
-  if (route.kind === 'player') return `${route.legend.name}: Biography and ${route.legend.games.length} Best Games${SUFFIX}`;
+  if (route.kind === 'player') {
+    const full = `${route.legend.name}: Biography and ${route.legend.games.length} Best Games`;
+    // Long names (José Raúl Capablanca) would push the title past what search results show.
+    return (full.length <= 48 ? full : `${route.legend.name}: Life and Best Games`) + SUFFIX;
+  }
   return `${gameTitle(route.game)} ${route.game.year}: Annotated Game${SUFFIX}`;
 }
 

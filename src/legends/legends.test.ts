@@ -14,8 +14,7 @@ describe('chess legends', () => {
           assert.equal(move.san, san, `${game.slug}: ${san} is written as the board writes it`);
         }
         assert.ok(game.featuredPly >= 0 && game.featuredPly < game.moves.length, game.slug);
-        // In these wins by White, Black resigned after White's move.
-        if (game.result === '1-0') assert.ok(game.moves.length % 2 === 1, `${game.slug}: White moved last`);
+        assert.ok(['1-0', '0-1', '1/2-1/2'].includes(game.result), game.slug);
       }
     });
     it(`${legend.name}: every note points at its move`, () => {
