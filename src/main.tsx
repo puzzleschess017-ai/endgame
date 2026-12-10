@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
 import BigScreenOnly from './components/BigScreenOnly.tsx';
+import { membersOnly } from './components/MembersOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
@@ -37,6 +38,7 @@ const PAGES: Record<string, ComponentType> = {
   '/daily/archive': lazy(() => import('./pages/DailyArchivePage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/review': lazy(() => import('./pages/ReviewPage.tsx')),
+  '/games': membersOnly('Puzzles from your games', lazy(() => import('./pages/OwnGamesPage.tsx'))),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
   '/blindfold/play': lazy(() => import('./pages/PlayPage.tsx').then((m) => ({ default: () => <m.default blindfold /> }))),

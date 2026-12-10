@@ -24,6 +24,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/daily': 'src/pages/DailyPage.tsx',
   '/streak': 'src/pages/StreakPage.tsx',
   '/review': 'src/pages/ReviewPage.tsx',
+  '/games': 'src/pages/OwnGamesPage.tsx',
   '/survival': 'src/pages/SurvivalPage.tsx',
   '/blindfold': 'src/pages/BlindfoldPage.tsx',
   '/statistics': 'src/pages/StatisticsPage.tsx',

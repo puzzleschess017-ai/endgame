@@ -106,6 +106,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: RotateCcw,
         iconClass: 'text-sky-300',
       },
+      {
+        id: 'games',
+        href: '/games',
+        label: 'From Your Games',
+        icon: Swords,
+        iconClass: 'text-violet-300',
+      },
     ],
   },
   {

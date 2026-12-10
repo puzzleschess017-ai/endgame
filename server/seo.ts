@@ -615,6 +615,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.1,
   },
   {
+    path: '/games',
+    title: 'Chess Puzzles From Your Own Games | Chess Tactics Guide',
+    description: 'Enter your Lichess or Chess.com username: the engine finds the moves you missed in your recent games and turns them into puzzles.',
+    indexable: false,
+    kind: 'app',
+    priority: 0.1,
+  },
+  {
     path: '/levels',
     title: 'Levels | Chess Tactics Guide',
     description: 'Earn XP by solving chess puzzles and level up from Pawn to Grandmaster. See every level and how to earn XP.',
