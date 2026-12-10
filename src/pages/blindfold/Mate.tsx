@@ -73,6 +73,9 @@ import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
+import SpeakToggle from '../../components/SpeakToggle';
+import { speakMove } from '../../utils/speech';
+import { currentLang } from '../../i18n';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finished';
 
@@ -166,6 +169,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     setText('');
     setHint(null);
     setFeedback(null);
+    // The opponent's move, said aloud when reading aloud is on.
+    const item = itemsRef.current[nextIndex];
+    if (item) speakMove(opponentMoveSan(item.puzzle), currentLang);
     // Moves ahead: the old position stays on the board the whole time, so there is nothing to memorize first.
     if ((settingsRef.current.show ?? 'board') === 'ahead') {
       go('answer');
@@ -285,6 +291,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     } else {
       // The right move, but the game goes on: the opponent answers (shown as text) and the next move is asked.
       const reply = current.position.solution[step * 2 + 1];
+      speakMove(reply.san, currentLang);
       setPlayed((list) => [...list, answer.san, reply.san]);
       setStep(step + 1);
       setText('');
@@ -404,6 +411,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
               <p className="-mt-2 text-xs font-semibold text-white/65">{SHOW_AS_HINT[show]}</p>
+
+              <SpeakToggle />
 
               <SettingRow label="Mate in">
                 <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
