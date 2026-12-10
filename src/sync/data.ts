@@ -6,9 +6,10 @@ import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../uti
 import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
 import { mergeXp, parseXp, XP_STORAGE_KEY } from '../utils/xp.ts';
 import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts';
+import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/motifStats.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -21,6 +22,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: DAILY_STORAGE_KEY, kind: 'daily' },
   { key: XP_STORAGE_KEY, kind: 'xp' },
   { key: LESSONS_READ_KEY, kind: 'set' },
+  { key: MOTIF_STATS_KEY, kind: 'motifs' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -119,6 +121,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeXp(a, b, mode);
     case 'set':
       return mergeRead(a, b);
+    case 'motifs':
+      return mergeMotifStats(a, b, mode);
   }
 }
 
@@ -133,6 +137,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return parseXp(value).total === 0;
     case 'set':
       return parseRead(value).length === 0;
+    case 'motifs':
+      return Object.keys(parseMotifStats(value)).length === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

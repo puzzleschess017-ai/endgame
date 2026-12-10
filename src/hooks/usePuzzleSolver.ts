@@ -12,6 +12,7 @@ import { applyUciMove, getLegalDests, isPromotionMove } from '../utils/chessHelp
 import { playMoveSound } from '../utils/sound';
 import { previewFen, type PreviewMode } from '../utils/preview';
 import { awardPuzzle, type XpGain } from '../utils/xp';
+import { recordMotifResult } from '../utils/motifStats';
 
 
 const SETUP_MOVE_DELAY_MS = 200;
@@ -212,6 +213,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
           locked: true,
         }));
         setSyncToken((t) => t + 1);
+        recordMotifResult(puzzle.themes, false);
         onFailedRef.current(puzzle, { expectedUci, expectedSan: expectedMove?.san ?? expectedUci });
         return;
       }
@@ -234,6 +236,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
         }));
         const gain = (awardXpRef.current?.() ?? true) ? awardPuzzle(puzzle) : null;
         if (gain) onXpRef.current?.(gain);
+        recordMotifResult(puzzle.themes, true);
         onSolvedRef.current(puzzle);
         return;
       }
