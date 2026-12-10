@@ -88,16 +88,20 @@ export function scoreOf(v: Pick<Verdict, 'cp' | 'mate'>): number {
 
 /** Missed mates up to this many moves become puzzles (the whole mating line). */
 export const MAX_MATE = 3;
-/** A missed tactic: the best move was worth at least this much (centipawns) for the player ... */
-export const TACTIC_WIN = 250;
-/** ... the move played lost at least this much of it ... */
-export const MISTAKE_LOSS = 200;
-/** ... the chance came from the opponent's last move (the position got this much better with it) ... */
-export const CHANCE = 200;
-/** ... the player was not already clearly winning before it ... */
-const ALREADY_WINNING = 300;
+/**
+ * A score as the chance to win, 0..1 (the curve Lichess uses). Two pawns matter a lot in a level position and little
+ * when a rook up, so the rules below compare chances, not centipawns.
+ */
+export function winChance(score: number): number {
+  const cp = Math.max(-2000, Math.min(2000, score));
+  return 1 / (1 + Math.exp(-0.00368208 * cp));
+}
+/** A missed tactic: the best move left the player clearly better (about +1.7 or more) ... */
+export const TACTIC_WIN = 0.65;
+/** ... the move played threw at least this much of the chance to win away ... */
+export const MISTAKE_DROP = 0.15;
 /** ... and the best move was the only good one: the next best was at least this much worse. */
-export const ONLY_MOVE = 150;
+export const ONLY_MOVE = 0.13;
 /** At most this many puzzles from one game: the biggest misses. */
 export const PER_GAME = 3;
 
@@ -131,9 +135,9 @@ function lineIsLegal(fen: string, uci: string[]): boolean {
 }
 
 /**
- * The chances the player missed in one game, as puzzles: a mate in 1–3 that was not played, or a tactic the opponent's
- * last move allowed (one clearly best move that wins at least 2.5 pawns) that was not played. Mistakes in positions that
- * were already won or lost, and positions with several good moves, are left out.
+ * The chances the player missed in one game, as puzzles: a mate in 1–3 that was not played, or a tactic (one clearly
+ * best move that leaves the player well on top) that was not played. Positions with several good moves, and finding a
+ * defence in a lost position, are left out.
  *
  * `verdicts[i]` is the engine's verdict for `positions[i]` (before the i-th move), and `after` the verdict for the final
  * position (null when the game ended in mate or stalemate; then the result counts).
@@ -178,18 +182,13 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: V
     }
     if (v.mate !== null) continue;
 
-    // A tactic: the opponent's move gave a chance, one move took it, and it was not played.
-    const before = scoreOf(v);
-    const prevUser = -scoreOf(verdicts[i - 1]);
-    const unique = v.second === undefined || v.second === null || before - v.second >= ONLY_MOVE;
-    if (
-      before >= TACTIC_WIN &&
-      before - afterScore >= MISTAKE_LOSS &&
-      before - prevUser >= CHANCE &&
-      prevUser < ALREADY_WINNING &&
-      unique
-    ) {
-      found.push({ ...base, moves: [previous.uci, best], themes: [], numMoves: 1, kind: 'tactic', gain: Math.min(1000, before) });
+    // A tactic: one clearly best move that left the player well on top, and the move played threw it away. (It does
+    // not matter whether the chance came from the opponent's last move or was there already: a missed capture of a
+    // queen counts too. Defending a lost position does not: the best move has to leave the player clearly better.)
+    const before = winChance(scoreOf(v));
+    const unique = v.second === undefined || v.second === null || before - winChance(v.second) >= ONLY_MOVE;
+    if (before >= TACTIC_WIN && before - winChance(afterScore) >= MISTAKE_DROP && unique) {
+      found.push({ ...base, moves: [previous.uci, best], themes: [], numMoves: 1, kind: 'tactic', gain: Math.min(1000, scoreOf(v)) });
     }
   }
   // Mates first, then the biggest chances.
@@ -269,8 +268,9 @@ export function parseChessComGames(json: unknown, user: string): OwnGame[] {
 
 // ---- Kept in the browser ----
 
-export const OWN_GAMES_KEY = 'ctg_own_games_v2';
-const OLD_OWN_GAMES_KEY = 'ctg_own_games_v1';
+export const OWN_GAMES_KEY = 'ctg_own_games_v3';
+/** Earlier versions, found with other rules: only who and where are kept from them, and the games are searched again. */
+const OLD_OWN_GAMES_KEYS = ['ctg_own_games_v2', 'ctg_own_games_v1'];
 
 export interface OwnGamesStore {
   site: GameSite;
@@ -284,10 +284,11 @@ export function loadOwnGames(): OwnGamesStore | null {
   try {
     let raw = JSON.parse(localStorage.getItem(OWN_GAMES_KEY) ?? 'null') as OwnGamesStore | null;
     if (!raw) {
-      // The first version kept every mistake: keep only who and where, and search the games again for missed chances.
-      const old = JSON.parse(localStorage.getItem(OLD_OWN_GAMES_KEY) ?? 'null') as OwnGamesStore | null;
-      localStorage.removeItem(OLD_OWN_GAMES_KEY);
-      if (old) raw = { site: old.site, user: old.user, analysed: [], puzzles: [] };
+      for (const key of OLD_OWN_GAMES_KEYS) {
+        const old = JSON.parse(localStorage.getItem(key) ?? 'null') as OwnGamesStore | null;
+        localStorage.removeItem(key);
+        if (old && !raw) raw = { site: old.site, user: old.user, analysed: [], puzzles: [] };
+      }
     }
     if (!raw || (raw.site !== 'lichess' && raw.site !== 'chesscom') || !isUsername(raw.user)) return null;
     return {
