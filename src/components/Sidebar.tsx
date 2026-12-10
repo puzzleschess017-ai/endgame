@@ -7,7 +7,6 @@ import {
   BookOpen,
   Library,
   ChartColumn,
-  ChevronDown,
   Crown,
   Crosshair,
   Cpu,
@@ -237,8 +236,6 @@ export const MODE_ITEMS: NavItem[] = NAV_GROUPS.filter((g) => g.id === 'puzzles'
 
 export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items)];
 
-export const COLLAPSED_STORAGE_KEY = 'ctg_sidebar_collapsed_v1';
-
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
   return (
@@ -257,32 +254,13 @@ export function currentPath(): string {
   return appPathname().replace(/\/+$/, '') || '/';
 }
 
-function loadCollapsed(): string[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCollapsed(ids: string[]): void {
-  try {
-    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(ids));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function NavLink({ item, active, hideOnPhone }: { item: NavItem; active: boolean; hideOnPhone?: boolean }) {
+function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   return (
     <a
       href={item.href}
       aria-current={active ? 'page' : undefined}
       className={`nav-item flex items-center gap-3 px-3 py-1.5 xl:py-1 rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-        hideOnPhone ? 'max-sm:hidden' : ''
-      } ${
         active
           ? 'bg-[#39ff88]/12 border-[#39ff88]/40 text-white'
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
@@ -502,6 +480,94 @@ export function AccountControls() {
   );
 }
 
+/**
+ * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
+ * Premium opens its page. Play vs Computer is listed under Puzzles and the tools under Library, so every page
+ * stays one tap away without a long row of entries.
+ */
+const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: [PLAY_ITEM, ...groupItems('puzzles')] },
+  { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
+  { id: 'library', label: 'Library', icon: 'library', items: [...groupItems('library'), ...groupItems('tools')] },
+];
+
+function groupItems(id: string): NavItem[] {
+  return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
+}
+
+const TAB_CLASS =
+  'flex-1 min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+
+function MobileTabs({ path }: { path: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(null);
+    };
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(null);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
+  const openTab = MOBILE_TABS.find((tab) => tab.id === open);
+  const premiumActive = path === '/pricing';
+  return (
+    <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
+      <div className="flex gap-1">
+        {MOBILE_TABS.map((tab) => {
+          const active = tab.items.some((item) => isActive(item, path));
+          const isOpen = open === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={`mobile-panel-${tab.id}`}
+              data-testid={`mobile-tab-${tab.id}`}
+              onClick={() => setOpen(isOpen ? null : tab.id)}
+              className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
+            >
+              <RailIcon name={tab.icon} active={active || isOpen} />
+              <span className="truncate max-w-full px-1">{tr(tab.label)}</span>
+            </button>
+          );
+        })}
+        <a
+          href="/pricing"
+          aria-current={premiumActive ? 'page' : undefined}
+          data-testid="mobile-tab-premium"
+          className={`${TAB_CLASS} no-underline ${railItemState(premiumActive)}`}
+        >
+          <RailIcon name="premium" active={premiumActive} />
+          <span className="truncate max-w-full px-1">{tr('Premium')}</span>
+        </a>
+      </div>
+      {openTab && (
+        <div
+          id={`mobile-panel-${openTab.id}`}
+          role="group"
+          aria-label={tr(openTab.label)}
+          data-testid="mobile-panel"
+          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+        >
+          {openTab.items.map((item) => (
+            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}
+
 interface SidebarProps {
   username?: string;
 }
@@ -516,32 +582,6 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   const { session, name: accountName } = useAuth();
   // Someone signed in is greeted by the account name; a guest by the name saved in this browser.
   const username = session ? accountName : savedName;
-  const [collapsed, setCollapsed] = useState<string[]>(() => loadCollapsed());
-
-  useEffect(() => {
-    saveCollapsed(collapsed);
-  }, [collapsed]);
-
-  // On a phone the entries scroll sideways: bring the current one to the middle, so after opening a page
-  // the menu does not jump back to the start.
-  const navRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const center = () => {
-      const nav = navRef.current;
-      const active = nav?.querySelector<HTMLElement>('a[aria-current="page"]');
-      if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
-      const navBox = nav.getBoundingClientRect();
-      const box = active.getBoundingClientRect();
-      nav.scrollLeft += box.left + box.width / 2 - (navBox.left + navBox.width / 2);
-    };
-    center();
-    // The font arrives after the first paint and changes the widths.
-    void document.fonts?.ready.then(center);
-  }, []);
-
-  const toggle = (id: string) =>
-    setCollapsed((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
@@ -586,43 +626,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           )}
         </div>
 
-        <nav
-          ref={navRef}
-          aria-label="Training modes"
-          className="side-nav w-full xl:flex-1 xl:min-h-0 flex xl:flex-col gap-1 overflow-x-auto xl:overflow-x-visible xl:overflow-y-auto pb-3 xl:pt-5 xl:pb-2"
-        >
-          <div className="contents xl:block xl:mb-6 nav-home">
-            <NavLink item={session ? DASHBOARD_ITEM : HOME_ITEM} active={HOME_ITEM.href === path} />
-            <NavLink item={PLAY_ITEM} active={isActive(PLAY_ITEM, path)} />
-          </div>
-          {NAV_GROUPS.map((group) => {
-            const hasActive = group.items.some((item) => isActive(item, path));
-            // The group of the current page stays open, so the current entry is never hidden.
-            const open = hasActive || !collapsed.includes(group.id);
-            return (
-              <div key={group.id} className="nav-group contents xl:flex xl:flex-col xl:gap-1 xl:mt-2">
-                <button
-                  type="button"
-                  onClick={() => toggle(group.id)}
-                  aria-expanded={open}
-                  aria-controls={`nav-group-${group.id}`}
-                  className="nav-group-btn hidden xl:flex items-center justify-between px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white/50 hover:text-white/80 cursor-pointer"
-                >
-                  {tr(group.label)}
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-150 ${open ? '' : '-rotate-90'}`}
-                    aria-hidden="true"
-                  />
-                </button>
-                <div id={`nav-group-${group.id}`} className={`contents xl:flex xl:flex-col xl:gap-1 ${open ? '' : 'xl:hidden'}`}>
-                  {group.items.map((item) => (
-                    <NavLink key={item.id} item={item} active={isActive(item, path)} hideOnPhone={group.id === 'tools'} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
+        <MobileTabs path={path} />
       </div>
 
     </aside>
