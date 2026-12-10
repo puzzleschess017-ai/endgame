@@ -482,13 +482,12 @@ export function AccountControls() {
 
 /**
  * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
- * Premium opens its page. Play vs Computer is listed under Puzzles and the tools under Library, so every page
- * stays one tap away without a long row of entries.
+ * Premium opens its page. Play vs Computer and the tools are not in this menu.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: [PLAY_ITEM, ...groupItems('puzzles')] },
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'library', label: 'Library', icon: 'library', items: [...groupItems('library'), ...groupItems('tools')] },
+  { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
 ];
 
 function groupItems(id: string): NavItem[] {
