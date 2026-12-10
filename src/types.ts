@@ -44,6 +44,8 @@ export interface TrainingConfig {
   /** Missing in sessions saved before Classic existed, which were all endgame sets. */
   puzzleMode?: PuzzleMode;
   difficulty: Difficulty;
+  /** One tactical motif (a Lichess theme, src/utils/motifs.ts); missing = every motif. */
+  motif?: string;
 }
 
 export type SessionStatus = 'training' | 'cycle_complete' | 'all_complete';

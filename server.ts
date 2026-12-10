@@ -54,6 +54,7 @@ import {
   type SampleDifficulty,
   type SampleMode,
 } from './server/woodpecker.ts';
+import { motifPattern, type Motif } from './src/utils/motifs.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const FONTS_DIR = path.resolve(process.cwd(), 'public', 'fonts');
@@ -296,14 +297,15 @@ function samplePuzzlesFromDb(
   difficulty: SampleDifficulty,
   count: number,
   meta: ReturnType<typeof getMeta>,
-  mode: SampleMode
+  mode: SampleMode,
+  motif: Motif | null = null,
 ) {
-  if (difficulty !== 'mixed') return samplePuzzlesOfBand(database, difficulty, count, meta, mode);
+  if (difficulty !== 'mixed') return samplePuzzlesOfBand(database, difficulty, count, meta, mode, motif);
 
   const shares = splitMixedCount(count);
   const rows: ReturnType<typeof samplePuzzlesOfBand> = [];
   for (const band of RATING_BANDS) {
-    if (shares[band] > 0) rows.push(...samplePuzzlesOfBand(database, band, shares[band], meta, mode));
+    if (shares[band] > 0) rows.push(...samplePuzzlesOfBand(database, band, shares[band], meta, mode, motif));
   }
   for (let i = rows.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -319,15 +321,21 @@ function samplePuzzlesOfBand(
   difficulty: RatingBand,
   count: number,
   meta: ReturnType<typeof getMeta>,
-  mode: SampleMode
+  mode: SampleMode,
+  motif: Motif | null = null,
 ) {
   const hasIdCol = hasColumn(database, 'puzzles', 'id');
   const hasDiffCol = hasColumn(database, 'puzzles', 'difficulty');
   const hasRandKey = hasColumn(database, 'puzzles', 'rand_key');
   const hasThemes = hasColumn(database, 'puzzles', 'themes');
 
+  // One motif: only puzzles whose themes name it (a whole word of the space-separated list). The value is checked
+  // against the list in src/utils/motifs.ts and bound as a parameter.
+  const motifCondition = motif && hasThemes ? "AND (' ' || themes || ' ') LIKE ?" : '';
+  const motifArgs = motif && hasThemes ? [motifPattern(motif)] : [];
+
   const range = meta.ranges?.[difficulty];
-  if (hasIdCol && hasDiffCol && range && range.count >= count) {
+  if (!motif && hasIdCol && hasDiffCol && range && range.count >= count) {
     const span = range.maxId - range.minId + 1;
     const chosenIds = new Set<number>();
     while (chosenIds.size < count) {
@@ -366,26 +374,26 @@ function samplePuzzlesOfBand(
     const sqlForward = `
       SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
       FROM puzzles ${indexHint}
-      WHERE rand_key >= ? AND rating >= ? AND rating < ? ${themeCondition}
+      WHERE rand_key >= ? AND rating >= ? AND rating < ? ${themeCondition} ${motifCondition}
       ORDER BY rand_key ASC
       LIMIT ?
     `;
 
     let rows = database
       .prepare(sqlForward)
-      .all(pivot, ratingRange.minRating, ratingRange.maxRating, count) as RawPuzzleRow[];
+      .all(pivot, ratingRange.minRating, ratingRange.maxRating, ...motifArgs, count) as RawPuzzleRow[];
 
     if (rows.length < count) {
       const sqlWrap = `
         SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
         FROM puzzles ${indexHint}
-        WHERE rand_key < ? AND rating >= ? AND rating < ? ${themeCondition}
+        WHERE rand_key < ? AND rating >= ? AND rating < ? ${themeCondition} ${motifCondition}
         ORDER BY rand_key ASC
         LIMIT ?
       `;
       const wrapRows = database
         .prepare(sqlWrap)
-        .all(pivot, ratingRange.minRating, ratingRange.maxRating, count - rows.length) as RawPuzzleRow[];
+        .all(pivot, ratingRange.minRating, ratingRange.maxRating, ...motifArgs, count - rows.length) as RawPuzzleRow[];
       rows = rows.concat(wrapRows);
     }
 
@@ -404,10 +412,10 @@ function samplePuzzlesOfBand(
     .prepare(`
       SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
       FROM puzzles
-      WHERE rating >= ? AND rating < ? ${themeCondition}
+      WHERE rating >= ? AND rating < ? ${themeCondition} ${motifCondition}
       LIMIT ?
     `)
-    .all(ratingRange.minRating, ratingRange.maxRating, count) as RawPuzzleRow[];
+    .all(ratingRange.minRating, ratingRange.maxRating, ...motifArgs, count) as RawPuzzleRow[];
 
   return rows.map(formatPuzzle);
 }
@@ -781,7 +789,7 @@ async function startServer() {
       res.status(400).json({ error: query.error });
       return;
     }
-    const { count: rawCount, difficulty, mode } = query;
+    const { count: rawCount, difficulty, mode, motif } = query;
 
     // A guest gets the trial set only (10 puzzles, see ACCESS.guest); an account gets what its plan allows.
     const visitor = await tierOf(req.headers.authorization);
@@ -798,8 +806,16 @@ async function startServer() {
     try {
       const database = getDb();
       const meta = getMeta();
-      const puzzles = samplePuzzlesFromDb(database, difficulty, rawCount, meta, mode);
+      const puzzles = samplePuzzlesFromDb(database, difficulty, rawCount, meta, mode, motif);
 
+      // A rare motif at one level may not have enough puzzles for a big set: say how many there are.
+      if (motif && puzzles.length < rawCount) {
+        res.status(400).json({
+          error: `Only ${puzzles.length} puzzles have this motif at this level. Choose a smaller set, another level or Classic.`,
+          available: puzzles.length,
+        });
+        return;
+      }
       if (!puzzles || puzzles.length === 0) {
         res.status(500).json({ error: 'Insufficient puzzles available for selected difficulty.' });
         return;
@@ -808,6 +824,7 @@ async function startServer() {
       res.json({
         difficulty,
         mode,
+        motif,
         count: puzzles.length,
         puzzles,
       });

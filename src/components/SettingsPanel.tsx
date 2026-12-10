@@ -10,6 +10,7 @@ import GuestTrialEnd from './GuestTrialEnd';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
 import { SETUP_CARD_CLASS, SETUP_TEXT_CLASS, START_BUTTON_CLASS } from './panelUi';
 import WoodpeckerExplainer from './WoodpeckerExplainer';
+import { MOTIFS } from '../utils/motifs';
 
 const PUZZLE_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
 const CYCLE_COUNTS: CycleCountOption[] = [2, 3, 4, 5, 6, 7, 8, 9];
@@ -204,6 +205,30 @@ export default function SettingsPanel({
             );
           })}
         </div>
+      </div>
+
+      <div className="space-y-1">
+        <div className="flex items-baseline justify-between">
+          <label htmlFor="woodpecker-motif" className="text-sm font-semibold text-white">
+            Motif
+          </label>
+          <span className="text-xs font-semibold text-white/70">One tactic, again and again</span>
+        </div>
+        {/* One tactical motif for the whole set (fork, pin...), or every motif. */}
+        <select
+          id="woodpecker-motif"
+          data-testid="woodpecker-motif"
+          value={config.motif ?? ''}
+          onChange={(e) => onChange({ ...config, motif: e.target.value || undefined })}
+          className="w-full min-h-[40px] rounded-xl bg-[#101b2f] border border-white/10 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] cursor-pointer"
+        >
+          <option value="">Every motif</option>
+          {MOTIFS.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <UnlockNotice notice={locks.notice} />

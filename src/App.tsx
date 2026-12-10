@@ -562,6 +562,7 @@ export default function App() {
         difficulty: config.difficulty,
         mode: config.puzzleMode ?? 'endgame',
       });
+      if (config.motif) params.set('motif', config.motif);
       const res = await fetch(`/api/puzzles/sample?${params.toString()}`, { headers: authHeaders() });
       const data = await res.json();
       if (!res.ok) {
