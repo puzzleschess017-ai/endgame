@@ -55,6 +55,7 @@ import {
   type SampleMode,
 } from './server/woodpecker.ts';
 import { motifPattern, type Motif } from './src/utils/motifs.ts';
+import { fetchOwnGames, parseOwnGamesQuery } from './server/ownGames.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const FONTS_DIR = path.resolve(process.cwd(), 'public', 'fonts');
@@ -861,6 +862,22 @@ async function startServer() {
   });
 
   // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
+  // The player's recent games from Lichess or Chess.com, for "Puzzles from your games" (the engine runs in the browser).
+  app.get('/api/own-games', async (req, res) => {
+    const query = parseOwnGamesQuery(req.query);
+    if (!query.ok) {
+      res.status(400).json({ error: query.error });
+      return;
+    }
+    const result = await fetchOwnGames(query.site, query.user, query.max, fetch);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.set('Cache-Control', 'private, max-age=60');
+    res.json({ games: result.games });
+  });
+
   app.get('/api/puzzles/daily', (_req, res) => {
     try {
       const now = new Date();
