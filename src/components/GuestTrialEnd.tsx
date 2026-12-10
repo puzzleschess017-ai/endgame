@@ -1,5 +1,6 @@
 import { START_BUTTON_CLASS } from './panelUi';
 import { signUpLink } from '../utils/guestTrial';
+import { afterSignIn } from '../utils/signup';
 
 /** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
 export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
@@ -16,7 +17,7 @@ export default function GuestTrialEnd({ path, text, cta = 'Create a free account
       <p className="text-center text-[13px] font-semibold text-white/75">
         Free, no card needed.{' '}
         <a
-          href={`/login?next=${encodeURIComponent(path)}`}
+          href={`/login?next=${encodeURIComponent(afterSignIn(path))}`}
           className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         >
           I already have an account

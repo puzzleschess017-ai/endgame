@@ -29,7 +29,16 @@ export function showsSignupPrompt(path: string): boolean {
 
 /** The sign-up tab of the login page, which comes back to this page afterwards. */
 export function signUpHref(path: string): string {
-  return `/login?tab=signup&next=${encodeURIComponent(path)}`;
+  return `/login?tab=signup&next=${encodeURIComponent(afterSignIn(path))}`;
+}
+
+/**
+ * Where someone goes once signed in from a page: back to that page, except the daily puzzle, which sends them to the
+ * Dashboard (the daily puzzle is at its top, next to the rest of what an account gives).
+ */
+export function afterSignIn(path: string): string {
+  const clean = path.replace(/\/+$/, '') || '/';
+  return clean === '/daily' ? '/' : path;
 }
 
 /**

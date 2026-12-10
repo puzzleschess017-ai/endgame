@@ -1,3 +1,4 @@
+import { afterSignIn } from './signup.ts';
 // A visitor without an account may try Woodpecker and Blindfold once: one Woodpecker set of 10 puzzles (its first
 // cycle) and one Blindfold round of GUEST_BLINDFOLD_ROUND puzzles. After that a free account opens them. What was
 // tried is remembered in this browser only; the results themselves are ordinary results and go to the account
@@ -42,5 +43,5 @@ export function markTrialUsed(mode: TrialMode): void {
 
 /** Link to create an account and come back to `path`. */
 export function signUpLink(path: string): string {
-  return `/login?tab=signup&next=${encodeURIComponent(path)}`;
+  return `/login?tab=signup&next=${encodeURIComponent(afterSignIn(path))}`;
 }
