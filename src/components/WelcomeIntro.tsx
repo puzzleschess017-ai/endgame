@@ -189,7 +189,9 @@ const GUIDES: Guide[] = [
           <li key={book.slug}>
             <a href="/ebooks" title={book.title} className="block">
               <img
-                src={`/covers/${book.slug}.webp`}
+                src={`/covers/${book.slug}-sm.webp`}
+                srcSet={`/covers/${book.slug}-sm.webp 240w, /covers/${book.slug}.webp 480w`}
+                sizes="(min-width: 640px) 120px, 25vw"
                 alt={book.title}
                 width={480}
                 height={720}
@@ -216,7 +218,7 @@ function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: s
   return (
     <div className="flex flex-col items-center gap-3 text-center">
       <span className={`text-xs font-bold uppercase tracking-[0.14em] ${tone}`}>{eyebrow}</span>
-      <h3 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">{title}</h3>
+      <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">{title}</h2>
       {text && <p className="max-w-[62ch] text-base sm:text-lg font-medium text-white/65 leading-relaxed">{text}</p>}
     </div>
   );
@@ -372,7 +374,7 @@ export default function WelcomeIntro({
                 <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${feature.tint}`}>
                   <Icon className="w-5 h-5" aria-hidden={true} />
                 </span>
-                <h4 className="text-lg font-bold text-white tracking-tight">{feature.title}</h4>
+                <h3 className="text-lg font-bold text-white tracking-tight">{feature.title}</h3>
                 <p className="text-[15px] font-medium text-white/65 leading-relaxed">{feature.text}</p>
               </li>
             );

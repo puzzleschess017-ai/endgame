@@ -425,6 +425,20 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
 
+  // Security headers for every response. The page is never shown inside another site's frame, browsers must
+  // not guess file types, and other sites get only our address, not the full path, when a link is followed.
+  // COOP allows popups, so signing in or paying in a new window keeps working.
+  app.use((_req, res, next) => {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    next();
+  });
+
   const siteUrl = cleanSiteUrl(process.env.SITE_URL);
 
   // Payments (Dodo Payments, see server/payments.ts). Off until the environment variables are set.
@@ -1092,9 +1106,11 @@ async function startServer() {
         index: false,
         setHeaders(res, filePath) {
           const hashed = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(filePath);
+          // Pieces, fonts, sounds and book covers almost never change: a month.
+          const stable = /[\\/](pieces|fonts|sounds|covers)[\\/]/.test(filePath);
           res.setHeader(
             'Cache-Control',
-            hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
+            hashed ? 'public, max-age=31536000, immutable' : stable ? 'public, max-age=2592000' : 'public, max-age=86400',
           );
         },
       }),

@@ -1,0 +1,19 @@
+# Chess Tactics Guide
+
+> Free chess training in the browser: the Woodpecker method with puzzles from the Lichess database, blindfold chess drills, Puzzle Streak and Puzzle Survival, a daily puzzle, a coordinates trainer, and lessons on endgames, openings, tactics and chess legends.
+
+## Training
+- [Woodpecker method](https://www.chesstacticsguide.com/woodpecker): solve the same set of puzzles again and again, faster each cycle
+- [Blindfold training](https://www.chesstacticsguide.com/blindfold): memorize a position, then find the mate without seeing the pieces
+- [Daily puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
+- [Puzzle Streak](https://www.chesstacticsguide.com/streak) and [Puzzle Survival](https://www.chesstacticsguide.com/survival)
+
+## Lessons
+- [Endgames](https://www.chesstacticsguide.com/endgames)
+- [Openings](https://www.chesstacticsguide.com/openings)
+- [Tactics](https://www.chesstacticsguide.com/tactics)
+- [Chess legends](https://www.chesstacticsguide.com/legends): life stories and best games of the world champions
+
+## Other
+- [Premium and e-books](https://www.chesstacticsguide.com/pricing)
+- The site is available in English, Russian, Hindi, Spanish, German, Japanese, Chinese, French, Portuguese and Serbian.
