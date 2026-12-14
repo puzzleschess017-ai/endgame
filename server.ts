@@ -1139,6 +1139,12 @@ async function startServer() {
       // /ru/woodpecker is the Woodpecker page in Russian: the same page, its text and head in that language.
       const { lang, path: pagePath } = splitLangPath(req.path);
       const page = pageFor(pagePath);
+      // A page that exists only in English (pricing, legal pages, the archive, login...) has no /sr/... version:
+      // send it to the English address for good, so search engines do not find hundreds of noindex copies.
+      if (page && lang !== 'en' && !isLocalized(page)) {
+        res.redirect(301, pagePath + req.originalUrl.slice(req.path.length));
+        return;
+      }
       const english = page ? contentFor(pagePath, pagePath === '/daily' ? dailyToday() : undefined, archived(pagePath)) : undefined;
       const content = english && lang !== 'en' && isLocalized(page!) ? translateHtml(english, lang) : english;
       const language = { lang, translate: translator(lang) };
