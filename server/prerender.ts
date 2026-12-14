@@ -18,7 +18,7 @@ import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
 import { LEGENDS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
-import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
+import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, describeSide, materialLine, explainSolution, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS, GUIDES];
 
@@ -196,9 +196,14 @@ function archiveHtml(entry: ArchivePuzzle, now: Date): string {
   return [
     `<h1>Daily Chess Puzzle, ${escapeHtml(formatDay(day))}</h1>`,
     `<p>${puzzle.side} to play and mate in 2. Your opponent has just played ${escapeHtml(puzzle.opponentMove)}. This is a popular puzzle from the open Lichess puzzle database, rated ${entry.rating}.</p>`,
+    `<h2>The position</h2>`,
+    `<p>White: ${escapeHtml(describeSide(puzzle.fen, 'w'))}.</p>`,
+    `<p>Black: ${escapeHtml(describeSide(puzzle.fen, 'b'))}.</p>`,
+    `<p>${escapeHtml(materialLine(puzzle.fen, puzzle.side))} Look for checks first: in a mate in 2 the first move is usually a check or a capture that leaves the king with no time to escape.</p>`,
     `<p>Position (FEN): ${escapeHtml(puzzle.fen)}</p>`,
     `<h2>Solution</h2>`,
     `<p>${escapeHtml(solutionLine(puzzle))}</p>`,
+    `<ul>${explainSolution(puzzle).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`,
     `<p>Play it on Lichess: <a href="https://lichess.org/training/${escapeHtml(entry.id)}">lichess.org/training/${escapeHtml(entry.id)}</a></p>`,
     `<p>${nav.join(' · ')}</p>`,
   ].join('\n');

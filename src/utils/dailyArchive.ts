@@ -99,3 +99,65 @@ export function solutionLine(puzzle: SolvedPuzzle): string {
   });
   return parts.join(' ');
 }
+
+const PIECE_NAMES: Record<string, string> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
+const PIECE_ORDER = ['k', 'q', 'r', 'b', 'n', 'p'];
+const VALUES: Record<string, number> = { q: 9, r: 5, b: 3, n: 3, p: 1, k: 0 };
+
+function plural(name: string, n: number): string {
+  return n === 1 ? name : `${name}s`;
+}
+
+function listSquares(squares: string[]): string {
+  if (squares.length <= 1) return squares.join('');
+  return `${squares.slice(0, -1).join(', ')} and ${squares[squares.length - 1]}`;
+}
+
+/** "king on f5, rooks on e3 and e1, pawns on a2, b2 and d4": every piece of one side, in words. */
+export function describeSide(fen: string, color: 'w' | 'b'): string {
+  const board = new Chess(fen).board();
+  const bySquare: Record<string, string[]> = {};
+  for (const row of board) for (const cell of row) if (cell && cell.color === color) (bySquare[cell.type] ??= []).push(cell.square);
+  return PIECE_ORDER.filter((type) => bySquare[type])
+    .map((type) => `${plural(PIECE_NAMES[type], bySquare[type].length)} on ${listSquares(bySquare[type].sort())}`)
+    .join(', ');
+}
+
+/** The material balance in plain words, from the side to play. */
+export function materialLine(fen: string, side: 'White' | 'Black'): string {
+  const board = new Chess(fen).board();
+  let white = 0;
+  let black = 0;
+  for (const row of board) for (const cell of row) if (cell) (cell.color === 'w' ? (white += VALUES[cell.type]) : (black += VALUES[cell.type]));
+  const mine = side === 'White' ? white : black;
+  const theirs = side === 'White' ? black : white;
+  if (mine === theirs) return 'Material is level.';
+  const diff = Math.abs(mine - theirs);
+  return mine > theirs ? `${side} is ahead by ${diff} ${plural('point', diff)} of material.` : `${side} is behind by ${diff} ${plural('point', diff)} of material, so the mate has to come from activity, not material.`;
+}
+
+/** Each move of the solution explained in a sentence: which piece goes where, what it takes, and why the reply is forced. */
+export function explainSolution(puzzle: SolvedPuzzle): string[] {
+  const chess = new Chess(puzzle.fen);
+  const lines: string[] = [];
+  let number = Number(puzzle.fen.split(' ')[5]) || 1;
+  for (const san of puzzle.solution) {
+    const mover = chess.turn();
+    const label = mover === 'w' ? `${number}. ${san}` : `${number}... ${san}`;
+    const move = chess.move(san);
+    const piece = PIECE_NAMES[move.piece];
+    let text = `the ${piece} on ${move.from} goes to ${move.to}`;
+    if (move.captured) text += `, taking the ${PIECE_NAMES[move.captured]}`;
+    if (move.promotion) text += ` and becomes a ${PIECE_NAMES[move.promotion]}`;
+    if (chess.isCheckmate()) text += ', and it is checkmate: the king is in check and has no square to go to';
+    else if (chess.inCheck()) {
+      const replies = chess.moves().length;
+      text += replies === 1 ? ' with check, and the opponent has only one legal reply' : ` with check, and the opponent has ${replies} legal replies`;
+    } else if (mover !== (puzzle.side === 'White' ? 'w' : 'b')) {
+      text += ', the best defence';
+    } else text += ', a quiet move that sets up the mate';
+    lines.push(`${label}: ${text}.`);
+    if (mover === 'b') number += 1;
+  }
+  return lines;
+}
