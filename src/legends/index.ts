@@ -3,10 +3,14 @@
 
 import { Chess } from 'chess.js';
 import { ALEKHINE } from './alekhine.ts';
+import { ANAND } from './anand.ts';
 import { BOTVINNIK } from './botvinnik.ts';
+import { CARLSEN } from './carlsen.ts';
 import { CAPABLANCA } from './capablanca.ts';
 import { FISCHER } from './fischer.ts';
 import { KARPOV } from './karpov.ts';
+import { KASPAROV } from './kasparov.ts';
+import { KRAMNIK } from './kramnik.ts';
 import { LASKER } from './lasker.ts';
 import { MORPHY } from './morphy.ts';
 import { POLGAR } from './polgar.ts';
@@ -17,7 +21,7 @@ export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
 
 export const LEGENDS_BASE = '/legends';
 // In order of birth.
-export const LEGENDS: Legend[] = [MORPHY, LASKER, CAPABLANCA, ALEKHINE, BOTVINNIK, TAL, FISCHER, KARPOV, POLGAR];
+export const LEGENDS: Legend[] = [MORPHY, LASKER, CAPABLANCA, ALEKHINE, BOTVINNIK, TAL, FISCHER, KARPOV, KASPAROV, ANAND, KRAMNIK, POLGAR, CARLSEN];
 
 export function legendPath(legend: Pick<Legend, 'slug'>): string {
   return `${LEGENDS_BASE}/${legend.slug}`;
