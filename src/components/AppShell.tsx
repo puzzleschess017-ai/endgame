@@ -51,8 +51,12 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
   const showsSignUp = useShowsSignUp(path);
   return (
     <div className="min-h-screen text-white xl:flex">
+      {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900">
+        Skip to content
+      </a>
       <MemoSidebar username={username} />
-      <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
+      <main id="main" className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
         {/* On big screens the account buttons sit at the top right of the page (on small screens they are in the top bar). */}
         <div className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} items-center justify-between gap-4 ${heading ? 'mb-11' : 'mb-5'} min-h-10`} data-testid="topright">
           <div className="min-w-0 flex-1">{heading}</div>
