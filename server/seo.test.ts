@@ -208,9 +208,10 @@ describe('robots.txt and sitemap.xml', () => {
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
     // The fixed pages and one page per past daily puzzle (1 to 7 December) in English, and the translated pages in each
     // of the 9 other languages.
-    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length + 7 + 9 * PAGES.filter(isLocalized).length);
+    assert.equal(locs.length, PAGES.filter((p) => p.indexable).length + 7 + 11 * PAGES.filter(isLocalized).length);
     assert.ok(locs.includes('https://example.org/ru/woodpecker'));
     assert.ok(locs.includes('https://example.org/sr'));
+    assert.ok(locs.includes('https://example.org/fa/woodpecker'));
     assert.ok(!locs.includes('https://example.org/ru/pricing'), 'English-only pages have no other language');
     assert.ok(locs.includes('https://example.org/guides/how-to-calculate'));
     assert.ok(!locs.includes('https://example.org/ru/guides/how-to-calculate'), 'the guides are in English only');

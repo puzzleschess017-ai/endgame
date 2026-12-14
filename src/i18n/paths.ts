@@ -2,7 +2,7 @@
 // (/ru/woodpecker, /sr/endgames/lucena-position). Search engines then see each language as its own page, linked
 // together with hreflang (server/seo.ts). Used by the browser and the server alike.
 
-export const LOCALIZED_LANGS = ['ru', 'hi', 'es', 'de', 'ja', 'zh', 'fr', 'pt', 'sr'] as const;
+export const LOCALIZED_LANGS = ['ru', 'hi', 'es', 'de', 'ja', 'zh', 'fr', 'pt', 'sr', 'tr', 'fa'] as const;
 export type LocalizedLang = (typeof LOCALIZED_LANGS)[number];
 export type SiteLang = 'en' | LocalizedLang;
 

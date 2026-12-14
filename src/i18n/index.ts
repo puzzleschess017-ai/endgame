@@ -15,6 +15,8 @@ export const LANGUAGES = [
   { code: 'fr', name: 'French', native: 'Français', short: 'FR' },
   { code: 'pt', name: 'Portuguese', native: 'Português', short: 'PT' },
   { code: 'sr', name: 'Serbian', native: 'Srpski', short: 'SR' },
+  { code: 'tr', name: 'Turkish', native: 'Türkçe', short: 'TR' },
+  { code: 'fa', name: 'Persian', native: 'فارسی', short: 'FA' },
 ] as const;
 
 export type LangCode = (typeof LANGUAGES)[number]['code'];
@@ -48,7 +50,13 @@ function detect(): LangCode {
 
 export const currentLang: LangCode = detect();
 
-if (typeof document !== 'undefined') document.documentElement.lang = currentLang;
+/** Languages written from right to left. */
+export const RTL_LANGS: readonly string[] = ['fa'];
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = RTL_LANGS.includes(currentLang) ? 'rtl' : 'ltr';
+}
 
 // Someone who chose a language and opens an English address sees that language: the address follows, so every page
 // they see has the address of its language.
