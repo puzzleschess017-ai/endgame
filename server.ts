@@ -26,6 +26,7 @@ import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
 import { contentFor, type ArchivePuzzle, type DailyToday } from './server/prerender.ts';
+import { INDEXNOW_KEY, allUrls, dailyUrls, isPublicSite, submitIndexNow } from './server/indexnow.ts';
 import { sideToPlay } from './src/utils/daily.ts';
 import { archiveDayOf, isArchiveDay, solvePuzzle } from './src/utils/dailyArchive.ts';
 import { preloadTags, readManifest } from './server/preload.ts';
@@ -1088,7 +1089,27 @@ async function startServer() {
     res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(sitemapXml(siteUrl));
   });
 
+  // IndexNow (server/indexnow.ts): the key file proves the site sends the lists. After each deploy all pages are
+  // announced once; every day just after midnight UTC, the pages the new daily puzzle changes.
+  app.get(`/${INDEXNOW_KEY}.txt`, (_req, res) => {
+    res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send(INDEXNOW_KEY);
+  });
+
   const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction && isPublicSite(siteUrl)) {
+    setTimeout(() => {
+      void submitIndexNow(siteUrl, allUrls(siteUrl)).then((status) => console.log(`IndexNow: all pages sent (${status ?? 'failed'})`));
+    }, 60_000);
+    const scheduleDaily = () => {
+      const now = Date.now();
+      const next = Math.ceil((now + 1) / 86_400_000) * 86_400_000 + 5 * 60_000;
+      setTimeout(() => {
+        void submitIndexNow(siteUrl, dailyUrls(siteUrl)).then((status) => console.log(`IndexNow: daily pages sent (${status ?? 'failed'})`));
+        scheduleDaily();
+      }, next - now);
+    };
+    scheduleDaily();
+  }
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
