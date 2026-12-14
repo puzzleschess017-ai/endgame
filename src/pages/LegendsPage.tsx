@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronFirst, HelpCircle, X, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import DiagramBoard from '../components/DiagramBoard';
 import { SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from '../components/panelUi';
@@ -20,6 +20,7 @@ import {
   type Legend,
   type LegendGame,
 } from '../legends';
+import { guessOptions } from '../legends/guess';
 
 const PROSE = 'text-[16px] font-medium leading-[1.75] text-white/80';
 const CARD = 'rounded-2xl border border-white/10 bg-[#16233b]';
@@ -189,6 +190,9 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
   const [ply, setPly] = useState(-1);
   const [orientation, setOrientation] = useState<'white' | 'black'>(() => sideOf(legend, game));
   const [playing, setPlaying] = useState(false);
+  // "Guess the move": at a key moment the board waits before the move and asks which move was played.
+  const [guessing, setGuessing] = useState(true);
+  const [answers, setAnswers] = useState<Map<number, string>>(() => new Map());
   const last = game.moves.length - 1;
   const go = useCallback((next: number) => setPly(Math.max(-1, Math.min(last, next))), [last]);
 
@@ -210,15 +214,31 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     return () => window.removeEventListener('keydown', onKey);
   }, [last]);
 
+  const keyPlies = useMemo(() => new Set(game.notes.filter((n) => n.key).map((n) => n.ply)), [game.notes]);
+  const options = useMemo(() => {
+    const out = new Map<number, string[]>();
+    for (const p of keyPlies) {
+      const choices = guessOptions(positions[p].fen, game.moves[p]);
+      if (choices.length === 3) out.set(p, choices);
+    }
+    return out;
+  }, [keyPlies, positions, game.moves]);
+  const quiz = guessing && ply >= 0 && options.has(ply) && !answers.has(ply);
+  const correct = [...answers].filter(([p, san]) => game.moves[p] === san).length;
+
   useEffect(() => {
     if (!playing) return;
+    if (quiz) {
+      setPlaying(false);
+      return;
+    }
     if (ply >= last) {
       setPlaying(false);
       return;
     }
     const id = window.setTimeout(() => setPly((p) => p + 1), notes.has(ply) ? AUTOPLAY_NOTE_MS : AUTOPLAY_MS);
     return () => window.clearTimeout(id);
-  }, [playing, ply, last, notes]);
+  }, [playing, ply, last, notes, quiz]);
 
   // The current move stays in view in the move list (inside the list only: the page does not jump).
   useEffect(() => {
@@ -230,7 +250,8 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     }
   }, [ply]);
 
-  const position = positions[ply + 1];
+  // While the question is open the board shows the position before the move.
+  const position = quiz ? positions[ply] : positions[ply + 1];
   const note = ply >= 0 ? notes.get(ply) : undefined;
   const keyMoments = game.notes.filter((n) => n.key);
   const previous = legend.games[index - 1];
@@ -256,7 +277,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
         }`}
       >
-        {game.moves[i]}
+        {quiz && i >= ply ? '…' : game.moves[i]}
         {n && !current && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-label="note" />}
       </button>
     );
@@ -323,16 +344,46 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
 
         <div className="flex min-w-0 flex-col gap-3">
           <div className={`${CARD} min-h-[132px] p-4`} aria-live="polite" data-testid="game-note">
-            {ply < 0 ? (
+            {quiz ? (
+              <div data-testid="guess-quiz">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-amber-300">
+                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                  Guess the move
+                </p>
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-white/85">{`What did ${ply % 2 === 0 ? game.white : game.black} play here?`}</p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {options.get(ply)!.map((san) => (
+                    <button
+                      key={san}
+                      type="button"
+                      onClick={() => setAnswers((a) => new Map(a).set(ply, san))}
+                      className="rounded-xl border border-white/15 bg-[#101b2f] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#39ff88] hover:text-[#39ff88]"
+                      data-testid="guess-option"
+                    >
+                      {moveLabel(ply, san)}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => setAnswers((a) => new Map(a).set(ply, ''))} className="mt-2 text-xs font-semibold text-white/50 hover:text-white">
+                  Show me the move
+                </button>
+              </div>
+            ) : ply < 0 ? (
               <>
                 <p className="text-sm font-bold text-[#39ff88]">Start position</p>
-                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-white/75">Press play, or step through the moves. Notes appear at the key moments.</p>
+                <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-white/75">Press play, or step through the moves. At the key moments the game stops: guess the move that was played.</p>
               </>
             ) : (
               <>
                 {/* A note that starts with its own move ("19.Qxf7!! ...") needs no separate label. */}
                 {!note?.text.startsWith(moveLabel(ply, game.moves[ply])) && (
                   <p className="mb-1.5 text-sm font-bold tabular-nums text-[#39ff88]">{`${moveLabel(ply, game.moves[ply])}${ply === last ? `  ${game.result}` : ''}`}</p>
+                )}
+                {guessing && answers.has(ply) && answers.get(ply) !== '' && (
+                  <p className={`mb-1.5 flex items-center gap-1.5 text-sm font-bold ${answers.get(ply) === game.moves[ply] ? 'text-[#39ff88]' : 'text-rose-300'}`} data-testid="guess-verdict">
+                    {answers.get(ply) === game.moves[ply] ? <Check className="h-4 w-4" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
+                    {answers.get(ply) === game.moves[ply] ? 'You found it!' : `Not ${answers.get(ply)}. The move was ${game.moves[ply]}.`}
+                  </p>
                 )}
                 {note ? (
                   <p className="text-[15px] font-medium leading-relaxed text-white/85">{note.text}</p>
@@ -342,6 +393,18 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
               </>
             )}
           </div>
+
+          {options.size > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+              <label className="flex cursor-pointer items-center gap-2 text-white/80">
+                <input type="checkbox" checked={guessing} onChange={(e) => setGuessing(e.target.checked)} className="h-4 w-4 accent-[#39ff88]" data-testid="guess-toggle" />
+                Guess the key moves
+              </label>
+              {guessing && answers.size > 0 && (
+                <span className="tabular-nums text-[#39ff88]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
+              )}
+            </div>
+          )}
 
           {keyMoments.length > 0 && (
             <div className="flex flex-wrap items-center gap-2" data-testid="key-moments">
@@ -353,7 +416,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                   onClick={() => { setPlaying(false); go(n.ply); }}
                   className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0b1424]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
                 >
-                  {moveLabel(n.ply, n.san)}
+                  {guessing && options.has(n.ply) && !answers.has(n.ply) ? moveLabel(n.ply, '?') : moveLabel(n.ply, n.san)}
                 </button>
               ))}
             </div>
