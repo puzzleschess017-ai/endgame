@@ -480,6 +480,12 @@ async function startServer() {
     res.append('Set-Cookie', clearFlowCookieHeader(secureCookies));
     res.redirect(302, `/login?lichess=${encodeURIComponent(reason)}`);
   };
+  // An older page in another language may still link to /sr/auth/lichess: the sign-in itself has no language.
+  app.get(/^\/[a-z]{2}\/auth\/lichess(\/callback)?$/, (req, res) => {
+    const rest = req.originalUrl.replace(/^\/[a-z]{2}(?=\/auth\/lichess)/, '');
+    res.set('Cache-Control', 'no-store');
+    res.redirect(302, rest);
+  });
   app.get('/auth/lichess', (req, res) => {
     if (!lichess) return lichessFail(res, 'unavailable');
     // The cookie of the flow belongs to one host: start on the host of the site, the one Lichess sends the person back to.
