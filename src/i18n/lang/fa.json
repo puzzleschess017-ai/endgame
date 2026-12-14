@@ -2618,5 +2618,9 @@
  "The board shows the position before the opponent’s move. The opponent plays {sq}: see it in your head and find the mate from there.": "صفحه موقعیت پیش از حرکت حریف را نشان می‌دهد. حریف {sq} بازی می‌کند: آن را در ذهن ببینید و مات را از آنجا پیدا کنید.",
  "Enter your Lichess or Chess.com username: the engine finds the moves you missed in your recent games and turns them into puzzles.": "نام کاربری Lichess یا Chess.com خود را وارد کنید: موتور حرکاتی را که در بازی‌های اخیرتان از دست داده‌اید پیدا می‌کند و به معما تبدیل می‌کند.",
  "The engine goes through your recent games and finds the chances you missed: a mate in 1, 2 or 3, or a winning tactic (a fork, a pin, a free piece) that you did not play. Each one becomes a puzzle.": "موتور بازی‌های اخیر شما را بررسی می‌کند و فرصت‌هایی را که از دست داده‌اید پیدا می‌کند: مات در ۱، ۲ یا ۳ حرکت، یا تاکتیکی برنده (چنگال، آچمز، مهره مفت) که بازی نکردید. هر کدام به یک معما تبدیل می‌شود.",
- "Tal saw combinations because he had seen thousands of patterns. Solving the same puzzles again and again builds that memory.": "تال ترکیب‌ها را می‌دید چون هزاران الگو دیده بود. حل دوباره و دوباره همان معماها این حافظه را می‌سازد."
+ "Tal saw combinations because he had seen thousands of patterns. Solving the same puzzles again and again builds that memory.": "تال ترکیب‌ها را می‌دید چون هزاران الگو دیده بود. حل دوباره و دوباره همان معماها این حافظه را می‌سازد.",
+ "Continue with Google": "ادامه با Google",
+ "Signing you in with Google…": "در حال ورود با Google…",
+ "Google sign-in was cancelled.": "ورود با Google لغو شد.",
+ "Google sign-in did not work. Please try again, or use your email.": "ورود با Google انجام نشد. لطفاً دوباره تلاش کنید یا از ایمیل خود استفاده کنید."
 }
