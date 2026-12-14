@@ -2,7 +2,7 @@
 // check") and the browser's own speech says them, in English whatever the site's language. Off by default; the choice is kept in the browser.
 // Browsers without speech simply say nothing.
 
-export type SpeechLang = 'en' | 'sr' | 'de' | 'es' | 'fr' | 'pt' | 'ru' | 'hi' | 'ja' | 'zh';
+export type SpeechLang = 'en' | 'sr' | 'de' | 'es' | 'fr' | 'pt' | 'ru' | 'hi' | 'ja' | 'zh' | 'tr' | 'fa';
 
 interface Words {
   K: string;
@@ -29,6 +29,8 @@ const WORDS: Record<SpeechLang, Words> = {
   ru: { K: 'король', Q: 'ферзь', R: 'ладья', B: 'слон', N: 'конь', takes: 'берёт', check: 'шах', mate: 'мат', short: 'короткая рокировка', long: 'длинная рокировка', promotes: 'превращается в', voice: 'ru-RU' },
   hi: { K: 'राजा', Q: 'वज़ीर', R: 'हाथी', B: 'ऊँट', N: 'घोड़ा', takes: 'मारता है', check: 'शह', mate: 'शह और मात', short: 'छोटा कैसलिंग', long: 'बड़ा कैसलिंग', promotes: 'बनता है', voice: 'hi-IN' },
   ja: { K: 'キング', Q: 'クイーン', R: 'ルーク', B: 'ビショップ', N: 'ナイト', takes: '取る', check: 'チェック', mate: 'チェックメイト', short: 'キングサイドキャスリング', long: 'クイーンサイドキャスリング', promotes: '昇格', voice: 'ja-JP' },
+  tr: { K: 'şah', Q: 'vezir', R: 'kale', B: 'fil', N: 'at', takes: 'alır', check: 'şah', mate: 'mat', short: 'kısa rok', long: 'uzun rok', promotes: 'terfi eder', voice: 'tr-TR' },
+  fa: { K: 'شاه', Q: 'وزیر', R: 'رخ', B: 'فیل', N: 'اسب', takes: 'می‌گیرد', check: 'کیش', mate: 'مات', short: 'قلعه کوتاه', long: 'قلعه بلند', promotes: 'ارتقا به', voice: 'fa-IR' },
   zh: { K: '王', Q: '后', R: '车', B: '象', N: '马', takes: '吃', check: '将军', mate: '将杀', short: '短易位', long: '长易位', promotes: '升变为', voice: 'zh-CN' },
 };
 

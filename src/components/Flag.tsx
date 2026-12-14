@@ -49,6 +49,24 @@ export default function Flag({ code, className = 'w-5 h-[14px]' }: { code: LangC
     case 'sr':
       body = stripes(['#C6363C', '#0C4076', '#fff']);
       break;
+    case 'tr':
+      body = (
+        <>
+          <rect width="30" height="20" fill="#E30A17" />
+          <circle cx="11" cy="10" r="5" fill="#fff" />
+          <circle cx="12.25" cy="10" r="4" fill="#E30A17" />
+          <polygon points={star(17.6, 10, 2.2, -90)} fill="#fff" />
+        </>
+      );
+      break;
+    case 'fa':
+      body = (
+        <>
+          {stripes(['#239F40', '#fff', '#DA0000'])}
+          <circle cx="15" cy="10" r="2" fill="none" stroke="#DA0000" strokeWidth="0.9" />
+        </>
+      );
+      break;
     case 'de':
       body = stripes(['#000', '#DD0000', '#FFCE00']);
       break;

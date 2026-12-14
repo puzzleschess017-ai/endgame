@@ -912,7 +912,7 @@ export function renderPage(
 
   // Function replacers: a "$" in the text (a price, say) must not be read as a replacement pattern.
   return template
-    .replace(/<html lang="en"/i, () => `<html lang="${lang}"`)
+    .replace(/<html lang="en"/i, () => `<html lang="${lang}"${lang === 'fa' ? ' dir="rtl"' : ''}`)
     .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
     .replace(/\s*<meta\s+(?:name|property)="(?:description|og:title|og:description|og:type|twitter:card)"[^>]*>/gi, '')
     .replace(/<\/head>/i, () => `    ${tags}\n  </head>`)
