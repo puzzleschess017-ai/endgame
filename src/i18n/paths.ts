@@ -35,3 +35,15 @@ export function urlLang(): SiteLang | null {
   const { lang } = splitLangPath(window.location.pathname);
   return lang === 'en' ? null : lang;
 }
+
+// Addresses that are not pages: they are never given a language. /auth/... is the Lichess sign-in, which the server
+// answers itself; with a language in front it would reach the app instead and land on Home.
+const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|^\/auth(?:\/|$)|\.[a-z0-9]+$/i;
+
+/** A link of the site in a language: "/woodpecker?x=1" in ru is "/ru/woodpecker?x=1"; files, the API and sign-in stay. */
+export function localizedHref(lang: SiteLang, href: string): string {
+  if (!href.startsWith('/') || href.startsWith('//')) return href;
+  const path = href.split(/(?=[?#])/, 1)[0];
+  if (NOT_PAGES.test(path) || splitLangPath(path).lang !== 'en') return href;
+  return localizedPath(lang, path) + href.slice(path.length);
+}

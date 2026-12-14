@@ -4,7 +4,7 @@
 import { DICTIONARY } from './dictionary';
 import { currentLang } from './index';
 import { lookup as lookupText, type Dict } from './lookup.ts';
-import { localizedPath, splitLangPath } from './paths.ts';
+import { localizedHref } from './paths.ts';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
@@ -50,15 +50,12 @@ function translateText(node: Text): void {
 const attrWritten = new WeakMap<Element, Record<string, string>>();
 
 // A link to a page of the site keeps the language: /woodpecker becomes /ru/woodpecker (not /api/..., not files).
-const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|\.[a-z0-9]+$/i;
-
 function localizeLink(el: Element): void {
   if (el.tagName !== 'A') return;
   const href = el.getAttribute('href');
-  if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-  const [path, rest = ''] = href.split(/(?=[?#])/, 2) as [string, string?];
-  if (NOT_PAGES.test(path) || splitLangPath(path).lang !== 'en') return;
-  el.setAttribute('href', localizedPath(currentLang, path) + (href.slice(path.length) || rest));
+  if (!href) return;
+  const next = localizedHref(currentLang, href);
+  if (next !== href) el.setAttribute('href', next);
 }
 
 function translateAttrs(el: Element): void {
