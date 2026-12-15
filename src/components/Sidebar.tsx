@@ -295,12 +295,12 @@ const RAIL_ITEM_CLASS =
   'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-none border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
-  // No frame and no fade: the item under the mouse (or with its panel open) only gets a slightly darker
-  // background, and its icon turns green at once.
+  // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
+  // and only its icon turns green, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
   if (active) return 'bg-[#16233b] border-transparent text-white';
-  if (open) return 'bg-black/30 border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white hover:bg-black/30';
+  if (open) return 'border-transparent text-white';
+  return 'border-transparent text-[#b3bccb] hover:text-white';
 }
 
 /**
