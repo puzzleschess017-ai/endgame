@@ -146,6 +146,7 @@ export const ANAND: Legend = {
   photo: { src: "/assets/legends/viswanathan-anand.jpg", credit: "Photo: Wolfgang Jekel (CC BY 2.0), 2016" },
   summary: "India's first grandmaster and the fifteenth world champion. Famous for his speed, he won the title in a tournament, a knockout and a match.",
   description: "Viswanathan Anand: India's first grandmaster, the fifteenth world champion and the fastest player of his era. His life story and 5 best games with notes.",
+  reign: [[2000, 2002], [2007, 2013]],
   facts: [
     { label: "Born", value: "11 December 1969, Mayiladuthurai" },
     { label: "Grandmaster", value: "1988, the first in India" },

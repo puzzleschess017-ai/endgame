@@ -114,6 +114,14 @@ class ReloadOnChunkError extends Component<{ children: ReactNode }, { failed: bo
  * the new one (and its files) is ready: no blank screen between two tabs. The new page is mounted from scratch, as if
  * it had been loaded, so no page has to know it was reached by a click.
  */
+/**
+ * After the first move to another page inside the app, each new page's content fades in (index.css, html[data-navigated]).
+ * The page the browser loaded does not fade: it should show at once.
+ */
+function markNavigated(): void {
+  document.documentElement.dataset.navigated = '';
+}
+
 function App() {
   const [where, setWhere] = useState(currentLocation);
   const first = useRef(true);
@@ -129,12 +137,17 @@ function App() {
       event.preventDefault();
       const now = window.location.pathname + window.location.search + window.location.hash;
       if (target !== now) window.history.pushState(null, '', target);
+      markNavigated();
       show();
     };
-    window.addEventListener('popstate', show);
+    const onPop = () => {
+      markNavigated();
+      show();
+    };
+    window.addEventListener('popstate', onPop);
     document.addEventListener('click', onClick);
     return () => {
-      window.removeEventListener('popstate', show);
+      window.removeEventListener('popstate', onPop);
       document.removeEventListener('click', onClick);
     };
   }, []);

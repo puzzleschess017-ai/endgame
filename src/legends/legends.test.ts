@@ -31,6 +31,20 @@ describe('chess legends', () => {
         assert.ok(game.notes.some((n) => n.key), `${game.slug} has a key moment`);
       }
     });
+    it(`${legend.name}: the headline and intro of a game never name a move to guess`, () => {
+      for (const game of legend.games) {
+        for (const note of game.notes.filter((n) => n.key)) {
+          const san = note.san.replace(/[+#]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const named = new RegExp(`(^|[^A-Za-z0-9])${san}([^A-Za-z0-9]|$)`);
+          for (const text of [game.headline, ...game.intro]) assert.ok(!named.test(text), `${game.slug}: "${text}" names ${note.san}`);
+        }
+      }
+    });
+    it(`${legend.name}: the years as champion fall within the player's life`, () => {
+      const born = Number(legend.born);
+      const died = legend.died ? Number(legend.died) : new Date().getFullYear();
+      for (const [from, to] of legend.reign ?? []) assert.ok(born < from && from <= to && to <= died, `${legend.slug}: ${from}-${to}`);
+    });
     it(`${legend.name}: titles and descriptions fit search results`, () => {
       for (const game of legend.games) {
         assert.ok(game.description.length <= 160 && game.description.length >= 80, `${game.slug}: ${game.description.length}`);

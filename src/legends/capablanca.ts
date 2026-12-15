@@ -288,6 +288,7 @@ export const CAPABLANCA: Legend = {
   photo: { src: '/assets/legends/jose-raul-capablanca.jpg', credit: 'Photo: unknown author (public domain), before 1920' },
   summary: "The third world champion: a Cuban prodigy whose play looked effortless, famous for simple positions, clean endgames and almost never losing.",
   description: "José Raúl Capablanca: the Cuban world champion famous for his endgames, and his 10 best games with a board and notes.",
+  reign: [[1921, 1927]],
   facts: [
     { label: "Born", value: "19 November 1888, Havana" },
     { label: "Died", value: "8 March 1942, New York" },

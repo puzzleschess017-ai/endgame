@@ -20,7 +20,9 @@ import {
   type Legend,
   type LegendGame,
 } from '../legends';
-import { guessOptions } from '../legends/guess';
+import { guessOptions, moveSquares } from '../legends/guess';
+import ShareButton from '../components/ShareButton';
+import type { ShareCardSpec } from '../utils/shareCard';
 
 const PROSE = 'text-[16px] font-medium leading-[1.75] text-white/80';
 const CARD = 'rounded-2xl border border-white/10 bg-[#16233b]';
@@ -76,6 +78,90 @@ function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
   return game.black === legend.name ? 'black' : 'white';
 }
 
+const TIMELINE_START = 1830;
+const TIMELINE_END = 2030;
+const TIMELINE_TICKS = [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025];
+const at = (year: number) => `${((year - TIMELINE_START) / (TIMELINE_END - TIMELINE_START)) * 100}%`;
+
+/** Every legend on one line of years: the life as a thin bar, the years as world champion as thick amber bars. */
+function Timeline() {
+  const now = new Date().getFullYear();
+  return (
+    <section className={`${CARD} flex flex-col gap-4 p-4 sm:p-6`} aria-labelledby="legends-timeline-heading" data-testid="legends-timeline">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="legends-timeline-heading" className="text-xl font-bold tracking-tight text-white">
+          From Morphy to Carlsen
+        </h2>
+        <span className="flex items-center gap-4 text-xs font-semibold text-white/60">
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-5 rounded-full bg-white/30" aria-hidden="true" />
+            Life
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-5 rounded-full bg-amber-300" aria-hidden="true" />
+            World champion
+          </span>
+        </span>
+      </div>
+      <ol className="flex flex-col">
+        {LEGENDS.map((legend) => {
+          const born = Number(legend.born);
+          const died = legend.died ? Number(legend.died) : now;
+          const reigns = (legend.reign ?? []).map(([from, to]) => `${from}–${to}`).join(', ');
+          return (
+            <li key={legend.slug}>
+              <a
+                href={legendPath(legend)}
+                className="group grid grid-cols-[minmax(0,112px)_1fr] items-center gap-3 rounded-lg px-1.5 py-1 no-underline hover:bg-white/[0.04] sm:grid-cols-[minmax(0,168px)_1fr]"
+                title={`${legend.name}: ${legend.born}–${legend.died ?? ''}${reigns ? `, world champion ${reigns}` : ''}`}
+                data-testid="timeline-row"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {legend.photo && <img src={legend.photo.src} alt="" className="hidden h-7 w-7 shrink-0 rounded-full object-cover object-top sm:block" loading="lazy" />}
+                  <span className="truncate text-sm font-bold text-white group-hover:text-[#39ff88]">{legend.name}</span>
+                </span>
+                <span className="relative h-7">
+                  {TIMELINE_TICKS.map((year) => (
+                    <span key={year} className="absolute inset-y-0 w-px bg-white/[0.06]" style={{ left: at(year) }} aria-hidden="true" />
+                  ))}
+                  <span
+                    className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${legend.died ? 'bg-white/30' : 'bg-gradient-to-r from-white/30 to-white/5'}`}
+                    style={{ left: at(born), width: `calc(${at(died)} - ${at(born)})` }}
+                    aria-hidden="true"
+                  />
+                  {(legend.reign ?? []).map(([from, to]) => (
+                    <span
+                      key={from}
+                      className="absolute top-1/2 h-2.5 min-w-[4px] -translate-y-1/2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.35)]"
+                      style={{ left: at(from), width: `calc(${at(to)} - ${at(from)})` }}
+                      aria-hidden="true"
+                    />
+                  ))}
+                  <span className="sr-only">{`${legend.born}–${legend.died ?? ''}${reigns ? `. World champion ${reigns}` : ''}`}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="grid grid-cols-[minmax(0,112px)_1fr] gap-3 px-1.5 sm:grid-cols-[minmax(0,168px)_1fr]" aria-hidden="true">
+        <span />
+        <span className="relative h-4">
+          {TIMELINE_TICKS.map((year, i) => (
+            <span
+              key={year}
+              className={`absolute -translate-x-1/2 text-[11px] font-semibold tabular-nums text-white/45 ${i % 2 === 1 ? 'max-sm:hidden' : ''}`}
+              style={{ left: at(year) }}
+            >
+              {year}
+            </span>
+          ))}
+        </span>
+      </div>
+    </section>
+  );
+}
+
 function IndexView() {
   return (
     <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
@@ -84,6 +170,7 @@ function IndexView() {
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess Legends</h1>
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>
+      <Timeline />
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {LEGENDS.map((legend) => {
           return (
@@ -198,6 +285,8 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
   // "Guess the move": at a key moment the board waits before the move and asks which move was played.
   const [guessing, setGuessing] = useState(true);
   const [answers, setAnswers] = useState<Map<number, string>>(() => new Map());
+  // The question answered last, while its move is on the board: a right answer lights up once (not on every visit).
+  const [justAnswered, setJustAnswered] = useState<number | null>(null);
   const last = game.moves.length - 1;
   const go = useCallback((next: number) => setPly(Math.max(-1, Math.min(last, next))), [last]);
 
@@ -264,8 +353,37 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     }
   }, [ply]);
 
+  useEffect(() => {
+    if (justAnswered !== null && justAnswered !== ply) setJustAnswered(null);
+  }, [ply, justAnswered]);
+
   // While the question is open the board shows the position before the move.
   const position = quiz ? positions[ply] : positions[ply + 1];
+  // After an answer: a green arrow for the move that was played and, for a wrong guess, a red one for the guess.
+  const guessed = guessing && options.has(ply) ? answers.get(ply) : undefined;
+  const arrows: Array<[string, string] | [string, string, 'miss']> = [];
+  if (guessed) {
+    const played = moveSquares(positions[ply].fen, game.moves[ply]);
+    if (played) arrows.push(played);
+    if (guessed !== game.moves[ply]) {
+      const miss = moveSquares(positions[ply].fen, guessed);
+      if (miss) arrows.push([miss[0], miss[1], 'miss']);
+    }
+  }
+  const celebrate = justAnswered === ply && guessed === game.moves[ply];
+  // Every question of the game answered: the score can be shared.
+  const allAnswered = guessing && options.size > 0 && [...options.keys()].every((p) => answers.has(p));
+  const shareCard: ShareCardSpec = {
+    kicker: 'Guess the move',
+    title: `${gameTitle(game)}, ${game.place}`,
+    big: `${correct}/${options.size}`,
+    bigLabel: 'key moves found',
+    stats: [
+      { label: 'Player', value: legend.name },
+      { label: 'Result', value: game.result },
+    ],
+    footer: 'Can you find them all?',
+  };
   const note = ply >= 0 ? notes.get(ply) : undefined;
   const keyMoments = game.notes.filter((n) => n.key);
   const previous = legend.games[index - 1];
@@ -342,12 +460,15 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
-          <DiagramBoard
-            fen={position.fen}
-            orientation={orientation}
-            highlight={position.from && position.to ? [position.from, position.to] : []}
-            className="mx-auto w-full max-w-[520px]"
-          />
+          <div key={celebrate ? `glow-${ply}` : 'board'} className={`mx-auto w-full max-w-[520px] rounded-lg ${celebrate ? 'guess-glow' : ''}`}>
+            <DiagramBoard
+              fen={position.fen}
+              orientation={orientation}
+              highlight={position.from && position.to ? [position.from, position.to] : []}
+              arrows={arrows}
+              className="w-full"
+            />
+          </div>
           <div className="flex gap-2" role="group" aria-label="Moves">
             <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(-1); }} disabled={ply < 0} aria-label="Start">
               <ChevronFirst className="h-5 w-5" aria-hidden="true" />
@@ -378,7 +499,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <div className={`${CARD} min-h-[132px] p-4`} aria-live="polite" data-testid="game-note">
+          <div className={`${CARD} min-h-[132px] p-4 ${celebrate ? 'goal-celebrate' : ''}`} aria-live="polite" data-testid="game-note">
             {quiz ? (
               <div data-testid="guess-quiz">
                 <p className="flex items-center gap-1.5 text-sm font-bold text-amber-300">
@@ -391,7 +512,10 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                     <button
                       key={san}
                       type="button"
-                      onClick={() => setAnswers((a) => new Map(a).set(ply, san))}
+                      onClick={() => {
+                        setAnswers((a) => new Map(a).set(ply, san));
+                        setJustAnswered(ply);
+                      }}
                       className="rounded-xl border border-white/15 bg-[#101b2f] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#39ff88] hover:text-[#39ff88]"
                       data-testid="guess-option"
                     >
@@ -437,6 +561,15 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
               </label>
               {guessing && answers.size > 0 && (
                 <span className="tabular-nums text-[#39ff88]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
+              )}
+              {allAnswered && (
+                <div className="w-full" data-testid="guess-share">
+                  <ShareButton
+                    text={`I found ${correct} of ${options.size} key moves in ${gameTitle(game)}, ${game.place}. Can you find them? https://www.chesstacticsguide.com${gamePath(legend, game)}`}
+                    label="Share your score"
+                    card={shareCard}
+                  />
+                </div>
               )}
             </div>
           )}

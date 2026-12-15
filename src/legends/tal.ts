@@ -328,6 +328,7 @@ export const TAL: Legend = {
     'The eighth world champion and one of the greatest attacking players ever: sacrifices, complications and games that still look like magic.',
   description:
     'Mikhail Tal, the Magician from Riga: his life, his world title at 23, and his 10 most beautiful games with a board and notes.',
+  reign: [[1960, 1961]],
   facts: [
     { label: 'Born', value: '9 November 1936, Riga' },
     { label: 'Died', value: '28 June 1992, Moscow' },

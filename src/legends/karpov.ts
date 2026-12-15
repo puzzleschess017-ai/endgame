@@ -294,6 +294,7 @@ export const KARPOV: Legend = {
   photo: { src: '/assets/legends/anatoly-karpov.jpg', credit: 'Photo: Veni Markovski (CC BY-SA 4.0), 2017' },
   summary: "The twelfth world champion, famous for slowly squeezing his opponents. He won more than 160 tournaments and played five title matches against Kasparov.",
   description: "Anatoly Karpov: the twelfth world champion, master of slow pressure and rival of Kasparov. His life story and 10 best games with notes.",
+  reign: [[1975, 1985], [1993, 1999]],
   facts: [
     { label: "Born", value: "23 May 1951, Zlatoust" },
     { label: "World champion", value: "1975-1985" },
