@@ -58,7 +58,8 @@ function center(square: string, flipped: boolean): { x: number; y: number } | nu
 
 interface DiagramBoardProps {
   fen: string;
-  arrows?: Array<[string, string]>;
+  /** Arrows from square to square: green, or red with a third item 'miss' (a move that was guessed wrong). */
+  arrows?: Array<[string, string] | [string, string, 'miss']>;
   /** Squares tinted to show the last move (from and to). */
   highlight?: string[];
   /** The side at the bottom. Default: white, or black when only Black is to move. */
@@ -88,6 +89,9 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
       <defs>
         <marker id="arrowhead" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
           <path d="M0,0 L4,2 L0,4 z" fill="#15781b" />
+        </marker>
+        <marker id="arrowhead-miss" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
+          <path d="M0,0 L4,2 L0,4 z" fill="#c62f45" />
         </marker>
       </defs>
       {Array.from({ length: 64 }, (_, i) => {
@@ -133,7 +137,7 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
           />
         );
       })}
-      {arrows.map(([from, to]) => {
+      {arrows.map(([from, to, kind]) => {
         const a = center(from, flipped);
         const b = center(to, flipped);
         if (!a || !b) return null;
@@ -149,12 +153,12 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
             y1={a.y}
             x2={end.x}
             y2={end.y}
-            stroke="#15781b"
+            stroke={kind === 'miss' ? '#c62f45' : '#15781b'}
             strokeOpacity="0.85"
             strokeWidth="1.6"
             strokeLinecap="round"
-            markerEnd="url(#arrowhead)"
-            data-testid="arrow"
+            markerEnd={kind === 'miss' ? 'url(#arrowhead-miss)' : 'url(#arrowhead)'}
+            data-testid={kind === 'miss' ? 'arrow-miss' : 'arrow'}
           />
         );
       })}

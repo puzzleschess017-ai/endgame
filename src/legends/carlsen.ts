@@ -144,6 +144,7 @@ export const CARLSEN: Legend = {
   photo: { src: "/assets/legends/magnus-carlsen.jpg", credit: "Photo: Lennart Ootes (CC BY-SA 4.0), 2019" },
   summary: "The sixteenth world champion and the highest-rated player ever. He squeezes wins out of quiet positions and dominated chess for more than a decade.",
   description: "Magnus Carlsen: the sixteenth world champion and the highest-rated player in history, famous for squeezing wins. His life story and 5 best games with notes.",
+  reign: [[2013, 2023]],
   facts: [
     { label: "Born", value: "30 November 1990, Tønsberg" },
     { label: "Grandmaster", value: "2004, at 13" },

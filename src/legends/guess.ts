@@ -25,3 +25,13 @@ export function guessOptions(fenBefore: string, played: string): string[] {
   const all = [played, ...others];
   return all.map((san) => ({ san, k: hash(san + seed) })).sort((a, b) => a.k - b.k).map((x) => x.san);
 }
+
+/** The from and to squares of a move in a position, for an arrow; null when the move is not legal there. */
+export function moveSquares(fenBefore: string, san: string): [string, string] | null {
+  try {
+    const move = new Chess(fenBefore).move(san);
+    return [move.from, move.to];
+  } catch {
+    return null;
+  }
+}
