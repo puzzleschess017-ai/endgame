@@ -683,3 +683,11 @@ html[data-navigated] #main { animation: page-in 220ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   html[data-navigated] #main { animation: none; }
 }
+
+/* Hover colours change at once, like in Google's apps: a colour that fades in over 150 ms reads as the page
+   lagging behind the mouse. Only colours, backgrounds and borders: moves (a card lifting) and progress bars keep
+   their animation. */
+@layer utilities {
+  .transition-colors { transition-duration: 0s; }
+  :where(a, button, [role='button'], label, summary).transition-all { transition-property: transform, opacity, box-shadow; }
+}
