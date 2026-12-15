@@ -40,11 +40,11 @@ const GAMES: LegendGame[] = [
     event: "Euwe Memorial",
     result: "1-0",
     opening: "English Opening, Hedgehog",
-    headline: "A pawn on d7",
+    headline: "The passed pawn decides",
     description: "Kramnik vs Topalov, Amsterdam 1996: Kramnik pushes a passed pawn all the way to d7 and wins against a great fighter. With notes.",
     intro: [
       "Topalov was a fierce fighter, but against Kramnik's deep positional play he found no counterplay.",
-      "Kramnik built a strong pawn on d5, then on d6, and in the end the pawn decided the game.",
+      "Kramnik built a strong passed pawn in the centre, and in the end that pawn decided the game.",
     ],
     moves: m("Nf3 Nf6 c4 c5 Nc3 e6 g3 b6 Bg2 Bb7 O-O d6 b3 Nbd7 Bb2 Be7 d4 O-O d5 exd5 Nh4 g6 cxd5 Ne8 f4 Nc7 e4 b5 e5 f5 a4 b4 Nb5 Nxb5 axb5 Qb6 Re1 Qxb5 Bf1 Qb6 Bc4 Qd8 exd6 Bf6 Qd2 Bxb2 Qxb2 Qf6 Qf2 Nb6 Rad1 Rfe8 Rxe8+ Rxe8 Qxc5 Qc3 Ng2 Re2 d7 Nxd7 Qb5 Rxg2+ Kxg2 Qc2+ Be2 Nb6 Kf2 Kg7 d6 Bc6 Qxb4"),
     notes: [
@@ -122,7 +122,7 @@ const GAMES: LegendGame[] = [
     description: "Kramnik vs Polgár, Vienna 1996: the Bayonet Attack, a pawn on e6 and a slow attack against the King's Indian. With notes.",
     intro: [
       "Kramnik was one of the great experts against the King's Indian, and Judit Polgár was its fiercest defender.",
-      "He played the Bayonet Attack with b4, put a pawn on e6, and slowly brought every piece to the black king.",
+      "He played the Bayonet Attack, put a pawn on e6, and slowly brought every piece to the black king.",
     ],
     moves: m("Nf3 Nf6 c4 g6 Nc3 Bg7 e4 d6 d4 O-O Be2 e5 O-O Nc6 d5 Ne7 b4 Nh5 Re1 f5 Ng5 Nf6 Bf3 Kh8 Bb2 a5 b5 Rb8 Ne6 Bxe6 dxe6 Ne8 Qb3 c5 exf5 gxf5 Bh5 Nc7 Bf7 Qc8 Nd5 Ncxd5 cxd5 f4 Bh5 b6 Rad1 Rf5 Bf3 Qg8 Be4 Rg5 Rd3 Bf6 Rh3 Ng6 Qf3 Rb7 Rh5 Rxh5 Qxh5 Rg7 g3 Ne7 Kh1 Qf8 Rg1 Ng8 Qf3 Bg5 h4 Bf6 Rg2 Qe7 Qh5 fxg3 fxg3 Qf8 Rf2 Qd8 g4 Be7 g5 c4 Rf7 Qe8 Qxh7+"),
     notes: [

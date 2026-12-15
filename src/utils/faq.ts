@@ -3,6 +3,7 @@
 // from this one list, so what a search engine reads is what a visitor sees.
 import { ACCESS } from './access.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
+import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from './premium.ts';
 
 export interface FaqItem {
   q: string;
@@ -15,8 +16,39 @@ export interface PageFaqData {
 }
 
 const GUEST_SET = ACCESS.guest.woodpecker.counts[0];
+const most = (list: number[]) => Math.max(...list);
 
 export const FAQ: Record<string, PageFaqData> = {
+  // Home: what a first-time visitor asks before signing up or paying.
+  '/': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'Do I need an account?',
+        a: `No. Without an account you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles, and Puzzle Streak, Puzzle Survival, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.`,
+      },
+      {
+        q: 'What is free, and what does Premium add?',
+        a: `Training is free. A free account gets Woodpecker sets of up to ${most(ACCESS.free.woodpecker.counts)} puzzles and up to ${most(ACCESS.free.woodpecker.cycles)} cycles. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year) opens sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, up to ${most(ACCESS.premium.woodpecker.cycles)} cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.`,
+      },
+      {
+        q: 'Is it right for my level?',
+        a: 'Yes, if you know how the pieces move. Woodpecker sets go from Easy to Expert, and blindfold training starts with a mate in one move and only a few pieces on the board.',
+      },
+      {
+        q: 'How do I enter a move in blindfold training?',
+        a: 'Type it in chess notation, for example Qh7#. In a mate in 2 or 3 you enter your moves one at a time and see the replies.',
+      },
+      {
+        q: 'Where do the puzzles come from?',
+        a: 'From the open Lichess puzzle database, released under the CC0 licence: more than 120,000 puzzles, rated by thousands of players.',
+      },
+      {
+        q: 'Can I cancel, or get my money back?',
+        a: 'You can cancel at any time and keep Premium until the end of the period you paid for. Your first payment can be refunded in full within 7 days, with no reason needed; renewals are not refunded.',
+      },
+    ],
+  },
   '/woodpecker': {
     heading: 'Woodpecker method: common questions',
     items: [

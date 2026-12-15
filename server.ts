@@ -1006,6 +1006,13 @@ async function startServer() {
     res.redirect(301, `/analysis${query}`);
   });
 
+  // English has no prefix (/woodpecker, not /en/woodpecker), but people type /en anyway: send them to the English
+  // address for good instead of a 404 page.
+  app.get(/^\/en(?:\/.*)?$/, (req, res) => {
+    const rest = req.path.slice(3) || '/';
+    res.redirect(301, rest + req.originalUrl.slice(req.path.length));
+  });
+
   // Puzzle Race was replaced by Puzzle Survival: old links and bookmarks go to the new page.
   app.get(['/race', '/race/'], (_req, res) => {
     res.redirect(301, '/survival');
@@ -1127,8 +1134,8 @@ async function startServer() {
         index: false,
         setHeaders(res, filePath) {
           const hashed = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(filePath);
-          // Pieces, fonts, sounds and book covers almost never change: a month.
-          const stable = /[\\/](pieces|fonts|sounds|covers)[\\/]/.test(filePath);
+          // Pieces, fonts, sounds, book covers and the screenshots of Home almost never change: a month.
+          const stable = /[\\/](pieces|fonts|sounds|covers|welcome)[\\/]/.test(filePath);
           res.setHeader(
             'Cache-Control',
             hashed ? 'public, max-age=31536000, immutable' : stable ? 'public, max-age=2592000' : 'public, max-age=86400',

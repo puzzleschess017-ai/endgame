@@ -73,7 +73,7 @@ const GAMES: LegendGame[] = [
     description: "Karpov vs Korchnoi, Baguio 1978: in the world championship match, Karpov breaks open the Open Ruy Lopez with f4-f5. With notes.",
     intro: [
       "The 1978 world championship match in Baguio, in the Philippines, was one of the most bitter in history. Karpov won it by six wins to five.",
-      "In this game Korchnoi's Open Ruy Lopez was blown apart by White's f-pawn, and the game was over after 28 moves.",
+      "In this game Korchnoi's Open Ruy Lopez was blown apart in the middlegame, and the game was over after 28 moves.",
     ],
     moves: m("e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 Nbd2 Nc5 c3 g6 Qe2 Bg7 Nd4 Nxe5 f4 Nc4 f5 gxf5 Nxf5 Rg8 Nxc4 dxc4 Bc2 Nd3 Bh6 Bf8 Rad1 Qd5 Bxd3 cxd3 Rxd3 Qc6 Bxf8 Qb6+ Kh1 Kxf8 Qf3 Re8 Nh6 Rg7 Rd7 Rb8 Nxf7 Bxd7 Nd8+"),
     notes: [
@@ -125,11 +125,11 @@ const GAMES: LegendGame[] = [
     event: "World Championship",
     result: "0-1",
     opening: "Queen's Gambit Declined",
-    headline: "The d-pawn break in Merano",
+    headline: "Karpov strikes in Merano",
     description: "Korchnoi vs Karpov, Merano 1981: a timely ...d4 break and a deep attack win this world championship game for Black.",
     intro: [
       "In 1981 Karpov met Korchnoi again, this time in Merano, Italy, and won the match 11-7.",
-      "In this game Karpov broke open the centre with ...d4, and his pieces then went after the white king.",
+      "In this game Karpov chose the right moment to open the position, and his pieces then went after the white king.",
     ],
     moves: m("c4 e6 Nc3 d5 d4 Be7 Nf3 Nf6 Bg5 h6 Bh4 O-O e3 b6 Rc1 Bb7 Be2 Nbd7 cxd5 exd5 O-O c5 dxc5 bxc5 Qc2 Rc8 Rfd1 Qb6 Qb1 Rfd8 Rc2 Qe6 Bg3 Nh5 Rcd2 Nxg3 hxg3 Nf6 Qc2 g6 Qa4 a6 Bd3 Kg7 Bb1 Qb6 a3 d4 Ne2 dxe3 fxe3 c4 Ned4 Qc7 Nh4 Qe5 Kh1 Kg8 Ndf3 Qxg3 Rxd8+ Bxd8 Qb4 Be4 Bxe4 Nxe4 Rd4 Nf2+ Kg1 Nd3 Qb7 Rb8 Qd7 Bc7 Kh1 Rxb2 Rxd3 cxd3 Qxd3 Qd6 Qe4 Qd1+ Ng1 Qd6 Nhf3 Rb5"),
     notes: [

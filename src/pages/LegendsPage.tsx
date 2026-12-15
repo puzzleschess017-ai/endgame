@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronFirst, HelpCircle, X, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import DiagramBoard from '../components/DiagramBoard';
@@ -42,9 +42,14 @@ function Breadcrumb({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** The position a game is known for: on cards. */
+/**
+ * The position a game is known for: on cards. When that move is one of the "guess the move" questions, the card shows
+ * the position before it, so the picture does not give the answer away.
+ */
 function featuredFen(game: LegendGame): string {
-  return gamePositions(game.moves.slice(0, game.featuredPly + 1)).slice(-1)[0].fen;
+  const isQuestion = game.notes.some((n) => n.key && n.ply === game.featuredPly);
+  const moves = isQuestion ? game.featuredPly : game.featuredPly + 1;
+  return gamePositions(game.moves.slice(0, moves)).slice(-1)[0].fen;
 }
 
 /** The player's portrait, or their initials on a dark tile when there is no photo yet. */
@@ -203,6 +208,8 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
       if (event.key === 'ArrowRight') {
         event.preventDefault();
         setPlaying(false);
+        // An open question stops the arrow key: answer it, or press "Show me the move".
+        if (quizRef.current) return;
         setPly((p) => Math.min(last, p + 1));
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
@@ -224,6 +231,13 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     return out;
   }, [keyPlies, positions, game.moves]);
   const quiz = guessing && ply >= 0 && options.has(ply) && !answers.has(ply);
+  // The next open question at or after the current move. The move list hides it and every move after it, because a
+  // later move (a recapture, the next note's move) would give the answer away. A click on a hidden move opens that question.
+  const hiddenFrom = guessing
+    ? [...options.keys()].filter((p) => p >= ply && !answers.has(p)).sort((a, b) => a - b)[0] ?? Infinity
+    : Infinity;
+  const quizRef = useRef(quiz);
+  quizRef.current = quiz;
   const correct = [...answers].filter(([p, san]) => game.moves[p] === san).length;
 
   useEffect(() => {
@@ -265,6 +279,27 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     if (i === undefined) return <span />;
     const n = notes.get(i);
     const current = i === ply;
+    const hidden = i >= hiddenFrom;
+    if (hidden) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying(false);
+            go(hiddenFrom);
+          }}
+          aria-current={current ? 'true' : undefined}
+          aria-label={i === hiddenFrom ? 'Hidden move: open the question' : 'Hidden move'}
+          title="Answer the question first"
+          className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
+            current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : i === hiddenFrom ? 'font-extrabold text-amber-300 hover:bg-white/10' : 'font-semibold text-white/25 hover:bg-white/10'
+          }`}
+          data-testid="hidden-move"
+        >
+          {i === hiddenFrom ? '?' : '•••'}
+        </button>
+      );
+    }
     return (
       <button
         type="button"
@@ -277,7 +312,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
         }`}
       >
-        {quiz && i >= ply ? '…' : game.moves[i]}
+        {game.moves[i]}
         {n && !current && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-label="note" />}
       </button>
     );
@@ -329,7 +364,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
             >
               {playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
             </button>
-            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(ply + 1); }} disabled={ply >= last} aria-label="Next move" data-testid="next-move">
+            <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(ply + 1); }} disabled={ply >= last || quiz} aria-label="Next move" data-testid="next-move">
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
             </button>
             <button type="button" className={ICON_BUTTON} onClick={() => { setPlaying(false); go(last); }} disabled={ply >= last} aria-label="End">

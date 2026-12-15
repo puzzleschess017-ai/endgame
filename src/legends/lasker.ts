@@ -17,7 +17,7 @@ const GAMES: LegendGame[] = [
     description: "Lasker vs Bauer, Amsterdam 1889: the first famous sacrifice of both bishops on h7 and g7. A pattern every player should know.",
     intro: [
       "This game made the double bishop sacrifice famous. Lasker gave up both bishops to strip the black king, then used his queen and rook to win material.",
-      "The same idea, Bxh7+ followed by Bxg7, has since won hundreds of games and is now known simply as the Lasker sacrifice.",
+      "The same double sacrifice has since won hundreds of games and is now known simply as the Lasker sacrifice.",
     ],
     moves: m("f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6 Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+ Kxe6 Qxb7 Rd6 Qxa6 d4 exd4 cxd4 h4 d3 Qxd3"),
     notes: [
@@ -46,7 +46,7 @@ const GAMES: LegendGame[] = [
     description: "Lasker vs Capablanca, St Petersburg 1914: an Exchange Ruy Lopez where Lasker outplays the young star in his own style.",
     intro: [
       "Capablanca was leading St Petersburg 1914, so Lasker had to win this game. Even so, he chose the quiet Exchange Variation, which looked drawish.",
-      "Then he played 12.f5, a move that weakened his own pawn on e5 but buried Black's bishop and gave his knight a great square on e6. Lasker won the game and the tournament.",
+      "Then he played a pawn move that weakened his own centre but buried Black's bishop and gave his knight a great square. Lasker won the game and the tournament.",
     ],
     moves: m("e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4 Bd6 Nc3 Ne7 O-O O-O f4 Re8 Nb3 f6 f5 b6 Bf4 Bb7 Bxd6 cxd6 Nd4 Rad8 Ne6 Rd7 Rad1 Nc8 Rf2 b5 Rfd2 Rde7 b4 Kf7 a3 Ba8 Kf2 Ra7 g4 h6 Rd3 a5 h4 axb4 axb4 Rae7 Kf3 Rg8 Kf4 g6 Rg3 g5+ Kf3 Nb6 hxg5 hxg5 Rh3 Rd7 Kg3 Ke8 Rdh1 Bb7 e5 dxe5 Ne4 Nd5 N6c5 Bc8 Nxd7 Bxd7 Rh7 Rf8 Ra1 Kd8 Ra8+ Bc8 Nc5"),
     notes: [

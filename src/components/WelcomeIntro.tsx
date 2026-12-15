@@ -18,12 +18,14 @@ import {
 } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
+import PageFaq from './PageFaq';
 import { EBOOKS } from '../utils/ebooks';
 import { loadPieceSprites } from '../utils/forceDark';
 import { DEFAULT_APPEARANCE } from '../utils/appearance';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
+// Each screenshot also has a 520 px wide copy (name-520.webp): the phones are at most 250 px wide on the page.
 const SHOTS = {
   survival: { src: '/welcome/phone-survival.webp', alt: 'Puzzle Survival on a phone: a puzzle on the board and three lives under it' },
   woodpecker: { src: '/welcome/phone-woodpecker.webp', alt: 'The Woodpecker Method on a phone: a puzzle on the board, with the cycle, the accuracy and the timers under it' },
@@ -262,6 +264,13 @@ const SCREENS = [
   { shot: SHOTS.survival, caption: 'Puzzle Survival: three lives, how far can you go?' },
 ];
 
+/** How to start a Woodpecker set, under the method: the choices of the settings, in order. */
+const START_STEPS = [
+  'Pick a set of puzzles. 50 to 100 is a good first set.',
+  'Choose how many cycles and how hard the puzzles are, from Easy to Expert.',
+  'Solve the set, then solve it again, faster. After each cycle, review the puzzles you missed.',
+];
+
 const METHOD_STEPS = [
   {
     title: 'Why repetition matters',
@@ -277,7 +286,16 @@ const METHOD_STEPS = [
 function Phone({ shot, className = '', lazy = false }: { shot: { src: string; alt: string }; className?: string; lazy?: boolean }) {
   return (
     <div className={`rounded-[1.9rem] border-[6px] border-[#0b1424] ring-1 ring-white/20 bg-[#0b1424] overflow-hidden shadow-[0_20px_50px_rgba(4,9,20,0.55)] ${className}`}>
-      <img src={shot.src} alt={shot.alt} width={780} height={1800} loading={lazy ? 'lazy' : undefined} className="w-full h-auto block rounded-[1.4rem]" />
+      <img
+        src={shot.src}
+        srcSet={`${shot.src.replace(/\.webp$/, '-520.webp')} 520w, ${shot.src} 780w`}
+        sizes="250px"
+        alt={shot.alt}
+        width={780}
+        height={1800}
+        loading={lazy ? 'lazy' : undefined}
+        className="w-full h-auto block rounded-[1.4rem]"
+      />
     </div>
   );
 }
@@ -304,8 +322,8 @@ export default function WelcomeIntro({
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Spot tactics faster. See the board in your head.</h1>
           <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/80 leading-relaxed">
-            Free chess training built on two proven methods. With Woodpecker you solve the same puzzles until the patterns are
-            automatic. With blindfold drills you learn to calculate without looking at the board.
+            Train chess tactics online for free: repeat Woodpecker puzzle sets until the patterns are automatic, and solve
+            blindfold mates without seeing the pieces.
           </p>
           {/* One main button, Start training; Create account beside it (under it on a phone). Login is at the top right. */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
@@ -412,6 +430,23 @@ export default function WelcomeIntro({
             </li>
           ))}
         </ol>
+        <div className="max-w-[860px] w-full mx-auto rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7 flex flex-col gap-4" data-testid="welcome-method-start">
+          <h3 className="text-lg font-bold text-white">How to start</h3>
+          <p className="text-[15px] font-medium text-white/65 leading-relaxed">
+            For players who know the basic tactics but miss them in their own games, or take too long to find them.
+          </p>
+          <ol className="flex flex-col gap-3">
+            {START_STEPS.map((step, i) => (
+              <li key={step} className="flex items-start gap-3">
+                <span className="w-7 h-7 rounded-full bg-amber-300/15 text-amber-300 text-sm font-bold flex items-center justify-center shrink-0">{i + 1}</span>
+                <span className="text-[15px] font-medium text-white/80 leading-relaxed pt-0.5">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <a href="/woodpecker" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto sm:self-start px-5 flex items-center justify-center gap-2 no-underline`}>
+            Start a Woodpecker set <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </a>
+        </div>
         <a href="/about" className="self-center inline-flex items-center gap-1.5 text-sm font-bold text-sky-300 no-underline hover:underline underline-offset-2">
           Learn more about the Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden={true} />
         </a>
@@ -505,6 +540,9 @@ export default function WelcomeIntro({
           </div>
         </section>
       )}
+
+      {/* Common questions (utils/faq.ts): the same list goes to search engines as FAQPage data. */}
+      <PageFaq path="/" />
     </div>
   );
 }

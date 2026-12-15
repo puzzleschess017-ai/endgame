@@ -101,7 +101,7 @@ export default function TrainingSidebar({
           <div className="flex-1">
             <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Cycle Complete</div>
             <h2 className="text-xl font-bold text-white">
-              Cycle {latestResult?.cycleNumber ?? session.currentCycle} of {session.config.totalCycles}
+              {`Cycle ${latestResult?.cycleNumber ?? session.currentCycle} of ${session.config.totalCycles}`}
             </h2>
           </div>
           {/* The XP of this set so far, the same pill as while playing. */}
@@ -296,7 +296,7 @@ export default function TrainingSidebar({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="font-bold text-white tabular-nums">
-            Cycle {session.currentCycle} of {session.config.totalCycles}
+            {`Cycle ${session.currentCycle} of ${session.config.totalCycles}`}
             {session.review && <span className="ml-2 text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review</span>}
           </span>
           <span className="font-semibold text-white/80 tabular-nums">

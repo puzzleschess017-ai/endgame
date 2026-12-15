@@ -130,7 +130,7 @@ const GAMES: LegendGame[] = [
     description: "Alekhine vs Fahrni, Mannheim 1914: the gambit that carries Alekhine's name, with a bishop sacrifice and a mate on d6.",
     intro: [
       "This game was played at Mannheim in July 1914, days before the First World War broke out and the tournament was stopped.",
-      "Alekhine played the gambit 6.h4, which is now called the Alekhine-Chatard Attack, and won in 23 moves.",
+      "Alekhine played a pawn gambit that is now called the Alekhine-Chatard Attack, and won in 23 moves.",
     ],
     moves: m("e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 h4 Bxg5 hxg5 Qxg5 Nh3 Qe7 Nf4 Nf8 Qg4 f5 exf6 gxf6 O-O-O c6 Re1 Kd8 Rh6 e5 Qh4 Nbd7 Bd3 e4 Qg3 Qf7 Bxe4 dxe4 Nxe4 Rg8 Qa3 Qg7 Nd6 Nb6 Ne8 Qf7 Qd6+"),
     notes: [
@@ -153,11 +153,11 @@ const GAMES: LegendGame[] = [
     event: "All-Russian Masters",
     result: "0-1",
     opening: "Queen's Gambit Accepted",
-    headline: "A passed pawn on b2",
+    headline: "The pawn that could not be stopped",
     description: "Freymann vs Alekhine, St Petersburg 1914: Alekhine sacrifices a pawn and ends with a pawn on b2 that cannot be stopped.",
     intro: [
       "Alekhine shared first place in this Russian championship in early 1914, the year he joined the world elite.",
-      "He took the c4 pawn, built up queenside pawns and finished with a passed pawn on b2.",
+      "He took the c4 pawn, built up queenside pawns and finished with a passed pawn that could not be stopped.",
     ],
     moves: m("d4 d5 Nf3 Nf6 c4 e6 Bg5 h6 Bh4 dxc4 Qa4+ Nbd7 Qxc4 c5 Nc3 a6 a4 b5 Qd3 c4 Qb1 Bb7 axb5 axb5 Nxb5 Bb4+ Nc3 g5 Bg3 Ne4 Qc1 Nb6 Rxa8 Qxa8 Nd2 Nxd2 Kxd2 Qa2 Kd1 Qb3+ Qc2 Bxc3 bxc3 Be4 Qxb3 cxb3 e3 b2"),
     notes: [

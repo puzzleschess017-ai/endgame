@@ -13,7 +13,7 @@ const GAMES: LegendGame[] = [
     event: "Exhibition game",
     result: "0-1",
     opening: "Queen's Gambit Declined",
-    headline: "29...Qb2!!: one of the most famous final moves",
+    headline: "One of the most famous final moves",
     description: "Bernstein vs Capablanca, Moscow 1914: a quiet game that ends with 29...Qb2!!, a queen move White could not take. With notes.",
     intro: [
       "Ossip Bernstein was one of the strongest players in Russia. For most of this game nothing special seemed to happen.",
@@ -125,7 +125,7 @@ const GAMES: LegendGame[] = [
     description: "Nimzowitsch vs Capablanca, New York 1927: after ...e5, two black rooks on the second rank sweep up the white kingside. With notes.",
     intro: [
       "A second win against Nimzowitsch from the same tournament, where Capablanca finished first, ahead of Alekhine.",
-      "The game was balanced until Capablanca played ...e5. Both black rooks reached the second rank and cleared away the pawns in front of the white king.",
+      "The game was balanced until Capablanca opened the position with a pawn move. Both black rooks reached the second rank and cleared away the pawns in front of the white king.",
     ],
     moves: m("c4 Nf6 Nf3 e6 d4 d5 e3 Be7 Nbd2 O-O Bd3 c5 dxc5 Na6 O-O Nxc5 Be2 b6 cxd5 Nxd5 Nb3 Bb7 Nxc5 Bxc5 Qa4 Qf6 Ba6 Bxa6 Qxa6 Nb4 Qe2 Rfd8 a3 Nd3 Ne1 Nxe1 Rxe1 Rac8 Rb1 Qe5 g3 Qd5 b4 Bf8 Bb2 Qa2 Ra1 Qb3 Bd4 Rc2 Qa6 e5 Bxe5 Rdd2 Qb7 Rxf2 g4 Qe6 Bg3 Rxh2 Qf3 Rhg2+ Qxg2 Rxg2+ Kxg2 Qxg4 Rad1 h5 Rd4 Qg5 Kh2 a5 Re2 axb4 axb4 Be7 Re4 Bf6 Rf2 Qd5 Re8+ Kh7"),
     notes: [
