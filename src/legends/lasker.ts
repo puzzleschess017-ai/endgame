@@ -296,6 +296,7 @@ export const LASKER: Legend = {
   photo: { src: '/assets/legends/emanuel-lasker.jpg', credit: 'Photo: Bundesarchiv, Bild 102-00457 (CC BY-SA 3.0 DE), 1929' },
   summary: "The second world champion, who held the title for 27 years, longer than anyone else. He was also a mathematician and a philosopher, and he treated chess as a fight.",
   description: "Emanuel Lasker: world champion for 27 years, mathematician and fighter. Read his life story and play through his 10 best games, with notes.",
+  reign: [[1894, 1921]],
   facts: [
     { label: "Born", value: "24 December 1868, Berlinchen (Barlinek)" },
     { label: "Died", value: "11 January 1941, New York" },

@@ -55,6 +55,11 @@ export interface Legend {
    * credit the licence asks for. Without one, the page shows the player's initials.
    */
   photo?: { src: string; credit: string };
+  /**
+   * The years as world champion (FIDE or classical title), first and last year of each reign, for the timeline of the
+   * index page. Left out for a player who never held the title.
+   */
+  reign?: Array<[number, number]>;
   /** One or two sentences for the index card and the top of the page. */
   summary: string;
   description: string;

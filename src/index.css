@@ -527,6 +527,17 @@
   .goal-celebrate { animation-duration: 0.01ms; }
 }
 
+/* Legends, "Guess the move": the board glows green once after a right answer. */
+@keyframes guess-glow {
+  0%   { box-shadow: 0 0 0 0 rgba(57,255,136,0); }
+  30%  { box-shadow: 0 0 0 3px rgba(57,255,136,0.85), 0 0 36px rgba(57,255,136,0.45); }
+  100% { box-shadow: 0 0 0 0 rgba(57,255,136,0); }
+}
+.guess-glow { animation: guess-glow 1.4s ease-out 1; }
+@media (prefers-reduced-motion: reduce) {
+  .guess-glow { animation-duration: 0.01ms; }
+}
+
 /* A soft shine on a main (filled) button: a light sweeps across it now and then and it has a soft glow. (The glow used to breathe, but animating a shadow repaints the page on every frame, which made the pages lag; the sweep only moves a layer, which is cheap.) The
    shared button classes in src/components/panelUi.tsx carry it, and the few filled buttons written by hand have
    .btn-shine too. --glow is the button's colour as "r,g,b" (green unless a class like [--glow:125,211,252] says
@@ -659,4 +670,16 @@
   textarea {
     font-size: 16px !important;
   }
+}
+
+/* Moving to another page inside the app: the new page's content fades in, so the change is not a jump. Only the
+   content (#main) fades, not the menu around it, and never on the page the browser loaded. Opacity only: a transform
+   would make fixed elements inside the content (dialogs) move with it while it runs. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+html[data-navigated] #main { animation: page-in 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigated] #main { animation: none; }
 }
