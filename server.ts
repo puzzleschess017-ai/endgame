@@ -1013,6 +1013,13 @@ async function startServer() {
     res.redirect(301, rest + req.originalUrl.slice(req.path.length));
   });
 
+  // Chess Legends became Chess World Champions (/legends -> /world-champions), in every language: old links,
+  // bookmarks and search results go to the new address of the same page.
+  app.get(/^(\/[a-z]{2})?\/legends(\/.*)?$/, (req, res) => {
+    const m = req.path.match(/^(\/[a-z]{2})?\/legends(\/.*)?$/)!;
+    res.redirect(301, `${m[1] ?? ''}/world-champions${m[2] ?? ''}` + req.originalUrl.slice(req.path.length));
+  });
+
   // Puzzle Race was replaced by Puzzle Survival: old links and bookmarks go to the new page.
   app.get(['/race', '/race/'], (_req, res) => {
     res.redirect(301, '/survival');

@@ -6,7 +6,7 @@
 import { localizedPath, splitLangPath, type SiteLang } from '../i18n/paths.ts';
 
 /** Index pages whose lessons live below them (/endgames/<name>). */
-export const LESSON_BASES: readonly string[] = ['/endgames', '/openings', '/tactics', '/guides', '/legends'];
+export const LESSON_BASES: readonly string[] = ['/endgames', '/openings', '/tactics', '/guides', '/world-champions'];
 
 /** Addresses the server redirects: the browser must follow the redirect itself. */
 const BROWSER_ONLY: readonly string[] = ['/tablebase'];

@@ -27,7 +27,7 @@ import type { Legend, LegendGame } from './types.ts';
 
 export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
 
-export const LEGENDS_BASE = '/legends';
+export const LEGENDS_BASE = '/world-champions';
 // In order of birth.
 export const LEGENDS: Legend[] = [
   STEINITZ, MORPHY, LASKER, CAPABLANCA, ALEKHINE, EUWE, BOTVINNIK, SMYSLOV, PETROSIAN, TAL, SPASSKY, FISCHER, KARPOV,
