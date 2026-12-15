@@ -130,8 +130,9 @@ function Timeline() {
           Click a champion to open his life story and best games
         </p>
       </div>
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
-        <div className="relative min-w-[1000px]" style={{ height: RIBBON_TOP + 84, ['--rt' as string]: `${RIBBON_TOP}px` }}>
+      {/* Wide screens: the ribbon fits, no scrolling. Narrow screens: it scrolls sideways with a finger, without a visible bar. */}
+      <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible">
+        <div className="relative min-w-[1000px] lg:min-w-0" style={{ height: RIBBON_TOP + 84, ['--rt' as string]: `${RIBBON_TOP}px` }}>
           {pins.map(({ legend, i, x, row }) => (
             <div
               key={legend.slug}
