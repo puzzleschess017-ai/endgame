@@ -6,6 +6,7 @@ import { SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from '../components/panelU
 import { appPathname } from '../i18n/paths.ts';
 import { setPageTitle } from '../utils/pageTitle';
 import {
+  CHAMPIONS,
   LEGENDS,
   LEGENDS_BASE,
   LEGENDS_INDEX_DESCRIPTION,
@@ -90,7 +91,7 @@ function Timeline() {
     <section className={`${CARD} flex flex-col gap-4 p-4 sm:p-6`} aria-labelledby="legends-timeline-heading" data-testid="legends-timeline">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="legends-timeline-heading" className="text-xl font-bold tracking-tight text-white">
-          From Morphy to Carlsen
+          Every world champion, in order
         </h2>
         <span className="flex items-center gap-4 text-xs font-semibold text-white/60">
           <span className="flex items-center gap-1.5">
@@ -104,7 +105,7 @@ function Timeline() {
         </span>
       </div>
       <ol className="flex flex-col">
-        {LEGENDS.map((legend) => {
+        {CHAMPIONS.map((legend) => {
           const born = Number(legend.born);
           const died = legend.died ? Number(legend.died) : now;
           const reigns = (legend.reign ?? []).map(([from, to]) => `${from}–${to}`).join(', ');
@@ -112,7 +113,7 @@ function Timeline() {
             <li key={legend.slug}>
               <a
                 href={legendPath(legend)}
-                className="group grid grid-cols-[minmax(0,112px)_1fr] items-center gap-3 rounded-lg px-1.5 py-1 no-underline hover:bg-white/[0.04] sm:grid-cols-[minmax(0,168px)_1fr]"
+                className="group grid grid-cols-[minmax(0,112px)_1fr] items-center gap-3 rounded-lg px-1.5 py-1 no-underline hover:bg-white/[0.04] sm:grid-cols-[minmax(0,220px)_1fr]"
                 title={`${legend.name}: ${legend.born}–${legend.died ?? ''}${reigns ? `, world champion ${reigns}` : ''}`}
                 data-testid="timeline-row"
               >
@@ -144,7 +145,7 @@ function Timeline() {
           );
         })}
       </ol>
-      <div className="grid grid-cols-[minmax(0,112px)_1fr] gap-3 px-1.5 sm:grid-cols-[minmax(0,168px)_1fr]" aria-hidden="true">
+      <div className="grid grid-cols-[minmax(0,112px)_1fr] gap-3 px-1.5 sm:grid-cols-[minmax(0,220px)_1fr]" aria-hidden="true">
         <span />
         <span className="relative h-4">
           {TIMELINE_TICKS.map((year, i) => (
@@ -167,39 +168,10 @@ function IndexView() {
     <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
       <header className="flex flex-col gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Library</span>
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess Legends</h1>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess World Champions</h1>
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>
       <Timeline />
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {LEGENDS.map((legend) => {
-          return (
-            <li key={legend.slug} className="flex">
-              <a
-                href={legendPath(legend)}
-                className={`${CARD} group flex w-full flex-col gap-4 p-4 no-underline hover:border-[#39ff88]/60`}
-                data-testid="legend-card"
-              >
-                <Portrait legend={legend} className="aspect-[5/6] w-full" />
-                <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-                    <Crown className="h-3.5 w-3.5" aria-hidden="true" />
-                    {`${legend.born}–${legend.died ?? ''}`}
-                  </span>
-                  <span className="text-2xl font-bold text-white">{legend.name}</span>
-                  {legend.nickname && <span className="text-sm font-semibold text-[#39ff88]">{legend.nickname}</span>}
-                  <span className="text-sm font-medium leading-snug text-white/65">{legend.summary}</span>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-[#39ff88]">
-                    {`Life and ${legend.games.length} best games`}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="text-sm font-medium text-white/50">More players are coming.</p>
     </article>
   );
 }
@@ -207,7 +179,7 @@ function IndexView() {
 function PlayerView({ legend }: { legend: Legend }) {
   return (
     <article className="mx-auto flex w-full max-w-[860px] flex-col gap-8" data-testid="legend">
-      <Breadcrumb href={LEGENDS_BASE} label="Chess Legends" />
+      <Breadcrumb href={LEGENDS_BASE} label="Chess World Champions" />
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <figure className="flex shrink-0 flex-col items-center gap-1.5 self-center sm:self-auto">
           <Portrait legend={legend} className="h-[230px] w-[190px]" />

@@ -23,6 +23,9 @@ export const LEGENDS_BASE = '/legends';
 // In order of birth.
 export const LEGENDS: Legend[] = [MORPHY, LASKER, CAPABLANCA, ALEKHINE, BOTVINNIK, TAL, FISCHER, KARPOV, KASPAROV, ANAND, KRAMNIK, POLGAR, CARLSEN];
 
+/** The players who held the world title, in order of their first reign: the timeline of the index page. */
+export const CHAMPIONS: Legend[] = LEGENDS.filter((l) => l.reign?.length).sort((a, b) => a.reign![0][0] - b.reign![0][0]);
+
 export function legendPath(legend: Pick<Legend, 'slug'>): string {
   return `${LEGENDS_BASE}/${legend.slug}`;
 }
@@ -92,7 +95,7 @@ const SUFFIX = ' | Chess Tactics Guide';
 
 /** The title of each page of the section (the page and the server use the same one). */
 export function legendsTitle(route: LegendsRoute): string {
-  if (route.kind === 'index') return `Chess Legends: Great Players and Best Games${SUFFIX}`;
+  if (route.kind === 'index') return `Chess World Champions: Lives and Best Games${SUFFIX}`;
   if (route.kind === 'player') {
     const full = `${route.legend.name}: Biography and ${route.legend.games.length} Best Games`;
     // Long names (José Raúl Capablanca) would push the title past what search results show.
@@ -102,4 +105,4 @@ export function legendsTitle(route: LegendsRoute): string {
 }
 
 export const LEGENDS_INDEX_DESCRIPTION =
-  'The lives and the most beautiful games of the great chess players, each game with a board to step through and notes at the key moments.';
+  'Every world chess champion on one timeline. Open a champion to read his life story and replay his most beautiful games with notes.';

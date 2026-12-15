@@ -203,7 +203,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'legends',
         href: '/legends',
-        label: 'Chess Legends',
+        label: 'World Champions',
         icon: Crown,
         iconClass: 'text-amber-300',
       },
