@@ -174,6 +174,14 @@ describe('renderPage', () => {
     assert.equal(org.logo, `${SITE}/icon-512.png`);
     assert.deepEqual(org.sameAs, ['https://www.instagram.com/chesstacticsguide', 'https://www.youtube.com/@ChessTacticsGuide']);
   });
+  it('Home describes the app with its free plan and both Premium prices, and its common questions', () => {
+    const html = renderPage(TEMPLATE, pageFor('/')!, SITE);
+    const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+    const app = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'WebApplication');
+    assert.deepEqual(app.offers.map((offer: { price: string }) => offer.price), ['0', '4.99', '39.99']);
+    const faq = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, FAQ['/'].items.length);
+  });
   it('the sitemap gives the daily puzzle the day of today', () => {
     assert.match(sitemapXml(SITE, new Date('2026-12-03T10:00:00Z')), /\/daily<\/loc>\n    <lastmod>2026-12-03<\/lastmod>/);
   });

@@ -83,7 +83,7 @@ export default function HomePage() {
   }, [hasTrained, overview]);
 
   useEffect(() => {
-    setPageTitle('Chess Tactics Guide: Woodpecker Method and Blindfold Training');
+    setPageTitle('Woodpecker & Blindfold Chess Training | Chess Tactics Guide');
   }, []);
 
   const series = useMemo(() => dailySeries(overview.log, range), [overview.log, range]);

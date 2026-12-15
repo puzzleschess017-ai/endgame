@@ -4,6 +4,7 @@
 
 import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
+import { PREMIUM_MONTHLY_CENTS, PREMIUM_YEARLY_CENTS } from '../src/utils/premium.ts';
 import { LOCALIZED_LANGS, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, archiveTitle, formatDay, isArchiveDay } from '../src/utils/dailyArchive.ts';
 import { LEGENDS, LEGENDS_BASE, LEGENDS_INDEX_DESCRIPTION, gamePath, legendPath, legendsTitle } from '../src/legends/index.ts';
@@ -52,7 +53,7 @@ export interface PageMeta {
 export const PAGES: PageMeta[] = [
   {
     path: '/',
-    title: 'Chess Tactics Guide: Woodpecker Method and Blindfold Training',
+    title: 'Woodpecker & Blindfold Chess Training | Chess Tactics Guide',
     description:
       'Free chess training: the Woodpecker method online, blindfold drills, puzzle streaks, a daily puzzle and endgame lessons. No download, no account needed.',
     indexable: true,
@@ -784,6 +785,25 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
           sameAs: SOCIAL_LINKS.map((link) => link.href),
         }
       : null;
+  // Home also describes the training app itself, with its free plan and the two Premium prices (utils/premium.ts).
+  const app =
+    page.path === '/'
+      ? {
+          '@type': 'WebApplication',
+          '@id': `${siteUrl}/#app`,
+          name: SITE_NAME,
+          url: siteUrl + '/',
+          description: page.description,
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: 'Any',
+          publisher: { '@id': `${siteUrl}/#organization` },
+          offers: [
+            { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
+            { '@type': 'Offer', name: 'Premium, monthly', price: (PREMIUM_MONTHLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
+            { '@type': 'Offer', name: 'Premium, yearly', price: (PREMIUM_YEARLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
+          ],
+        }
+      : null;
   // The common questions shown on the page (utils/faq.ts), as FAQPage data.
   const faq = FAQ[page.path]
     ? {
@@ -795,7 +815,7 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
         })),
       }
     : null;
-  const extra = [crumbs, organization, faq].filter((item): item is Record<string, unknown> => item !== null);
+  const extra = [crumbs, organization, app, faq].filter((item): item is Record<string, unknown> => item !== null);
   const out = extra.length ? { '@context': 'https://schema.org', '@graph': [{ ...data, '@context': undefined }, ...extra] } : data;
   // "<" is escaped so the data can never close the script tag.
   return JSON.stringify(out).replace(/</g, '\\u003c');
