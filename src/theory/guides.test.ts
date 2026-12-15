@@ -8,10 +8,10 @@ function words(lesson: (typeof GUIDES_LESSONS)[number]): number {
   return texts.join(' ').split(/\s+/).length;
 }
 
-test('three guides with unique slugs, every related guide exists', () => {
-  assert.equal(GUIDES_LESSONS.length, 3);
+test('six guides with unique slugs, every related guide exists', () => {
+  assert.equal(GUIDES_LESSONS.length, 6);
   const slugs = GUIDES_LESSONS.map((l) => l.slug);
-  assert.equal(new Set(slugs).size, 3);
+  assert.equal(new Set(slugs).size, 6);
   for (const lesson of GUIDES_LESSONS) {
     for (const slug of lesson.related) assert.ok(slugs.includes(slug) && slug !== lesson.slug, `${lesson.slug} -> ${slug}`);
     assert.ok(GUIDES.groups.includes(lesson.group));

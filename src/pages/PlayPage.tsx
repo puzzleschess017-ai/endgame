@@ -9,6 +9,7 @@ import { ArrowRight, Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, Rot
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
+import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { BOT_LEVELS, ChessBot, botLevel } from '../engine/bot';
 import { EngineMissingError } from '../engine/client';
@@ -553,6 +554,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   return (
     <TrainerLayout
       setupFirst={!game}
+      footer={!game ? <PageFaq path="/play" collapsible /> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

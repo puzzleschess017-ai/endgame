@@ -222,7 +222,7 @@ describe('robots.txt and sitemap.xml', () => {
     assert.ok(locs.includes('https://example.org/fa/woodpecker'));
     assert.ok(!locs.includes('https://example.org/ru/pricing'), 'English-only pages have no other language');
     assert.ok(locs.includes('https://example.org/guides/how-to-calculate'));
-    assert.ok(!locs.includes('https://example.org/ru/guides/how-to-calculate'), 'the guides are in English only');
+    assert.ok(locs.includes('https://example.org/ru/guides/how-to-calculate'), 'the guides are translated');
     assert.equal(new Set(locs).size, locs.length);
     assert.ok(locs.includes('https://example.org/'));
     assert.ok(locs.includes('https://example.org/analysis'));

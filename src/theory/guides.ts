@@ -1,7 +1,7 @@
 // Training guides: longer articles on how to train (the Woodpecker method, tactics, calculation). Same shape as the
 // lessons (src/theory/types.ts), shown by the same page. Every position was checked with chess.js (guides.test.ts).
-// A guide also needs an entry in server/seo.ts (a test checks that). The guides are in English only for now:
-// server/seo.ts keeps their addresses in other languages out of search engines until they are translated.
+// A guide also needs an entry in server/seo.ts (a test checks that). The guides are translated into every language
+// of the site through the dictionaries in src/i18n/lang.
 
 import type { Diagram, Lesson, TheoryCollection } from './types.ts';
 
@@ -278,6 +278,234 @@ export const GUIDES_LESSONS: Lesson[] = [
     practice: { fen: GUIDE_CALCULATION, label: 'Calculate the mate in Board Analysis' },
     related: ['improve-chess-tactics', 'woodpecker-method'],
   },
+  {
+    slug: 'woodpecker-method-schedule',
+    title: 'Woodpecker Method Plan: Puzzles per Day',
+    summary: 'A day-by-day plan for the Woodpecker method: how many puzzles to solve per session, how long each cycle should take, and when to start a new set.',
+    group: GROUP_TRAINING,
+    kind: 'Principles',
+    intro: [
+      'The Woodpecker method only works if you finish your cycles. Many players start with enthusiasm, solve a hundred puzzles on the first day and give up a week later. A simple schedule that fits into your week is worth more than a perfect set you never repeat.',
+      'This guide turns the method into a concrete plan: how many puzzles to solve in one session, how long each cycle should take, how much rest to leave between cycles, and what to do when you miss a day.',
+    ],
+    sections: [
+      {
+        heading: 'Start with the time you really have',
+        paragraphs: [
+          'Before you choose a set, decide how much time you can train on a normal day, not on a good one. Twenty minutes every day is better than two hours on Sunday, because the patterns stay fresh between sessions.',
+          'In the first cycle a club player solves about two to four puzzles in ten minutes, because every position is new and has to be calculated. In later cycles the same puzzles go much faster. Plan the size of your set from the speed of the first cycle, which is the slowest.',
+        ],
+        bullets: [
+          '15 to 20 minutes a day: a set of 50 puzzles.',
+          '30 to 45 minutes a day: a set of 100 puzzles.',
+          'An hour a day or more: 150 to 300 puzzles.',
+        ],
+      },
+      {
+        heading: 'A schedule for a set of 100 puzzles',
+        paragraphs: [
+          'The book by Tikkanen and Smith suggests that each cycle should take about half as long as the one before. With a set of 100 puzzles and about half an hour a day, a typical plan looks like this.',
+        ],
+        bullets: [
+          'Cycle 1: about 10 to 12 puzzles a day, so the whole set takes 8 to 10 days.',
+          'Cycle 2: about 20 puzzles a day, 5 days for the set.',
+          'Cycle 3: the whole set in 2 or 3 days.',
+          'Cycle 4: the whole set in one long session, or two shorter ones.',
+          'Later cycles: the whole set in one session, faster each time.',
+        ],
+      },
+      {
+        heading: 'Rest between cycles',
+        paragraphs: [
+          'Take a day or two off between cycles. A short break lets the patterns settle, and it stops you from simply remembering the answer of the last puzzle you saw. Do not wait much longer than that, or the first puzzles of the set start to fade.',
+          'When a cycle is finished, look at the puzzles you missed before you start the next one. Set them up on a board, find the solution again, and make sure you understand why the move works. Those puzzles are the patterns you did not know yet.',
+        ],
+      },
+      {
+        heading: 'Speed comes from recognition, not from guessing',
+        paragraphs: [
+          'The goal of each cycle is to be faster without making more mistakes. If your accuracy drops when you speed up, slow down again. A fast wrong answer trains the wrong reflex, and that is worse than a slow right one.',
+          'A good sign is when you see the solution the moment the position appears, and you only check it before you play. That is exactly the skill you want to bring into your own games.',
+        ],
+      },
+      {
+        heading: 'When to start a new set',
+        paragraphs: [
+          'Stop a set when you solve it quickly and almost without mistakes, usually after five to seven cycles. Then choose a new set with new puzzles, a little harder than the last one. Keep the old set: repeating it once a month keeps its patterns sharp.',
+          'If you miss a few days in the middle of a cycle, do not start again from the beginning. Continue where you stopped, and accept that this cycle takes a little longer. What matters is that you finish it.',
+        ],
+      },
+      {
+        heading: 'Choose the right difficulty',
+        paragraphs: [
+          'The puzzles of a set should be hard enough that you need to think in the first cycle, but not so hard that you cannot solve most of them. A good rule is to get about 70 to 80 per cent right on the first pass. If you miss half of the set, choose easier puzzles: you would only be learning answers, not patterns.',
+          'Choose puzzles of mixed themes rather than one theme only. In your games nobody tells you that a fork is coming, so the set should not tell you either.',
+        ],
+      },
+      {
+        heading: 'Keep track of your cycles',
+        paragraphs: [
+          'Write down how long each cycle took and how many puzzles you got right. Seeing the time fall from cycle to cycle keeps you going. The Woodpecker trainer on this site does this for you: it keeps the set, times every cycle and shows your accuracy, so you only have to solve.',
+        ],
+      },
+    ],
+    practice: { fen: GUIDE_CALCULATION, label: 'Warm up with this mate in Board Analysis' },
+    related: ['woodpecker-method', 'improve-chess-tactics'],
+  },
+  {
+    slug: 'blindfold-chess-for-beginners',
+    title: 'Blindfold Chess for Beginners: How to Start',
+    summary: 'Blindfold chess is not only for grandmasters. A step-by-step way to start: learn the squares, follow short lines in your head, then solve mates without seeing the pieces.',
+    group: GROUP_TRAINING,
+    kind: 'Principles',
+    intro: [
+      'Blindfold chess means playing or solving without seeing the board. It sounds like a party trick for grandmasters, but the skill behind it is the one every player needs: holding a position in your head while you calculate a line of moves.',
+      'You do not have to play whole games blindfold to get better. Short, regular exercises are enough. This guide shows how to start from zero and build the skill step by step, without getting lost.',
+    ],
+    sections: [
+      {
+        heading: 'Why blindfold training helps',
+        paragraphs: [
+          'When you calculate a line in a game, the pieces stay where they are on the board, but in your head they move. After three or four moves most players lose track: a piece that has moved is still seen on its old square, and the calculation goes wrong.',
+          'Blindfold training makes this inner board clearer and more stable. Players who train it calculate further, make fewer mistakes at the end of a line, and find it easier to remember positions and games.',
+        ],
+      },
+      {
+        heading: 'Step 1: know every square',
+        paragraphs: [
+          'The first step is to know the board by heart. You should be able to name the square that is clicked, and point to a square that is named, without counting along the edge. Ask yourself the colour of a square, for example f5 or c3, and answer at once.',
+          'The coordinates trainer is made for this. A few minutes a day for two weeks is usually enough to know every square, from White\'s side and from Black\'s.',
+        ],
+      },
+      {
+        heading: 'Step 2: follow pieces in your head',
+        paragraphs: [
+          'Next, learn to follow a single piece. Imagine a knight on g1 and move it in your head: f3, e5, d7. Which squares does it attack now? Then do the same with a bishop and a rook. Drills like these train the board without any position to remember.',
+        ],
+        bullets: [
+          'Name the colour of a square, then check it.',
+          'Find a knight route from one square to another in the fewest moves.',
+          'Say which squares a bishop or a queen controls from a given square.',
+        ],
+      },
+      {
+        heading: 'Step 3: small positions, short mates',
+        paragraphs: [
+          'Now combine the board and a position. Look at a position with only a few pieces for ten or twenty seconds, then hide the pieces and find the mate in one move. Start with four to six pieces. When that becomes easy, add pieces, shorten the time, or go to mate in two.',
+          'Mates are ideal for this training, because the answer is certain: either the king is mated or it is not. You always know whether your inner board was right.',
+        ],
+      },
+      {
+        heading: 'Step 4: read a game without a board',
+        paragraphs: [
+          'When short mates feel easy, read the opening moves of a game in notation and try to see the position after ten moves without a board. Then set it up and compare. A short game you know, such as the Opera Game by Morphy, is a good start.',
+          'From there you can try a whole game against a weak opponent, or against the computer at a low level, with the board hidden. Keep the game short and simple at first.',
+        ],
+      },
+      {
+        heading: 'Common mistakes when starting',
+        paragraphs: [
+          'The most common mistake is to start too big. A full position with thirty pieces is too much for almost anyone at first, and failing again and again only makes the training feel hopeless. Start small and let the difficulty grow with you.',
+          'The second mistake is guessing. If the picture in your head is unclear, look at the position again instead of playing a move and hoping. The aim is a clear picture, not a lucky answer.',
+        ],
+        bullets: [
+          'Do not count squares along the edge of the board: learn them until you know them at once.',
+          'Say the moves aloud or in your head in full, for example "knight from g1 to f3".',
+          'After every exercise, compare your picture with the real position and see where it was wrong.',
+        ],
+      },
+      {
+        heading: 'How often to train',
+        paragraphs: [
+          'Ten minutes a day is enough. Blindfold training is tiring, and it works best in short, regular sessions. Stop when you start to make careless mistakes, and come back the next day.',
+          'On this site you can do all of these steps: the coordinates trainer for the squares, drills for colours, knight routes and checks, and blindfold mates where you choose the number of pieces, the time to memorise and the length of the mate.',
+        ],
+      },
+    ],
+    practice: { fen: GUIDE_OPERA, label: 'Look at this mate, then try to see it with your eyes closed' },
+    related: ['chess-visualization', 'how-to-calculate'],
+  },
+  {
+    slug: 'chess-visualization',
+    title: 'Chess Visualization: How to See the Board',
+    summary: 'Visualization is the ability to see moves and positions in your head. Why it decides how far you can calculate, and exercises that improve it.',
+    group: GROUP_TRAINING,
+    kind: 'Principles',
+    intro: [
+      'Visualization in chess is the ability to see the board in your head: where every piece stands after a few moves that have not been played yet. It is the base of calculation. You can only calculate as far as you can see clearly.',
+      'The good news is that visualization can be trained like any other skill. This guide explains what goes wrong when visualization is weak, and gives exercises that make it stronger.',
+    ],
+    sections: [
+      {
+        heading: 'What weak visualization looks like',
+        paragraphs: [
+          'Most mistakes in calculation are not mistakes of logic but of seeing. You plan a knight fork on the fourth move of a line, and forget that your knight was captured on the second. Or you see your bishop attacking a square, but a pawn moved into its way two moves earlier.',
+          'These are signs that the picture in your head is not stable. The further the line goes, the more the inner board blurs, until you are calculating a position that no longer exists.',
+        ],
+      },
+      {
+        heading: 'Exercise 1: the board without pieces',
+        paragraphs: [
+          'Start with the empty board. Close your eyes and answer: what colour is d5? Which squares are on the long diagonal from a1? How does a knight go from b1 to h8? These questions sound simple, but answering them at once builds the frame that every position sits on.',
+        ],
+      },
+      {
+        heading: 'Exercise 2: calculate before you touch',
+        paragraphs: [
+          'When you solve puzzles, do not move the pieces until you have seen the whole solution, including your opponent\'s best replies. Say the final position to yourself: where is the king, where are the attacking pieces? Then play the moves and check whether the picture was right.',
+          'Short mates are ideal for this. In a mate in two or three, the line is short enough to see completely, and the mate itself tells you whether you saw it correctly.',
+        ],
+        diagram: position(
+          GUIDE_CALCULATION,
+          'White to move. 27. Qxh7+ Rxh7 28. Nf7#. Before you play the queen sacrifice, see the final position: the rook on h7 blocks its own king, and the knight on f7 gives mate.',
+          [
+            ['h5', 'h7'],
+            ['d6', 'f7'],
+          ],
+        ),
+      },
+      {
+        heading: 'Exercise 3: blindfold positions',
+        paragraphs: [
+          'Look at a position for a few seconds, hide it, and then answer questions about it or find the best move. Start with few pieces and plenty of time, then make it harder. This is the most direct visualization training there is, and blindfold mates on this site are built for it.',
+        ],
+      },
+      {
+        heading: 'Exercise 4: read games in notation',
+        paragraphs: [
+          'Read an annotated game from a book or from the world champions on this site, and try to follow a few moves at a time without a board. Stop, imagine the position, then check it on the board. Over time you will be able to follow longer and longer stretches.',
+        ],
+        bullets: [
+          'Start with short, famous games: you will know whether your picture is right.',
+          'Follow one side at a time if both together are too much.',
+          'Before each check, name where every piece stands.',
+        ],
+      },
+      {
+        heading: 'Exercise 5: count the attackers',
+        paragraphs: [
+          'In any position from your own games, pick a square in the centre and count, without moving anything, how many white and black pieces attack it. Then imagine one exchange on that square and count again. This trains you to keep the whole board in view while one part of it changes.',
+          'Do the same with the king: list every square around it and say which of them are attacked. Many mating ideas become obvious once you see that the king has no free square left.',
+        ],
+      },
+      {
+        heading: 'Why short, regular training works best',
+        paragraphs: [
+          'Visualization is tiring. After ten or fifteen minutes of serious work most players start to lose focus, and the exercises turn into guessing. That is why short daily sessions work better than long ones: you stop while the picture is still sharp, and come back to it the next day.',
+          'Like a muscle, the inner board grows when it is used often. Skipping a week is not a disaster, but the steady rhythm is what makes the difference in the end.',
+        ],
+      },
+      {
+        heading: 'A weekly plan',
+        paragraphs: [
+          'Visualization grows slowly and steadily. Ten to fifteen minutes a day works better than one long session a week. A simple plan is the coordinates trainer for warming up, then a few blindfold mates, and one puzzle a day solved completely in your head before touching the board.',
+          'After a few weeks most players notice the difference in their games: lines become clearer, and the mistake of a piece standing on a square it left two moves ago becomes rare.',
+        ],
+      },
+    ],
+    practice: { fen: GUIDE_CALCULATION, label: 'See the mate in your head, then check it in Board Analysis' },
+    related: ['blindfold-chess-for-beginners', 'how-to-calculate'],
+  },
 ];
 
 export function guideBySlug(slug: string): Lesson | undefined {
@@ -308,7 +536,7 @@ export const GUIDES: TheoryCollection = {
     title: 'Chess Training Guides: Woodpecker, Tactics, Calculation',
     heading: 'Chess training guides',
     intro:
-      'How to train, not only what to learn: practical guides to the Woodpecker method, to getting better at tactics, and to calculating variations. Each guide ends with a position to try in Board Analysis and links to the training on this site.',
+      'How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a position to try in Board Analysis and links to the training on this site.',
   },
   practiceText:
     'Training is learned by doing. Open the position in Board Analysis and work out the idea yourself, then check it with the engine. After that, put the guide into practice with real puzzles.',

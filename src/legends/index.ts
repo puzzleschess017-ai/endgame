@@ -119,7 +119,9 @@ export function legendsTitle(route: LegendsRoute): string {
     // Long names (José Raúl Capablanca) would push the title past what search results show.
     return (full.length <= 48 ? full : `${route.legend.name}: Life and Best Games`) + SUFFIX;
   }
-  return `${gameTitle(route.game)} ${route.game.year}: Annotated Game${SUFFIX}`;
+  // The game's own headline says what people search for ("Kasparov's Immortal"); a long one falls back.
+  const named = `${gameTitle(route.game)} ${route.game.year}: ${route.game.headline}`;
+  return (named.length <= 48 ? named : `${gameTitle(route.game)} ${route.game.year}: Annotated Game`) + SUFFIX;
 }
 
 export const LEGENDS_INDEX_DESCRIPTION =
