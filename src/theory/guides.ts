@@ -536,14 +536,11 @@ export const GUIDES: TheoryCollection = {
     title: 'Chess Training Guides: Woodpecker, Tactics, Calculation',
     heading: 'Chess training guides',
     intro:
-      'How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a position to try in Board Analysis and links to the training on this site.',
+      'How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a link to the Woodpecker trainer on this site.',
   },
   practiceText:
-    'Training is learned by doing. Open the position in Board Analysis and work out the idea yourself, then check it with the engine. After that, put the guide into practice with real puzzles.',
+    'Training is learned by doing. Put the guide into practice with a Woodpecker set of real puzzles.',
   woodpecker: false,
-  training: [
-    { href: '/woodpecker', label: 'Woodpecker Method' },
-    { href: '/streak', label: 'Puzzle Streak' },
-    { href: '/blindfold', label: 'Blindfold training' },
-  ],
+  trainingOnly: true,
+  training: [{ href: '/woodpecker', label: 'Train with the Woodpecker Method' }],
 };

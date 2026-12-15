@@ -3360,5 +3360,8 @@
  "Can I take back a move?": "می‌توانم حرکتی را پس بگیرم؟",
  "Yes. You can take back a move at any time, resign, and start a new game. A takeback is useful for learning, but try to play the whole game without one now and then.": "بله. هر وقت بخواهید می‌توانید حرکت را پس بگیرید، تسلیم شوید و بازی تازه‌ای شروع کنید. پس گرفتن به یادگیری کمک می‌کند، اما گاهی سعی کنید کل بازی را بدون آن انجام دهید.",
  "How can I learn from my games?": "چگونه از بازی‌های خودم بیاموزم؟",
- "When the game is over, open it in Board Analysis. The Stockfish engine shows where the evaluation changed: that is where the game was won or lost, and those moments are what to study.": "وقتی بازی تمام شد آن را در تحلیل صفحه باز کنید. موتور Stockfish نشان می‌دهد ارزیابی کجا تغییر کرد: بازی همان‌جا برده یا باخته شد و همین لحظه‌هاست که باید مطالعه کنید."
+ "When the game is over, open it in Board Analysis. The Stockfish engine shows where the evaluation changed: that is where the game was won or lost, and those moments are what to study.": "وقتی بازی تمام شد آن را در تحلیل صفحه باز کنید. موتور Stockfish نشان می‌دهد ارزیابی کجا تغییر کرد: بازی همان‌جا برده یا باخته شد و همین لحظه‌هاست که باید مطالعه کنید.",
+ "How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a link to the Woodpecker trainer on this site.": "نه فقط چه یاد بگیرید، بلکه چگونه تمرین کنید: راهنماهای کاربردی درباره روش دارکوب و برنامه روزانه آن، بهتر شدن در تاکتیک، محاسبه واریانت‌ها، تجسم و شطرنج چشم‌بسته. هر راهنما با پیوندی به مربی دارکوب این سایت تمام می‌شود.",
+ "Training is learned by doing. Put the guide into practice with a Woodpecker set of real puzzles.": "تمرین با انجام دادن آموخته می‌شود. راهنما را با یک مجموعه دارکوب از معماهای واقعی به کار ببندید.",
+ "Train with the Woodpecker Method": "با روش دارکوب تمرین کنید"
 }
