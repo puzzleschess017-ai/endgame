@@ -57,9 +57,9 @@ function featuredFen(game: LegendGame): string {
 }
 
 /** The player's portrait, or their initials on a dark tile when there is no photo yet. */
-function Portrait({ legend, className }: { legend: Legend; className: string }) {
+function Portrait({ legend, className, priority = false }: { legend: Legend; className: string; priority?: boolean }) {
   if (legend.photo) {
-    return <img src={legend.photo.src} alt={legend.name} className={`${className} rounded-2xl object-cover object-top shadow-[0_0_0_1px_rgba(255,255,255,0.12)]`} loading="lazy" />;
+    return <img src={legend.photo.src} alt={legend.name} className={`${className} rounded-2xl object-cover object-top shadow-[0_0_0_1px_rgba(255,255,255,0.12)]`} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} width={480} height={576} />;
   }
   const initials = legend.name
     .split(' ')
@@ -79,6 +79,9 @@ function Portrait({ legend, className }: { legend: Legend; className: string }) 
 function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
   return game.black === legend.name ? 'black' : 'white';
 }
+
+/** The small round portrait of the timeline: a 96 px WebP next to the full photo (scripts/legend-thumbs). */
+const thumbOf = (src: string) => src.replace(/^\/assets\/legends\/(.+)\.\w+$/, '/assets/legends/thumbs/$1.webp');
 
 const RIBBON_START = 1886;
 const RIBBON_TICKS = [1900, 1925, 1950, 1975, 2000, 2025];
@@ -143,7 +146,10 @@ function Timeline() {
               >
                 {legend.photo ? (
                   <img
-                    src={legend.photo.src}
+                    src={thumbOf(legend.photo.src)}
+                    width={44}
+                    height={44}
+                    decoding="async"
                     alt=""
                     className="h-11 w-11 rounded-full border-[3px] object-cover object-top transition-transform group-hover:scale-110"
                     style={{ borderColor: colour(i) }}
@@ -212,7 +218,7 @@ function PlayerView({ legend }: { legend: Legend }) {
       <Breadcrumb href={LEGENDS_BASE} label="Chess World Champions" />
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <figure className="flex shrink-0 flex-col items-center gap-1.5 self-center sm:self-auto">
-          <Portrait legend={legend} className="h-[230px] w-[190px]" />
+          <Portrait legend={legend} className="h-[230px] w-[190px]" priority />
           {legend.photo && <figcaption className="max-w-[190px] text-center text-[11px] font-medium text-white/40">{legend.photo.credit}</figcaption>}
         </figure>
         <div className="flex flex-col gap-3">

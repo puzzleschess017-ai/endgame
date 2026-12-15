@@ -93,7 +93,7 @@ export const EUWE: Legend = {
   birthDate: "1901-05-20",
   deathDate: "1981-11-26",
   nickname: "The teacher who beat Alekhine",
-  photo: { src: "/assets/legends/max-euwe.jpg", credit: "Photo: Hans van Dijk / Anefo, Nationaal Archief (CC0), 1979" },
+  photo: { src: "/assets/legends/max-euwe.webp", credit: "Photo: Hans van Dijk / Anefo, Nationaal Archief (CC0), 1979" },
   summary: "The fifth world champion, a mathematics teacher who beat Alekhine in 1935. Later, as FIDE president, he led world chess for eight years.",
   description: "Max Euwe: the fifth world champion, a mathematics teacher who beat Alekhine and later led FIDE. His life story and 3 best games with notes.",
   reign: [[1935, 1937]],

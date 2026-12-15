@@ -124,7 +124,15 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           {badge}
           {board}
           <span className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-lg font-bold text-white tracking-tight">{title}</span>
+            {state ? (
+              <span className="text-lg font-bold text-white tracking-tight">{title}</span>
+            ) : (
+              // Until the puzzle arrives, the title keeps the room of the full one, so the button does not jump.
+              <span className="relative text-lg font-bold text-white tracking-tight">
+                <span className="invisible" aria-hidden="true">Mate in 2, White to play</span>
+                <span className="absolute inset-0">{title}</span>
+              </span>
+            )}
             {action}
           </span>
           {state && <DailyStreakNote streak={state.streak} compact />}

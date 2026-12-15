@@ -87,7 +87,7 @@ export const SINDAROV: Legend = {
   born: "2005",
   birthDate: "2005-12-08",
   nickname: "The champion from Uzbekistan",
-  photo: { src: "/assets/legends/javokhir-sindarov.jpg", credit: "Photo: MiroJP (CC BY-SA 4.0), 2024" },
+  photo: { src: "/assets/legends/javokhir-sindarov.webp", credit: "Photo: MiroJP (CC BY-SA 4.0), 2024" },
   summary: "The nineteenth world champion, the first from Uzbekistan. In 2026 he won the Candidates and then the title match against Gukesh, at 21.",
   description: "Javokhir Sindarov: the nineteenth world champion and the first from Uzbekistan, who won the title at 21. His life story and 3 best games with notes.",
   reign: [[2026, 2026]],

@@ -88,7 +88,7 @@ export const DING: Legend = {
   born: "1992",
   birthDate: "1992-10-24",
   nickname: "The first Chinese champion",
-  photo: { src: "/assets/legends/ding-liren.jpg", credit: "Photo: Stefan64 (CC BY-SA 3.0), 2024" },
+  photo: { src: "/assets/legends/ding-liren.webp", credit: "Photo: Stefan64 (CC BY-SA 3.0), 2024" },
   summary: "The seventeenth world champion and the first from China. He won the title in 2023 in a rapid tiebreak after a tense match.",
   description: "Ding Liren: the seventeenth world champion and the first from China, who won the title in a rapid tiebreak. His life story and 3 best games.",
   reign: [[2023, 2024]],
