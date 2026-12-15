@@ -324,7 +324,23 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
     cancelClose();
     setOpen({ id, top: el.getBoundingClientRect().top });
   };
-  useEffect(() => cancelClose, []);
+  // While a panel is open, the pointer on its way to it often crosses the next icon of the rail (the panel's
+  // entries sit lower than the icon). Pointing at another icon therefore switches only after a short pause, and
+  // reaching the panel first cancels the switch.
+  const switchTimer = useRef<number | null>(null);
+  const cancelSwitch = () => {
+    if (switchTimer.current !== null) window.clearTimeout(switchTimer.current);
+    switchTimer.current = null;
+  };
+  const hover = (next: () => void) => {
+    cancelSwitch();
+    if (!open) return next();
+    switchTimer.current = window.setTimeout(next, 250);
+  };
+  useEffect(() => () => {
+    cancelClose();
+    cancelSwitch();
+  }, []);
 
   // Escape, a click elsewhere or scrolling the page closes the panel.
   useEffect(() => {
@@ -355,7 +371,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
 
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => setOpen(null)}>
+    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseLeave={cancelSwitch}>
       <RailIcon name={icon} active={active} />
       {tr(label)}
     </a>
@@ -394,8 +410,15 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               aria-controls={`rail-panel-${group.id}`}
               aria-haspopup="true"
               onClick={toggle}
-              onMouseEnter={(event) => show(group.id, event.currentTarget)}
-              onMouseLeave={scheduleClose}
+              onMouseEnter={(event) => {
+                const el = event.currentTarget;
+                if (open?.id === group.id) return show(group.id, el);
+                hover(() => show(group.id, el));
+              }}
+              onMouseLeave={() => {
+                cancelSwitch();
+                scheduleClose();
+              }}
               onFocus={() => {
                 if (open && open.id !== group.id) setOpen(null);
               }}
@@ -424,7 +447,10 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
           role="group"
           aria-label={tr(openGroup.label)}
           data-testid="rail-panel"
-          onMouseEnter={cancelClose}
+          onMouseEnter={() => {
+            cancelSwitch();
+            cancelClose();
+          }}
           onMouseLeave={scheduleClose}
           style={{ top: Math.max(8, open.top - 6) }}
           className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
