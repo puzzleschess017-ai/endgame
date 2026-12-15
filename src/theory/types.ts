@@ -58,4 +58,6 @@ export interface TheoryCollection {
   woodpecker: boolean;
   /** Training pages the "practise this" box links to besides Board Analysis (tactics: the puzzle modes). */
   training?: Array<{ href: string; label: string }>;
+  /** Hide the Board Analysis button: the page sends readers straight to the training links. */
+  trainingOnly?: boolean;
 }

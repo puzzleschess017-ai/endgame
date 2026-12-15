@@ -197,12 +197,14 @@ function Index({ collection }: { collection: TheoryCollection }) {
 function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-      <a href={practiceHref(lesson)} className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-analysis">
-        <BookOpen className="h-4 w-4" aria-hidden="true" />
-        {lesson.practice.label}
-      </a>
+      {!collection.trainingOnly && (
+        <a href={practiceHref(lesson)} className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-analysis">
+          <BookOpen className="h-4 w-4" aria-hidden="true" />
+          {lesson.practice.label}
+        </a>
+      )}
       {collection.training?.map((link) => (
-        <a key={link.href} href={link.href} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-training">
+        <a key={link.href} href={link.href} className={`${collection.trainingOnly ? START_BUTTON_CLASS : SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-training">
           <Repeat className="h-4 w-4" aria-hidden="true" />
           {link.label}
         </a>
@@ -297,10 +299,10 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         <h2 className="text-lg font-bold text-white">Practise this</h2>
         <p className="text-sm font-medium leading-relaxed text-white/70">{collection.practiceText}</p>
         <PractiseButtons lesson={lesson} collection={collection} />
-        <p className="text-xs font-medium text-white/45">
+        {!collection.trainingOnly && <p className="text-xs font-medium text-white/45">
           Board Analysis is made for larger screens.{' '}
           {collection.woodpecker ? 'The engine is free for everybody; Woodpecker endgame puzzles are part of Premium.' : 'The engine is free for everybody.'}
-        </p>
+        </p>}
       </section>
 
       {/* The next stop of the path, then the related lessons as plain links. */}
