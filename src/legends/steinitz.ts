@@ -91,7 +91,7 @@ export const STEINITZ: Legend = {
   birthDate: "1836-05-14",
   deathDate: "1900-08-12",
   nickname: "The first world champion",
-  photo: { src: "/assets/legends/wilhelm-steinitz.jpg", credit: "Photo: unknown author (public domain)" },
+  photo: { src: "/assets/legends/wilhelm-steinitz.webp", credit: "Photo: unknown author (public domain)" },
   summary: "The first official world champion. He turned chess from a game of wild attacks into a game of plans, and taught that an attack must be prepared.",
   description: "Wilhelm Steinitz: the first official world champion and the father of positional chess. His life story and 3 best games with notes.",
   reign: [[1886, 1894]],

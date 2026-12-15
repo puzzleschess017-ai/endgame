@@ -151,7 +151,7 @@ export const KASPAROV: Legend = {
   born: "1963",
   birthDate: "1963-04-13",
   nickname: "The Beast of Baku",
-  photo: { src: "/assets/legends/garry-kasparov.jpg", credit: "Photo: Lukasz Kobus, European Commission (CC BY 4.0), 2023" },
+  photo: { src: "/assets/legends/garry-kasparov.webp", credit: "Photo: Lukasz Kobus, European Commission (CC BY 4.0), 2023" },
   summary: "The thirteenth world champion, who held the title for fifteen years. His dynamic, deeply prepared chess dominated the game for two decades.",
   description: "Garry Kasparov: the thirteenth world champion, Karpov's great rival and world number one for twenty years. His life story and 5 best games with notes.",
   reign: [[1985, 2000]],

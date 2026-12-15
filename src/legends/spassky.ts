@@ -90,7 +90,7 @@ export const SPASSKY: Legend = {
   birthDate: "1937-01-30",
   deathDate: "2025-02-27",
   nickname: "The universal player",
-  photo: { src: "/assets/legends/boris-spassky.jpg", credit: "Photo: Rob Bogaerts / Anefo, Nationaal Archief (CC0), 1983" },
+  photo: { src: "/assets/legends/boris-spassky.webp", credit: "Photo: Rob Bogaerts / Anefo, Nationaal Archief (CC0), 1983" },
   summary: "The tenth world champion, at home in every kind of position. He lost his title to Bobby Fischer in Reykjavik in the most famous match ever.",
   description: "Boris Spassky: the tenth world champion, a universal player who faced Fischer in the match of the century. His life story and 3 best games.",
   reign: [[1969, 1972]],

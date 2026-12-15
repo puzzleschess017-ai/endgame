@@ -292,12 +292,14 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-none border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
-  if (open) return 'bg-[#16233b] border-[#39ff88]/55 text-white';
+  // No frame and no fade: the item under the mouse (or with its panel open) only gets a slightly darker
+  // background, and its icon turns green at once.
+  if (open) return 'bg-black/30 border-transparent text-white';
   if (active) return 'bg-[#16233b] border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white hover:bg-white/5';
+  return 'border-transparent text-[#b3bccb] hover:text-white hover:bg-black/30';
 }
 
 /**

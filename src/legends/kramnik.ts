@@ -144,7 +144,7 @@ export const KRAMNIK: Legend = {
   born: "1975",
   birthDate: "1975-06-25",
   nickname: "The man who beat Kasparov",
-  photo: { src: "/assets/legends/vladimir-kramnik.jpg", credit: "Photo: Vladimir Barskij (CC BY-SA 3.0), 2018" },
+  photo: { src: "/assets/legends/vladimir-kramnik.webp", credit: "Photo: Vladimir Barskij (CC BY-SA 3.0), 2018" },
   summary: "The fourteenth world champion, who took the title from Kasparov in 2000 with the Berlin Defence and later reunited the chess crown.",
   description: "Vladimir Kramnik: the fourteenth world champion, who beat Kasparov in London 2000 with the Berlin Wall. His life story and 5 best games with notes.",
   reign: [[2000, 2007]],

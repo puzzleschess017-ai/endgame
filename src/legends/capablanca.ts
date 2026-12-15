@@ -285,7 +285,7 @@ export const CAPABLANCA: Legend = {
   birthDate: "1888-11-19",
   deathDate: "1942-03-08",
   nickname: "The Chess Machine",
-  photo: { src: '/assets/legends/jose-raul-capablanca.jpg', credit: 'Photo: unknown author (public domain), before 1920' },
+  photo: { src: '/assets/legends/jose-raul-capablanca.webp', credit: 'Photo: unknown author (public domain), before 1920' },
   summary: "The third world champion: a Cuban prodigy whose play looked effortless, famous for simple positions, clean endgames and almost never losing.",
   description: "José Raúl Capablanca: the Cuban world champion famous for his endgames, and his 10 best games with a board and notes.",
   reign: [[1921, 1927]],

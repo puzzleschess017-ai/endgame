@@ -88,7 +88,7 @@ export const GUKESH: Legend = {
   born: "2006",
   birthDate: "2006-05-29",
   nickname: "The youngest champion",
-  photo: { src: "/assets/legends/gukesh-dommaraju.jpg", credit: "Photo: Frans Peeters (CC BY-SA 2.0), 2023" },
+  photo: { src: "/assets/legends/gukesh-dommaraju.webp", credit: "Photo: Frans Peeters (CC BY-SA 2.0), 2023" },
   summary: "The eighteenth world champion, who won the title at 18, the youngest ever. He beat Ding Liren in Singapore in the last game of the match.",
   description: "Gukesh Dommaraju: the eighteenth world champion, who won the title at 18, the youngest in history. His life story and 3 best games with notes.",
   reign: [[2024, 2026]],

@@ -91,7 +91,7 @@ export const SMYSLOV: Legend = {
   birthDate: "1921-03-24",
   deathDate: "2010-03-27",
   nickname: "The hand of harmony",
-  photo: { src: "/assets/legends/vasily-smyslov.jpg", credit: "Photo: Koen Suyk / Anefo, Nationaal Archief (CC0), 1977" },
+  photo: { src: "/assets/legends/vasily-smyslov.webp", credit: "Photo: Koen Suyk / Anefo, Nationaal Archief (CC0), 1977" },
   summary: "The seventh world champion, known for simple, harmonious moves and great endgames. He also sang opera, and played in a title qualifier at 63.",
   description: "Vasily Smyslov: the seventh world champion, a master of harmony and endgames who also sang opera. His life story and 3 best games with notes.",
   reign: [[1957, 1958]],

@@ -90,7 +90,7 @@ export const PETROSIAN: Legend = {
   birthDate: "1929-06-17",
   deathDate: "1984-08-13",
   nickname: "Iron Tigran",
-  photo: { src: "/assets/legends/tigran-petrosian.jpg", credit: "Photo: unknown author (public domain), 1975" },
+  photo: { src: "/assets/legends/tigran-petrosian.webp", credit: "Photo: unknown author (public domain), 1975" },
   summary: "The ninth world champion, the hardest player in history to beat. He stopped danger before it came and was a master of the exchange sacrifice.",
   description: "Tigran Petrosian: the ninth world champion, the master of defence and the exchange sacrifice. His life story and 3 best games with notes.",
   reign: [[1963, 1969]],

@@ -89,6 +89,19 @@ export function subscribeSoundSettings(listener: () => void): () => void {
 // Playing
 
 let audioCtx: AudioContext | null = null;
+/**
+ * A running audio context keeps the sound device open and the browser busy even when nothing plays, so it is put
+ * to sleep a moment after the last sound and woken again by the next one.
+ */
+const SLEEP_AFTER_MS = 2500;
+let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+function sleepSoon(ctx: AudioContext): void {
+  if (sleepTimer !== null) clearTimeout(sleepTimer);
+  sleepTimer = setTimeout(() => {
+    sleepTimer = null;
+    if (ctx.state === 'running') ctx.suspend().catch(() => {});
+  }, SLEEP_AFTER_MS);
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -111,6 +124,7 @@ export function playMoveSound(type: SoundType): void {
   const ctx = getAudioContext();
   if (!ctx) return;
   scheduleSound(ctx, ctx.destination, type, ctx.currentTime, volumeToGain(settings.volume), settings.style);
+  sleepSoon(ctx);
 }
 
 /** Plays one move sound for the volume menu so the chosen volume can be heard. Ignores mute. */
@@ -120,6 +134,7 @@ export function playSoundPreview(): void {
   if (settings.style === 'board') void loadBoardSounds();
   const gain = volumeToGain(settings.volume > 0 ? settings.volume : DEFAULT_SOUND_SETTINGS.volume);
   scheduleSound(ctx, ctx.destination, 'move', ctx.currentTime, gain, settings.style);
+  sleepSoon(ctx);
 }
 
 /**
