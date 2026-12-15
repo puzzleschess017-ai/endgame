@@ -292,7 +292,7 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-none border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[84px] px-1 py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
