@@ -248,7 +248,7 @@ function legendsHtml(route: NonNullable<ReturnType<typeof legendsRoute>>): strin
   const { legend } = route;
   if (route.kind === 'player') {
     const parts = [
-      '<nav aria-label="Breadcrumb"><a href="/legends">Chess World Champions</a></nav>',
+      '<nav aria-label="Breadcrumb"><a href="/world-champions">Chess World Champions</a></nav>',
       `<h1>${escapeHtml(legend.name)}</h1>`,
       `<p>${escapeHtml(legend.summary)}</p>`,
       `<ul>${legend.facts.map((fact) => `<li>${escapeHtml(fact.label)}: ${escapeHtml(fact.value)}</li>`).join('')}</ul>`,
@@ -262,7 +262,7 @@ function legendsHtml(route: NonNullable<ReturnType<typeof legendsRoute>>): strin
   const { game, index } = route;
   const moves = game.moves.map((san, ply) => (ply % 2 === 0 ? `${ply / 2 + 1}.${san}` : san)).join(' ');
   const parts = [
-    `<nav aria-label="Breadcrumb"><a href="/legends">Chess World Champions</a> › <a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a></nav>`,
+    `<nav aria-label="Breadcrumb"><a href="/world-champions">Chess World Champions</a> › <a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a></nav>`,
     `<h1>${escapeHtml(`${gameTitle(game)}, ${game.place}`)}</h1>`,
     `<p>${escapeHtml(`${game.white} – ${game.black}, ${game.event}, ${game.result}. ${game.opening}.`)}</p>`,
     `<p>${escapeHtml(game.headline)}</p>`,

@@ -202,7 +202,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         id: 'legends',
-        href: '/legends',
+        href: '/world-champions',
         label: 'World Champions',
         icon: Crown,
         iconClass: 'text-amber-300',
@@ -245,7 +245,7 @@ function isActive(item: NavItem, path: string): boolean {
     (item.id === 'openings' && path.startsWith('/openings/')) ||
     (item.id === 'tactics' && path.startsWith('/tactics/')) ||
     (item.id === 'guides' && path.startsWith('/guides/')) ||
-    (item.id === 'legends' && path.startsWith('/legends/'))
+    (item.id === 'legends' && path.startsWith('/world-champions/'))
   );
 }
 

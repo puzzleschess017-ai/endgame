@@ -55,12 +55,12 @@ describe('chess legends', () => {
 
   it('reads the addresses of the section', () => {
     const tal = LEGENDS.find((l) => l.slug === 'mikhail-tal')!;
-    assert.deepEqual(legendsRoute('/legends'), { kind: 'index' });
+    assert.deepEqual(legendsRoute('/world-champions'), { kind: 'index' });
     assert.equal(legendsRoute(legendPath(tal))?.kind, 'player');
     const route = legendsRoute(gamePath(tal, tal.games[3]) + '/');
     assert.equal(route?.kind, 'game');
     assert.equal(route?.kind === 'game' && route.index, 3);
-    assert.equal(legendsRoute('/legends/nobody'), null);
+    assert.equal(legendsRoute('/world-champions/nobody'), null);
     assert.equal(legendsRoute(`${legendPath(tal)}/no-game`), null);
     assert.equal(legendsRoute(`${gamePath(tal, tal.games[0])}/extra`), null);
   });
