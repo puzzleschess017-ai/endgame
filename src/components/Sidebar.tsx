@@ -339,12 +339,12 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
     cancelSwitch();
     if (!open) return next();
     pendingSwitch.current = next;
-    switchTimer.current = window.setTimeout(next, 180);
+    switchTimer.current = window.setTimeout(next, 90);
   };
   const restartSwitch = () => {
     if (switchTimer.current === null || !pendingSwitch.current) return;
     window.clearTimeout(switchTimer.current);
-    switchTimer.current = window.setTimeout(pendingSwitch.current, 180);
+    switchTimer.current = window.setTimeout(pendingSwitch.current, 90);
   };
   useEffect(() => () => {
     cancelClose();
