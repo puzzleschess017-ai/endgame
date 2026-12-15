@@ -458,7 +458,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                         className={`${segmentClass(settings.level === level, true, true)} ${locked ? LOCKED_CLASS : ''}`}
                         aria-label={levelDescription(level)}
                       >
-                        {level === 32 ? 'Any' : `≤ ${level}`}
+                        {level === 32 ? 'Any' : <span className="whitespace-nowrap">{`≤ ${level}`}</span>}
                         {locked && <LockMark small />}
                       </button>
                     );
@@ -699,7 +699,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               ) : (
               <>
               <div className="grid grid-cols-2 gap-2.5">
-                <StatTile label="Level" value={levelLabel(settings.level) === 'Any' ? 'Any' : `≤ ${settings.level}`} />
+                <StatTile label="Level" value={levelLabel(settings.level) === 'Any' ? 'Any' : `≤\u00a0${settings.level}`} />
                 <StatTile label="Best" value={`${result.best}/${ROUND_SIZE}`} tone="good" />
               </div>
               <div className="flex flex-col gap-2.5">

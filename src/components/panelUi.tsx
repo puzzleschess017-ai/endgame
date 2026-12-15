@@ -32,7 +32,7 @@ export const SECONDARY_BUTTON_CLASS =
 
 /** Button inside a segmented control (time, side...). `dense` is the lowest one, for setup panels that must fit on a screen. */
 export function segmentClass(active: boolean, compact = false, dense = false): string {
-  return `${dense ? 'py-1 px-2 min-h-[32px]' : compact ? 'py-1.5 px-2 min-h-[36px]' : 'py-2 px-2 min-h-[40px]'} rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+  return `${dense ? 'py-1 px-2 min-h-[32px]' : compact ? 'py-1.5 px-2 min-h-[36px]' : 'py-2 px-2 min-h-[40px]'} rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight hyphens-auto focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
     active ? 'bg-[#39ff88] text-[#101b2f] shadow-sm' : 'text-white/85 hover:text-white hover:bg-white/10'
   }`;
 }
