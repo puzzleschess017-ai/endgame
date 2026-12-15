@@ -95,7 +95,7 @@ const GAMES: LegendGame[] = [
     event: "US Championship",
     result: "1-0",
     opening: "Pirc Defence",
-    headline: "19.Rf6!!: a rook in front of the king",
+    headline: "The move nobody expected",
     description: "Fischer vs Benko, US Championship 1963: one of Fischer's most famous moves, the rook placed on f6 where two pieces can take it. With notes.",
     intro: [
       "Another game from Fischer's perfect US championship of 1963/64.",

@@ -82,7 +82,7 @@ const GAMES: LegendGame[] = [
       { ply: 27, san: "Qxg5", key: true, text: "14...Qxg5: Morphy ignores the rook and takes the knight. His pieces flood in." },
       { ply: 29, san: "dxc3", text: "15...dxc3: the d-pawn joins the fight and White's queenside never develops." },
       { ply: 35, san: "Ncd4", text: "18...Ncd4: the knight jumps forward and hits the queen." },
-      { ply: 37, san: "Ng3", key: true, text: "19...Ng3!! Black leaves his queen to be taken, because ...Nde2 mate is coming." },
+      { ply: 37, san: "Ng3", key: true, text: "19...Ng3!! Black leaves his queen to be taken, because mate is coming." },
       { ply: 39, san: "Nde2#", key: true, text: "20...Nde2#: the knights deliver mate." },
     ],
     featuredPly: 27,
@@ -96,7 +96,7 @@ const GAMES: LegendGame[] = [
     event: "Casual game",
     result: "0-1",
     opening: "Philidor Defence",
-    headline: "17...Rxf2!!: the rook sacrifice",
+    headline: "Morphy's attack in London",
     description: "Bird vs Morphy, London 1858: a rook sacrifice on f2 and a quiet queen move to a3 that took the white king apart. With notes.",
     intro: [
       "Henry Bird was one of the most creative English players. In this game, both sides castled on opposite sides and raced to attack.",

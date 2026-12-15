@@ -13,7 +13,7 @@ const GAMES: LegendGame[] = [
     event: "AVRO 1938",
     result: "1-0",
     opening: "Nimzo-Indian Defence",
-    headline: "30.Ba3!!: the AVRO masterpiece",
+    headline: "The AVRO masterpiece",
     description: "Botvinnik vs Capablanca, AVRO 1938: a central pawn storm and the famous 30.Ba3!!, one of the most celebrated wins ever.",
     intro: [
       "AVRO 1938 brought together the eight best players in the world. This game against the former world champion is Botvinnik's most famous.",
@@ -240,11 +240,11 @@ const GAMES: LegendGame[] = [
     description: "Botvinnik vs Keres, USSR Championship 1952: in the Exchange QGD, Botvinnik pushes e4-e5 and attacks the king. With notes.",
     intro: [
       "Botvinnik won the 1952 Soviet championship, and this game against Paul Keres was one of his best that year.",
-      "In the Exchange Variation he prepared e4 for a long time. When it came, his pieces jumped into the holes around the black king.",
+      "In the Exchange Variation he prepared a central pawn break for a long time. When it came, his pieces jumped into the holes around the black king.",
     ],
     moves: m("d4 Nf6 c4 e6 Nc3 d5 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Qc2 Re8 Nge2 Nf8 O-O c6 Rab1 Bd6 Kh1 Ng6 f3 Be7 Rbe1 Nd7 Bxe7 Rxe7 Ng3 Nf6 Qf2 Be6 Nf5 Bxf5 Bxf5 Qb6 e4 dxe4 fxe4 Rd8 e5 Nd5 Ne4 Nf8 Nd6 Qc7 Be4 Ne6 Qh4 g6 Bxd5 cxd5 Rc1 Qd7 Rc3 Rf8 Nf5 Rfe8 Nh6+ Kf8 Qf6 Ng7 Rcf3 Rc8 Nxf7 Re6 Qg5 Nf5 Nh6 Qg7 g4"),
     notes: [
-      { ply: 26, san: "Rbe1", text: "14.Rbe1: White prepares e4." },
+      { ply: 26, san: "Rbe1", text: "14.Rbe1: White prepares a central pawn break." },
       { ply: 38, san: "e4", key: true, text: "20.e4: the break comes." },
       { ply: 42, san: "e5", text: "22.e5: the pawn drives back the knight." },
       { ply: 46, san: "Nd6", text: "24.Nd6: a knight on d6." },
@@ -264,7 +264,7 @@ const GAMES: LegendGame[] = [
     event: "USSR Championship",
     result: "0-1",
     opening: "Sicilian Defence, Dragon",
-    headline: "The e-pawn that reached f2",
+    headline: "Botvinnik's Dragon attack",
     description: "Rauzer vs Botvinnik, 1933: a Dragon where Botvinnik gives up a bishop, pushes his e-pawn to f2 and attacks. With notes.",
     intro: [
       "Botvinnik won his second Soviet championship in 1933. Vsevolod Rauzer was one of the leading opening experts of his time.",
