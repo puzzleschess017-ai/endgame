@@ -7,6 +7,7 @@ import { appPathname } from '../i18n/paths.ts';
 import { setPageTitle } from '../utils/pageTitle';
 import {
   CHAMPIONS,
+  shortName,
   LEGENDS,
   LEGENDS_BASE,
   LEGENDS_INDEX_DESCRIPTION,
@@ -79,85 +80,114 @@ function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
   return game.black === legend.name ? 'black' : 'white';
 }
 
-const TIMELINE_START = 1830;
-const TIMELINE_END = 2030;
-const TIMELINE_TICKS = [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025];
-const at = (year: number) => `${((year - TIMELINE_START) / (TIMELINE_END - TIMELINE_START)) * 100}%`;
+const RIBBON_START = 1886;
+const RIBBON_TICKS = [1900, 1925, 1950, 1975, 2000, 2025];
+/** The eras under the ribbon: [label, from, to]. */
+const ERAS: Array<[string, number, number, string]> = [
+  ['The first champions', 1886, 1946, 'bg-white/[0.06]'],
+  ['The Soviet school', 1948, 1972, 'bg-rose-400/[0.12]'],
+  ['The great rivalries', 1972, 2000, 'bg-sky-400/[0.12]'],
+  ['A new era', 2000, 9999, 'bg-[#39ff88]/[0.10]'],
+];
+/** Three rows of portraits above the ribbon, so that champions of close years never cover each other. */
+const PIN_ROWS = 3;
+const PIN_GAP = 6.4; // per cent of the width between two portraits on one row
+const ROW_HEIGHT = 62;
+const RIBBON_TOP = PIN_ROWS * ROW_HEIGHT + 16;
 
-/** Every legend on one line of years: the life as a thin bar, the years as world champion as thick amber bars. */
+/**
+ * The reigns of all world champions on one ribbon from 1886 to today, each champion in a colour of his own, with his
+ * portrait above his first reign. A click on a portrait or on a stretch of the ribbon opens the champion's page.
+ */
 function Timeline() {
-  const now = new Date().getFullYear();
+  const end = new Date().getFullYear() + 4; // room for the last portrait
+  const pos = (year: number) => ((Math.min(year, end) - RIBBON_START) / (end - RIBBON_START)) * 100;
+  const colour = (i: number) => `hsl(${(i * 47) % 360} 70% 60%)`;
+  const reigns = CHAMPIONS.flatMap((legend, i) =>
+    (legend.reign ?? []).map(([from, to]) => ({ legend, i, from, to: Math.max(to, from + 1) })),
+  ).sort((x, y) => x.from - y.from);
+  // Each portrait goes on the lowest row where it does not touch the one before it.
+  const lastOnRow: number[] = Array(PIN_ROWS).fill(-Infinity);
+  const pins = CHAMPIONS.map((legend, i) => {
+    const [from, to] = legend.reign![0];
+    const x = pos((from + Math.max(to, from + 1)) / 2);
+    let row = lastOnRow.findIndex((last) => x - last >= PIN_GAP);
+    if (row < 0) row = lastOnRow.indexOf(Math.min(...lastOnRow));
+    lastOnRow[row] = x;
+    return { legend, i, x, row };
+  });
   return (
-    <section className={`${CARD} flex flex-col gap-4 p-4 sm:p-6`} aria-labelledby="legends-timeline-heading" data-testid="legends-timeline">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`} aria-labelledby="legends-timeline-heading" data-testid="legends-timeline">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id="legends-timeline-heading" className="text-xl font-bold tracking-tight text-white">
           Every world champion, in order
         </h2>
-        <span className="flex items-center gap-4 text-xs font-semibold text-white/60">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-5 rounded-full bg-white/30" aria-hidden="true" />
-            Life
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-5 rounded-full bg-amber-300" aria-hidden="true" />
-            World champion
-          </span>
-        </span>
+        <p className="inline-flex items-center gap-1.5 rounded-full border border-[#39ff88]/40 bg-[#39ff88]/10 px-3 py-1 text-xs font-bold text-[#39ff88]">
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          Click a champion to open his life story and best games
+        </p>
       </div>
-      <ol className="flex flex-col">
-        {CHAMPIONS.map((legend) => {
-          const born = Number(legend.born);
-          const died = legend.died ? Number(legend.died) : now;
-          const reigns = (legend.reign ?? []).map(([from, to]) => `${from}–${to}`).join(', ');
-          return (
-            <li key={legend.slug}>
+      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+        <div className="relative min-w-[1000px]" style={{ height: RIBBON_TOP + 84, ['--rt' as string]: `${RIBBON_TOP}px` }}>
+          {pins.map(({ legend, i, x, row }) => (
+            <div
+              key={legend.slug}
+              className="pointer-events-none absolute top-0 flex w-[76px] -translate-x-1/2 flex-col items-center"
+              style={{ left: `${x}%`, paddingTop: row * ROW_HEIGHT, height: RIBBON_TOP }}
+            >
               <a
                 href={legendPath(legend)}
-                className="group grid grid-cols-[minmax(0,112px)_1fr] items-center gap-3 rounded-lg px-1.5 py-1 no-underline hover:bg-white/[0.04] sm:grid-cols-[minmax(0,220px)_1fr]"
-                title={`${legend.name}: ${legend.born}–${legend.died ?? ''}${reigns ? `, world champion ${reigns}` : ''}`}
+                className="group pointer-events-auto flex flex-col items-center rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                title={`${legend.name}: ${(legend.reign ?? []).map(([f, t]) => (f === t ? `${f}` : `${f}–${t}`)).join(', ')}`}
                 data-testid="timeline-row"
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  {legend.photo && <img src={legend.photo.src} alt="" className="hidden h-7 w-7 shrink-0 rounded-full object-cover object-top sm:block" loading="lazy" />}
-                  <span className="truncate text-sm font-bold text-white group-hover:text-[#39ff88]">{legend.name}</span>
-                </span>
-                <span className="relative h-7">
-                  {TIMELINE_TICKS.map((year) => (
-                    <span key={year} className="absolute inset-y-0 w-px bg-white/[0.06]" style={{ left: at(year) }} aria-hidden="true" />
-                  ))}
-                  <span
-                    className={`absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full ${legend.died ? 'bg-white/30' : 'bg-gradient-to-r from-white/30 to-white/5'}`}
-                    style={{ left: at(born), width: `calc(${at(died)} - ${at(born)})` }}
-                    aria-hidden="true"
+                {legend.photo ? (
+                  <img
+                    src={legend.photo.src}
+                    alt=""
+                    className="h-11 w-11 rounded-full border-[3px] object-cover object-top transition-transform group-hover:scale-110"
+                    style={{ borderColor: colour(i) }}
+                    loading="lazy"
                   />
-                  {(legend.reign ?? []).map(([from, to]) => (
-                    <span
-                      key={from}
-                      className="absolute top-1/2 h-2.5 min-w-[4px] -translate-y-1/2 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.35)]"
-                      style={{ left: at(from), width: `calc(${at(to)} - ${at(from)})` }}
-                      aria-hidden="true"
-                    />
-                  ))}
-                  <span className="sr-only">{`${legend.born}–${legend.died ?? ''}${reigns ? `. World champion ${reigns}` : ''}`}</span>
-                </span>
+                ) : (
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] bg-[#16233b] text-xs font-bold" style={{ borderColor: colour(i) }}>
+                    {legend.name.split(' ').map((w) => w[0]).join('')}
+                  </span>
+                )}
+                <span className="mt-0.5 whitespace-nowrap text-[11px] font-bold text-white group-hover:text-[#39ff88]">{shortName(legend.name)}</span>
+                <span className="sr-only">{`${legend.name}. World champion ${(legend.reign ?? []).map(([f, t]) => `${f}–${t}`).join(', ')}`}</span>
               </a>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="grid grid-cols-[minmax(0,112px)_1fr] gap-3 px-1.5 sm:grid-cols-[minmax(0,220px)_1fr]" aria-hidden="true">
-        <span />
-        <span className="relative h-4">
-          {TIMELINE_TICKS.map((year, i) => (
-            <span
-              key={year}
-              className={`absolute -translate-x-1/2 text-[11px] font-semibold tabular-nums text-white/45 ${i % 2 === 1 ? 'max-sm:hidden' : ''}`}
-              style={{ left: at(year) }}
-            >
+              <span className="w-0.5 flex-1 opacity-50" style={{ background: colour(i) }} aria-hidden="true" />
+            </div>
+          ))}
+          <div className="absolute inset-x-0 top-[var(--rt)] flex h-3.5 overflow-hidden rounded-full bg-white/[0.06]">
+            {reigns.map(({ legend, i, from, to }) => (
+              <a
+                key={`${legend.slug}-${from}`}
+                href={legendPath(legend)}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="absolute inset-y-0 border-r-2 border-[#132036] hover:brightness-125"
+                style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%`, background: colour(i) }}
+                title={`${legend.name}: ${from}–${to}`}
+              />
+            ))}
+          </div>
+          {RIBBON_TICKS.map((year) => (
+            <span key={year} className="absolute top-[calc(var(--rt)+20px)] -translate-x-1/2 text-[11px] font-semibold tabular-nums text-white/45" style={{ left: `${pos(year)}%` }} aria-hidden="true">
               {year}
             </span>
           ))}
-        </span>
+          {ERAS.map(([label, from, to, bg]) => (
+            <span
+              key={label}
+              className={`absolute top-[calc(var(--rt)+46px)] flex h-8 items-center overflow-hidden whitespace-nowrap rounded-lg px-2.5 text-xs font-bold text-white/80 ${bg}`}
+              style={{ left: `${pos(from)}%`, width: `calc(${pos(to) - pos(from)}% - 4px)` }}
+            >
+              {label}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );

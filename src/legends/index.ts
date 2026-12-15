@@ -67,10 +67,14 @@ export function legendsRoute(pathname: string): LegendsRoute | null {
 /** Players not called by their last name: Chinese names put the family name first, and Gukesh goes by his given name. */
 const SHORT_NAMES: Record<string, string> = { 'Ding Liren': 'Ding', 'Gukesh Dommaraju': 'Gukesh' };
 
+/** The name a player is usually called by: "Tal", "Ding", "Gukesh". */
+export function shortName(name: string): string {
+  return SHORT_NAMES[name] ?? name.split(' ').slice(-1)[0];
+}
+
 /** "Tal vs Smyslov": the surnames, for titles and cards. */
 export function gameTitle(game: Pick<LegendGame, 'white' | 'black'>): string {
-  const surname = (name: string) => SHORT_NAMES[name] ?? name.split(' ').slice(-1)[0];
-  return `${surname(game.white)} vs ${surname(game.black)}`;
+  return `${shortName(game.white)} vs ${shortName(game.black)}`;
 }
 
 export interface GamePosition {
