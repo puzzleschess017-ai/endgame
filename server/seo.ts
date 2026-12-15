@@ -511,7 +511,7 @@ export const PAGES: PageMeta[] = [
     path: '/guides',
     title: 'Chess Training Guides: How to Train | Chess Tactics Guide',
     description:
-      'Free chess training guides: how to train the Woodpecker method, a practical plan to get better at tactics, and how to calculate variations.',
+      'Free chess training guides: the Woodpecker method and a daily schedule for it, tactics, calculation, visualization and how to start blindfold chess.',
     indexable: true,
     kind: 'info',
     priority: 0.8,
@@ -530,6 +530,33 @@ export const PAGES: PageMeta[] = [
     title: 'How to Get Better at Chess Tactics | Chess Tactics Guide',
     description:
       'A practical plan to get better at chess tactics: learn the patterns, solve puzzles the right way, check every move and learn from your own games.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/guides/woodpecker-method-schedule',
+    title: 'Woodpecker Method Plan: Puzzles per Day | Chess Tactics Guide',
+    description:
+      'A day-by-day Woodpecker method plan: how many puzzles per session, how long each cycle should take, rest between cycles and when to start a new set.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/guides/blindfold-chess-for-beginners',
+    title: 'Blindfold Chess for Beginners: How to Start | Chess Tactics Guide',
+    description:
+      'How to start blindfold chess: learn every square, follow pieces in your head, solve short mates without seeing the board, then read games in notation.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/guides/chess-visualization',
+    title: 'Chess Visualization: How to See the Board | Chess Tactics Guide',
+    description:
+      'Chess visualization exercises: why calculation fails when the picture blurs, and drills that train you to see the board and the moves in your head.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -669,7 +696,7 @@ PAGES.push(
 );
 
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-08', '/world-champions': '2026-12-10' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-15', '/world-champions': '2026-12-10' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;
@@ -840,7 +867,7 @@ export function searchTitle(title: string): string {
  * list them, so no half-English page is indexed as Russian or Japanese.
  */
 /** Sections written in English only for now (the training guides): every page under them is English-only. */
-const ENGLISH_ONLY_SECTIONS = ['/guides', LEGENDS_BASE];
+const ENGLISH_ONLY_SECTIONS = [LEGENDS_BASE];
 /** In the legends section the index and the player pages (the biographies) are translated; the annotated games stay English. */
 const LOCALIZED_IN_SECTIONS = new RegExp(`^${LEGENDS_BASE}(?:/[a-z0-9-]+)?$`);
 const ENGLISH_ONLY = ['/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', ARCHIVE_INDEX_PATH];

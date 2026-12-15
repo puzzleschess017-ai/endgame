@@ -103,6 +103,74 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/streak': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How hard are the puzzles in Puzzle Streak?',
+        a: 'The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 40 rating points harder. After 20 solved puzzles you are around 1300, after 40 around 2100.',
+      },
+      {
+        q: 'What happens after a wrong move?',
+        a: 'One wrong move ends the streak. You may skip one puzzle per run, so use the skip on a puzzle you really cannot see. Your best streak is saved, and a free account keeps it on every device.',
+      },
+      {
+        q: 'Is Puzzle Streak good training?',
+        a: 'It trains accuracy under pressure: you only lose by playing a move you have not checked. Take your time on every puzzle, because there is no clock. For learning new patterns, the Woodpecker method works better.',
+      },
+    ],
+  },
+  '/survival': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How is Puzzle Survival different from Puzzle Streak?',
+        a: 'In Survival you have 3 lives instead of one, and the puzzles get harder more slowly, about 25 rating points per puzzle. One mistake does not end the run, so you can reach harder puzzles.',
+      },
+      {
+        q: 'Is there a time limit?',
+        a: 'No. There is no clock in Puzzle Survival, so you can calculate every puzzle to the end before you move. That is also the best way to play it.',
+      },
+      {
+        q: 'Do I need an account?',
+        a: 'No. Puzzle Survival is free for everyone. Without an account your best run is kept in this browser; a free account keeps it on every device.',
+      },
+    ],
+  },
+  '/coordinates': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'Why learn the chess coordinates?',
+        a: 'Knowing every square by name makes it easier to read chess books, follow notation, enter moves in blindfold training and talk about positions. It is the first step towards seeing the board in your head.',
+      },
+      {
+        q: 'How does the coordinates trainer work?',
+        a: 'A square is named, for example e4, and you click it on the board as fast as you can. A run lasts 30 seconds, or you can practise without a clock. You can play from White\'s or Black\'s side.',
+      },
+      {
+        q: 'What is a good score?',
+        a: 'Beginners usually find 10 to 15 squares in 30 seconds. With a few minutes of practice a day, 25 to 30 comes within a couple of weeks. Practise from Black\'s side too: it is harder, and you will need it in your games.',
+      },
+    ],
+  },
+  '/play': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How strong is the computer?',
+        a: 'There are 8 levels. Level 1 plays at about 400 rating and makes many mistakes, level 4 is about 1300, level 6 about 1900, and level 8 plays at master strength, about 2700.',
+      },
+      {
+        q: 'Can I take back a move?',
+        a: 'Yes. You can take back a move at any time, resign, and start a new game. A takeback is useful for learning, but try to play the whole game without one now and then.',
+      },
+      {
+        q: 'How can I learn from my games?',
+        a: 'When the game is over, open it in Board Analysis. The Stockfish engine shows where the evaluation changed: that is where the game was won or lost, and those moments are what to study.',
+      },
+    ],
+  },
   '/endgames/two-knights-vs-king': {
     heading: 'Two knights vs king: common questions',
     items: [

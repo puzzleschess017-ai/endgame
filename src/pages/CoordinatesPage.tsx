@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import { CARD_CLASS, StatTile, segmentClass } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
+import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { recordActivity } from '../utils/activity';
 import {
@@ -205,6 +206,7 @@ export default function CoordinatesPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      footer={phase === 'setup' ? <PageFaq path="/coordinates" collapsible /> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

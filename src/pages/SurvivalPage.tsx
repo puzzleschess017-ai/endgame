@@ -13,6 +13,7 @@ import ShareButton from '../components/ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
+import PageFaq from '../components/PageFaq';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import type { Puzzle } from '../types';
 import { useAppearance } from '../hooks/useAppearance';
@@ -250,6 +251,7 @@ export default function SurvivalPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      footer={phase === 'setup' ? <PageFaq path="/survival" collapsible /> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
