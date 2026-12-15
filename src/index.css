@@ -671,3 +671,15 @@
     font-size: 16px !important;
   }
 }
+
+/* Moving to another page inside the app: the new page's content fades in, so the change is not a jump. Only the
+   content (#main) fades, not the menu around it, and never on the page the browser loaded. Opacity only: a transform
+   would make fixed elements inside the content (dialogs) move with it while it runs. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+html[data-navigated] #main { animation: page-in 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigated] #main { animation: none; }
+}
