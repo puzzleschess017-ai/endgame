@@ -423,6 +423,10 @@ export const GUIDES_LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: GUIDE_OPERA, label: 'Look at this mate, then try to see it with your eyes closed' },
+    training: {
+      links: [{ href: '/blindfold', label: 'Train with blindfold puzzles' }],
+      text: 'Training is learned by doing. Put the guide into practice with blindfold puzzles: memorise the position, then find the mate in your head.',
+    },
     related: ['chess-visualization', 'how-to-calculate'],
   },
   {
@@ -504,6 +508,10 @@ export const GUIDES_LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: GUIDE_CALCULATION, label: 'See the mate in your head, then check it in Board Analysis' },
+    training: {
+      links: [{ href: '/blindfold', label: 'Train with blindfold puzzles' }],
+      text: 'Training is learned by doing. Put the guide into practice with blindfold puzzles: memorise the position, then find the mate in your head.',
+    },
     related: ['blindfold-chess-for-beginners', 'how-to-calculate'],
   },
 ];
@@ -536,7 +544,7 @@ export const GUIDES: TheoryCollection = {
     title: 'Chess Training Guides: Woodpecker, Tactics, Calculation',
     heading: 'Chess training guides',
     intro:
-      'How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a link to the Woodpecker trainer on this site.',
+      'How to train, not only what to learn: practical guides to the Woodpecker method and a daily plan for it, to getting better at tactics, to calculating variations, to visualization and to blindfold chess. Each guide ends with a link to the matching trainer on this site.',
   },
   practiceText:
     'Training is learned by doing. Put the guide into practice with a Woodpecker set of real puzzles.',
