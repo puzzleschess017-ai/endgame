@@ -54,7 +54,7 @@ describe('chess legends', () => {
   }
 
   it('reads the addresses of the section', () => {
-    const tal = LEGENDS[0];
+    const tal = LEGENDS.find((l) => l.slug === 'mikhail-tal')!;
     assert.deepEqual(legendsRoute('/legends'), { kind: 'index' });
     assert.equal(legendsRoute(legendPath(tal))?.kind, 'player');
     const route = legendsRoute(gamePath(tal, tal.games[3]) + '/');

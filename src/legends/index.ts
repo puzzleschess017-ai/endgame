@@ -15,13 +15,24 @@ import { LASKER } from './lasker.ts';
 import { MORPHY } from './morphy.ts';
 import { POLGAR } from './polgar.ts';
 import { TAL } from './tal.ts';
+import { DING } from './ding.ts';
+import { EUWE } from './euwe.ts';
+import { GUKESH } from './gukesh.ts';
+import { PETROSIAN } from './petrosian.ts';
+import { SINDAROV } from './sindarov.ts';
+import { SMYSLOV } from './smyslov.ts';
+import { SPASSKY } from './spassky.ts';
+import { STEINITZ } from './steinitz.ts';
 import type { Legend, LegendGame } from './types.ts';
 
 export type { Legend, LegendGame, GameNote, LegendSection } from './types.ts';
 
 export const LEGENDS_BASE = '/legends';
 // In order of birth.
-export const LEGENDS: Legend[] = [MORPHY, LASKER, CAPABLANCA, ALEKHINE, BOTVINNIK, TAL, FISCHER, KARPOV, KASPAROV, ANAND, KRAMNIK, POLGAR, CARLSEN];
+export const LEGENDS: Legend[] = [
+  STEINITZ, MORPHY, LASKER, CAPABLANCA, ALEKHINE, EUWE, BOTVINNIK, SMYSLOV, PETROSIAN, TAL, SPASSKY, FISCHER, KARPOV,
+  KASPAROV, ANAND, KRAMNIK, POLGAR, CARLSEN, DING, SINDAROV, GUKESH,
+];
 
 /** The players who held the world title, in order of their first reign: the timeline of the index page. */
 export const CHAMPIONS: Legend[] = LEGENDS.filter((l) => l.reign?.length).sort((a, b) => a.reign![0][0] - b.reign![0][0]);
@@ -53,9 +64,12 @@ export function legendsRoute(pathname: string): LegendsRoute | null {
   return index < 0 ? null : { kind: 'game', legend, game: legend.games[index], index };
 }
 
+/** Players not called by their last name: Chinese names put the family name first, and Gukesh goes by his given name. */
+const SHORT_NAMES: Record<string, string> = { 'Ding Liren': 'Ding', 'Gukesh Dommaraju': 'Gukesh' };
+
 /** "Tal vs Smyslov": the surnames, for titles and cards. */
 export function gameTitle(game: Pick<LegendGame, 'white' | 'black'>): string {
-  const surname = (name: string) => name.split(' ').slice(-1)[0];
+  const surname = (name: string) => SHORT_NAMES[name] ?? name.split(' ').slice(-1)[0];
   return `${surname(game.white)} vs ${surname(game.black)}`;
 }
 
