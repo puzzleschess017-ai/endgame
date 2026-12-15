@@ -11,7 +11,7 @@ export default function AboutPage() {
       <h2 id="woodpecker-method">What is the Woodpecker method?</h2>
       <p>
         The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen
-        and described by him and Axel Smith in their book <em>The Woodpecker Method</em> (2018). The name comes from
+        and described by him and Axel Smith in their book <em translate="no">The Woodpecker Method</em> (2018). The name comes from
         the bird that keeps hitting the same spot.
       </p>
       <ol>
