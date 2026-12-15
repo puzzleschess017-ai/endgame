@@ -337,9 +337,24 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
   // The switch waits until the pointer rests on the icon: every move restarts the wait, so a pointer only passing
   // over it, however slowly, never switches the panel.
   const pendingSwitch = useRef<(() => void) | null>(null);
+  // Where the pointer was a moment ago, to tell "heading for the open panel" from "moving along the rail".
+  const trail = useRef<{ x: number; y: number; t: number }[]>([]);
+  const track = (event: MouseEvent<HTMLElement>) => {
+    const now = performance.now();
+    trail.current = [...trail.current.filter((p) => now - p.t < 80), { x: event.clientX, y: event.clientY, t: now }];
+  };
+  const headingForPanel = () => {
+    const points = trail.current;
+    if (points.length < 2) return false;
+    const dx = points[points.length - 1].x - points[0].x;
+    const dy = points[points.length - 1].y - points[0].y;
+    return dx > 2 && dx >= Math.abs(dy) * 0.5;
+  };
+  // Moving up or down the rail switches the panel at once, like the tabs on Lichess. Only a pointer on its way
+  // to the open panel (moving right) waits, so crossing the next icon does not take the panel away.
   const hover = (next: () => void) => {
     cancelSwitch();
-    if (!open) return next();
+    if (!open || !headingForPanel()) return next();
     pendingSwitch.current = next;
     switchTimer.current = window.setTimeout(next, 90);
   };
@@ -393,6 +408,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       data-site-menu
       data-testid="menu-rail"
       ref={railRef}
+      onMouseMove={track}
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
     >
       <a href="/" className="shrink-0 pt-4 pb-3" aria-label="Chess Tactics Guide home">
