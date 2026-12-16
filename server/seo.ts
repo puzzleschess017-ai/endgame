@@ -696,7 +696,7 @@ PAGES.push(
 );
 
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-11-26', '/tactics': '2026-12-06', '/guides': '2026-12-15', '/world-champions': '2026-12-10' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-12-16', '/tactics': '2026-12-16', '/guides': '2026-12-15', '/world-champions': '2026-12-10' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;

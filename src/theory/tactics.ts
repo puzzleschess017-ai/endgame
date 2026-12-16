@@ -270,6 +270,24 @@ export const TACTICS_LESSONS: Lesson[] = [
         ],
       },
       {
+        heading: 'Typical discovered attack patterns',
+        paragraphs: [
+          'Most discovered attacks in real games come from a few set-ups. Learn to spot them and you will see the trick before it happens on the board.',
+        ],
+        bullets: [
+          'A knight in front of a rook or queen on an open file: the knight jumps to a fork square with a discovered check behind it.',
+          'A bishop in front of a rook: the bishop gives check or attacks the queen, and the rook behind it takes something on the file.',
+          'A pawn in front of a bishop: one pawn push opens a long diagonal toward a loose rook in the corner.',
+          'A queen behind a knight in the centre: when the knight moves, the queen suddenly attacks along a line that looked closed.',
+        ],
+      },
+      {
+        heading: 'How to practise discovered attacks',
+        paragraphs: [
+          'The quickest way to learn the pattern is to see it many times. Solve puzzles with discovered attacks until you notice the line behind a piece without thinking, then repeat the same set a few times with the Woodpecker method. In your own games, look at every line from your rook, bishop and queen to the enemy king and queen, and ask which of your pieces stands in the way.',
+        ],
+      },
+      {
         heading: 'How to find and avoid it',
         bullets: [
           'Look at your own long-range pieces (rook, bishop, queen) and ask what stands in front of them. If it is a knight or a pawn, moving it may uncover an attack.',
