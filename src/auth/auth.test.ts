@@ -123,7 +123,7 @@ describe('client', () => {
 });
 
 /** In-memory storage and a manual clock/timer for the store. */
-function harness(route: Parameters<typeof fakeFetch>[0], saved?: string) {
+function harness(route: Parameters<typeof fakeFetch>[0], saved?: string, onSleep?: (data: Map<string, string>) => void) {
   const f = fakeFetch(route);
   const data = new Map<string, string>(saved ? [[AUTH_STORAGE_KEY, saved]] : []);
   let nowSeconds = NOW;
@@ -132,6 +132,7 @@ function harness(route: Parameters<typeof fakeFetch>[0], saved?: string) {
     client: createAuthClient({ url: 'https://x.supabase.co', key: 'PUB', fetch: f.impl }, () => nowSeconds),
     storage: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) },
     now: () => nowSeconds,
+    sleep: async () => onSleep?.(data),
     setTimer: (fn, ms) => {
       const t = { fn, ms, id: timers.length, live: true };
       timers.push(t);
@@ -214,6 +215,28 @@ describe('store', () => {
     await dead.store.init();
     assert.equal(dead.store.getState().tier, 'guest');
     assert.equal(dead.data.size, 0);
+  });
+  it('a token another tab already refreshed is taken from storage, not refreshed again', async () => {
+    const saved = JSON.stringify({ session: { accessToken: 'OLD', refreshToken: 'RT', expiresAt: NOW + 3600, userId: 'u1', email: 'ana@example.com' }, profile: { name: 'Ana', plan: 'free' } });
+    const h = harness(() => profileFor('free'), saved);
+    await h.store.init();
+    // the other tab refreshes and saves a new token, this tab's timer fires later
+    h.data.set(AUTH_STORAGE_KEY, JSON.stringify({ session: { accessToken: 'NEW', refreshToken: 'RT2', expiresAt: NOW + 7200, userId: 'u1', email: 'ana@example.com' }, profile: { name: 'Ana', plan: 'free' } }));
+    h.advance(3600);
+    const before = h.calls.length;
+    await h.store.wake();
+    assert.equal(h.store.getState().session?.refreshToken, 'RT2');
+    assert.equal(h.calls.slice(before).filter((c) => c.url.includes('grant_type=refresh_token')).length, 0);
+  });
+  it('a refused refresh does not sign out when another tab saved a new token meanwhile', async () => {
+    const saved = JSON.stringify({ session: { accessToken: 'OLD', refreshToken: 'RT', expiresAt: NOW - 10, userId: 'u1', email: 'ana@example.com' }, profile: { name: 'Ana', plan: 'free' } });
+    const h = harness(
+      (c) => (c.url.includes('grant_type=refresh_token') ? { status: 400, body: { error_code: 'refresh_token_already_used' } } : profileFor('free')),
+      saved,
+      (data) => data.set(AUTH_STORAGE_KEY, JSON.stringify({ session: { accessToken: 'NEW', refreshToken: 'RT2', expiresAt: NOW + 3600, userId: 'u1', email: 'ana@example.com' }, profile: null })),
+    );
+    await h.store.init();
+    assert.deepEqual([h.store.getState().tier, h.store.getState().session?.refreshToken], ['free', 'RT2']);
   });
   it('a server that is down keeps the saved sign-in and retries later', async () => {
     const saved = JSON.stringify({ session: { accessToken: 'OLD', refreshToken: 'RT', expiresAt: NOW - 10, userId: 'u1', email: 'ana@example.com' }, profile: { name: 'Ana', plan: 'premium' } });

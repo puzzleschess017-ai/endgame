@@ -26,6 +26,11 @@ export const supabaseConfig = { url: SUPABASE_URL, key: SUPABASE_KEY };
 export const auth = createAuthStore({
   client: createAuthClient(supabaseConfig),
   storage: typeof window === 'undefined' ? noStorage : browserStorage(),
+  // One tab refreshes at a time, so two tabs never spend the same refresh token.
+  lock:
+    typeof navigator !== 'undefined' && navigator.locks
+      ? (fn) => navigator.locks.request('ctg-auth-refresh', fn)
+      : undefined,
 });
 
 if (typeof window !== 'undefined') {
@@ -56,6 +61,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
     if (event.key === AUTH_STORAGE_KEY || event.key === null) void auth.init();
   });
+  // Timers stop while a laptop sleeps: check the session as soon as the page is back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void auth.wake();
+  });
+  window.addEventListener('online', () => void auth.wake());
 }
 
 /** The current visitor: `tier` is "guest", "free" or "premium". */
