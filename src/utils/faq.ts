@@ -209,6 +209,23 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/openings/london-system': {
+    heading: 'London System: common questions',
+    items: [
+      {
+        q: 'Is the London System good for beginners?',
+        a: 'Yes. White plays the same set-up against almost every reply, so there is little theory to learn, and the positions are solid. It is a good way to learn plans instead of memorising long lines.',
+      },
+      {
+        q: 'Is the London System too passive?',
+        a: 'It is solid rather than passive. White keeps plans with Ne5 and a kingside attack or the central break e4, and world champions use it in top games.',
+      },
+      {
+        q: 'What is the best defence against the London System?',
+        a: 'The most testing plan is ...c5 with ...Qb6, hitting d4 and b2. Trading the dark-squared bishops with ...Bd6, or a King\'s Indian set-up with ...g6 and ...e5, are good alternatives.',
+      },
+    ],
+  },
   '/tactics/discovered-attack': {
     heading: 'Discovered attack: common questions',
     items: [
@@ -223,6 +240,10 @@ export const FAQ: Record<string, PageFaqData> = {
       {
         q: 'What is the difference between a discovered check and a double check?',
         a: 'In a double check both pieces give check at the same time. Then the only answer is a king move, because no single move can block or capture both checking pieces.',
+      },
+      {
+        q: 'How can I practise discovered attacks?',
+        a: 'Solve puzzles with the pattern and repeat the same set a few times, as in the Woodpecker method. In your own games, check every line from your rooks, bishops and queen to the enemy king and queen.',
       },
     ],
   },

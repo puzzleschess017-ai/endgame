@@ -472,11 +472,50 @@ export const OPENING_LESSONS: Lesson[] = [
         ),
       },
       {
+        heading: 'Move order: why 2.Bf4 comes first',
+        paragraphs: [
+          'Today most London players start with 1.d4 and 2.Bf4, before Nf3. The bishop is out at once, so Black has fewer ways to stop it, and White keeps the choice between Nf3 and Nd2. The older order with 2.Nf3 and 3.Bf4 leads to the same positions in most games, but it gives Black a move to set up ...Bg4 or a quick ...c5 first.',
+          'The one move White must not play too early is e3 before Bf4. Then the pawn shuts the bishop in, and the opening turns into a passive Colle System instead of a London.',
+        ],
+        diagram: board('1. d4 d5 2. Bf4', 'The modern move order: the bishop comes out on move two.', [['c1', 'f4']]),
+      },
+      {
+        heading: "Black's sharpest reply: ...c5 and ...Qb6",
+        paragraphs: [
+          'The most testing plan against the London is to hit d4 and b2 at once. Black plays ...c5, ...Nc6 and ...Qb6, and the queen attacks the b2 pawn, which the bishop on f4 no longer protects.',
+          'White\'s usual answer is Qb3, offering a queen trade. If Black takes on b3, White recaptures with the a-pawn and gets a half-open a-file. Nb3 and Qc1 are other ways to cover b2. What White should not do is take on c5 too early and leave the d4 square and the b2 pawn without protection.',
+        ],
+        diagram: board(
+          '1. d4 d5 2. Bf4 Nf6 3. e3 c5 4. c3 Nc6 5. Nd2 Qb6 6. Qb3',
+          'White meets ...Qb6 with Qb3 and covers the b2 pawn.',
+          [['b3', 'b6']],
+        ),
+      },
+      {
+        heading: 'The knight on e5 and the kingside attack',
+        paragraphs: [
+          'Once White has castled, a common plan is Ne5, supported by the pawn on d4 and the bishop on g3. The knight is hard to drive away, and White can follow up with f4, Rf3 and a rook lift to the kingside. If Black takes the knight, the pawn that recaptures on e5 gains space and closes the long diagonal for Black\'s bishop.',
+          'The other plan is the break e4. It opens the centre for the bishops, and it works best when Black has already castled and the bishop on d3 points at h7.',
+        ],
+        diagram: board(
+          '1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6 9. Ne5',
+          'The knight lands on e5, backed by d4 and the bishop on g3.',
+          [['f3', 'e5']],
+        ),
+      },
+      {
         heading: 'Ideas to remember',
         bullets: [
           'White\'s plans: the central break e4, or a knight jump to e5.',
           'Black\'s main counter is ...c5 followed by ...Qb6, which attacks the pawn on b2 and the one on d4.',
           'Against ...c5, support d4 with c3, and keep the b2 pawn protected.',
+        ],
+      },
+      {
+        heading: 'How to play against the London',
+        paragraphs: [
+          'There is no refutation, but Black has good plans. The most direct one is the ...c5 and ...Qb6 attack described above. Another is to trade the dark-squared bishops with ...Bd6, because the bishop on f4 is the best piece in White\'s set-up. Players who like sharper positions often choose a King\'s Indian set-up with ...g6, ...d6 and ...e5, which hits the bishop with a pawn.',
+          'The London is popular at every level, from club players to world champions: Magnus Carlsen has played it in many top games, and Gata Kamsky made it one of his main weapons. That makes it worth knowing for both colours.',
         ],
       },
     ],
