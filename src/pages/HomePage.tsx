@@ -3,20 +3,16 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
-import BadgesSection from '../components/BadgesSection';
 import ReviewBanner from '../components/ReviewBanner';
 import { loadReview } from '../utils/mistakeReview';
 import ContinueCard from '../components/ContinueCard';
-import NextBadgeCard from '../components/NextBadgeCard';
-import { findResume, nextBadge } from '../utils/resume';
-import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
-import { collectBadgeStats, evaluateBadges } from '../utils/badges';
+import { findResume } from '../utils/resume';
 import { PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
 import { segmentClass } from '../components/panelUi';
-import { dailySeries, dayKey } from '../utils/activity';
+import { dailySeries } from '../utils/activity';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
 import FloatingSocial from '../components/FloatingSocial';
@@ -59,7 +55,6 @@ export default function HomePage() {
     };
   }, []);
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
-  const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const reviewQueue = useMemo(() => loadReview(), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
@@ -110,15 +105,9 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
-              <NextBadgeCard
-                badge={nextBadge(badges, {
-                  daily: dailyStreak(loadDailyStore(), puzzleDay()).playedToday,
-                  trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
-                })}
-              />
             </div>
 
             <ReviewBanner queue={reviewQueue} />
@@ -209,8 +198,6 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* The badges come after the analytics. */}
-            <BadgesSection badges={badges} />
           </>
         )}
       </div>
