@@ -22,7 +22,7 @@ import {
 } from './utils/chessHelpers';
 import { useAppearance } from './hooks/useAppearance';
 import { authHeaders, useAuth } from './auth';
-import { checkWoodpecker, defaultWoodpecker } from './utils/access';
+import { checkWoodpecker, defaultWoodpecker, ALL_DIFFICULTIES } from './utils/access';
 import { playMoveSound } from './utils/sound';
 import { recordFinishedCycles } from './utils/woodpeckerHistory';
 import { markTrialUsed, trialUsed } from './utils/guestTrial';
@@ -54,8 +54,14 @@ export default function App() {
   // /woodpecker?motif=pin (the Dashboard's "Train this motif") opens the setup with that motif chosen.
   const [config, setConfig] = useState<TrainingConfig>(() => {
     const base = defaultWoodpecker(tier);
-    const asked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('motif') : null;
-    return isMotif(asked) ? { ...base, puzzleMode: 'classic', motif: asked } : base;
+    const query = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const asked = query?.get('motif') ?? null;
+    if (!isMotif(asked)) return base;
+    const withMotif: TrainingConfig = { ...base, puzzleMode: 'classic', motif: asked };
+    // The Dashboard's motif drills also pass the difficulty (only one this tier may use is taken).
+    const difficulty = query?.get('difficulty');
+    const chosen = ALL_DIFFICULTIES.find((d) => d === difficulty);
+    return chosen && checkWoodpecker(tier, { ...withMotif, difficulty: chosen }).ok ? { ...withMotif, difficulty: chosen } : withMotif;
   });
   const [session, setSession] = useState<TrainingSession | null>(() => loadSessionFromStorage());
   const [appearance, setAppearance] = useAppearance();
@@ -646,6 +652,17 @@ export default function App() {
    * run it started from waits (as it is) and comes back afterwards; a review started from a review keeps
    * pointing at that same run.
    */
+  // /woodpecker?motif=fork&start=1 (the Dashboard's motif drills) starts the set at once, unless a set is running.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || typeof window === 'undefined') return;
+    autoStarted.current = true;
+    const query = new URLSearchParams(window.location.search);
+    if (query.get('start') !== '1') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!sessionRef.current && config.motif) void handleStartTraining();
+  }, [config.motif, handleStartTraining]);
+
   const handleStartReview = useCallback(
     (items: ReviewItem[]) => {
       if (!session || items.length === 0) return;

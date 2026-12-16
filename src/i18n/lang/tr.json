@@ -3398,5 +3398,8 @@
  "What is the best defence against the London System?": "London Sistemi'ne karşı en iyi savunma nedir?",
  "The most testing plan is ...c5 with ...Qb6, hitting d4 and b2. Trading the dark-squared bishops with ...Bd6, or a King's Indian set-up with ...g6 and ...e5, are good alternatives.": "En zorlayıcı plan d4 ve b2'ye saldıran ...c5 ile ...Qb6'dır. ...Bd6 ile kara kare fillerini değişmek ya da ...g6 ve ...e5'li bir Şah Hint düzeni iyi alternatiflerdir.",
  "How can I practise discovered attacks?": "Açarak saldırıyı nasıl çalışabilirim?",
- "Solve puzzles with the pattern and repeat the same set a few times, as in the Woodpecker method. In your own games, check every line from your rooks, bishops and queen to the enemy king and queen.": "Bu kalıpla bulmacalar çözün ve Woodpecker yöntemindeki gibi aynı seti birkaç kez tekrarlayın. Kendi oyunlarınızda kalelerinizden, fillerinizden ve vezirinizden rakip şaha ve vezire giden her hattı kontrol edin."
+ "Solve puzzles with the pattern and repeat the same set a few times, as in the Woodpecker method. In your own games, check every line from your rooks, bishops and queen to the enemy king and queen.": "Bu kalıpla bulmacalar çözün ve Woodpecker yöntemindeki gibi aynı seti birkaç kez tekrarlayın. Kendi oyunlarınızda kalelerinizden, fillerinizden ve vezirinizden rakip şaha ve vezire giden her hattı kontrol edin.",
+ "Pick a tactic and a difficulty, then solve puzzles of that tactic only.": "Bir taktik ve zorluk seçin, sonra yalnızca o taktiğin bulmacalarını çözün.",
+ "Not played yet": "Henüz oynanmadı",
+ "Weakest": "En zayıf"
 }
