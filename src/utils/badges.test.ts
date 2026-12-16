@@ -39,8 +39,19 @@ test('the first look remembers what is earned without announcing it; later only 
   assert.ok(first.seen.has('puzzles-100'));
   const after = evaluateBadges({ ...ZERO, puzzles: 120, streakBest: 10 });
   const next = newlyEarned(after, first.seen);
-  assert.deepEqual(next.fresh.map((b) => b.id), ['streak-10']);
+  assert.deepEqual(next.fresh.map((b) => b.id), ['streak-5', 'streak-10']);
   assert.deepEqual(newlyEarned(after, next.seen).fresh, []);
+});
+
+test('badges added later are not announced when they were earned before they existed', () => {
+  const now = evaluateBadges({ ...ZERO, puzzles: 1200 });
+  // Seen before December 2026: puzzles-1/100/500 were announced, puzzles-50 and puzzles-1000 did not exist yet.
+  const old = new Set(['puzzles-1', 'puzzles-100', 'puzzles-500']);
+  const r = newlyEarned(now, old);
+  assert.deepEqual(r.fresh, []);
+  assert.ok(r.seen.has('puzzles-1000'));
+  const later = newlyEarned(evaluateBadges({ ...ZERO, puzzles: 2100 }), r.seen);
+  assert.deepEqual(later.fresh.map((b) => b.id), ['puzzles-2000']);
 });
 
 test('Woodpecker and activity numbers', () => {

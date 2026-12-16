@@ -662,6 +662,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.1,
   },
   {
+    path: '/badges',
+    title: 'My badges | Chess Tactics Guide',
+    description: 'Every badge you can earn on Chess Tactics Guide, and how far you are with each one.',
+    indexable: false,
+    kind: 'app',
+    priority: 0.1,
+  },
+  {
     path: '/statistics',
     title: 'Statistics | Chess Tactics Guide',
     description: 'Your personal records in every chess training mode, saved in your browser.',

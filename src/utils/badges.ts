@@ -9,6 +9,22 @@ import { loadWoodpeckerHistory, type WoodpeckerCycleRecord } from './woodpeckerH
 
 export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level' | 'training' | 'blindfold';
 
+/** The order and the titles of the groups on the badges page. */
+export const BADGE_GROUPS: Array<{ group: BadgeGroup; title: string }> = [
+  { group: 'puzzles', title: 'Puzzles' },
+  { group: 'woodpecker', title: 'Woodpecker Method' },
+  { group: 'streak', title: 'Streak and Survival' },
+  { group: 'daily', title: 'Daily puzzle' },
+  { group: 'training', title: 'Training' },
+  { group: 'blindfold', title: 'Blindfold' },
+  { group: 'level', title: 'Levels' },
+];
+
+/** Earned first, then the rest; each part from the easiest to the hardest. */
+export function sortBadges(badges: Badge[]): Badge[] {
+  return [...badges].sort((a, b) => Number(b.earned) - Number(a.earned) || a.target - b.target);
+}
+
 export interface BadgeStats {
   puzzles: number;
   /** Days with any training. */
@@ -48,34 +64,55 @@ export interface Badge extends BadgeDef {
 
 export const BADGES: BadgeDef[] = [
   { id: 'puzzles-1', group: 'puzzles', name: 'First Puzzle', description: 'Solve your first puzzle', target: 1, value: (s) => s.puzzles },
+  { id: 'puzzles-50', group: 'puzzles', name: 'Warming Up', description: 'Solve 50 puzzles', target: 50, value: (s) => s.puzzles },
   { id: 'puzzles-100', group: 'puzzles', name: 'Century', description: 'Solve 100 puzzles', target: 100, value: (s) => s.puzzles },
   { id: 'puzzles-500', group: 'puzzles', name: 'Puzzle Hunter', description: 'Solve 500 puzzles', target: 500, value: (s) => s.puzzles },
+  { id: 'puzzles-1000', group: 'puzzles', name: 'Thousand Club', description: 'Solve 1000 puzzles', target: 1000, value: (s) => s.puzzles },
   { id: 'puzzles-2000', group: 'puzzles', name: 'Tactics Machine', description: 'Solve 2000 puzzles', target: 2000, value: (s) => s.puzzles },
+  { id: 'puzzles-5000', group: 'puzzles', name: 'Tactics Legend', description: 'Solve 5000 puzzles', target: 5000, value: (s) => s.puzzles },
 
   { id: 'woodpecker-1', group: 'woodpecker', name: 'Woodpecker', description: 'Finish your first Woodpecker cycle', target: 1, value: (s) => s.woodpeckerCycles },
   { id: 'woodpecker-set-3', group: 'woodpecker', name: 'Getting Faster', description: 'Finish 3 cycles of one Woodpecker set', target: 3, value: (s) => s.woodpeckerSetCycles },
   { id: 'woodpecker-set-5', group: 'woodpecker', name: 'Pattern Master', description: 'Finish 5 cycles of one Woodpecker set', target: 5, value: (s) => s.woodpeckerSetCycles },
+  { id: 'woodpecker-set-7', group: 'woodpecker', name: 'Full Method', description: 'Finish 7 cycles of one Woodpecker set', target: 7, value: (s) => s.woodpeckerSetCycles },
+  { id: 'woodpecker-10', group: 'woodpecker', name: 'Regular', description: 'Finish 10 Woodpecker cycles in all', target: 10, value: (s) => s.woodpeckerCycles },
+  { id: 'woodpecker-25', group: 'woodpecker', name: 'Veteran', description: 'Finish 25 Woodpecker cycles in all', target: 25, value: (s) => s.woodpeckerCycles },
   { id: 'woodpecker-perfect', group: 'woodpecker', name: 'Flawless', description: 'A Woodpecker cycle of 10+ puzzles without a mistake', target: 1, value: (s) => (s.woodpeckerPerfect ? 1 : 0) },
 
+  { id: 'streak-5', group: 'streak', name: 'Warm Streak', description: 'Solve 5 puzzles in a row in Puzzle Streak', target: 5, value: (s) => s.streakBest },
   { id: 'streak-10', group: 'streak', name: 'On a Roll', description: 'Solve 10 puzzles in a row in Puzzle Streak', target: 10, value: (s) => s.streakBest },
   { id: 'streak-25', group: 'streak', name: 'Unstoppable', description: 'Solve 25 puzzles in a row in Puzzle Streak', target: 25, value: (s) => s.streakBest },
   { id: 'streak-50', group: 'streak', name: 'Streak Legend', description: 'Solve 50 puzzles in a row in Puzzle Streak', target: 50, value: (s) => s.streakBest },
+  { id: 'streak-100', group: 'streak', name: 'Immortal', description: 'Solve 100 puzzles in a row in Puzzle Streak', target: 100, value: (s) => s.streakBest },
+  { id: 'survival-10', group: 'streak', name: 'Still Standing', description: 'Solve 10 puzzles in one Survival run', target: 10, value: (s) => s.survivalBest },
   { id: 'survival-20', group: 'streak', name: 'Survivor', description: 'Solve 20 puzzles in one Survival run', target: 20, value: (s) => s.survivalBest },
+  { id: 'survival-40', group: 'streak', name: 'Last One Standing', description: 'Solve 40 puzzles in one Survival run', target: 40, value: (s) => s.survivalBest },
 
   { id: 'daily-3', group: 'daily', name: 'Good Habit', description: 'Play the daily puzzle 3 days in a row', target: 3, value: (s) => s.dailyStreakBest },
   { id: 'daily-7', group: 'daily', name: 'One Week', description: 'Play the daily puzzle 7 days in a row', target: 7, value: (s) => s.dailyStreakBest },
+  { id: 'daily-14', group: 'daily', name: 'Two Weeks', description: 'Play the daily puzzle 14 days in a row', target: 14, value: (s) => s.dailyStreakBest },
   { id: 'daily-30', group: 'daily', name: 'One Month', description: 'Play the daily puzzle 30 days in a row', target: 30, value: (s) => s.dailyStreakBest },
+  { id: 'daily-100', group: 'daily', name: 'Daily Devotee', description: 'Play the daily puzzle 100 days in a row', target: 100, value: (s) => s.dailyStreakBest },
+  { id: 'daily-solved-50', group: 'daily', name: 'Daily Solver', description: 'Solve 50 daily puzzles', target: 50, value: (s) => s.dailySolved },
 
+  { id: 'level-2', group: 'level', name: 'Pawn Promoted', description: 'Reach level 2', target: 2, value: (s) => s.level },
   { id: 'level-5', group: 'level', name: 'Knight', description: 'Reach level 5', target: 5, value: (s) => s.level },
   { id: 'level-10', group: 'level', name: 'Bishop', description: 'Reach level 10', target: 10, value: (s) => s.level },
+  { id: 'level-15', group: 'level', name: 'Rook', description: 'Reach level 15', target: 15, value: (s) => s.level },
   { id: 'level-25', group: 'level', name: 'Queen', description: 'Reach level 25', target: 25, value: (s) => s.level },
   { id: 'level-40', group: 'level', name: 'King', description: 'Reach level 40', target: 40, value: (s) => s.level },
 
+  { id: 'days-3', group: 'training', name: 'Three in a Row', description: 'Train 3 days in a row', target: 3, value: (s) => s.trainingDaysInRow },
   { id: 'days-7', group: 'training', name: 'Seven Days', description: 'Train 7 days in a row', target: 7, value: (s) => s.trainingDaysInRow },
+  { id: 'days-14', group: 'training', name: 'Two Weeks Strong', description: 'Train 14 days in a row', target: 14, value: (s) => s.trainingDaysInRow },
   { id: 'days-30', group: 'training', name: 'Dedicated', description: 'Train on 30 different days', target: 30, value: (s) => s.daysTrained },
+  { id: 'days-100', group: 'training', name: 'Centurion', description: 'Train on 100 different days', target: 100, value: (s) => s.daysTrained },
+  { id: 'coordinates-10', group: 'training', name: 'Square Finder', description: 'Find 10 squares in 30 seconds', target: 10, value: (s) => s.coordinatesBest },
   { id: 'coordinates-20', group: 'training', name: 'Board Vision', description: 'Find 20 squares in 30 seconds', target: 20, value: (s) => s.coordinatesBest },
+  { id: 'coordinates-30', group: 'training', name: 'Coordinate Pro', description: 'Find 30 squares in 30 seconds', target: 30, value: (s) => s.coordinatesBest },
 
   { id: 'blindfold-1', group: 'blindfold', name: 'Blindfolded', description: 'Solve your first blindfold puzzle', target: 1, value: (s) => s.blindfoldBest },
+  { id: 'blindfold-5', group: 'blindfold', name: "Mind's Eye", description: 'Solve 5 puzzles of a blindfold round', target: 5, value: (s) => s.blindfoldBest },
   { id: 'blindfold-10', group: 'blindfold', name: 'In Your Head', description: 'Solve all 10 puzzles of a blindfold round', target: 10, value: (s) => s.blindfoldBest },
 ];
 
@@ -145,6 +182,13 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
 
 export const BADGES_SEEN_KEY = 'ctg_badges_seen_v1';
 
+const BADGES_V2_MARK = '#v2';
+const BADGES_V2 = new Set([
+  'puzzles-50', 'puzzles-1000', 'puzzles-5000', 'woodpecker-set-7', 'woodpecker-10', 'woodpecker-25', 'streak-5', 'streak-100',
+  'survival-10', 'survival-40', 'daily-14', 'daily-100', 'daily-solved-50', 'level-2', 'level-15', 'days-3', 'days-14', 'days-100',
+  'coordinates-10', 'coordinates-30', 'blindfold-5',
+]);
+
 /** The badges announced on this device already, or null the first time (nothing to announce yet). */
 export function loadSeenBadges(): Set<string> | null {
   try {
@@ -171,7 +215,13 @@ export function saveSeenBadges(ids: Iterable<string>): void {
  */
 export function newlyEarned(badges: Badge[], seen: Set<string> | null): { fresh: Badge[]; seen: Set<string> } {
   const earned = badges.filter((b) => b.earned).map((b) => b.id);
-  if (seen === null) return { fresh: [], seen: new Set(earned) };
+  if (seen === null) return { fresh: [], seen: new Set([...earned, BADGES_V2_MARK]) };
+  // Badges added in December 2026: one already earned before they existed is taken as seen, not announced.
+  if (!seen.has(BADGES_V2_MARK)) {
+    const caughtUp = new Set([...seen, BADGES_V2_MARK, ...earned.filter((id) => BADGES_V2.has(id))]);
+    const fresh = badges.filter((b) => b.earned && !caughtUp.has(b.id));
+    return { fresh, seen: new Set([...caughtUp, ...earned]) };
+  }
   const fresh = badges.filter((b) => b.earned && !seen.has(b.id));
   return { fresh, seen: new Set([...seen, ...earned]) };
 }
