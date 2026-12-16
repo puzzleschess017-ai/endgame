@@ -3401,5 +3401,13 @@
  "Solve puzzles with the pattern and repeat the same set a few times, as in the Woodpecker method. In your own games, check every line from your rooks, bishops and queen to the enemy king and queen.": "Bu kalıpla bulmacalar çözün ve Woodpecker yöntemindeki gibi aynı seti birkaç kez tekrarlayın. Kendi oyunlarınızda kalelerinizden, fillerinizden ve vezirinizden rakip şaha ve vezire giden her hattı kontrol edin.",
  "Pick a tactic and a difficulty, then solve puzzles of that tactic only.": "Bir taktik ve zorluk seçin, sonra yalnızca o taktiğin bulmacalarını çözün.",
  "Not played yet": "Henüz oynanmadı",
- "Weakest": "En zayıf"
+ "Weakest": "En zayıf",
+ "Not solved yet": "Henüz çözülmedi",
+ "Done for today": "Bugünlük tamam",
+ "How far can you go?": "Ne kadar ileri gidebilirsin?",
+ "Mates without seeing the board": "Tahtayı görmeden matlar",
+ "All statistics": "Tüm istatistikler",
+ "No puzzles solved this week yet": "Bu hafta henüz çözülen bulmaca yok",
+ "{n} puzzles · {n}% accuracy": "{n} bulmaca · %{n} doğruluk",
+ "{n} puzzles": "{n} bulmaca"
 }

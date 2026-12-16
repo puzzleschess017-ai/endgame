@@ -6,6 +6,7 @@ import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
 import { collectHomeStats } from '../utils/stats';
 import LineChart from '../components/LineChart';
+import TrainingAnalytics from '../components/TrainingAnalytics';
 import { formatDuration } from '../utils/chessHelpers';
 import { loadWoodpeckerHistory } from '../utils/woodpeckerHistory';
 import { accuracyAxis, groupSets, speedSummary, type ProgressSet } from '../utils/progress';
@@ -52,6 +53,8 @@ export default function StatisticsPage() {
               : 'Your best results in every mode. As a guest they are saved in this browser only: sign in to keep them on every device.'}
           </p>
         </div>
+
+        <TrainingAnalytics version={syncVersion} />
 
         <section className={`${CARD_BASE} p-6 flex flex-col gap-5`} data-testid="records" aria-label="Your records">
           <h3 className="text-lg font-bold text-white tracking-tight">Your records</h3>

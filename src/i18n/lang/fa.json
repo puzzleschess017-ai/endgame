@@ -3401,5 +3401,13 @@
  "Solve puzzles with the pattern and repeat the same set a few times, as in the Woodpecker method. In your own games, check every line from your rooks, bishops and queen to the enemy king and queen.": "معماهایی با این الگو حل کنید و مانند روش دارکوب همان مجموعه را چند بار تکرار کنید. در بازی‌های خودتان هر خط از رخ‌ها، فیل‌ها و وزیرتان تا شاه و وزیر حریف را بررسی کنید.",
  "Pick a tactic and a difficulty, then solve puzzles of that tactic only.": "یک تاکتیک و سطح سختی انتخاب کنید، سپس فقط معماهای همان تاکتیک را حل کنید.",
  "Not played yet": "هنوز بازی نشده",
- "Weakest": "ضعیف‌ترین"
+ "Weakest": "ضعیف‌ترین",
+ "Not solved yet": "هنوز حل نشده",
+ "Done for today": "برای امروز تمام شد",
+ "How far can you go?": "تا کجا می‌توانی پیش بروی؟",
+ "Mates without seeing the board": "مات بدون دیدن صفحه",
+ "All statistics": "همه آمارها",
+ "No puzzles solved this week yet": "این هفته هنوز معمایی حل نشده",
+ "{n} puzzles · {n}% accuracy": "{n} معما · {n}٪ دقت",
+ "{n} puzzles": "{n} معما"
 }
