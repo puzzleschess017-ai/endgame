@@ -40,6 +40,9 @@ export interface BadgeStats {
   survivalBest: number;
   coordinatesBest: number;
   blindfoldBest: number;
+  /** Best blindfold round with mate in 2 / mate in 3 puzzles. */
+  blindfoldMate2Best: number;
+  blindfoldMate3Best: number;
   dailyStreakBest: number;
   dailySolved: number;
   /** The level reached (from the XP). */
@@ -114,6 +117,35 @@ export const BADGES: BadgeDef[] = [
   { id: 'blindfold-1', group: 'blindfold', name: 'Blindfolded', description: 'Solve your first blindfold puzzle', target: 1, value: (s) => s.blindfoldBest },
   { id: 'blindfold-5', group: 'blindfold', name: "Mind's Eye", description: 'Solve 5 puzzles of a blindfold round', target: 5, value: (s) => s.blindfoldBest },
   { id: 'blindfold-10', group: 'blindfold', name: 'In Your Head', description: 'Solve all 10 puzzles of a blindfold round', target: 10, value: (s) => s.blindfoldBest },
+
+  // Added in December 2026 (second batch).
+  { id: 'puzzles-10', group: 'puzzles', name: 'Getting Started', description: 'Solve 10 puzzles', target: 10, value: (s) => s.puzzles },
+  { id: 'puzzles-250', group: 'puzzles', name: 'Quarter Thousand', description: 'Solve 250 puzzles', target: 250, value: (s) => s.puzzles },
+  { id: 'puzzles-10000', group: 'puzzles', name: 'Puzzle Grandmaster', description: 'Solve 10000 puzzles', target: 10000, value: (s) => s.puzzles },
+  { id: 'woodpecker-set-10', group: 'woodpecker', name: 'Relentless', description: 'Finish 10 cycles of one Woodpecker set', target: 10, value: (s) => s.woodpeckerSetCycles },
+  { id: 'woodpecker-50', group: 'woodpecker', name: 'Woodpecker Master', description: 'Finish 50 Woodpecker cycles in all', target: 50, value: (s) => s.woodpeckerCycles },
+  { id: 'streak-15', group: 'streak', name: 'Hot Streak', description: 'Solve 15 puzzles in a row in Puzzle Streak', target: 15, value: (s) => s.streakBest },
+  { id: 'streak-75', group: 'streak', name: 'Untouchable', description: 'Solve 75 puzzles in a row in Puzzle Streak', target: 75, value: (s) => s.streakBest },
+  { id: 'survival-5', group: 'streak', name: 'Survival Rookie', description: 'Solve 5 puzzles in one Survival run', target: 5, value: (s) => s.survivalBest },
+  { id: 'survival-30', group: 'streak', name: 'Hard to Kill', description: 'Solve 30 puzzles in one Survival run', target: 30, value: (s) => s.survivalBest },
+  { id: 'survival-60', group: 'streak', name: 'Indestructible', description: 'Solve 60 puzzles in one Survival run', target: 60, value: (s) => s.survivalBest },
+  { id: 'daily-60', group: 'daily', name: 'Two Months', description: 'Play the daily puzzle 60 days in a row', target: 60, value: (s) => s.dailyStreakBest },
+  { id: 'daily-365', group: 'daily', name: 'Full Year', description: 'Play the daily puzzle 365 days in a row', target: 365, value: (s) => s.dailyStreakBest },
+  { id: 'daily-solved-10', group: 'daily', name: 'Daily Starter', description: 'Solve 10 daily puzzles', target: 10, value: (s) => s.dailySolved },
+  { id: 'daily-solved-100', group: 'daily', name: 'Daily Hundred', description: 'Solve 100 daily puzzles', target: 100, value: (s) => s.dailySolved },
+  { id: 'daily-solved-365', group: 'daily', name: 'A Year of Dailies', description: 'Solve 365 daily puzzles', target: 365, value: (s) => s.dailySolved },
+  { id: 'level-20', group: 'level', name: 'Castle Keeper', description: 'Reach level 20', target: 20, value: (s) => s.level },
+  { id: 'level-30', group: 'level', name: 'Royal Guard', description: 'Reach level 30', target: 30, value: (s) => s.level },
+  { id: 'level-50', group: 'level', name: 'Grandmaster', description: 'Reach level 50', target: 50, value: (s) => s.level },
+  { id: 'days-7-total', group: 'training', name: 'First Week', description: 'Train on 7 different days', target: 7, value: (s) => s.daysTrained },
+  { id: 'days-30-row', group: 'training', name: 'Iron Will', description: 'Train 30 days in a row', target: 30, value: (s) => s.trainingDaysInRow },
+  { id: 'days-365', group: 'training', name: 'A Year of Chess', description: 'Train on 365 different days', target: 365, value: (s) => s.daysTrained },
+  { id: 'coordinates-15', group: 'training', name: 'Quick Eyes', description: 'Find 15 squares in 30 seconds', target: 15, value: (s) => s.coordinatesBest },
+  { id: 'coordinates-25', group: 'training', name: 'Sharp Eyes', description: 'Find 25 squares in 30 seconds', target: 25, value: (s) => s.coordinatesBest },
+  { id: 'coordinates-40', group: 'training', name: 'Eagle Eye', description: 'Find 40 squares in 30 seconds', target: 40, value: (s) => s.coordinatesBest },
+  { id: 'blindfold-mate2', group: 'blindfold', name: 'Two Moves Ahead', description: 'Solve a blindfold mate in 2', target: 1, value: (s) => s.blindfoldMate2Best },
+  { id: 'blindfold-mate2-10', group: 'blindfold', name: 'Blindfold Master', description: 'Solve all 10 puzzles of a blindfold mate-in-2 round', target: 10, value: (s) => s.blindfoldMate2Best },
+  { id: 'blindfold-mate3', group: 'blindfold', name: 'Deep Vision', description: 'Solve a blindfold mate in 3', target: 1, value: (s) => s.blindfoldMate3Best },
 ];
 
 export function evaluateBadges(stats: BadgeStats): Badge[] {
@@ -174,6 +206,8 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
     // Only the 30-second runs: the badge says "in 30 seconds".
     coordinatesBest: readMapMax('ctg_coordinates_best_v1', (k) => k.endsWith('_30')),
     blindfoldBest: readMapMax('ctg_blindfold_best_v1'),
+    blindfoldMate2Best: readMapMax('ctg_blindfold_best_v1', (k) => k.startsWith('2:')),
+    blindfoldMate3Best: readMapMax('ctg_blindfold_best_v1', (k) => k.startsWith('3:')),
     dailyStreakBest: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).best,
     dailySolved: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).solved,
     level: levelFor(loadXp().total).level,
@@ -183,6 +217,36 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
 export const BADGES_SEEN_KEY = 'ctg_badges_seen_v1';
 
 const BADGES_V2_MARK = '#v2';
+const BADGES_V3_MARK = '#v3';
+const BADGES_V3 = new Set([
+  'puzzles-10',
+  'puzzles-250',
+  'puzzles-10000',
+  'woodpecker-set-10',
+  'woodpecker-50',
+  'streak-15',
+  'streak-75',
+  'survival-5',
+  'survival-30',
+  'survival-60',
+  'daily-60',
+  'daily-365',
+  'daily-solved-10',
+  'daily-solved-100',
+  'daily-solved-365',
+  'level-20',
+  'level-30',
+  'level-50',
+  'days-7-total',
+  'days-30-row',
+  'days-365',
+  'coordinates-15',
+  'coordinates-25',
+  'coordinates-40',
+  'blindfold-mate2',
+  'blindfold-mate2-10',
+  'blindfold-mate3',
+]);
 const BADGES_V2 = new Set([
   'puzzles-50', 'puzzles-1000', 'puzzles-5000', 'woodpecker-set-7', 'woodpecker-10', 'woodpecker-25', 'streak-5', 'streak-100',
   'survival-10', 'survival-40', 'daily-14', 'daily-100', 'daily-solved-50', 'level-2', 'level-15', 'days-3', 'days-14', 'days-100',
@@ -215,13 +279,15 @@ export function saveSeenBadges(ids: Iterable<string>): void {
  */
 export function newlyEarned(badges: Badge[], seen: Set<string> | null): { fresh: Badge[]; seen: Set<string> } {
   const earned = badges.filter((b) => b.earned).map((b) => b.id);
-  if (seen === null) return { fresh: [], seen: new Set([...earned, BADGES_V2_MARK]) };
-  // Badges added in December 2026: one already earned before they existed is taken as seen, not announced.
-  if (!seen.has(BADGES_V2_MARK)) {
-    const caughtUp = new Set([...seen, BADGES_V2_MARK, ...earned.filter((id) => BADGES_V2.has(id))]);
-    const fresh = badges.filter((b) => b.earned && !caughtUp.has(b.id));
-    return { fresh, seen: new Set([...caughtUp, ...earned]) };
+  const marks = [BADGES_V2_MARK, BADGES_V3_MARK];
+  if (seen === null) return { fresh: [], seen: new Set([...earned, ...marks]) };
+  // Badges added later: one already earned before it existed is taken as seen, not announced.
+  const caughtUp = new Set(seen);
+  for (const [mark, ids] of [[BADGES_V2_MARK, BADGES_V2], [BADGES_V3_MARK, BADGES_V3]] as const) {
+    if (caughtUp.has(mark)) continue;
+    caughtUp.add(mark);
+    for (const id of earned) if (ids.has(id)) caughtUp.add(id);
   }
-  const fresh = badges.filter((b) => b.earned && !seen.has(b.id));
-  return { fresh, seen: new Set([...seen, ...earned]) };
+  const fresh = badges.filter((b) => b.earned && !caughtUp.has(b.id));
+  return { fresh, seen: new Set([...caughtUp, ...earned]) };
 }
