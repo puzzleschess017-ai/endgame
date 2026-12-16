@@ -12,7 +12,7 @@ const ZERO: BadgeStats = {
   streakBest: 0,
   survivalBest: 0,
   coordinatesBest: 0,
-  blindfoldBest: 0,
+  blindfoldBest: 0, blindfoldMate2Best: 0, blindfoldMate3Best: 0,
   dailyStreakBest: 0,
   dailySolved: 0,
   level: 1,
@@ -48,6 +48,8 @@ test('badges added later are not announced when they were earned before they exi
   // Seen before December 2026: puzzles-1/100/500 were announced, puzzles-50 and puzzles-1000 did not exist yet.
   const old = new Set(['puzzles-1', 'puzzles-100', 'puzzles-500']);
   const r = newlyEarned(now, old);
+  // a later batch (puzzles-250) is caught up the same way
+  assert.ok(r.seen.has('puzzles-250'));
   assert.deepEqual(r.fresh, []);
   assert.ok(r.seen.has('puzzles-1000'));
   const later = newlyEarned(evaluateBadges({ ...ZERO, puzzles: 2100 }), r.seen);

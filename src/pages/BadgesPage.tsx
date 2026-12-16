@@ -12,14 +12,15 @@ function BadgeCard({ b }: { b: Badge }) {
     <li
       data-testid={`badge-${b.id}`}
       data-earned={b.earned}
-      className={`bg-[#16233b] border rounded-2xl p-4 flex flex-col items-center text-center gap-2 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
+      className={`bg-[#16233b] border rounded-xl p-2.5 flex flex-col items-center text-center gap-1 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
+      title={b.description}
     >
-      <BadgeIcon group={b.group} earned={b.earned} />
-      <span className={`text-sm font-bold leading-tight ${b.earned ? 'text-white' : 'text-white/60'}`}>{b.name}</span>
-      <span className="text-xs font-medium text-white/55 leading-snug">{b.description}</span>
+      <BadgeIcon group={b.group} earned={b.earned} size={38} />
+      <span className={`text-xs font-bold leading-tight ${b.earned ? 'text-white' : 'text-white/60'}`}>{b.name}</span>
+      <span className="text-[11px] font-medium text-white/50 leading-snug">{b.description}</span>
       {!b.earned && b.target > 1 && b.current > 0 && (
-        <span className="w-full flex flex-col gap-1 mt-auto">
-          <span className="h-1.5 rounded-full bg-[#101b2f] overflow-hidden">
+        <span className="w-full flex flex-col gap-0.5 mt-auto pt-1">
+          <span className="h-1 rounded-full bg-[#101b2f] overflow-hidden">
             <span className="block h-full rounded-full bg-white/35" style={{ width: `${Math.round(b.progress * 100)}%` }} />
           </span>
           <span className="text-[11px] font-semibold text-white/45 tabular-nums">{`${Math.min(b.current, b.target)} / ${b.target}`}</span>
@@ -54,7 +55,7 @@ export default function BadgesPage() {
 
   return (
     <AppShell username={username}>
-      <div className="w-full max-w-[1000px] mx-auto flex flex-col gap-8" data-testid="badges-page">
+      <div className="w-full max-w-[1000px] mx-auto flex flex-col gap-6" data-testid="badges-page">
         <div className="flex flex-col gap-3">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">My badges</h2>
           <p className="text-sm sm:text-base font-medium text-white/70" data-testid="badges-count">{`${earned} of ${badges.length} earned`}</p>
@@ -68,13 +69,13 @@ export default function BadgesPage() {
           if (list.length === 0) return null;
           const got = list.filter((b) => b.earned).length;
           return (
-            <section key={group} className="flex flex-col gap-3" aria-label={title} data-testid={`badge-group-${group}`}>
+            <section key={group} className="flex flex-col gap-2.5" aria-label={title} data-testid={`badge-group-${group}`}>
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: BADGE_COLORS[group] }} aria-hidden="true" />
                 <h3 className="text-lg font-bold text-white tracking-tight">{title}</h3>
                 <span className="text-sm font-semibold text-white/50 tabular-nums">{`${got} / ${list.length}`}</span>
               </div>
-              <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
                 {list.map((b) => (
                   <BadgeCard key={b.id} b={b} />
                 ))}
