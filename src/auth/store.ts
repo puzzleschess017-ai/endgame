@@ -29,11 +29,16 @@ export interface AuthStoreParts {
   now?: () => number;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (id: unknown) => void;
+  /** Runs `fn` while no other tab of this site refreshes the session (Web Locks in the browser). */
+  lock?: <T>(fn: () => Promise<T>) => Promise<T>;
+  sleep?: (ms: number) => Promise<void>;
 }
 
 /** Refresh the access token this long before it ends. */
 const REFRESH_MARGIN_SECONDS = 90;
 const RETRY_MS = 30_000;
+/** A refused refresh is tried once more after this long, in case another tab was saving a new token meanwhile. */
+const REJECT_RECHECK_MS = 1500;
 
 export function nameFor(session: AuthSession | null, profile: Profile | null): string {
   if (!session) return '';
@@ -77,6 +82,8 @@ export function createAuthStore(parts: AuthStoreParts) {
   const now = parts.now ?? (() => Math.floor(Date.now() / 1000));
   const setTimer = parts.setTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
   const clearTimer = parts.clearTimer ?? ((id: unknown) => clearTimeout(id as ReturnType<typeof setTimeout>));
+  const lock = parts.lock ?? (<T,>(fn: () => Promise<T>) => fn());
+  const sleep = parts.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 
   let state: AuthState = deriveState(null, null);
   let timer: unknown = null;
@@ -108,21 +115,57 @@ export function createAuthStore(parts: AuthStoreParts) {
     timer = setTimer(() => void refreshNow(), wait * 1000);
   }
 
-  async function refreshNow(): Promise<void> {
-    const session = state.session;
-    if (!session) return;
-    const result = await client.refresh(session.refreshToken);
-    if (!state.session || state.session.userId !== session.userId) return; // signed out or switched meanwhile
-    if (result.ok) {
-      state = { ...state, session: result.value };
-      persist();
-      schedule();
-      emit();
-    } else if (result.rejected) {
-      set(null, null);
-    } else {
-      timer = setTimer(() => void refreshNow(), RETRY_MS);
+  /**
+   * The newer session another tab of this browser has saved for the same account, if any. Supabase gives a new
+   * refresh token on every refresh and refuses the old one, so a tab must never refresh with a token that
+   * another tab has already used: that would end the session in every tab.
+   */
+  function newerSaved(session: AuthSession): AuthSession | null {
+    let saved: ReturnType<typeof parseSaved> = null;
+    try {
+      saved = parseSaved(storage.getItem(AUTH_STORAGE_KEY));
+    } catch {
+      return null;
     }
+    const s = saved?.session;
+    return s && s.userId === session.userId && s.refreshToken !== session.refreshToken ? s : null;
+  }
+
+  function adopt(session: AuthSession): void {
+    state = { ...state, session };
+    persist();
+    schedule();
+    emit();
+  }
+
+  async function refreshNow(): Promise<void> {
+    const start = state.session;
+    if (!start) return;
+    await lock(async () => {
+      const session = state.session;
+      if (!session || session.userId !== start.userId) return;
+      const fresher = newerSaved(session);
+      if (fresher) return adopt(fresher); // another tab refreshed already
+      let result = await client.refresh(session.refreshToken);
+      if (!state.session || state.session.userId !== session.userId) return; // signed out or switched meanwhile
+      if (!result.ok && result.rejected) {
+        // Before signing out, make sure no other tab saved a new token in the meantime, then try once more.
+        const other = newerSaved(session);
+        if (other) return adopt(other);
+        await sleep(REJECT_RECHECK_MS);
+        const later = newerSaved(session);
+        if (later) return adopt(later);
+        result = await client.refresh(session.refreshToken);
+        if (!state.session || state.session.userId !== session.userId) return;
+      }
+      if (result.ok) {
+        adopt(result.value);
+      } else if (result.rejected) {
+        set(null, null);
+      } else {
+        timer = setTimer(() => void refreshNow(), RETRY_MS);
+      }
+    });
   }
 
   async function loadProfile(): Promise<void> {
@@ -148,6 +191,12 @@ export function createAuthStore(parts: AuthStoreParts) {
     subscribe(listener: () => void): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+
+    /** Refreshes now if the access token has run out (after the laptop slept, or the tab was in the background). */
+    async wake(): Promise<void> {
+      const session = state.session;
+      if (session && session.expiresAt - REFRESH_MARGIN_SECONDS <= now()) await refreshNow();
     },
 
     /** Reads the saved sign-in and checks it. Call once when the page starts, and again when another tab changes it. */
