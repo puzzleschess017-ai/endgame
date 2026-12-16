@@ -34,6 +34,8 @@ export interface Lesson {
    * can be stepped through. The position is where the line ends.
    */
   practice: { fen: string; label: string; pgn?: string };
+  /** Overrides the collection's training links and practice text for this lesson. */
+  training?: { links: Array<{ href: string; label: string }>; text: string };
   /** Slugs of lessons to read next (of the same collection). */
   related: string[];
 }

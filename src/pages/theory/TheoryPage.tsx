@@ -203,7 +203,7 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
           {lesson.practice.label}
         </a>
       )}
-      {collection.training?.map((link) => (
+      {(lesson.training?.links ?? collection.training)?.map((link) => (
         <a key={link.href} href={link.href} className={`${collection.trainingOnly ? START_BUTTON_CLASS : SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`} data-testid="practise-training">
           <Repeat className="h-4 w-4" aria-hidden="true" />
           {link.label}
@@ -297,7 +297,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
 
       <section className="flex flex-col gap-3 border-t border-white/10 pt-6" aria-label="Practise this" data-testid="practise">
         <h2 className="text-lg font-bold text-white">Practise this</h2>
-        <p className="text-sm font-medium leading-relaxed text-white/70">{collection.practiceText}</p>
+        <p className="text-sm font-medium leading-relaxed text-white/70">{lesson.training?.text ?? collection.practiceText}</p>
         <PractiseButtons lesson={lesson} collection={collection} />
         {!collection.trainingOnly && <p className="text-xs font-medium text-white/45">
           Board Analysis is made for larger screens.{' '}

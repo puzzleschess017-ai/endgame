@@ -58,11 +58,11 @@ function lessonHtml(collection: TheoryCollection, lesson: Lesson): string {
     for (const item of faq.items) parts.push(`<h3>${escapeHtml(item.q)}</h3>`, `<p>${escapeHtml(item.a)}</p>`);
   }
   if (related.length) parts.push('<h2>Keep reading</h2>', linkList(collection, related));
-  const trainingLinks = (collection.training ?? []).map((link) => `<a href="${link.href}">${escapeHtml(link.label)}</a>`);
+  const trainingLinks = (lesson.training?.links ?? collection.training ?? []).map((link) => `<a href="${link.href}">${escapeHtml(link.label)}</a>`);
   parts.push(
     collection.woodpecker
       ? `<p>${escapeHtml(collection.practiceText)} <a href="/woodpecker">Woodpecker method: chess endgame training</a></p>`
-      : `<p>${escapeHtml(collection.practiceText)}${trainingLinks.length ? ` Train it with ${trainingLinks.join(' or ')}.` : ''}</p>`,
+      : `<p>${escapeHtml(lesson.training?.text ?? collection.practiceText)}${trainingLinks.length ? ` Train it with ${trainingLinks.join(' or ')}.` : ''}</p>`,
     `<p><a href="${collection.base}">${escapeHtml(collection.allLabel)}</a></p>`,
   );
   return parts.join('\n');
