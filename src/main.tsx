@@ -45,6 +45,7 @@ const PAGES: Record<string, ComponentType> = {
   '/blindfold/daily': lazy(() => import('./pages/BlindfoldDailyPage.tsx')),
   '/blindfold/guide': lazy(() => import('./pages/BlindfoldGuidePage.tsx')),
   '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
+  '/badges': lazy(() => import('./pages/BadgesPage.tsx')),
   '/levels': lazy(() => import('./pages/LevelsPage.tsx')),
   '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
   '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
