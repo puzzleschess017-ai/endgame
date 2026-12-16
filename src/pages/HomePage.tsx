@@ -212,7 +212,7 @@ export default function HomePage() {
               </div>
             </section>
 
-            <MotifSection stats={motifStats} />
+            <MotifSection stats={motifStats} tier={tier} />
 
             {/* The badges come after the analytics. */}
             <BadgesSection badges={badges} />
