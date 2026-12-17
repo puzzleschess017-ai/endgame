@@ -205,9 +205,9 @@ describe('renderPage', () => {
 });
 
 describe('robots.txt and sitemap.xml', () => {
-  it('robots.txt allows the site, keeps crawlers out of the API and points to the sitemap', () => {
+  it('robots.txt allows the site and the daily puzzle API, keeps crawlers out of the rest of the API and points to the sitemap', () => {
     const text = robotsTxt(SITE);
-    assert.match(text, /^User-agent: \*\nAllow: \/\nDisallow: \/api\/\n/);
+    assert.match(text, /^User-agent: \*\nAllow: \/\nAllow: \/api\/puzzles\/daily\nDisallow: \/api\/\n/);
     assert.ok(text.includes('Sitemap: https://example.org/sitemap.xml'));
   });
   it('the sitemap lists every indexable page once, with full addresses', () => {

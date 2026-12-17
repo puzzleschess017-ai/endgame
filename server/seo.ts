@@ -979,7 +979,17 @@ export function renderPage(
 }
 
 export function robotsTxt(siteUrl: string): string {
-  return ['User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n');
+  // The daily puzzle pages load their puzzle from the API: search engines that run the page must be able to read it,
+  // or they see "could not be loaded" and treat the page as a soft 404. The rest of the API stays closed.
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Allow: /api/puzzles/daily',
+    'Disallow: /api/',
+    '',
+    `Sitemap: ${siteUrl}/sitemap.xml`,
+    '',
+  ].join('\n');
 }
 
 export function sitemapXml(siteUrl: string, now: Date = new Date()): string {
