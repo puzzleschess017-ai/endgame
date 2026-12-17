@@ -583,7 +583,7 @@ export const PAGES: PageMeta[] = [
     path: '/pricing',
     title: 'Pricing: Free and Premium | Chess Tactics Guide',
     description:
-      'Chess Tactics Guide is free to train with. Premium is $4.99 a month or $39.99 a year and opens every Woodpecker and Blindfold option and the e-books.',
+      'Chess Tactics Guide is free to train with. Premium is $3.99 a month or $24.99 a year and opens every Woodpecker and Blindfold option and the e-books.',
     indexable: true,
     kind: 'info',
     priority: 0.6,
