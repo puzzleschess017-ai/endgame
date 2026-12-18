@@ -1,5 +1,8 @@
 // The e-books of the eBooks tab (free to download with Premium). This list is only what the page shows: the PDF files and the
 // rule of who may download them are on the server (server/ebooks.ts, src/utils/access.ts).
+/** The pen name every e-book is written under (also the Author of the PDF files). */
+export const EBOOK_AUTHOR = 'Mark Ellison';
+
 export interface EbookInfo {
   /** The part of the address after /api/ebooks/, also the name of the cover in public/covers/. */
   slug: string;
