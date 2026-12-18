@@ -59,12 +59,15 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
       <main id="main" className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
         {/* On big screens the account buttons sit at the top right of the page (on small screens they are in the top bar). */}
         <div className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} items-center justify-between gap-4 ${heading ? 'mb-11' : 'mb-5'} min-h-10`} data-testid="topright">
-          <div className="min-w-0 flex-1">{heading}</div>
+          <div className="page-fade min-w-0 flex-1">{heading}</div>
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
-        {heading && <div className="xl:hidden mb-6">{heading}</div>}
-        {children}
-        <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
+        {/* Only the page itself fades in on a move to another page; the account buttons above (level, language) stay. */}
+        <div className="page-fade">
+          {heading && <div className="xl:hidden mb-6">{heading}</div>}
+          {children}
+          <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
+        </div>
       </main>
       <AccessGate />
       <CookieBanner hidden={gateOpen} />
