@@ -3522,5 +3522,6 @@
  "played": "oynandı",
  "not played yet": "henüz oynanmadı",
  "missed": "kaçırıldı",
- "Signing you in…": "Giriş yapılıyor…"
+ "Signing you in…": "Giriş yapılıyor…",
+ "Signing you out…": "Çıkış yapılıyor…"
 }

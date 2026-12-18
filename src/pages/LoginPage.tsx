@@ -6,7 +6,8 @@ import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_
 import { auth, supabaseConfig, useAuth } from '../auth';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
-import { signOutAndSync, useSyncState } from '../sync';
+import { useSyncState } from '../sync';
+import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
@@ -218,9 +219,14 @@ export default function LoginPage() {
     setBusy(true);
     try {
       if (mode === 'signin') {
+        // The loader from the start: the account card would otherwise show for a moment once the session arrives.
+        setLeaving(true);
         const result = await auth.signIn(email, password);
         if (result.ok) goNext();
-        else setError(result.error);
+        else {
+          setLeaving(false);
+          setError(result.error);
+        }
       } else {
         const result = await auth.signUp(email, password, nameFromEmail(email));
         if (!result.ok) setError(result.error);
@@ -299,7 +305,7 @@ export default function LoginPage() {
             <button
               type="button"
               data-testid="sign-out"
-              onClick={() => void signOutAndSync()}
+              onClick={() => void signOutToHome()}
               className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
             >
               <LogOut className="w-4 h-4" aria-hidden="true" /> Sign out
