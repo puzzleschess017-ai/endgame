@@ -6,13 +6,18 @@ import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import ReviewBanner from '../components/ReviewBanner';
 import { loadReview } from '../utils/mistakeReview';
 import ContinueCard from '../components/ContinueCard';
-import { findResume } from '../utils/resume';
+import NextBadgeCard from '../components/NextBadgeCard';
+import MotifRadarCard from '../components/MotifRadarCard';
+import { findResume, nextBadge } from '../utils/resume';
+import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
+import { collectBadgeStats, evaluateBadges } from '../utils/badges';
+import { loadMotifStats, MOTIF_STATS_EVENT } from '../utils/motifStats';
 import { PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
 import { segmentClass } from '../components/panelUi';
-import { dailySeries } from '../utils/activity';
+import { dailySeries, dayKey } from '../utils/activity';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
 import FloatingSocial from '../components/FloatingSocial';
@@ -48,13 +53,17 @@ export default function HomePage() {
   useEffect(() => {
     const bump = () => setProgressVersion((v) => v + 1);
     window.addEventListener(PROGRESS_EVENT, bump);
+    window.addEventListener(MOTIF_STATS_EVENT, bump);
     window.addEventListener('storage', bump);
     return () => {
       window.removeEventListener(PROGRESS_EVENT, bump);
+      window.removeEventListener(MOTIF_STATS_EVENT, bump);
       window.removeEventListener('storage', bump);
     };
   }, []);
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
+  const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
+  const motifStats = useMemo(() => loadMotifStats(), [syncVersion, progressVersion]);
   const reviewQueue = useMemo(() => loadReview(), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
@@ -105,9 +114,15 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="home-row">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
+              <NextBadgeCard
+                badge={nextBadge(badges, {
+                  daily: dailyStreak(loadDailyStore(), puzzleDay()).playedToday,
+                  trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
+                })}
+              />
             </div>
 
             <ReviewBanner queue={reviewQueue} />
@@ -156,7 +171,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+              <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <BarChart
                   id="sessions"
                   title="Daily Training Activity"
@@ -165,6 +181,7 @@ export default function HomePage() {
                   color="#39ff88"
                   unit="sessions"
                   emptyText="No training in this period yet"
+                  compact
                 />
                 <BarChart
                   id="minutes"
@@ -174,6 +191,7 @@ export default function HomePage() {
                   color="#38bdf8"
                   unit="min"
                   emptyText="No training in this period yet"
+                  compact
                 />
                 <BarChart
                   id="puzzles"
@@ -183,6 +201,7 @@ export default function HomePage() {
                   color="#fbbf24"
                   unit="puzzles"
                   emptyText="No puzzles solved in this period yet"
+                  compact
                 />
                 <BarChart
                   id="accuracy"
@@ -194,7 +213,10 @@ export default function HomePage() {
                   fixedMax={100}
                   formatValue={(v) => String(Math.round(v))}
                   emptyText="No answers in this period yet"
+                  compact
                 />
+              </div>
+              <MotifRadarCard stats={motifStats} />
               </div>
             </section>
 
