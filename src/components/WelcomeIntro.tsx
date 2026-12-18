@@ -7,7 +7,6 @@ import {
   ArrowRight,
   BookOpen,
   ChartColumn,
-  Database,
   Check,
   EyeOff,
   RotateCcw,
@@ -227,7 +226,7 @@ function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: s
 }
 
 const STATS = [
-  { icon: Database, value: '120,000+', label: 'Puzzles from Lichess', tint: 'bg-sky-300/15 text-sky-300' },
+  { icon: BookOpen, value: 'Chess theory', label: 'Openings, endgames and tactics', tint: 'bg-sky-300/15 text-sky-300' },
   { icon: Repeat, value: 'Woodpecker Method', label: 'Repeat the set, get faster', tint: 'bg-amber-300/15 text-amber-300' },
   { icon: EyeOff, value: 'Blindfold training', label: 'Calculate without the board', tint: 'bg-pink-400/15 text-pink-300' },
 ];
