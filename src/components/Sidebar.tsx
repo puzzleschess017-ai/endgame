@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
-import { signOutAndSync } from '../sync';
+import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
 import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
@@ -525,7 +525,7 @@ export function AccountControls() {
     <button
       type="button"
       data-testid="sign-out-button"
-      onClick={() => void signOutAndSync().then(() => window.location.assign('/'))}
+      onClick={() => void signOutToHome()}
       className="rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#39ff88] min-h-[40px] min-w-[40px]"
       aria-label="Sign out"
       title="Sign out"

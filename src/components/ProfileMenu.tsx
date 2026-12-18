@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound } from 'lucide-react';
 import { auth, useAuth } from '../auth';
-import { signOutAndSync } from '../sync';
+import { signOutToHome } from '../utils/signOut';
 import { tr } from '../i18n';
 
 /** A small amber crown, for the names of Premium accounts. */
@@ -209,7 +209,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
             role="menuitem"
             data-testid="profile-sign-out"
             className={ITEM}
-            onClick={() => void signOutAndSync().then(() => window.location.assign('/'))}
+            onClick={() => void signOutToHome()}
           >
             <LogOut className="w-4 h-4 text-white/60" aria-hidden="true" /> {tr('Sign out')}
           </button>

@@ -8,6 +8,7 @@ import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
+import SigningOutCover from './components/SigningOutCover.tsx';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 import { appPathname } from './i18n/paths.ts';
 import { currentLang } from './i18n/index.ts';
@@ -171,6 +172,7 @@ function App() {
       <Suspense fallback={null}>
         <BadgeToaster />
       </Suspense>
+      <SigningOutCover />
     </ReloadOnChunkError>
   );
 }
