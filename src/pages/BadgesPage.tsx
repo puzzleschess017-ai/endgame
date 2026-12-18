@@ -30,7 +30,7 @@ function BadgeCard({ b }: { b: Badge }) {
   );
 }
 
-/** "My badges": every badge, grouped by what it is for, earned first in each group. Opened from the profile menu. */
+/** "My badges": every badge, grouped by what it is for, earned first in each group. Opened from the Next badge card on the Dashboard. */
 export default function BadgesPage() {
   const syncVersion = useSyncVersion();
   const [progressVersion, setProgressVersion] = useState(0);

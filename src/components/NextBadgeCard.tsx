@@ -1,7 +1,20 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Award } from 'lucide-react';
 import BadgeIcon from './BadgeIcon';
 import type { Badge } from '../utils/badges';
 import { badgeHref } from '../utils/resume';
+
+/** The badges page (it used to be in the profile menu). */
+function MyBadgesLink() {
+  return (
+    <a
+      href="/badges"
+      className="inline-flex items-center gap-2 rounded-xl border border-white/20 hover:border-white px-4 py-2.5 text-sm font-bold text-white no-underline"
+      data-testid="my-badges-link"
+    >
+      <Award className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> My badges
+    </a>
+  );
+}
 
 /** Home: the badge closest to being earned, how far it is, and where to earn it. */
 export default function NextBadgeCard({ badge }: { badge: Badge | null }) {
@@ -29,15 +42,23 @@ export default function NextBadgeCard({ badge }: { badge: Badge | null }) {
               <span className="text-xs font-semibold text-white/50 tabular-nums self-end">{`${Math.min(badge.current, badge.target)} / ${badge.target}`}</span>
             </div>
           )}
-          <a
-            href={badgeHref(badge)}
-            className="mt-auto self-start inline-flex items-center gap-2 rounded-xl border border-white/20 hover:border-white px-4 py-2.5 text-sm font-bold text-white no-underline"
-          >
-            Train now <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
+          <div className="mt-auto flex flex-wrap gap-2">
+            <a
+              href={badgeHref(badge)}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 hover:border-white px-4 py-2.5 text-sm font-bold text-white no-underline"
+            >
+              Train now <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <MyBadgesLink />
+          </div>
         </>
       ) : (
-        <p className="text-sm font-medium text-white/70">You have earned every badge. Well done!</p>
+        <>
+          <p className="text-sm font-medium text-white/70">You have earned every badge. Well done!</p>
+          <div className="mt-auto">
+            <MyBadgesLink />
+          </div>
+        </>
       )}
     </section>
   );

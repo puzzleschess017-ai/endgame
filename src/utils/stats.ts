@@ -1,7 +1,7 @@
 // Everything Home shows: the results of every mode, read from localStorage.
 import type { TrainingSession } from '../types';
 import { BLINDFOLD_LEVELS, MATE_IN_OPTIONS, ROUND_SIZE, levelDescription, loadBlindfoldBest } from './blindfold';
-import { dayStreaks, formatTotalTime, loadActivity, totalActivity, type ActivityLog } from './activity';
+import { dayStreaks, loadActivity, totalActivity, type ActivityLog } from './activity';
 import { formatDuration, loadSessionFromStorage } from './chessHelpers';
 import { loadBestScore } from './coordinates';
 import { QUESTION_KINDS, drillLabel, loadDrillBest } from './drills';
@@ -128,27 +128,19 @@ export interface OverviewTile {
   tone?: 'good';
 }
 
-/** The six tiles of "Training Overview" on Home and the activity log behind the charts. */
+/** The four tiles of "Training Overview" on Home and the activity log behind the charts. */
 export function collectOverview(now: number = Date.now()): { tiles: OverviewTile[]; log: ActivityLog } {
   const log = loadActivity();
   const totals = totalActivity(log);
   const streaks = dayStreaks(log, now);
-  const bestStreak = loadBestStreak();
   const wood = summarizeWoodpecker(loadWoodpeckerHistory());
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   return {
     log,
     tiles: [
       { id: 'puzzles', label: 'Puzzles Solved', value: String(totals.puzzles), sub: 'Across all puzzle modes' },
       {
-        id: 'time',
-        label: 'Total Training Time',
-        value: formatTotalTime(totals.ms),
-        sub: `${plural(totals.sessions, 'total session')}`,
-      },
-      {
         id: 'streak',
-        label: 'Current Daily Streak',
+        label: 'Training Streak',
         value: `${streaks.current}d`,
         sub: `Best streak: ${streaks.best}d`,
         tone: 'good',
@@ -158,13 +150,6 @@ export function collectOverview(now: number = Date.now()): { tiles: OverviewTile
         label: 'Average Accuracy',
         value: totals.accuracy === null ? '–' : `${totals.accuracy}%`,
         sub: 'All training modes',
-      },
-      {
-        id: 'bestStreak',
-        label: 'Best Puzzle Streak',
-        value: bestStreak > 0 ? String(bestStreak) : '–',
-        sub: 'Puzzle Streak record',
-        tone: 'good',
       },
       {
         id: 'woodpecker',

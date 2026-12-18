@@ -7,7 +7,8 @@ import type { DailyStreak } from '../utils/daily';
  */
 export default function DailyStreakNote({ streak, compact = false }: { streak: DailyStreak; compact?: boolean }) {
   if (streak.current === 0 && streak.best === 0) return null;
-  const days = streak.current === 1 ? '1 day in a row' : `${streak.current} days in a row`;
+  // Named "daily puzzle", so it is not mixed up with the goal streak and the training streak on the Dashboard.
+  const days = streak.current === 1 ? 'Daily puzzle: 1 day in a row' : `Daily puzzle: ${streak.current} days in a row`;
   if (streak.current > 0 && !streak.playedToday) {
     return (
       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300" data-testid="daily-streak">
@@ -20,7 +21,7 @@ export default function DailyStreakNote({ streak, compact = false }: { streak: D
     return compact ? null : (
       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60" data-testid="daily-streak">
         <Flame className="w-4 h-4" aria-hidden="true" />
-        {`Best streak: ${streak.best} ${streak.best === 1 ? 'day' : 'days'}`}
+        {`Best daily puzzle streak: ${streak.best} ${streak.best === 1 ? 'day' : 'days'}`}
       </span>
     );
   }

@@ -53,8 +53,9 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
           title={streak.best === 1 ? 'Best: 1 day' : `Best: ${streak.best} days`}
         >
           <Flame className="w-4 h-4" aria-hidden="true" />
+          {/* "Goal streak": the days in a row the goal was reached, not the daily puzzle or the training streak. */}
+          <span className="text-xs font-semibold text-white/60">Goal streak</span>
           <span data-testid="goal-streak-value">{streak.current}</span>
-          <span className="text-xs font-semibold text-white/60">{streak.current === 1 ? 'day in a row' : 'days in a row'}</span>
         </span>
       </div>
 

@@ -18,11 +18,11 @@ import WelcomeIntro from '../components/WelcomeIntro';
 import { useAuth } from '../auth';
 import { segmentClass } from '../components/panelUi';
 import { dailySeries, dayKey } from '../utils/activity';
-import { useSyncVersion } from '../sync';
+import { useSyncState } from '../sync';
+import { dateLocale } from '../i18n';
 import { readSavedUsername } from '../utils/profile';
 import FloatingSocial from '../components/FloatingSocial';
 import { collectOverview } from '../utils/stats';
-import { bestStreakGlowDue, loadBestStreak, loadBestStreakSeen, saveBestStreakSeen } from '../utils/streak';
 import { setPageTitle } from '../utils/pageTitle';
 
 const RANGES = [7, 30, 90] as const;
@@ -39,15 +39,17 @@ function parseDay(day: string): Date {
 
 function labels(day: string, range: Range): { label: string; fullLabel: string } {
   const date = parseDay(day);
-  const weekday = date.toLocaleDateString('en-GB', { weekday: 'short' });
-  const short = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  // In the language of the page ("Sat" / "sub" / "Sa."), so the charts don't stay in English.
+  const weekday = date.toLocaleDateString(dateLocale, { weekday: 'short' });
+  const short = date.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' });
   return { label: range === 7 ? weekday : short, fullLabel: `${weekday} ${short}` };
 }
 
 /** Landing page: a dashboard with the overview of your training and charts over time. */
 export default function HomePage() {
   // Read again when the results of the account arrive (a sync after the page opened).
-  const syncVersion = useSyncVersion();
+  const syncState = useSyncState();
+  const syncVersion = syncState.version;
   // Read again when a result is saved on this page or in another tab (a badge, the rating).
   const [progressVersion, setProgressVersion] = useState(0);
   useEffect(() => {
@@ -73,15 +75,17 @@ export default function HomePage() {
   // A guest always sees the introduction: a guest may train and forget to sign in, so the results stay out of sight
   // until there is an account to keep them.
   const hasTrained = session !== null;
-  // A new Best Puzzle Streak lights its tile up once, the first time it is shown.
-  const [glowBest, setGlowBest] = useState(false);
+  // Until the account's results have been read once (a few seconds at most), the numbers are this browser's and may be
+  // old (training on another device): they are shown faded, with a note, instead of jumping from 0 to the real value.
+  const [accountRead, setAccountRead] = useState(() => syncState.status === 'saved' || syncState.status === 'error');
   useEffect(() => {
-    if (!hasTrained) return;
-    const best = loadBestStreak();
-    if (!bestStreakGlowDue(best, loadBestStreakSeen())) return;
-    saveBestStreakSeen(best);
-    setGlowBest(true);
-  }, [hasTrained, overview]);
+    if (syncState.status === 'saved' || syncState.status === 'error') setAccountRead(true);
+  }, [syncState.status]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAccountRead(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const loadingResults = session !== null && !accountRead;
 
   useEffect(() => {
     setPageTitle('Woodpecker & Blindfold Chess Training | Chess Tactics Guide');
@@ -114,6 +118,18 @@ export default function HomePage() {
           <>
             <DailyPuzzleMini />
 
+            {loadingResults && (
+              <p className="-mb-4 inline-flex items-center gap-2 text-sm font-semibold text-white/70" role="status" data-testid="results-loading">
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#39ff88] animate-spin" aria-hidden="true" />
+                Updating your results…
+              </p>
+            )}
+
+            <div
+              className={`flex flex-col gap-8 transition-opacity duration-300 ${loadingResults ? 'opacity-50' : ''}`}
+              aria-busy={loadingResults}
+              data-testid="home-results"
+            >
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
@@ -129,13 +145,12 @@ export default function HomePage() {
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3" data-testid="overview">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-testid="overview">
                 {overview.tiles.map((tile) => (
                   <div
                     key={tile.id}
                     data-testid={`tile-${tile.id}`}
-                    className={`${CARD_BASE} px-5 py-4 flex flex-col gap-1.5 ${tile.id === 'bestStreak' && glowBest ? 'goal-celebrate' : ''}`}
-                    onAnimationEnd={tile.id === 'bestStreak' ? () => setGlowBest(false) : undefined}
+                    className={`${CARD_BASE} px-5 py-4 flex flex-col gap-1.5`}
                   >
                     <span className="text-sm font-semibold text-white leading-snug">{tile.label}</span>
                     <span
@@ -154,7 +169,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h3 className="text-xl font-bold text-white tracking-tight">Training Analytics</h3>
-                  <p className="text-sm font-medium text-white/60">Performance trends across {rangeLabel}</p>
+                  <p className="text-sm font-medium text-white/60">{`Performance trends across ${rangeLabel}`}</p>
                 </div>
                 <div className="flex gap-1 bg-[#16233b] p-1 rounded-xl border border-white/10" role="group" aria-label="Time range">
                   {RANGES.map((r) => (
@@ -219,6 +234,7 @@ export default function HomePage() {
               <MotifRadarCard stats={motifStats} />
               </div>
             </section>
+            </div>
 
           </>
         )}

@@ -50,6 +50,13 @@ function detect(): LangCode {
 
 export const currentLang: LangCode = detect();
 
+/** The locale for dates in the chosen language (Serbian is written in Latin letters on this site). */
+const DATE_LOCALES: Record<LangCode, string> = {
+  en: 'en-GB', ru: 'ru-RU', hi: 'hi-IN', es: 'es-ES', de: 'de-DE', ja: 'ja-JP', zh: 'zh-CN',
+  fr: 'fr-FR', pt: 'pt-PT', sr: 'sr-Latn-RS', tr: 'tr-TR', fa: 'fa-IR',
+};
+export const dateLocale: string = DATE_LOCALES[currentLang];
+
 /** Languages written from right to left. */
 export const RTL_LANGS: readonly string[] = ['fa'];
 
