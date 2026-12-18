@@ -6,7 +6,7 @@ import AppShell from '../components/AppShell';
 import { PRIMARY_BUTTON_CLASS } from '../components/panelUi';
 import { authHeaders, useAuth } from '../auth';
 import { getsEbooksFree } from '../utils/access';
-import { EBOOKS, type EbookInfo } from '../utils/ebooks';
+import { EBOOK_AUTHOR, EBOOKS, type EbookInfo } from '../utils/ebooks';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -66,6 +66,7 @@ function BookCard({ book, premium }: { book: EbookInfo; premium: boolean }) {
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">{book.title}</h2>
           <p className="mt-0.5 text-sm font-semibold text-white/70">{book.subtitle}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/50" data-testid="ebook-author">{EBOOK_AUTHOR}</p>
         </div>
         <p className="text-sm font-medium text-white/80 leading-relaxed">{book.blurb}</p>
         <p className="text-xs font-bold uppercase tracking-wider text-white/55">PDF · {book.pages} pages · English</p>
