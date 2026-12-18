@@ -1,7 +1,7 @@
 // The price of Premium as shown on the site. These are only labels: the price that is really charged is the one set on the
 // product in the Dodo dashboard, so change both together.
-export const PREMIUM_MONTHLY_CENTS = 499;
-export const PREMIUM_YEARLY_CENTS = 3999;
+export const PREMIUM_MONTHLY_CENTS = 399;
+export const PREMIUM_YEARLY_CENTS = 2499;
 
 export function priceLabel(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;

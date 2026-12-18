@@ -6,8 +6,8 @@ export default function RefundPage() {
     <LegalLayout title="Refund and Cancellation Policy" documentTitle="Refund and Cancellation Policy | Chess Tactics Guide">
       <p className="text-sm text-white/60">Last updated: {REFUND_UPDATED}</p>
       <p>
-        This page covers the Premium subscription of Chess Tactics Guide: the monthly plan ($4.99 a month) and the
-        yearly plan ($39.99 a year). The rest of the site is free.
+        This page covers the Premium subscription of Chess Tactics Guide: the monthly plan ($3.99 a month) and the
+        yearly plan ($24.99 a year). The rest of the site is free.
       </p>
 
       <h2>Cancelling</h2>

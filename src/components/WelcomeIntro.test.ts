@@ -39,7 +39,7 @@ test('Create account lifts a little on hover, and not for people who ask for les
 test('the prices come last, and not for someone who has Premium', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
   assert.ok(html.indexOf('data-testid="welcome-premium"') > html.indexOf('data-testid="welcome-start"'));
-  assert.match(html, /\$4\.99/);
+  assert.match(html, /\$3\.99/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: true, premium: true })), /welcome-premium/);
 });
 

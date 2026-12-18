@@ -178,7 +178,7 @@ describe('renderPage', () => {
     const html = renderPage(TEMPLATE, pageFor('/')!, SITE);
     const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
     const app = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'WebApplication');
-    assert.deepEqual(app.offers.map((offer: { price: string }) => offer.price), ['0', '4.99', '39.99']);
+    assert.deepEqual(app.offers.map((offer: { price: string }) => offer.price), ['0', '3.99', '24.99']);
     const faq = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, FAQ['/'].items.length);
   });

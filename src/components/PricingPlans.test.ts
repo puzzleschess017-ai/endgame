@@ -12,6 +12,6 @@ test('Monthly and Yearly do not repeat the same text: Yearly says what paying on
   assert.match(monthly, /Every Woodpecker set/);
   assert.doesNotMatch(yearly, /Every Woodpecker set, up to 9/);
   assert.match(yearly, /Everything in Monthly/);
-  assert.match(yearly, /Save \$19\.89 a year, about 4 months free/);
+  assert.match(yearly, /Save \$22\.89 a year, about 6 months free/);
   assert.match(yearly, /One payment a year/);
 });

@@ -26,7 +26,7 @@ export default function TermsPage() {
 
       <h2>Premium</h2>
       <ul>
-        <li>Premium is a subscription, billed every month ($4.99) or every year ($39.99), in US dollars.</li>
+        <li>Premium is a subscription, billed every month ($3.99) or every year ($24.99), in US dollars.</li>
         <li>
           It opens every Woodpecker and Blindfold option and lets you download the e-books for as long as the
           subscription is active.
