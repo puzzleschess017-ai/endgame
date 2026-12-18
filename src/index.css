@@ -673,15 +673,16 @@
 }
 
 /* Moving to another page inside the app: the new page's content fades in, so the change is not a jump. Only the
-   content (#main) fades, not the menu around it, and never on the page the browser loaded. Opacity only: a transform
+   content (.page-fade in #main) fades, not the menu around it nor the level and language buttons at the top right,
+   and never on the page the browser loaded. Opacity only: a transform
    would make fixed elements inside the content (dialogs) move with it while it runs. */
 @keyframes page-in {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-html[data-navigated] #main { animation: page-in 220ms ease-out both; }
+html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  html[data-navigated] #main { animation: none; }
+  html[data-navigated] #main .page-fade { animation: none; }
 }
 
 /* Hover colours change at once, like in Google's apps: a colour that fades in over 150 ms reads as the page
