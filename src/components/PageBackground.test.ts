@@ -19,7 +19,3 @@ test('only <html> has the dark colour, so nothing paints over the gradient layer
   assert.match(css, /\.app-bg \{\s*background-color: transparent;/);
 });
 
-test('no blur on the floating buttons of Home (a blur on a fixed element is drawn again on every scroll)', () => {
-  const social = readFileSync(new URL('./FloatingSocial.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(social, /backdrop-blur/);
-});

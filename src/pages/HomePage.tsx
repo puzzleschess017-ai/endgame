@@ -21,7 +21,6 @@ import { dailySeries, dayKey } from '../utils/activity';
 import { useSyncState } from '../sync';
 import { dateLocale } from '../i18n';
 import { readSavedUsername } from '../utils/profile';
-import FloatingSocial from '../components/FloatingSocial';
 import { collectOverview } from '../utils/stats';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -239,7 +238,6 @@ export default function HomePage() {
           </>
         )}
       </div>
-      <FloatingSocial />
     </AppShell>
   );
 }

@@ -205,7 +205,6 @@ function archiveHtml(entry: ArchivePuzzle, now: Date): string {
     `<h2>Solution</h2>`,
     `<p>${escapeHtml(solutionLine(puzzle))}</p>`,
     `<ul>${explainSolution(puzzle).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`,
-    `<p>Play it on Lichess: <a href="https://lichess.org/training/${escapeHtml(entry.id)}">lichess.org/training/${escapeHtml(entry.id)}</a></p>`,
     `<p>${nav.join(' · ')}</p>`,
   ].join('\n');
 }

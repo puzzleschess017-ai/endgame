@@ -114,9 +114,6 @@ function ArchiveDay({ day }: { day: string }) {
                   <Eye className="w-4 h-4" aria-hidden="true" /> Show solution
                 </button>
               )}
-              <a href={`https://lichess.org/training/${loaded.id}`} className="text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4">
-                Play it on Lichess
-              </a>
             </>
           )}
           <a href="/daily" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto self-start px-5 flex items-center justify-center gap-2 no-underline`}>

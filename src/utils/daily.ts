@@ -135,20 +135,6 @@ export function nextPuzzleClock(now: Date): string {
   return `${two(Math.floor(total / 3600))}:${two(Math.floor((total % 3600) / 60))}:${two(total % 60)}`;
 }
 
-export interface DailyWeekDay {
-  day: string;
-  result: DailyResult | null;
-  isToday: boolean;
-}
-
-/** The last seven daily puzzles, ending today, oldest first: how each went (null: not played, or not yet today). */
-export function dailyWeek(store: Record<string, DailyResult>, today: string): DailyWeekDay[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = nextDay(today, i - 6);
-    return { day, result: store[day] ?? null, isToday: day === today };
-  });
-}
-
 /** The day before (yesterday's puzzle, in the archive). */
 export function previousPuzzleDay(today: string): string {
   return nextDay(today, -1);
