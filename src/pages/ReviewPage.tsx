@@ -11,6 +11,9 @@ import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import { dueItems, loadReview, nextDue, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
+/** How long "Solved" shows before the next puzzle comes by itself. */
+const AUTO_NEXT_MS = 900;
+
 type Phase = 'start' | 'playing' | 'result' | 'done';
 
 /** The puzzle as the solver plays it. */
@@ -105,6 +108,16 @@ export default function ReviewPage() {
     recordActivity({ mode: 'review', ms: Date.now() - startedAt.current, correct: score.solved, wrong: score.missed, puzzles: 0 });
     setPhase('done');
   };
+
+  // A solved puzzle moves on to the next one by itself, after a moment to see "Solved"; a missed one waits for the
+  // button, so the right move can be read.
+  const goOnRef = useRef(goOn);
+  goOnRef.current = goOn;
+  useEffect(() => {
+    if (phase !== 'result' || lastSolved !== true) return;
+    const timer = window.setTimeout(() => goOnRef.current(), AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [phase, lastSolved, index]);
 
   const current = list[index];
 
