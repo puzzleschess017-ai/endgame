@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Crown, LogOut, UserRound } from 'lucide-react';
+import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
 import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { auth, supabaseConfig, useAuth } from '../auth';
@@ -126,6 +127,8 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // A new account was just made: ask for the name (holds the name taken from the email, shown as the suggestion).
   const [askName, setAskName] = useState<string | null>(null);
+  // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     setPageTitle('Sign in | Chess Tactics Guide');
@@ -145,14 +148,14 @@ export default function LoginPage() {
       return;
     }
     setBusy(true);
-    setNotice('Signing you in with Google…');
+    setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
       if (result.ok) {
         window.location.assign(next);
         return;
       }
       setBusy(false);
-      setNotice(null);
+      setLeaving(false);
       setError(result.error);
     });
   }, []);
@@ -164,14 +167,14 @@ export default function LoginPage() {
     if (returned) {
       window.history.replaceState(null, '', window.location.pathname);
       setBusy(true);
-      setNotice('Signing you in with Lichess…');
+      setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
         if (result.ok) {
           window.location.assign(returned.next);
           return;
         }
         setBusy(false);
-        setNotice(null);
+        setLeaving(false);
         setError(result.error);
       });
       return;
@@ -202,7 +205,10 @@ export default function LoginPage() {
     setBusy(false);
   };
 
-  const goNext = () => window.location.assign(nextPath(window.location.search));
+  const goNext = () => {
+    setLeaving(true);
+    window.location.assign(nextPath(window.location.search));
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -235,7 +241,9 @@ export default function LoginPage() {
   return (
     <AppShell username={state.name || readSavedUsername()}>
       <div className="max-w-[440px] mx-auto flex flex-col gap-5" data-testid="login">
-        {askName !== null && signedIn ? (
+        {leaving ? (
+          <LogoLoader text="Signing you in…" />
+        ) : askName !== null && signedIn ? (
           <AskName suggestion={askName} onDone={goNext} />
         ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
