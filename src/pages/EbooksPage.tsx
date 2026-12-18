@@ -65,8 +65,8 @@ function BookCard({ book, premium }: { book: EbookInfo; premium: boolean }) {
       <div className="flex flex-col gap-3 min-w-0">
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">{book.title}</h2>
-          <p className="mt-0.5 text-sm font-semibold text-white/70">{book.subtitle}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/50" data-testid="ebook-author">{EBOOK_AUTHOR}</p>
+          <p className="mt-0.5 text-sm font-bold text-[#39ff88]" data-testid="ebook-author">{`by ${EBOOK_AUTHOR}`}</p>
+          <p className="mt-1 text-sm font-semibold text-white/70">{book.subtitle}</p>
         </div>
         <p className="text-sm font-medium text-white/80 leading-relaxed">{book.blurb}</p>
         <p className="text-xs font-bold uppercase tracking-wider text-white/55">PDF · {book.pages} pages · English</p>
