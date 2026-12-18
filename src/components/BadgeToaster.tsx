@@ -3,8 +3,36 @@ import { X } from 'lucide-react';
 import BadgeIcon from './BadgeIcon';
 import { collectBadgeStats, evaluateBadges, loadSeenBadges, newlyEarned, saveSeenBadges, type Badge } from '../utils/badges';
 import { levelFor, levelTitle, loadSeenLevel, loadXp, PROGRESS_EVENT, saveSeenLevel } from '../utils/xp';
+import { sync } from '../sync';
 
 const SHOW_MS = 6000;
+
+/**
+ * Set once the toaster has caught up silently with what it saw before the rule below existed, so people whose
+ * "seen" level was left behind by a sync are not shown a stale "Level up!" once more.
+ */
+const CAUGHT_UP_KEY = 'ctg_toasts_caught_up_v2';
+
+/** Only on a wide screen: on a phone or tablet the message covered the board and the buttons. */
+function wideScreen(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches;
+}
+
+function caughtUp(): boolean {
+  try {
+    return localStorage.getItem(CAUGHT_UP_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markCaughtUp(): void {
+  try {
+    localStorage.setItem(CAUGHT_UP_KEY, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
 
 /** A message: a badge, or a new level ("Level up!"). */
 type Toast = Badge & { kicker?: string };
@@ -42,9 +70,10 @@ function moreBadges(count: number): Badge {
 }
 
 /**
- * "New badge!": a small message at the bottom of the screen (at the top on a phone, where the board, the result and the
- * buttons are under it) when a badge is earned, on any page. It looks again
- * whenever a result is saved (the "ctg:progress" event) and when results arrive from another tab.
+ * "New badge!" / "Level up!": a small message at the bottom of the screen when a badge or a level is earned here, at the
+ * moment it happens (a result saved on this page, the "ctg:progress" event), on wide screens only.
+ * Results that arrive from the account (a sign-in, another device) or from another tab only move the "seen" marks on,
+ * silently: the level was reached earlier, so announcing it now ("Level up! 19" in the middle of level 19) was wrong.
  */
 export default function BadgeToaster() {
   const [queue, setQueue] = useState<Toast[]>([]);
@@ -52,13 +81,14 @@ export default function BadgeToaster() {
 
   useEffect(() => {
     let pending: number | null = null;
-    const check = () => {
+    const check = (announce: boolean) => {
       const { fresh, seen } = newlyEarned(evaluateBadges(collectBadgeStats()), loadSeenBadges());
       saveSeenBadges(seen);
       // A new level first; the first time, the level is only remembered.
       const level = levelFor(loadXp().total).level;
       const seenLevel = loadSeenLevel();
       saveSeenLevel(level);
+      if (!announce || !wideScreen()) return;
       if (seenLevel !== null && level > seenLevel) setQueue((q) => (q.some((x) => x.id === `level-up-${level}`) ? q : [...q, levelToast(level)]));
       // Many at once (results from another device): the first two, then one message for the rest.
       const shown = fresh.length > 3 ? [...fresh.slice(0, 2), moreBadges(fresh.length - 2)] : fresh;
@@ -67,15 +97,29 @@ export default function BadgeToaster() {
     // Several results are often saved at once (the best, the activity, the XP): look once, a moment later.
     const soon = () => {
       if (pending !== null) window.clearTimeout(pending);
-      pending = window.setTimeout(check, 400);
+      pending = window.setTimeout(() => check(true), 400);
     };
-    check();
+    const quietly = () => check(false);
+    // On opening a page: what was earned here and not shown yet (a badge from reading a lesson) is announced; the first
+    // time after this change, only caught up.
+    const announceNow = caughtUp();
+    check(announceNow);
+    if (!announceNow) markCaughtUp();
+    // Results from the account (sign-in, sign-out, another device): seen, not announced.
+    let version = sync.getState().version;
+    const unsubscribe = sync.subscribe(() => {
+      const next = sync.getState().version;
+      if (next === version) return;
+      version = next;
+      quietly();
+    });
     window.addEventListener(PROGRESS_EVENT, soon);
-    window.addEventListener('storage', soon);
+    window.addEventListener('storage', quietly);
     return () => {
       if (pending !== null) window.clearTimeout(pending);
+      unsubscribe();
       window.removeEventListener(PROGRESS_EVENT, soon);
-      window.removeEventListener('storage', soon);
+      window.removeEventListener('storage', quietly);
     };
   }, []);
 
@@ -96,7 +140,7 @@ export default function BadgeToaster() {
       role="status"
       aria-live="polite"
       data-testid="badge-toast"
-      className="badge-toast fixed z-[60] inset-x-0 mx-auto top-[max(0.75rem,env(safe-area-inset-top))] lg:top-auto lg:bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
+      className="badge-toast fixed z-[60] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">
