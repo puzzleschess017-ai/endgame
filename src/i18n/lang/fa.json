@@ -3513,5 +3513,13 @@
  "Daily puzzle: {n} day in a row": "معمای روز: {n} روز پیاپی",
  "Daily puzzle: {n} days in a row": "معمای روز: {n} روز پیاپی",
  "Best daily puzzle streak: {n} day": "بهترین زنجیره معمای روز: {n} روز",
- "Best daily puzzle streak: {n} days": "بهترین زنجیره معمای روز: {n} روز"
+ "Best daily puzzle streak: {n} days": "بهترین زنجیره معمای روز: {n} روز",
+ "Rating": "ریتینگ",
+ "Next puzzle in": "معمای بعدی تا",
+ "Yesterday's puzzle": "معمای دیروز",
+ "Daily puzzles this week": "معماهای روزانه این هفته",
+ "solved": "حل شد",
+ "played": "بازی شد",
+ "not played yet": "هنوز بازی نشده",
+ "missed": "از دست رفته"
 }
