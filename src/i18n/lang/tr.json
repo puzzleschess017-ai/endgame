@@ -3505,5 +3505,13 @@
  "Strongest": "En güçlü",
  "Work on": "Çalışılacak",
  "Train this motif": "Bu motifi çalış",
- "Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.": "Woodpecker, Puzzle Streak veya Puzzle Survival'da bulmaca çöz; motiflere göre güçlü yönlerin burada görünsün."
+ "Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.": "Woodpecker, Puzzle Streak veya Puzzle Survival'da bulmaca çöz; motiflere göre güçlü yönlerin burada görünsün.",
+ "Performance trends across last {n} days": "Son {n} gündeki performans eğilimleri",
+ "Updating your results…": "Sonuçların güncelleniyor…",
+ "Training Streak": "Antrenman serisi",
+ "Goal streak": "Hedef serisi",
+ "Daily puzzle: {n} day in a row": "Günün bulmacası: art arda {n} gün",
+ "Daily puzzle: {n} days in a row": "Günün bulmacası: art arda {n} gün",
+ "Best daily puzzle streak: {n} day": "Günün bulmacasında en iyi seri: {n} gün",
+ "Best daily puzzle streak: {n} days": "Günün bulmacasında en iyi seri: {n} gün"
 }

@@ -98,13 +98,10 @@ test('no cycles: no recent list', () => {
 test('overview of a fresh browser: zeros and dashes', () => {
   const { tiles } = collectOverview();
   const byId = Object.fromEntries(tiles.map((t) => [t.id, t]));
-  assert.deepEqual(tiles.map((t) => t.id), ['puzzles', 'time', 'streak', 'accuracy', 'bestStreak', 'woodpecker']);
+  assert.deepEqual(tiles.map((t) => t.id), ['puzzles', 'streak', 'accuracy', 'woodpecker']);
   assert.equal(byId.puzzles.value, '0');
-  assert.equal(byId.time.value, '0s');
-  assert.equal(byId.time.sub, '0 total sessions');
   assert.equal(byId.streak.value, '0d');
   assert.equal(byId.accuracy.value, '–');
-  assert.equal(byId.bestStreak.value, '–');
   assert.equal(byId.woodpecker.sub, 'No cycles finished yet');
 });
 
@@ -118,15 +115,12 @@ test('overview tiles reflect the activity log', () => {
   const { tiles } = collectOverview(now);
   const byId = Object.fromEntries(tiles.map((t) => [t.id, t]));
   assert.equal(byId.puzzles.value, '17');
-  assert.equal(byId.time.value, '5m 00s');
-  assert.equal(byId.time.sub, '3 total sessions');
   assert.equal(byId.streak.value, '2d');
   assert.equal(byId.streak.sub, 'Best streak: 2d');
   assert.equal(byId.accuracy.value, '90%');
-  assert.equal(byId.bestStreak.value, '9');
 });
 
-test('a single session is not plural', () => {
+test('the streak tile is the training streak', () => {
   recordActivity({ mode: 'survival', ms: 1000, correct: 1, wrong: 0, puzzles: 1 });
-  assert.equal(collectOverview().tiles.find((t) => t.id === 'time')!.sub, '1 total session');
+  assert.equal(collectOverview().tiles.find((t) => t.id === 'streak')!.label, 'Training Streak');
 });

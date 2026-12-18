@@ -3505,5 +3505,13 @@
  "Strongest": "قوی‌ترین",
  "Work on": "روی آن کار کن",
  "Train this motif": "این موتیف را تمرین کن",
- "Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.": "در Woodpecker، Puzzle Streak یا Puzzle Survival معما حل کن تا نقاط قوتت بر اساس موتیف اینجا نمایش داده شود."
+ "Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.": "در Woodpecker، Puzzle Streak یا Puzzle Survival معما حل کن تا نقاط قوتت بر اساس موتیف اینجا نمایش داده شود.",
+ "Performance trends across last {n} days": "روند عملکرد در {n} روز گذشته",
+ "Updating your results…": "در حال به‌روزرسانی نتایج شما…",
+ "Training Streak": "زنجیره تمرین",
+ "Goal streak": "زنجیره هدف",
+ "Daily puzzle: {n} day in a row": "معمای روز: {n} روز پیاپی",
+ "Daily puzzle: {n} days in a row": "معمای روز: {n} روز پیاپی",
+ "Best daily puzzle streak: {n} day": "بهترین زنجیره معمای روز: {n} روز",
+ "Best daily puzzle streak: {n} days": "بهترین زنجیره معمای روز: {n} روز"
 }

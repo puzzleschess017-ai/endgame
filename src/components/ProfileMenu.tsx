@@ -2,7 +2,7 @@
 // account (name, email, plan), a way to change the name, and the places that belong to the account. A crown next to the
 // name shows that the account has Premium.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound, Award } from 'lucide-react';
+import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound } from 'lucide-react';
 import { auth, useAuth } from '../auth';
 import { signOutAndSync } from '../sync';
 import { tr } from '../i18n';
@@ -199,9 +199,6 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
 
           <a role="menuitem" href="/pricing" data-testid="profile-plan-link" className={ITEM}>
             <Crown className="w-4 h-4 text-amber-300" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
-          </a>
-          <a role="menuitem" href="/badges" className={ITEM} data-testid="profile-badges-link">
-            <Award className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> {tr('My badges')}
           </a>
           <a role="menuitem" href="/statistics" className={ITEM}>
             <ChartColumn className="w-4 h-4 text-emerald-400" aria-hidden="true" /> {tr('My statistics')}

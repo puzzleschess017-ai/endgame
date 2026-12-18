@@ -6,6 +6,8 @@ import { motifRows, type MotifRow, type MotifStats } from '../utils/motifStats';
 const MAX_AXES = 8;
 /** A web needs three corners at least. */
 const MIN_AXES = 3;
+/** A motif joins the web after this many puzzles, so two lucky answers don't make it a strength. */
+export const MIN_PUZZLES = 8;
 
 const SIZE = 320;
 const CENTER = SIZE / 2;
@@ -14,12 +16,24 @@ const RADIUS = 96;
 const PAD_X = 24;
 const PAD_Y = 8;
 
-/** The motifs to draw: the most played (at least 3 puzzles each), in the fixed order of MOTIFS so the shape is stable. */
+/** The motifs to draw: the most played (at least MIN_PUZZLES each), in the fixed order of MOTIFS so the shape is stable. */
 export function radarRows(stats: MotifStats): MotifRow[] {
-  const played = motifRows(stats, 3).sort((a, b) => b.solved + b.missed - (a.solved + a.missed));
+  const played = motifRows(stats, MIN_PUZZLES).sort((a, b) => b.solved + b.missed - (a.solved + a.missed));
   const chosen = new Set(played.slice(0, MAX_AXES).map((r) => r.motif));
   const order = MOTIFS.map((m) => m.value as string);
   return played.filter((r) => chosen.has(r.motif)).sort((a, b) => order.indexOf(a.motif) - order.indexOf(b.motif));
+}
+
+const played = (r: MotifRow) => r.solved + r.missed;
+
+/** Highest accuracy; on a tie the motif with more puzzles behind it. */
+export function pickStrongest(rows: MotifRow[]): MotifRow {
+  return rows.reduce((a, b) => (b.accuracy > a.accuracy || (b.accuracy === a.accuracy && played(b) > played(a)) ? b : a));
+}
+
+/** Lowest accuracy; on a tie the motif with more puzzles missed. */
+export function pickWeakest(rows: MotifRow[]): MotifRow {
+  return rows.reduce((a, b) => (b.accuracy < a.accuracy || (b.accuracy === a.accuracy && b.missed > a.missed) ? b : a));
 }
 
 function point(i: number, count: number, share: number): [number, number] {
@@ -31,20 +45,12 @@ function polygon(count: number, share: (i: number) => number): string {
   return Array.from({ length: count }, (_, i) => point(i, count, share(i)).map((n) => n.toFixed(1)).join(',')).join(' ');
 }
 
-/** A long label on two lines ("Discovered" / "attack"). */
-function labelLines(label: string): string[] {
-  if (label.length <= 10 || !label.includes(' ')) return [label];
-  const words = label.split(' ');
-  const half = Math.ceil(words.length / 2);
-  return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
-}
-
 /** Dashboard: accuracy per tactical motif as a radar ("spider web") chart, with the strongest and weakest motif. */
 export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
   const rows = radarRows(stats);
   const enough = rows.length >= MIN_AXES;
-  const strongest = enough ? rows.reduce((a, b) => (b.accuracy > a.accuracy ? b : a)) : null;
-  const weakest = enough ? rows.reduce((a, b) => (b.accuracy < a.accuracy ? b : a)) : null;
+  const strongest = enough ? pickStrongest(rows) : null;
+  const weakest = enough ? pickWeakest(rows) : null;
   const count = rows.length;
 
   return (
@@ -60,55 +66,63 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
 
       {enough ? (
         <>
-          <svg
-            viewBox={`${-PAD_X} ${-PAD_Y} ${SIZE + 2 * PAD_X} ${SIZE + 2 * PAD_Y}`}
-            className="w-full max-w-[360px] self-center h-auto overflow-visible"
-            role="img"
-            aria-label={`Accuracy by motif: ${rows.map((r) => `${r.label} ${r.accuracy}%`).join(', ')}`}
+          {/* The web is drawn in SVG; the labels are HTML on top of it, so they wrap and the page translator finds them. */}
+          <div
+            className="relative w-full max-w-[360px] self-center"
+            style={{ aspectRatio: `${SIZE + 2 * PAD_X} / ${SIZE + 2 * PAD_Y}` }}
             data-testid="motif-radar-chart"
           >
-            {[0.25, 0.5, 0.75, 1].map((level) => (
-              <polygon key={level} points={polygon(count, () => level)} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
-            ))}
+            <svg
+              viewBox={`${-PAD_X} ${-PAD_Y} ${SIZE + 2 * PAD_X} ${SIZE + 2 * PAD_Y}`}
+              className="absolute inset-0 w-full h-full"
+              role="img"
+              aria-label={`Accuracy by motif: ${rows.map((r) => `${r.label} ${r.accuracy}%`).join(', ')}`}
+            >
+              {[0.25, 0.5, 0.75, 1].map((level) => (
+                <polygon key={level} points={polygon(count, () => level)} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+              ))}
+              {rows.map((r, i) => {
+                const [x, y] = point(i, count, 1);
+                return <line key={r.motif} x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="rgba(255,255,255,0.12)" strokeWidth="1" />;
+              })}
+              <polygon
+                points={polygon(count, (i) => rows[i].accuracy / 100)}
+                fill="rgba(57,255,136,0.18)"
+                stroke="#39ff88"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {rows.map((r, i) => {
+                const [x, y] = point(i, count, r.accuracy / 100);
+                return <circle key={r.motif} cx={x} cy={y} r="3.5" fill="#39ff88" />;
+              })}
+            </svg>
             {rows.map((r, i) => {
-              const [x, y] = point(i, count, 1);
-              return <line key={r.motif} x1={CENTER} y1={CENTER} x2={x} y2={y} stroke="rgba(255,255,255,0.12)" strokeWidth="1" />;
-            })}
-            <polygon
-              points={polygon(count, (i) => rows[i].accuracy / 100)}
-              fill="rgba(57,255,136,0.18)"
-              stroke="#39ff88"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            {rows.map((r, i) => {
-              const [x, y] = point(i, count, r.accuracy / 100);
-              return <circle key={r.motif} cx={x} cy={y} r="3.5" fill="#39ff88" />;
-            })}
-            {rows.map((r, i) => {
-              const [x, y] = point(i, count, 1.2);
-              const anchor = Math.abs(x - CENTER) < 6 ? 'middle' : x > CENTER ? 'start' : 'end';
-              const lines = labelLines(r.label);
-              // Labels at the top sit above their point, at the bottom below it, at the sides centred on it.
+              const [x, y] = point(i, count, 1.14);
+              const side = Math.abs(x - CENTER) < 6 ? 'middle' : x > CENTER ? 'start' : 'end';
               const top = y - CENTER < -RADIUS * 0.8;
               const bottom = y - CENTER > RADIUS * 0.8;
-              const lineHeight = 14;
-              const block = (lines.length + 1) * lineHeight;
-              const startY = top ? y - block + lineHeight : bottom ? y + lineHeight * 0.6 : y - block / 2 + lineHeight * 0.8;
+              const dx = side === 'middle' ? '-50%' : side === 'start' ? '0' : '-100%';
+              const dy = top ? '-100%' : bottom ? '0' : '-50%';
               return (
-                <text key={r.motif} x={x} y={startY} textAnchor={anchor} fontSize="12.5" fill="rgba(255,255,255,0.85)" fontWeight="600">
-                  {lines.map((line, k) => (
-                    <tspan key={k} x={x} dy={k === 0 ? 0 : lineHeight}>
-                      {line}
-                    </tspan>
-                  ))}
-                  <tspan x={x} dy={lineHeight} fill="#39ff88" fontWeight="700">
-                    {`${r.accuracy}%`}
-                  </tspan>
-                </text>
+                <div
+                  key={r.motif}
+                  aria-hidden="true"
+                  className={`absolute w-max max-w-[78px] text-[11.5px] leading-tight font-semibold text-white/85 ${
+                    side === 'middle' ? 'text-center' : side === 'start' ? 'text-left' : 'text-right'
+                  }`}
+                  style={{
+                    left: `${((x + PAD_X) / (SIZE + 2 * PAD_X)) * 100}%`,
+                    top: `${((y + PAD_Y) / (SIZE + 2 * PAD_Y)) * 100}%`,
+                    transform: `translate(${dx}, ${dy})`,
+                  }}
+                >
+                  <span className="block">{r.label}</span>
+                  <span className="block font-bold text-[#39ff88]">{`${r.accuracy}%`}</span>
+                </div>
               );
             })}
-          </svg>
+          </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-strongest">
