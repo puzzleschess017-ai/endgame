@@ -3513,5 +3513,13 @@
  "Daily puzzle: {n} day in a row": "Günün bulmacası: art arda {n} gün",
  "Daily puzzle: {n} days in a row": "Günün bulmacası: art arda {n} gün",
  "Best daily puzzle streak: {n} day": "Günün bulmacasında en iyi seri: {n} gün",
- "Best daily puzzle streak: {n} days": "Günün bulmacasında en iyi seri: {n} gün"
+ "Best daily puzzle streak: {n} days": "Günün bulmacasında en iyi seri: {n} gün",
+ "Rating": "Puan",
+ "Next puzzle in": "Sonraki bulmaca",
+ "Yesterday's puzzle": "Dünün bulmacası",
+ "Daily puzzles this week": "Bu haftanın günlük bulmacaları",
+ "solved": "çözüldü",
+ "played": "oynandı",
+ "not played yet": "henüz oynanmadı",
+ "missed": "kaçırıldı"
 }

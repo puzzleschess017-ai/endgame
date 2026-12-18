@@ -127,6 +127,33 @@ export function untilNextPuzzle(now: Date): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+/** Time to the next daily puzzle as a clock, "08:12:33" (a new one at midnight UTC). */
+export function nextPuzzleClock(now: Date): string {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  const total = Math.max(0, Math.floor((next - now.getTime()) / 1000));
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(Math.floor(total / 3600))}:${two(Math.floor((total % 3600) / 60))}:${two(total % 60)}`;
+}
+
+export interface DailyWeekDay {
+  day: string;
+  result: DailyResult | null;
+  isToday: boolean;
+}
+
+/** The last seven daily puzzles, ending today, oldest first: how each went (null: not played, or not yet today). */
+export function dailyWeek(store: Record<string, DailyResult>, today: string): DailyWeekDay[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = nextDay(today, i - 6);
+    return { day, result: store[day] ?? null, isToday: day === today };
+  });
+}
+
+/** The day before (yesterday's puzzle, in the archive). */
+export function previousPuzzleDay(today: string): string {
+  return nextDay(today, -1);
+}
+
 export const DAILY_SHARE_URL = 'https://www.chesstacticsguide.com/daily';
 
 /**
