@@ -60,11 +60,7 @@ test('nextPuzzleClock counts down to midnight UTC', async () => {
   assert.equal(nextPuzzleClock(new Date('2026-12-18T23:59:59Z')), '00:00:01');
 });
 
-test('dailyWeek: the last seven days ending today, with their results', async () => {
-  const { dailyWeek, previousPuzzleDay } = await import('./daily.ts');
-  const week = dailyWeek({ '2026-12-12': 'solved', '2026-12-17': 'failed', '2026-12-18': 'solved' }, '2026-12-18');
-  assert.deepEqual(week.map((d) => d.day), ['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']);
-  assert.deepEqual(week.map((d) => d.result), ['solved', null, null, null, null, 'failed', 'solved']);
-  assert.deepEqual(week.map((d) => d.isToday), [false, false, false, false, false, false, true]);
+test('previousPuzzleDay: the day before', async () => {
+  const { previousPuzzleDay } = await import('./daily.ts');
   assert.equal(previousPuzzleDay('2026-12-01'), '2026-11-30');
 });

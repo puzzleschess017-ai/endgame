@@ -1,14 +1,13 @@
 // The daily puzzle near the top of Home: today's position (after the opponent's move) in the player's own board
 // colours and pieces, who is to play, and a click opens /daily to solve it.
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, History, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, History } from 'lucide-react';
 import { BOARD_THEME_PALETTES } from '../utils/appearance';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import {
   dailyStreak,
-  dailyWeek,
   finalPosition,
   loadDailyResult,
   loadDailyStore,
@@ -17,10 +16,8 @@ import {
   sideToPlay,
   untilNextPuzzle,
   type DailyStreak,
-  type DailyWeekDay,
 } from '../utils/daily';
 import { archivePath, isArchiveDay } from '../utils/dailyArchive';
-import { dateLocale } from '../i18n';
 import DailyStreakNote from './DailyStreakNote';
 import { useAuth } from '../auth';
 
@@ -33,18 +30,12 @@ interface MiniState {
   streak: DailyStreak;
   day: string;
   rating: number;
-  week: DailyWeekDay[];
 }
 
 function xy(square: string, flipped: boolean): { x: number; y: number } {
   const file = 'abcdefgh'.indexOf(square[0]);
   const rank = Number(square[1]) - 1;
   return { x: flipped ? 7 - file : file, y: flipped ? rank : 7 - rank };
-}
-
-/** The weekday of a puzzle day, one letter or two, in the page language ("P", "U"… in Serbian). */
-function weekdayLetter(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString(dateLocale, { weekday: 'narrow', timeZone: 'UTC' });
 }
 
 /** Ticks every second while the card is on the page. */
@@ -57,7 +48,7 @@ function NextPuzzleClock() {
   return <span className="text-base font-bold text-white tabular-nums" data-testid="daily-clock">{nextPuzzleClock(now)}</span>;
 }
 
-/** Beside the daily puzzle on Home: this week's daily puzzles, the puzzle's rating, the time to the next one, yesterday's. */
+/** Beside the daily puzzle on Home: the puzzle's rating, the time to the next one, yesterday's puzzle. */
 function DailySidePanel({ state }: { state: MiniState }) {
   const yesterday = previousPuzzleDay(state.day);
   return (
@@ -65,39 +56,6 @@ function DailySidePanel({ state }: { state: MiniState }) {
       className="flex flex-col gap-4 border-t border-white/10 pt-4 md:border-t-0 md:pt-0 md:border-l md:pl-6 md:w-[250px] md:shrink-0"
       data-testid="daily-side"
     >
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold text-white/60">This week</span>
-        <ol className="flex gap-1.5" aria-label="Daily puzzles this week">
-          {state.week.map((d) => {
-            const label = d.result === 'solved' ? 'solved' : d.result === 'failed' ? 'played' : d.isToday ? 'not played yet' : 'missed';
-            return (
-              <li key={d.day} className="flex flex-col items-center gap-1" title={label}>
-                <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                    d.result === 'solved'
-                      ? 'bg-[#39ff88] text-[#06130b]'
-                      : d.result === 'failed'
-                        ? 'bg-amber-300/20 text-amber-300 border border-amber-300/50'
-                        : d.isToday
-                          ? 'border-2 border-dashed border-amber-300/70'
-                          : 'border border-white/15'
-                  }`}
-                >
-                  {d.result === 'solved' && <Check className="w-4 h-4" strokeWidth={3} aria-hidden="true" />}
-                  {d.result === 'failed' && <X className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />}
-                  <span className="sr-only">
-                    <span>{`${d.day} `}</span>
-                    <span>{label}</span>
-                  </span>
-                </span>
-                <span className={`text-[11px] font-semibold ${d.isToday ? 'text-white' : 'text-white/50'}`} aria-hidden="true">
-                  {weekdayLetter(d.day)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Rating</span>
@@ -153,7 +111,6 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           streak: dailyStreak(loadDailyStore(), day),
           day,
           rating: puzzle.rating,
-          week: dailyWeek(loadDailyStore(), day),
         });
       })
       .catch(() => active && setFailed(true));
