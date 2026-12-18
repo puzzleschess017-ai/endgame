@@ -24,6 +24,8 @@ interface BarChartProps {
   fixedMax?: number;
   formatValue?: (value: number) => string;
   emptyText: string;
+  /** Smaller: less padding and a lower chart (four of them beside the motif chart on the Dashboard). */
+  compact?: boolean;
 }
 
 const NICE = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
@@ -56,7 +58,10 @@ export default function BarChart({
   fixedMax,
   formatValue = defaultFormat,
   emptyText,
+  compact = false,
 }: BarChartProps) {
+  // Compact charts grow to the height of their row (the motif chart beside them), at least 110px.
+  const plotHeight = compact ? 'flex-1 min-h-[110px]' : 'h-[170px]';
   const [active, setActive] = useState<number | null>(null);
   const values = data.map((d) => d.value ?? 0);
   const peak = Math.max(0, ...values);
@@ -68,25 +73,25 @@ export default function BarChart({
 
   return (
     <section
-      className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(4,9,20,0.45)]"
+      className={`bg-[#16233b] border border-white/10 rounded-2xl ${compact ? 'p-4 gap-3' : 'p-5 gap-4'} flex flex-col shadow-[0_16px_44px_rgba(4,9,20,0.45)]`}
       data-testid={`chart-${id}`}
       aria-label={title}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-white tracking-tight">{title}</h3>
-          <p className="text-sm font-medium text-white/60">{subtitle}</p>
+          <h3 className={`${compact ? 'text-base' : 'text-lg'} font-bold text-white tracking-tight`}>{title}</h3>
+          <p className={`${compact ? 'text-xs' : 'text-sm'} font-medium text-white/60`}>{subtitle}</p>
         </div>
         {hasData && (
-          <span className="text-sm font-semibold text-white/60 whitespace-nowrap" data-testid={`peak-${id}`}>
+          <span className={`${compact ? 'text-xs' : 'text-sm'} font-semibold text-white/60 whitespace-nowrap`} data-testid={`peak-${id}`}>
             Peak: {formatValue(peak)}
           </span>
         )}
       </div>
 
-      <div className="flex gap-2">
+      <div className={`flex gap-2 ${compact ? 'flex-1' : ''}`}>
         <div
-          className="w-9 shrink-0 flex flex-col justify-between text-right text-xs font-medium text-white/50 tabular-nums h-[170px]"
+          className={`w-9 shrink-0 flex flex-col justify-between text-right text-xs font-medium text-white/50 tabular-nums ${compact ? 'mb-6' : plotHeight}`}
           aria-hidden="true"
         >
           <span>{formatValue(top)}</span>
@@ -94,8 +99,8 @@ export default function BarChart({
           <span>0</span>
         </div>
 
-        <div className="flex-1 min-w-0">
-          <div className="relative h-[170px]" onMouseLeave={() => setActive(null)}>
+        <div className={`flex-1 min-w-0 ${compact ? 'flex flex-col' : ''}`}>
+          <div className={`relative ${plotHeight}`} onMouseLeave={() => setActive(null)}>
             {[0, 50, 100].map((pct) => (
               <div
                 key={pct}

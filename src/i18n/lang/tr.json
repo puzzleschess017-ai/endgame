@@ -3496,5 +3496,13 @@
  "Blindfold Master": "Körleme ustası",
  "Solve all 10 puzzles of a blindfold mate-in-2 round": "Körleme 2'de mat turunun 10 bulmacasının hepsini çöz",
  "Deep Vision": "Derin görüş",
- "Solve a blindfold mate in 3": "Körleme 3'te mat çöz"
+ "Solve a blindfold mate in 3": "Körleme 3'te mat çöz",
+ "Chess theory": "Satranç teorisi",
+ "Openings, endgames and tactics": "Açılışlar, oyun sonları ve taktik",
+ "Tactical profile": "Taktik profili",
+ "Accuracy by motif, all time": "Motife göre doğruluk, tüm zamanlar",
+ "Strongest": "En güçlü",
+ "Work on": "Çalışılacak",
+ "Train this motif": "Bu motifi çalış",
+ "Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.": "Woodpecker, Puzzle Streak veya Puzzle Survival'da bulmaca çöz; motiflere göre güçlü yönlerin burada görünsün."
 }
