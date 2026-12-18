@@ -125,7 +125,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
 
   const board = (
     <span
-      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] group-hover:shadow-[0_0_0_2px_#39ff88] ${
+      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
         hero ? 'max-w-[380px]' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
