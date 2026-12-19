@@ -99,6 +99,18 @@ export function nextBadge(badges: Badge[], today: DoneToday = { daily: false, tr
   return open.reduce((best, b) => (b.progress > best.progress || (b.progress === best.progress && b.target < best.target) ? b : best));
 }
 
+/**
+ * Every badge still to earn, for browsing on Home: the closest first (as nextBadge chooses), badges of days in a row
+ * whose day is already done at the end.
+ */
+export function openBadges(badges: Badge[], today: DoneToday = { daily: false, trained: false }): Badge[] {
+  const order = (a: Badge, b: Badge) => b.progress - a.progress || a.target - b.target;
+  const open = badges.filter((b) => !b.earned);
+  const now = open.filter((b) => !waitsForTomorrow(b, today)).sort(order);
+  const later = open.filter((b) => waitsForTomorrow(b, today)).sort(order);
+  return [...now, ...later];
+}
+
 /** Where a badge is earned. */
 export function badgeHref(badge: Badge): string {
   if (badge.id.startsWith('survival')) return '/survival';

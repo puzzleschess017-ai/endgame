@@ -1,4 +1,5 @@
-import { ArrowRight, Award } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import BadgeIcon from './BadgeIcon';
 import type { Badge } from '../utils/badges';
 import { badgeHref } from '../utils/resume';
@@ -16,15 +17,79 @@ function MyBadgesLink() {
   );
 }
 
-/** Home: the badge closest to being earned, how far it is, and where to earn it. */
-export default function NextBadgeCard({ badge }: { badge: Badge | null }) {
+/** The badge chosen with the arrows, kept in this browser so Home shows it next time too. */
+const PICKED_KEY = 'ctg_next_badge_pick_v1';
+
+function loadPicked(): string | null {
+  try {
+    return localStorage.getItem(PICKED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function savePicked(id: string | null): void {
+  try {
+    if (id) localStorage.setItem(PICKED_KEY, id);
+    else localStorage.removeItem(PICKED_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/**
+ * Home: a badge still to earn, how far it is, and where to earn it. It starts on the closest one; the arrows go through
+ * all the others (the choice is remembered until that badge is earned).
+ */
+export default function NextBadgeCard({ badges }: { badges: Badge[] }) {
+  const [pickedId, setPickedId] = useState<string | null>(() => loadPicked());
+  const found = pickedId ? badges.findIndex((b) => b.id === pickedId) : -1;
+  const index = found >= 0 ? found : 0;
+  // A remembered badge that has been earned since: back to the closest one.
+  useEffect(() => {
+    if (pickedId && found < 0 && badges.length > 0) savePicked(null);
+  }, [pickedId, found, badges.length]);
+  const badge = badges[index] ?? null;
+  const step = (delta: number) => {
+    if (badges.length === 0) return;
+    const next = badges[(index + delta + badges.length) % badges.length];
+    // Back on the first (the closest one): nothing to remember, so it follows the closest badge again.
+    const id = next === badges[0] ? null : next.id;
+    setPickedId(id);
+    savePicked(id);
+  };
   return (
     <section
       aria-label="Next badge"
       data-testid="next-badge"
       className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"
     >
-      <h3 className="text-sm font-semibold text-white/70">Next badge</h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-white/70">Next badge</h3>
+        {badges.length > 1 && (
+          <div className="flex items-center gap-1" data-testid="badge-nav">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Previous badge"
+              className="w-8 h-8 rounded-lg border border-white/15 hover:border-white/50 text-white/80 hover:text-white flex items-center justify-center cursor-pointer"
+              data-testid="badge-prev"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <span className="text-xs font-semibold text-white/50 tabular-nums min-w-[3.5rem] text-center" data-testid="badge-pos">{`${index + 1} / ${badges.length}`}</span>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Next badge"
+              className="w-8 h-8 rounded-lg border border-white/15 hover:border-white/50 text-white/80 hover:text-white flex items-center justify-center cursor-pointer"
+              data-testid="badge-next"
+            >
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
       {badge ? (
         <>
           <div className="flex items-center gap-3">

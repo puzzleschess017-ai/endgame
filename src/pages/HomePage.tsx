@@ -8,7 +8,7 @@ import { loadReview } from '../utils/mistakeReview';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import MotifRadarCard from '../components/MotifRadarCard';
-import { findResume, nextBadge } from '../utils/resume';
+import { findResume, openBadges } from '../utils/resume';
 import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadMotifStats, MOTIF_STATS_EVENT } from '../utils/motifStats';
@@ -133,7 +133,7 @@ export default function HomePage() {
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
               <NextBadgeCard
-                badge={nextBadge(badges, {
+                badges={openBadges(badges, {
                   daily: dailyStreak(loadDailyStore(), puzzleDay()).playedToday,
                   trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
                 })}
