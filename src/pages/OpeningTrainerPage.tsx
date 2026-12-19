@@ -17,13 +17,13 @@ import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { getLegalDests } from '../utils/chessHelpers';
 import { setPageTitle } from '../utils/pageTitle';
-import { OPENING_LESSONS, OPENINGS, openingBySlug, openingPath } from '../theory/openings';
+import { OPENINGS } from '../theory/openings';
+import { TRAINER_OPENINGS, trainerOpening } from '../utils/trainerOpenings';
 import {
   OPENING_PROGRESS_EVENT,
   afterPlaying,
   lineOpen,
   lineState,
-  linesOf,
   loadOpeningProgress,
   saveOpeningProgress,
   type LineState,
@@ -51,7 +51,6 @@ interface Run {
   nextDue?: string;
 }
 
-const LESSONS_WITH_LINES = OPENING_LESSONS.map((lesson) => ({ lesson, lines: linesOf(lesson) }));
 
 function daysUntil(due: string, now: Date): number {
   const [y, m, d] = due.split('-').map(Number);
@@ -87,7 +86,7 @@ function shortName(title: string): string {
 function initialSlug(): string | null {
   if (typeof window === 'undefined') return null;
   const slug = new URLSearchParams(window.location.search).get('opening');
-  return slug && openingBySlug(slug) ? slug : null;
+  return slug && trainerOpening(slug) ? slug : null;
 }
 
 function setSlugInUrl(slug: string | null): void {
@@ -116,6 +115,9 @@ export default function OpeningTrainerPage() {
   const [syncToken, setSyncToken] = useState(0);
   const [lockedNote, setLockedNote] = useState(false);
   const replyTimer = useRef<number | null>(null);
+  // On a wide screen the list of openings is as tall as the board (with its buttons) and scrolls inside.
+  const boardWrapRef = useRef<HTMLDivElement | null>(null);
+  const [panelMax, setPanelMax] = useState<number | null>(null);
   const now = new Date();
 
   useEffect(() => {
@@ -144,12 +146,27 @@ export default function OpeningTrainerPage() {
     if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
   }, []);
 
-  const entry = slug ? LESSONS_WITH_LINES.find((e) => e.lesson.slug === slug) ?? null : null;
+  useEffect(() => {
+    const column = boardWrapRef.current?.parentElement;
+    if (!column || typeof ResizeObserver === 'undefined') return;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const update = () => setPanelMax(wide.matches ? Math.round(column.getBoundingClientRect().height) : null);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(column);
+    wide.addEventListener?.('change', update);
+    return () => {
+      observer.disconnect();
+      wide.removeEventListener?.('change', update);
+    };
+  }, []);
+
+  const entry = slug ? trainerOpening(slug) ?? null : null;
 
   /** Every line that can be reviewed today, over all openings (only the open ones). */
   const dueLines = useMemo(() => {
     const out: OpeningLine[] = [];
-    for (const { lines } of LESSONS_WITH_LINES) {
+    for (const { lines } of TRAINER_OPENINGS) {
       for (const line of lines) {
         if (lineOpen(lines, line.id, premium) && lineState(progress, line.id, new Date()) === 'due') out.push(line);
       }
@@ -245,28 +262,30 @@ export default function OpeningTrainerPage() {
     const today = new Date();
     const due = dueLines.find((l) => l.id !== after.id && lineState(progress, l.id, today) === 'due');
     if (due) return due;
-    const lines = linesOf(openingBySlug(after.slug)!);
+    const lines = trainerOpening(after.slug)?.lines ?? [];
     return lines.find((l) => l.id !== after.id && lineOpen(lines, l.id, premium) && lineState(progress, l.id, today) === 'new') ?? null;
   };
 
   const board = (
-    <ChessboardPanel
-      fen={run ? chess.fen() : START_FEN}
-      orientation={run ? run.line.side : entry?.lesson.kind === 'Defence' ? 'black' : 'white'}
-      turnColor={chess.turn() === 'w' ? 'white' : 'black'}
-      dests={userTurn ? getLegalDests(chess) : new Map()}
-      lastMove={lastPlayed ? [lastPlayed.from as Key, lastPlayed.to as Key] : undefined}
-      check={chess.inCheck() ? (chess.turn() === 'w' ? 'white' : 'black') : false}
-      hintArrow={expected && run?.showMove ? [expected.from as Key, expected.to as Key] : null}
-      viewOnly={!userTurn}
-      syncToken={syncToken}
-      pendingPromotion={null}
-      onUserMove={onUserMove}
-      onSelectPromotion={() => {}}
-      onCancelPromotion={() => {}}
-      boardTheme={appearance.boardTheme}
-      pieceSet={appearance.pieceSet}
-    />
+    <div ref={boardWrapRef}>
+      <ChessboardPanel
+        fen={run ? chess.fen() : START_FEN}
+        orientation={run ? run.line.side : entry?.side ?? 'white'}
+        turnColor={chess.turn() === 'w' ? 'white' : 'black'}
+        dests={userTurn ? getLegalDests(chess) : new Map()}
+        lastMove={lastPlayed ? [lastPlayed.from as Key, lastPlayed.to as Key] : undefined}
+        check={chess.inCheck() ? (chess.turn() === 'w' ? 'white' : 'black') : false}
+        hintArrow={expected && run?.showMove ? [expected.from as Key, expected.to as Key] : null}
+        viewOnly={!userTurn}
+        syncToken={syncToken}
+        pendingPromotion={null}
+        onUserMove={onUserMove}
+        onSelectPromotion={() => {}}
+        onCancelPromotion={() => {}}
+        boardTheme={appearance.boardTheme}
+        pieceSet={appearance.pieceSet}
+      />
+    </div>
   );
 
   return (
@@ -280,7 +299,11 @@ export default function OpeningTrainerPage() {
       panel={
         <>
           {!run && !entry && (
-            <div className={COMPACT_CARD_CLASS} data-testid="opening-picker">
+            <div
+              className={COMPACT_CARD_CLASS}
+              style={panelMax ? { maxHeight: panelMax } : undefined}
+              data-testid="opening-picker"
+            >
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Opening Trainer</h2>
                 <p className="mt-1 text-sm font-medium text-white/70 leading-snug">
@@ -294,24 +317,29 @@ export default function OpeningTrainerPage() {
                 </button>
               )}
 
-              <div className="flex flex-col gap-3">
+              <div
+                className="flex min-h-0 flex-col gap-3 overflow-y-auto -mr-2 pr-2 pt-1.5"
+                style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' }}
+                data-testid="opening-list"
+              >
                 {OPENINGS.groups.map((group) => (
                   <div key={group} className="flex flex-col gap-1.5">
                     <h3 className="text-xs font-bold tracking-wide text-white/50">{group}</h3>
                     <div className="grid grid-cols-2 gap-1.5">
-                      {LESSONS_WITH_LINES.filter((e) => e.lesson.group === group).map(({ lesson, lines }) => {
+                      {TRAINER_OPENINGS.filter((o) => o.group === group).map((opening) => {
+                        const { lines } = opening;
                         const started = lines.filter((l) => progress[l.id]).length;
                         const due = lines.filter((l) => lineOpen(lines, l.id, premium) && lineState(progress, l.id, now) === 'due').length;
                         return (
                           <button
-                            key={lesson.slug}
+                            key={opening.slug}
                             type="button"
-                            onClick={() => chooseOpening(lesson.slug)}
-                            title={lesson.title}
+                            onClick={() => chooseOpening(opening.slug)}
+                            title={opening.title}
                             className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
-                            data-testid={`opening-${lesson.slug}`}
+                            data-testid={`opening-${opening.slug}`}
                           >
-                            <span className="text-[13px] font-semibold leading-tight text-white">{shortName(lesson.title)}</span>
+                            <span className="text-[13px] font-semibold leading-tight text-white">{shortName(opening.title)}</span>
                             <span className="flex items-center gap-1.5">
                               <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
                                 <span className="block h-full bg-[#39ff88]" style={{ width: `${(started / lines.length) * 100}%` }} />
@@ -349,12 +377,14 @@ export default function OpeningTrainerPage() {
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   All openings
                 </button>
-                <h2 className="text-xl font-bold text-white tracking-tight">{entry.lesson.title}</h2>
+                <h2 className="text-xl font-bold text-white tracking-tight">{entry.title}</h2>
                 <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
-                  {entry.lesson.kind === 'Defence' ? 'You play Black.' : 'You play White.'}{' '}
-                  <a href={openingPath(entry.lesson.slug)} className="font-semibold text-sky-300 underline underline-offset-2">
-                    Read the lesson
-                  </a>
+                  {entry.side === 'black' ? 'You play Black.' : 'You play White.'}{' '}
+                  {entry.lessonPath && (
+                    <a href={entry.lessonPath} className="font-semibold text-sky-300 underline underline-offset-2">
+                      Read the lesson
+                    </a>
+                  )}
                 </p>
               </div>
 
@@ -420,7 +450,7 @@ export default function OpeningTrainerPage() {
                   {run.mode === 'learn' ? 'Learn' : run.mode === 'review' ? 'Review' : 'Practice'}
                 </p>
                 <h2 className="mt-1 text-lg font-bold text-white tracking-tight">{run.line.title}</h2>
-                <p className="mt-1 text-sm font-medium text-white/60">{openingBySlug(run.line.slug)?.title}</p>
+                <p className="mt-1 text-sm font-medium text-white/60">{trainerOpening(run.line.slug)?.title}</p>
               </div>
 
               <div className="h-2 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
