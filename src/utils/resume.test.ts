@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { badgeHref, nextBadge, streakResume, woodpeckerResume } from './resume.ts';
+import { badgeHref, nextBadge, openBadges, streakResume, woodpeckerResume } from './resume.ts';
 import type { Badge } from './badges.ts';
 
 const session = (extra: object) =>
@@ -39,4 +39,11 @@ test('the next badge is the one most of the way there', () => {
   assert.equal(nextBadge([b('days-7', 0.9, 7), puzzles], { daily: false, trained: true })?.id, 'puzzles-500');
   assert.equal(badgeHref({ ...b('survival-20', 0, 20), group: 'streak' }), '/survival');
   assert.equal(badgeHref({ ...b('daily-7', 0, 7), group: 'daily' }), '/daily');
+});
+
+test('openBadges: every badge still to earn, closest first, the ones done for today at the end', () => {
+  const b = (id: string, progress: number, target: number, earned = false) => ({ id, group: 'puzzles', progress, target, earned }) as Badge;
+  const daily = { ...b('daily-7', 0.9, 7), group: 'daily' } as Badge;
+  const list = openBadges([b('a', 1, 1, true), b('b', 0.5, 100), daily, b('c', 0.8, 500), b('d', 0.8, 25)], { daily: true, trained: false });
+  assert.deepEqual(list.map((x) => x.id), ['d', 'c', 'b', 'daily-7']);
 });
