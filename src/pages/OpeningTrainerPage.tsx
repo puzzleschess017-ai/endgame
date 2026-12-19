@@ -367,7 +367,11 @@ export default function OpeningTrainerPage() {
           )}
 
           {!run && entry && (
-            <div className={CARD_CLASS} data-testid="opening-lines">
+            <div
+              className={COMPACT_CARD_CLASS}
+              style={panelMax ? { maxHeight: panelMax } : undefined}
+              data-testid="opening-lines"
+            >
               <div>
                 <button
                   type="button"
@@ -388,7 +392,10 @@ export default function OpeningTrainerPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div
+                className="flex min-h-0 flex-col gap-2 overflow-y-auto -mr-2 pr-2"
+                style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' }}
+              >
                 {entry.lines.map((line) => {
                   const open = lineOpen(entry.lines, line.id, premium);
                   const state = lineState(progress, line.id, now);
