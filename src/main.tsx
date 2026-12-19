@@ -41,6 +41,7 @@ const PAGES: Record<string, ComponentType> = {
   '/review': lazy(() => import('./pages/ReviewPage.tsx')),
   '/games': membersOnly('Puzzles from your games', lazy(() => import('./pages/OwnGamesPage.tsx'))),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
+  '/sprint': lazy(() => import('./pages/SprintPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),
   '/blindfold/play': lazy(() => import('./pages/PlayPage.tsx').then((m) => ({ default: () => <m.default blindfold /> }))),
   '/blindfold/daily': lazy(() => import('./pages/BlindfoldDailyPage.tsx')),
