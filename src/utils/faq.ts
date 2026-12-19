@@ -154,6 +154,23 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/opening-trainer': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How does the opening trainer work?',
+        a: 'Pick an opening and a line. You play your side on the board and the other side moves by itself. The first time an arrow shows every move; after that you play the line from memory.',
+      },
+      {
+        q: 'What is spaced repetition?',
+        a: 'A line you play without a mistake comes back after 1, 3, 7, 14 and 30 days, a little before you would forget it. A mistake brings it back tomorrow. This way you spend your time on the lines you do not know yet.',
+      },
+      {
+        q: 'Is the opening trainer free?',
+        a: 'The first line of every opening is free. The other lines are part of Premium.',
+      },
+    ],
+  },
   '/coordinates': {
     heading: 'Common questions',
     items: [

@@ -1,0 +1,489 @@
+// The opening trainer: the lines of the opening lessons, played on the board from the side of the opening and
+// reviewed with spaced repetition (src/utils/openingTrainer.ts). The first line of every opening is free; the rest
+// are Premium.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import type { Key } from 'chessground/types';
+import { ArrowLeft, Check, Lock, Repeat } from 'lucide-react';
+import ChessboardPanel from '../components/ChessboardPanel';
+import TrainerLayout from '../components/TrainerLayout';
+import PageFaq from '../components/PageFaq';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { UnlockLinks } from '../components/locks';
+import { useAuth } from '../auth';
+import { useSyncVersion } from '../sync';
+import { useAppearance } from '../hooks/useAppearance';
+import { readSavedUsername } from '../utils/profile';
+import { playMoveSound } from '../utils/sound';
+import { getLegalDests } from '../utils/chessHelpers';
+import { setPageTitle } from '../utils/pageTitle';
+import { OPENING_LESSONS, OPENINGS, openingBySlug, openingPath } from '../theory/openings';
+import {
+  OPENING_PROGRESS_EVENT,
+  afterPlaying,
+  lineOpen,
+  lineState,
+  linesOf,
+  loadOpeningProgress,
+  saveOpeningProgress,
+  type LineState,
+  type OpeningLine,
+  type OpeningProgress,
+} from '../utils/openingTrainer';
+
+/** Pause before the other side's move is played. */
+const REPLY_MS = 450;
+const START_FEN = new Chess().fen();
+
+type Mode = 'learn' | 'review' | 'practice';
+
+interface Run {
+  line: OpeningLine;
+  mode: Mode;
+  /** Moves played so far. */
+  ply: number;
+  mistakes: number;
+  /** The right move is shown after a wrong one, until it is played. */
+  showMove: boolean;
+  note: { text: string; bad: boolean } | null;
+  done: boolean;
+  /** The progress of the line after it (set when a learn or review run ends). */
+  nextDue?: string;
+}
+
+const LESSONS_WITH_LINES = OPENING_LESSONS.map((lesson) => ({ lesson, lines: linesOf(lesson) }));
+
+function daysUntil(due: string, now: Date): number {
+  const [y, m, d] = due.split('-').map(Number);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / 86_400_000);
+}
+
+function whenText(days: number): string {
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `In ${days} days`;
+}
+
+const STATE_LABEL: Record<LineState, string> = {
+  new: 'New',
+  due: 'Review today',
+  later: 'Learning',
+  learned: 'Learned',
+};
+
+const STATE_CLASS: Record<LineState, string> = {
+  new: 'text-sky-300 border-sky-300/40 bg-sky-300/10',
+  due: 'text-amber-300 border-amber-300/40 bg-amber-300/10',
+  later: 'text-white/70 border-white/20 bg-white/5',
+  learned: 'text-[#39ff88] border-[#39ff88]/40 bg-[#39ff88]/10',
+};
+
+function initialSlug(): string | null {
+  if (typeof window === 'undefined') return null;
+  const slug = new URLSearchParams(window.location.search).get('opening');
+  return slug && openingBySlug(slug) ? slug : null;
+}
+
+function setSlugInUrl(slug: string | null): void {
+  const url = new URL(window.location.href);
+  if (slug) url.searchParams.set('opening', slug);
+  else url.searchParams.delete('opening');
+  window.history.replaceState(window.history.state, '', url.toString());
+}
+
+/** The position after the first `ply` moves of a line. */
+function positionAt(line: OpeningLine, ply: number): Chess {
+  const chess = new Chess();
+  for (const m of line.moves.slice(0, ply)) chess.move({ from: m.from, to: m.to, promotion: m.promotion });
+  return chess;
+}
+
+export default function OpeningTrainerPage() {
+  const [appearance, setAppearance] = useAppearance();
+  const [username] = useState(() => readSavedUsername());
+  const { tier } = useAuth();
+  const premium = tier === 'premium';
+  const syncVersion = useSyncVersion();
+  const [progress, setProgress] = useState<OpeningProgress>(() => loadOpeningProgress());
+  const [slug, setSlug] = useState<string | null>(initialSlug);
+  const [run, setRun] = useState<Run | null>(null);
+  const [syncToken, setSyncToken] = useState(0);
+  const [lockedNote, setLockedNote] = useState(false);
+  const replyTimer = useRef<number | null>(null);
+  const now = new Date();
+
+  useEffect(() => {
+    setPageTitle('Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide');
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        'content',
+        'Learn chess openings move by move: play the lines of the Italian, Sicilian, French, London and more on the board. Spaced repetition brings each line back just before you forget it.',
+      );
+  }, []);
+
+  // Progress from another tab or from the account.
+  useEffect(() => {
+    const reload = () => setProgress(loadOpeningProgress());
+    reload();
+    window.addEventListener(OPENING_PROGRESS_EVENT, reload);
+    window.addEventListener('storage', reload);
+    return () => {
+      window.removeEventListener(OPENING_PROGRESS_EVENT, reload);
+      window.removeEventListener('storage', reload);
+    };
+  }, [syncVersion]);
+
+  useEffect(() => () => {
+    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
+  }, []);
+
+  const entry = slug ? LESSONS_WITH_LINES.find((e) => e.lesson.slug === slug) ?? null : null;
+
+  /** Every line that can be reviewed today, over all openings (only the open ones). */
+  const dueLines = useMemo(() => {
+    const out: OpeningLine[] = [];
+    for (const { lines } of LESSONS_WITH_LINES) {
+      for (const line of lines) {
+        if (lineOpen(lines, line.id, premium) && lineState(progress, line.id, new Date()) === 'due') out.push(line);
+      }
+    }
+    return out;
+  }, [progress, premium]);
+
+  const chess = useMemo(() => (run ? positionAt(run.line, run.ply) : new Chess()), [run]);
+  const userTurn = !!run && !run.done && chess.turn() === run.line.side[0];
+
+  const chooseOpening = (next: string | null) => {
+    setSlug(next);
+    setSlugInUrl(next);
+    setLockedNote(false);
+  };
+
+  const startLine = useCallback(
+    (line: OpeningLine) => {
+      if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
+      const state = lineState(progress, line.id, new Date());
+      const mode: Mode = state === 'new' ? 'learn' : state === 'due' ? 'review' : 'practice';
+      if (line.slug !== slug) {
+        setSlug(line.slug);
+        setSlugInUrl(line.slug);
+      }
+      setLockedNote(false);
+      setRun({ line, mode, ply: 0, mistakes: 0, showMove: mode === 'learn', note: null, done: false });
+      setSyncToken((t) => t + 1);
+    },
+    [progress, slug],
+  );
+
+  /** The line has been played to the end: save it (a practice run before it is due changes nothing). */
+  const finish = useCallback(
+    (r: Run): Run => {
+      if (r.mode === 'practice') return { ...r, done: true };
+      const next = afterPlaying(loadOpeningProgress(), r.line.id, r.mode === 'learn' || r.mistakes === 0, new Date());
+      saveOpeningProgress(next);
+      setProgress(next);
+      playMoveSound('success');
+      return { ...r, done: true, nextDue: next[r.line.id].due };
+    },
+    [],
+  );
+
+  // The other side's moves are played for you.
+  useEffect(() => {
+    if (!run || run.done || userTurn) return;
+    if (run.ply >= run.line.moves.length) return;
+    replyTimer.current = window.setTimeout(() => {
+      replyTimer.current = null;
+      const m = run.line.moves[run.ply];
+      playMoveSound(m.san.includes('+') ? 'check' : m.san.includes('x') ? 'capture' : 'move');
+      const moved = { ...run, ply: run.ply + 1, note: run.note?.bad ? run.note : null };
+      setRun(moved.ply >= run.line.moves.length ? finish(moved) : moved);
+      setSyncToken((t) => t + 1);
+    }, REPLY_MS);
+    return () => {
+      if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
+      replyTimer.current = null;
+    };
+  }, [run, userTurn, finish]);
+
+  const onUserMove = (from: Key, to: Key) => {
+    if (!run || run.done || !userTurn) return;
+    const expected = run.line.moves[run.ply];
+    if (from === expected.from && to === expected.to) {
+      playMoveSound(expected.san.includes('+') ? 'check' : expected.san.includes('x') ? 'capture' : 'move');
+      const moved: Run = {
+        ...run,
+        ply: run.ply + 1,
+        showMove: run.mode === 'learn',
+        note: { text: 'Correct!', bad: false },
+      };
+      setRun(moved.ply >= run.line.moves.length ? finish(moved) : moved);
+    } else {
+      playMoveSound('error');
+      setRun({
+        ...run,
+        mistakes: run.mistakes + 1,
+        showMove: true,
+        note: { text: `Not this one. The move here is ${expected.san}: play it to go on.`, bad: true },
+      });
+    }
+    setSyncToken((t) => t + 1);
+  };
+
+  const expected = run && !run.done && userTurn ? run.line.moves[run.ply] : null;
+  const lastPlayed = run && run.ply > 0 ? run.line.moves[run.ply - 1] : null;
+
+  /** The next line to play after this one: one due today, else the next new one of the same opening. */
+  const nextLine = (after: OpeningLine): OpeningLine | null => {
+    const today = new Date();
+    const due = dueLines.find((l) => l.id !== after.id && lineState(progress, l.id, today) === 'due');
+    if (due) return due;
+    const lines = linesOf(openingBySlug(after.slug)!);
+    return lines.find((l) => l.id !== after.id && lineOpen(lines, l.id, premium) && lineState(progress, l.id, today) === 'new') ?? null;
+  };
+
+  const board = (
+    <ChessboardPanel
+      fen={run ? chess.fen() : START_FEN}
+      orientation={run ? run.line.side : entry?.lesson.kind === 'Defence' ? 'black' : 'white'}
+      turnColor={chess.turn() === 'w' ? 'white' : 'black'}
+      dests={userTurn ? getLegalDests(chess) : new Map()}
+      lastMove={lastPlayed ? [lastPlayed.from as Key, lastPlayed.to as Key] : undefined}
+      check={chess.inCheck() ? (chess.turn() === 'w' ? 'white' : 'black') : false}
+      hintArrow={expected && run?.showMove ? [expected.from as Key, expected.to as Key] : null}
+      viewOnly={!userTurn}
+      syncToken={syncToken}
+      pendingPromotion={null}
+      onUserMove={onUserMove}
+      onSelectPromotion={() => {}}
+      onCancelPromotion={() => {}}
+      boardTheme={appearance.boardTheme}
+      pieceSet={appearance.pieceSet}
+    />
+  );
+
+  return (
+    <TrainerLayout
+      setupFirst={!run}
+      footer={!run ? <PageFaq path="/opening-trainer" collapsible /> : undefined}
+      username={username}
+      appearance={appearance}
+      onAppearanceChange={setAppearance}
+      board={board}
+      panel={
+        <>
+          {!run && !entry && (
+            <div className={CARD_CLASS} data-testid="opening-picker">
+              <div>
+                <h2 className="text-xl font-bold text-white tracking-tight">Opening Trainer</h2>
+                <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
+                  Play the lines of every opening lesson on the board, from your side. A line you play without a mistake
+                  comes back after 1, 3, 7, 14 and 30 days, so the moves stay in your memory.
+                </p>
+              </div>
+
+              {dueLines.length > 0 && (
+                <button type="button" onClick={() => startLine(dueLines[0])} className={PRIMARY_BUTTON_CLASS} data-testid="review-due">
+                  {dueLines.length === 1 ? 'Review 1 line due today' : `Review ${dueLines.length} lines due today`}
+                </button>
+              )}
+
+              <div className="flex flex-col gap-4">
+                {OPENINGS.groups.map((group) => (
+                  <div key={group} className="flex flex-col gap-1.5">
+                    <h3 className="text-xs font-bold tracking-wide text-white/50">{group}</h3>
+                    {LESSONS_WITH_LINES.filter((e) => e.lesson.group === group).map(({ lesson, lines }) => {
+                      const learned = lines.filter((l) => progress[l.id]).length;
+                      const due = lines.filter((l) => lineOpen(lines, l.id, premium) && lineState(progress, l.id, now) === 'due').length;
+                      return (
+                        <button
+                          key={lesson.slug}
+                          type="button"
+                          onClick={() => chooseOpening(lesson.slug)}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-2.5 text-left hover:border-[#39ff88] cursor-pointer"
+                          data-testid={`opening-${lesson.slug}`}
+                        >
+                          <span className="text-sm font-semibold text-white">{lesson.title}</span>
+                          <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums">
+                            {due > 0 && <span className="text-amber-300">{`${due} due`}</span>}
+                            <span className="text-white/55">{`${learned}/${lines.length}`}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+
+              <UnlockLinks tier={tier} />
+            </div>
+          )}
+
+          {!run && entry && (
+            <div className={CARD_CLASS} data-testid="opening-lines">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => chooseOpening(null)}
+                  className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#39ff88] cursor-pointer"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  All openings
+                </button>
+                <h2 className="text-xl font-bold text-white tracking-tight">{entry.lesson.title}</h2>
+                <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
+                  {entry.lesson.kind === 'Defence' ? 'You play Black.' : 'You play White.'}{' '}
+                  <a href={openingPath(entry.lesson.slug)} className="font-semibold text-sky-300 underline underline-offset-2">
+                    Read the lesson
+                  </a>
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {entry.lines.map((line) => {
+                  const open = lineOpen(entry.lines, line.id, premium);
+                  const state = lineState(progress, line.id, now);
+                  const p = progress[line.id];
+                  return (
+                    <button
+                      key={line.id}
+                      type="button"
+                      onClick={() => (open ? startLine(line) : setLockedNote(true))}
+                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 text-left cursor-pointer hover:border-[#39ff88] ${open ? '' : 'opacity-60'}`}
+                      data-testid="opening-line"
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-white">{line.title}</span>
+                        {open ? (
+                          <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATE_CLASS[state]}`}>
+                            {STATE_LABEL[state]}
+                          </span>
+                        ) : (
+                          <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">
+                            <Lock className="h-3 w-3" aria-hidden="true" />
+                            Premium
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-xs font-medium text-white/60 leading-relaxed" translate="no">
+                        {line.text}
+                      </span>
+                      {open && p && state !== 'due' && (
+                        <span className="text-[11px] font-semibold text-white/45">{`Next review: ${whenText(daysUntil(p.due, now))}`}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {lockedNote && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-amber-300/40 rounded-xl px-3.5 py-2.5"
+                  data-testid="lines-locked"
+                >
+                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-300" />
+                  <span>
+                    The first line of every opening is free. The other lines are part of Premium.{' '}
+                    <a href="/pricing" className="font-bold text-amber-300 underline underline-offset-2">
+                      Get Premium
+                    </a>
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {run && !run.done && (
+            <div className={CARD_CLASS} data-testid="opening-run">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-white/50">
+                  {run.mode === 'learn' ? 'Learn' : run.mode === 'review' ? 'Review' : 'Practice'}
+                </p>
+                <h2 className="mt-1 text-lg font-bold text-white tracking-tight">{run.line.title}</h2>
+                <p className="mt-1 text-sm font-medium text-white/60">{openingBySlug(run.line.slug)?.title}</p>
+              </div>
+
+              <div className="h-2 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
+                <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
+              </div>
+
+              <p className="text-xs font-medium text-white/55 leading-relaxed" translate="no" data-testid="run-moves">
+                {run.line.moves
+                  .slice(0, run.ply)
+                  .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san))
+                  .join(' ') || '…'}
+              </p>
+
+              <p
+                className={`text-center text-sm font-semibold min-h-[40px] ${run.note?.bad ? 'text-[#ff7a7a]' : 'text-white/80'}`}
+                aria-live="polite"
+                data-testid="run-status"
+              >
+                {run.note?.bad
+                  ? run.note.text
+                  : userTurn
+                    ? run.mode === 'learn'
+                      ? 'Play the move of the arrow.'
+                      : 'Your move: play the move of the line.'
+                    : 'The other side is moving…'}
+              </p>
+
+              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS}>
+                Stop (not saved)
+              </button>
+            </div>
+          )}
+
+          {run && run.done && (
+            <div className={CARD_CLASS} role="status" aria-live="polite" data-testid="opening-done">
+              <div className="text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#39ff88]/15 text-[#39ff88]">
+                  <Check className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h2 className="mt-3 text-xl font-bold text-white tracking-tight">
+                  {run.mode === 'learn' ? 'Line learned!' : run.mistakes === 0 ? 'No mistakes!' : 'Line played'}
+                </h2>
+                <p className="mt-1.5 text-sm font-medium text-white/70">
+                  {run.mistakes === 0
+                    ? run.line.title
+                    : run.mistakes === 1
+                      ? '1 mistake: the line comes back tomorrow.'
+                      : `${run.mistakes} mistakes: the line comes back tomorrow.`}
+                </p>
+                {run.nextDue && run.mistakes === 0 && (
+                  <p className="mt-1 text-sm font-semibold text-[#39ff88]" data-testid="next-review">
+                    {`Next review: ${whenText(daysUntil(run.nextDue, new Date()))}`}
+                  </p>
+                )}
+                {run.mode === 'practice' && (
+                  <p className="mt-1 text-sm font-medium text-white/60">Practice only: the review date stays the same.</p>
+                )}
+              </div>
+
+              {(() => {
+                const next = nextLine(run.line);
+                return next ? (
+                  <button type="button" onClick={() => startLine(next)} className={PRIMARY_BUTTON_CLASS} data-testid="next-line">
+                    Next line
+                  </button>
+                ) : null;
+              })()}
+              <button type="button" onClick={() => startLine(run.line)} className={SECONDARY_BUTTON_CLASS}>
+                <span className="inline-flex items-center gap-2">
+                  <Repeat className="h-4 w-4" aria-hidden="true" />
+                  Play it again
+                </span>
+              </button>
+              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS}>
+                Back to the lines
+              </button>
+            </div>
+          )}
+        </>
+      }
+    />
+  );
+}

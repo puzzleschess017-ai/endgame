@@ -113,6 +113,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/opening-trainer',
+    title: 'Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide',
+    description:
+      'Learn chess openings by playing them: the Italian, Sicilian, French, London and more, move by move. Spaced repetition brings each line back before you forget it.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/coordinates',
     title: 'Chess Coordinates Trainer: Learn the Board Fast | Chess Tactics Guide',
     description:

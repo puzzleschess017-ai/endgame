@@ -84,6 +84,11 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/opening-trainer': {
+    h1: 'Chess Opening Trainer',
+    paragraphs: ['Learn the openings by playing them: you make the moves of your side on the board, and spaced repetition brings each line back just before you would forget it.'],
+    start: { href: '/opening-trainer', label: 'Start the opening trainer' },
+  },
   '/coordinates': {
     h1: 'Chess Coordinates Trainer',
     paragraphs: ['Practice the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],

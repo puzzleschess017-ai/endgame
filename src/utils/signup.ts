@@ -11,6 +11,8 @@ const PREFIXES = [
   '/woodpecker',
   '/streak',
   '/survival',
+  '/sprint',
+  '/opening-trainer',
   '/coordinates',
   '/editor',
   '/analysis',
