@@ -62,11 +62,17 @@ export function lineText(moves: LineMove[]): string {
  */
 export function linesOf(lesson: Lesson): OpeningLine[] {
   const side: 'white' | 'black' = lesson.kind === 'Defence' ? 'black' : 'white';
-  const raw: Array<{ title: string; moves: LineMove[] }> = [];
+  const raw: Array<{ title: string; pgn: string }> = [];
   for (const section of lesson.sections) {
-    if (section.diagram?.pgn) raw.push({ title: section.heading, moves: parseLine(section.diagram.pgn) });
+    if (section.diagram?.pgn) raw.push({ title: section.heading, pgn: section.diagram.pgn });
   }
-  if (lesson.practice.pgn) raw.push({ title: 'The full line', moves: parseLine(lesson.practice.pgn) });
+  if (lesson.practice.pgn) raw.push({ title: 'The full line', pgn: lesson.practice.pgn });
+  return linesFromPgns(lesson.slug, side, raw);
+}
+
+/** Lines from PGNs, without copies and without the ones that are only the start of a longer line (that one covers them). */
+export function linesFromPgns(slug: string, side: 'white' | 'black', items: Array<{ title: string; pgn: string }>): OpeningLine[] {
+  const raw = items.map((r) => ({ title: r.title, moves: parseLine(r.pgn) }));
   const keys = raw.map((r) => r.moves.map((m) => m.san).join(' '));
   const out: OpeningLine[] = [];
   raw.forEach((r, i) => {
@@ -74,7 +80,7 @@ export function linesOf(lesson: Lesson): OpeningLine[] {
     // Too short to train (no move of the side being trained after the first), a copy, or the start of a longer line.
     if (r.moves.length < 2) return;
     if (keys.some((other, j) => j !== i && (other === key ? j < i : other.startsWith(`${key} `)))) return;
-    out.push({ id: `${lesson.slug}:${hash(key)}`, slug: lesson.slug, title: r.title, side, moves: r.moves, text: lineText(r.moves) });
+    out.push({ id: `${slug}:${hash(key)}`, slug, title: r.title, side, moves: r.moves, text: lineText(r.moves) });
   });
   return out;
 }

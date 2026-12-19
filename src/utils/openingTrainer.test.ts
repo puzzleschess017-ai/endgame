@@ -46,3 +46,18 @@ test('parse and merge keep the newer copy and drop junk', () => {
   assert.equal(m['x:1'].box, 3);
   assert.ok(m['y:2']);
 });
+
+test('the openings without a lesson: legal lines, two each, unique ids and slugs', async () => {
+  const { TRAINER_OPENINGS } = await import('./trainerOpenings.ts');
+  const { OPENINGS } = await import('../theory/openings.ts');
+  assert.ok(TRAINER_OPENINGS.length >= 24);
+  assert.equal(new Set(TRAINER_OPENINGS.map((o) => o.slug)).size, TRAINER_OPENINGS.length);
+  const ids = TRAINER_OPENINGS.flatMap((o) => o.lines.map((l) => l.id));
+  assert.equal(new Set(ids).size, ids.length);
+  for (const o of TRAINER_OPENINGS) {
+    assert.ok(OPENINGS.groups.includes(o.group), o.slug);
+    assert.ok(o.lines.length >= 1, o.slug);
+    if (!o.lessonPath) assert.equal(o.lines.length, 2, o.slug);
+    for (const l of o.lines) assert.equal(l.side, o.side);
+  }
+});

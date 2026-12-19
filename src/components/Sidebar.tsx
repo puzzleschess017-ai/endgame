@@ -175,6 +175,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Cpu,
         iconClass: 'text-cyan-300',
       },
+      {
+        id: 'opening-trainer',
+        href: '/opening-trainer',
+        label: 'Opening Trainer',
+        icon: Brain,
+        iconClass: 'text-orange-200',
+      },
     ],
   },
   {
@@ -194,13 +201,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Opening Theory',
         icon: Library,
         iconClass: 'text-orange-300',
-      },
-      {
-        id: 'opening-trainer',
-        href: '/opening-trainer',
-        label: 'Opening Trainer',
-        icon: Brain,
-        iconClass: 'text-orange-200',
       },
       {
         id: 'tactics',
