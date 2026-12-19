@@ -373,6 +373,114 @@ export const PAGES: PageMeta[] = [
     priority: 0.7,
   },
   {
+    path: '/openings/vienna-game',
+    title: 'The Vienna Game: Knight First, Then f4 | Chess Tactics Guide',
+    description:
+      'Play 2.Nc3 instead of 2.Nf3, keep the f-pawn free and attack with f4, or set up quietly with Bc4 or g3.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/kings-gambit',
+    title: 'The King\'s Gambit: A Pawn for the Attack | Chess Tactics Guide',
+    description:
+      'White gives the f-pawn with 2.f4 to open the f-file and take the centre. Learn the accepted line, 2...Bc5 and the Falkbeer.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/evans-gambit',
+    title: 'The Evans Gambit: A Pawn for a Fast Attack | Chess Tactics Guide',
+    description:
+      'In the Italian Game White gives the b-pawn with 4.b4 to win time for c3 and d4. Learn the main lines for both sides.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/petrov-defense',
+    title: 'The Petrov Defence: Solid and Symmetrical | Chess Tactics Guide',
+    description:
+      'Answer 2.Nf3 with 2...Nf6 and attack e4 back. A solid defence for Black that leads to balanced positions.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/pirc-defense',
+    title: 'The Pirc Defence: Let White Build, Then Strike | Chess Tactics Guide',
+    description:
+      'Black lets White take the centre, puts the bishop on g7 and hits back later with ...c5, ...e5 or ...b5. Learn three main set-ups.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/alekhine-defense',
+    title: 'The Alekhine Defence: Provoke the Pawns | Chess Tactics Guide',
+    description:
+      '1...Nf6 invites White\'s pawns forward so that Black can attack them later. Learn the modern line, the Exchange and the Four Pawns Attack.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/slav-defense',
+    title: 'The Slav Defence: Defend d5 With the c-Pawn | Chess Tactics Guide',
+    description:
+      'Answer the Queen\'s Gambit with 2...c6, keep the centre and develop the light-squared bishop. Learn the main line, the Exchange and the Semi-Slav.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/grunfeld-defense',
+    title: 'The Grünfeld Defence: Attack the Centre | Chess Tactics Guide',
+    description:
+      'Black lets White build a big pawn centre and then attacks it with pieces and ...c5. Learn the Exchange line and two quieter systems.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/queens-indian-defense',
+    title: 'The Queen\'s Indian: Control e4 With the Bishop | Chess Tactics Guide',
+    description:
+      'After 3.Nf3 Black plays 3...b6 and puts the bishop on a6 or b7 to fight for the light squares. A solid, flexible defence.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/dutch-defense',
+    title: 'The Dutch Defence: Fight for e4 With 1...f5 | Chess Tactics Guide',
+    description:
+      'Answer 1.d4 with 1...f5 for an unbalanced game. Learn the Leningrad, the Stonewall and the Classical Dutch.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/catalan-opening',
+    title: 'The Catalan: Queen\'s Gambit With a Fianchetto | Chess Tactics Guide',
+    description:
+      'White combines d4 and c4 with g3 and Bg2. The bishop on g2 puts lasting pressure on the queenside. Learn the closed and open lines.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/openings/reti-opening',
+    title: 'The Réti Opening: Hit the Centre From the Side | Chess Tactics Guide',
+    description:
+      'Start with 1.Nf3 and attack Black\'s centre with c4 and a fianchetto. Learn the quiet line, the advance with ...d4 and the King\'s Indian Attack.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
     path: '/openings/scotch-game',
     title: 'The Scotch Game: Open the Centre at Once | Chess Tactics Guide',
     description:
