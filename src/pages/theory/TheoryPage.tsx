@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Repeat, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Trophy } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
@@ -209,6 +209,16 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
           {link.label}
         </a>
       ))}
+      {collection.base === '/openings' && (
+        <a
+          href={`/opening-trainer?opening=${lesson.slug}`}
+          className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+          data-testid="practise-opening-trainer"
+        >
+          <Brain className="h-4 w-4" aria-hidden="true" />
+          Learn the moves
+        </a>
+      )}
       {collection.woodpecker && (
         <a href="/woodpecker" className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-woodpecker">
           <Repeat className="h-4 w-4" aria-hidden="true" />

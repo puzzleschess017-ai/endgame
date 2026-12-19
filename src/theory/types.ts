@@ -6,6 +6,8 @@ export interface Diagram {
   caption: string;
   /** Arrows drawn on the board, as [from, to] squares. */
   arrows?: Array<[string, string]>;
+  /** The moves that lead to the position (opening lessons), for the opening trainer. */
+  pgn?: string;
 }
 
 export interface Section {

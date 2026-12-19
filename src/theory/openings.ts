@@ -16,7 +16,7 @@ export function after(pgn: string): string {
 
 /** A diagram of the position after a line of moves. */
 function board(pgn: string, caption: string, arrows?: Array<[string, string]>): Diagram {
-  return { fen: after(pgn), caption, arrows };
+  return { fen: after(pgn), caption, arrows, pgn };
 }
 
 /** The "practise this" button: opens the line in Board Analysis, ready to step through. */

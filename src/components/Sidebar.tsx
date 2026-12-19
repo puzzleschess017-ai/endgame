@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import LevelBadge from './LevelBadge';
 import {
   Bot,
+  Brain,
   CalendarDays,
   BookMarked,
   BookOpen,
@@ -185,6 +186,13 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Opening Theory',
         icon: Library,
         iconClass: 'text-orange-300',
+      },
+      {
+        id: 'opening-trainer',
+        href: '/opening-trainer',
+        label: 'Opening Trainer',
+        icon: Brain,
+        iconClass: 'text-orange-200',
       },
       {
         id: 'tactics',
@@ -511,7 +519,7 @@ export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
 }
 
 /** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/review', '/play', '/daily', '/blindfold', '/coordinates'];
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/opening-trainer', '/review', '/play', '/daily', '/blindfold', '/coordinates'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
