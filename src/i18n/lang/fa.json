@@ -3523,5 +3523,21 @@
  "not played yet": "هنوز بازی نشده",
  "missed": "از دست رفته",
  "Signing you in…": "در حال ورود…",
- "Signing you out…": "در حال خروج…"
+ "Signing you out…": "در حال خروج…",
+ "Puzzle Sprint": "Puzzle Sprint",
+ "Solve as many puzzles as you can before the clock runs out. They start easy and get harder one by one.": "تا پیش از تمام شدن زمان، هرچه می‌توانی معما حل کن. معماها آسان شروع می‌شوند و یکی‌یکی سخت‌تر می‌شوند.",
+ ": the third wrong move ends the run, even with time left. Your score is the number of puzzles you solved.": ": سومین حرکت اشتباه، حتی با زمان باقی‌مانده، دور را تمام می‌کند. امتیاز تو تعداد معماهای حل‌شده است.",
+ "{n} min": "{n} دقیقه",
+ "Your best ({n} min): {n}": "بهترین رکورد تو ({n} دقیقه): {n}",
+ "Time!": "وقت تمام شد!",
+ "Three mistakes: run over": "سه اشتباه: دور تمام شد",
+ "Puzzle Sprint · {n} min": "Puzzle Sprint · {n} دقیقه",
+ "Change the time": "تغییر زمان",
+ "{n}:{n} left": "{n}:{n} باقی مانده",
+ "How does Puzzle Sprint work?": "Puzzle Sprint چطور کار می‌کند؟",
+ "Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. The third wrong move ends the run, even with time left.": "۳ یا ۵ دقیقه را انتخاب کن و تا پیش از تمام شدن زمان هرچه می‌توانی معما حل کن. معماها آسان شروع می‌شوند و یکی‌یکی سخت‌تر می‌شوند. سومین حرکت اشتباه، حتی با زمان باقی‌مانده، دور را تمام می‌کند.",
+ "How is it different from Puzzle Survival?": "چه فرقی با Puzzle Survival دارد؟",
+ "Survival has no clock, so you can calculate every puzzle to the end. Sprint is against the clock: it trains you to see the tactic quickly, the way you need it in blitz.": "Survival ساعت ندارد، پس می‌توانی هر معما را تا آخر محاسبه کنی. Sprint با ساعت است: تو را برای دیدن سریع تاکتیک، همان‌طور که در بلیتس لازم داری، تمرین می‌دهد.",
+ "Is my best score saved?": "آیا بهترین امتیازم ذخیره می‌شود؟",
+ "Yes, your best score for 3 minutes and for 5 minutes. Without an account it is kept in this browser; a free account keeps it on every device.": "بله، بهترین امتیاز ۳ دقیقه و ۵ دقیقه. بدون حساب در همین مرورگر می‌ماند؛ یک حساب رایگان آن را روی همه دستگاه‌ها نگه می‌دارد."
 }

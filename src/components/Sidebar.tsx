@@ -14,6 +14,7 @@ import {
   Flame,
   GraduationCap,
   Heart,
+  Timer,
   House,
   LayoutDashboard,
   LogOut,
@@ -97,6 +98,13 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Survival',
         icon: Heart,
         iconClass: 'text-rose-400',
+      },
+      {
+        id: 'sprint',
+        href: '/sprint',
+        label: 'Puzzle Sprint',
+        icon: Timer,
+        iconClass: 'text-yellow-300',
       },
       {
         id: 'review',

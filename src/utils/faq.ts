@@ -137,6 +137,23 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/sprint': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How does Puzzle Sprint work?',
+        a: 'Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. The third wrong move ends the run, even with time left.',
+      },
+      {
+        q: 'How is it different from Puzzle Survival?',
+        a: 'Survival has no clock, so you can calculate every puzzle to the end. Sprint is against the clock: it trains you to see the tactic quickly, the way you need it in blitz.',
+      },
+      {
+        q: 'Is my best score saved?',
+        a: 'Yes, your best score for 3 minutes and for 5 minutes. Without an account it is kept in this browser; a free account keeps it on every device.',
+      },
+    ],
+  },
   '/coordinates': {
     heading: 'Common questions',
     items: [
