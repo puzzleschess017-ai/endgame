@@ -346,9 +346,9 @@ export default function WelcomeIntro({
           )}
         </div>
         {heroAside ? (
-          // Something to do right away (the daily puzzle), on every screen size: on a phone above the text, so a visitor
-          // from Instagram sees a puzzle on the first screen.
-          <div className="flex justify-center max-lg:order-first" data-testid="welcome-aside">
+          // Something to do right away (the daily puzzle). On a phone it comes under the headline and the buttons, so the
+          // first screen says what the site is and where to start.
+          <div className="flex justify-center" data-testid="welcome-aside">
             {heroAside}
           </div>
         ) : (

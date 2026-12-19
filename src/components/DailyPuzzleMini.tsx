@@ -32,6 +32,12 @@ interface MiniState {
   rating: number;
 }
 
+/**
+ * A mate in 2 (Qxh6+ Rh7 Qf8#) shown on the welcome screen when today's puzzle cannot be loaded, so the first screen
+ * never has an empty box. The link still opens /daily.
+ */
+const FALLBACK_FEN = '7k/pp4r1/2pP1P1p/4q3/8/1P3p1P/P2Q4/7K w - - 0 1';
+
 function xy(square: string, flipped: boolean): { x: number; y: number } {
   const file = 'abcdefgh'.indexOf(square[0]);
   const rank = Number(square[1]) - 1;
@@ -94,8 +100,13 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
 
   useEffect(() => {
     let active = true;
-    fetch('/api/puzzles/daily')
-      .then((res) => (res.ok ? (res.json() as Promise<{ day: string; puzzle: Puzzle }>) : Promise.reject(new Error(String(res.status)))))
+    const load = () =>
+      fetch('/api/puzzles/daily').then((res) =>
+        res.ok ? (res.json() as Promise<{ day: string; puzzle: Puzzle }>) : Promise.reject(new Error(String(res.status))),
+      );
+    // One retry: the first request after the server wakes up sometimes fails.
+    load()
+      .catch(() => new Promise((resolve) => setTimeout(resolve, 1200)).then(load))
       .then(({ day, puzzle }) => {
         if (!active) return;
         // Solved today in this browser: show the checkmate at the end. Not solved yet: the puzzle starts before the
@@ -113,15 +124,21 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           rating: puzzle.rating,
         });
       })
-      .catch(() => active && setFailed(true));
+      .catch(() => {
+        if (!active) return;
+        // Not loaded even after the retry. On the welcome screen: a fixed mate in 2 instead of an empty box.
+        if (variant === 'hero') {
+          setState({ fen: FALLBACK_FEN, orientation: 'white', side: 'White', solved: false, streak: { current: 0, best: 0, solved: 0, playedToday: false }, day: '', rating: 0 });
+        } else setFailed(true);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [variant]);
 
+  const hero = variant === 'hero';
   if (failed) return null;
   const flipped = state?.orientation === 'black';
-  const hero = variant === 'hero';
 
   const board = (
     <span
@@ -129,6 +146,14 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
         hero ? 'max-w-[380px]' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
+      {!state && (
+        // Until the puzzle arrives: a faint, pulsing board instead of a dark empty box.
+        <svg viewBox="0 0 8 8" className="w-full h-full block animate-pulse motion-reduce:animate-none" aria-hidden="true" data-testid="daily-mini-skeleton">
+          {Array.from({ length: 64 }, (_, i) => (
+            <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={(Math.floor(i / 8) + (i % 8)) % 2 === 0 ? palette.light : palette.dark} opacity="0.35" />
+          ))}
+        </svg>
+      )}
       {state && (
         <svg viewBox="0 0 8 8" className="w-full h-full block" role="img" aria-label={state.solved ? "Today's puzzle, solved: the checkmate" : `Today's puzzle: ${state.side} to play`}>
           {Array.from({ length: 64 }, (_, i) => (
@@ -191,7 +216,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
             )}
             {action}
           </span>
-          {state && <DailyStreakNote streak={state.streak} compact />}
+          {state && state.day && <DailyStreakNote streak={state.streak} compact />}
           <span className="text-sm font-medium text-white/60 leading-snug" data-testid="daily-mini-note">{note}</span>
         </a>
       </section>

@@ -30,6 +30,10 @@ interface TrainerLayoutProps {
    * so Start is on the first screen; once the run starts, the board is first again and comes into view.
    */
   setupFirst?: boolean;
+  /** No board size or board settings buttons (pages without a chessboard, like the blindfold drills). */
+  hideBoardControls?: boolean;
+  /** On a wide screen the panel stays in view while the page scrolls (for short panels with a clock, like Coordinates). */
+  stickyPanel?: boolean;
 }
 
 const ROUND_BUTTON_CLASS =
@@ -51,6 +55,8 @@ export default function TrainerLayout({
   footer,
   children,
   setupFirst = false,
+  hideBoardControls = false,
+  stickyPanel = false,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { session } = useAuth();
@@ -84,6 +90,7 @@ export default function TrainerLayout({
           >
             {board}
 
+            {!hideBoardControls && (
             <div className="flex items-center justify-between px-0.5">
               <div className="flex items-center gap-2" role="group" aria-label="Board size">
                 <button
@@ -118,11 +125,16 @@ export default function TrainerLayout({
                 <Settings className="w-4 h-4" />
               </button>
             </div>
+            )}
 
             {belowBoard}
           </section>
 
-          <aside className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''}`}>{panel}</aside>
+          <aside
+            className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''} ${
+              stickyPanel ? 'lg:sticky lg:top-3 lg:self-start' : ''
+            }`}
+          >{panel}</aside>
         </div>
         {text && !session && <PageAbout text={text} />}
         {footer}

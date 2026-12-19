@@ -261,6 +261,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      hideBoardControls
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
