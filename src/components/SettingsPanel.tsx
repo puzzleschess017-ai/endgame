@@ -14,20 +14,22 @@ import { MOTIFS } from '../utils/motifs';
 
 const PUZZLE_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
 const CYCLE_COUNTS: CycleCountOption[] = [2, 3, 4, 5, 6, 7, 8, 9];
-const DIFFICULTIES: Array<{ value: Difficulty; label: string; range: string }> = [
-  { value: 'easy', label: 'Easy', range: '< 1200' },
-  { value: 'medium', label: 'Medium', range: '1200–1599' },
-  { value: 'hard', label: 'Hard', range: '1600–1999' },
-  { value: 'expert', label: 'Expert', range: '2000+' },
+// `spoken` is the label for screen readers: words instead of "<" and "+", which were read (and shown) as raw text.
+const DIFFICULTIES: Array<{ value: Difficulty; label: string; range: string; spoken: string }> = [
+  { value: 'easy', label: 'Easy', range: '< 1200', spoken: 'Easy, rated under 1200' },
+  { value: 'medium', label: 'Medium', range: '1200–1599', spoken: 'Medium, rated 1200 to 1599' },
+  { value: 'hard', label: 'Hard', range: '1600–1999', spoken: 'Hard, rated 1600 to 1999' },
+  { value: 'expert', label: 'Expert', range: '2000+', spoken: 'Expert, rated 2000 and above' },
 ];
 const PUZZLE_MODES: Array<{ value: PuzzleMode; label: string; hint: string }> = [
   { value: 'classic', label: 'Classic', hint: 'Puzzles of every kind' },
   { value: 'endgame', label: 'Endgame', hint: 'Endgames only' },
 ];
-const MIXED: { value: Difficulty; label: string; range: string } = {
+const MIXED: { value: Difficulty; label: string; range: string; spoken: string } = {
   value: 'mixed',
   label: 'Mixed',
   range: 'All ratings, even share',
+  spoken: 'Mixed, all ratings, even share',
 };
 
 interface SettingsPanelProps {
@@ -191,7 +193,7 @@ export default function SettingsPanel({
                 onClick={locks.choose(`The ${d.label} difficulty`, needs, () => onChange({ ...config, difficulty: d.value }))}
                 aria-pressed={active}
                 aria-disabled={locked || undefined}
-                aria-label={`${d.label}: ${d.range}`}
+                aria-label={d.spoken}
                 title={locked ? unlockHint(tier, needs) : d.range}
                 className={`${locked ? LOCKED_CLASS : ''} py-1 px-0.5 rounded-lg text-[13px] font-bold transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
@@ -252,7 +254,7 @@ export default function SettingsPanel({
         <>
           {tier === 'guest' && (
             <p className="text-[13px] font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
-              Try one set of 10 puzzles, no account needed. A free account keeps your results and opens cycle 2.
+              Without an account you can play the first cycle of one set of 10 puzzles. A free account keeps your results and unlocks the next cycles.
             </p>
           )}
           <button

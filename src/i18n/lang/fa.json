@@ -3814,5 +3814,11 @@
  "Attack the centre with pieces and the c-pawn instead of occupying it.": "به‌جای اشغال مرکز، با مهره‌ها و پیاده c به آن حمله کن.",
  "The bishop on g2 is the backbone of White's position.": "فیل g2 ستون فقرات وضعیت سفید است.",
  "Be ready to switch into a Queen's Gambit or an English structure.": "آماده باش به ساختار گامبی وزیر یا گشایش انگلیسی وارد شوی.",
- "Step through the quiet line of the Réti in Board Analysis": "واریانت آرام رتی را در تحلیل صفحه گام به گام دنبال کنید"
+ "Step through the quiet line of the Réti in Board Analysis": "واریانت آرام رتی را در تحلیل صفحه گام به گام دنبال کنید",
+ "Easy, rated under {n}": "آسان، ریتینگ زیر {n}",
+ "Medium, rated {n} to {n}": "متوسط، ریتینگ {n} تا {n}",
+ "Hard, rated {n} to {n}": "سخت، ریتینگ {n} تا {n}",
+ "Expert, rated {n} and above": "حرفه‌ای، ریتینگ {n} و بالاتر",
+ "Mixed, all ratings, even share": "ترکیبی، همه ریتینگ‌ها به یک اندازه",
+ "Without an account you can play the first cycle of one set of {n} puzzles. A free account keeps your results and unlocks the next cycles.": "بدون حساب می‌توانی دور اول یک مجموعه {n} معمایی را بازی کنی. حساب رایگان نتایجت را نگه می‌دارد و دورهای بعدی را باز می‌کند."
 }

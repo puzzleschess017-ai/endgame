@@ -205,6 +205,7 @@ export default function CoordinatesPage() {
 
   return (
     <TrainerLayout
+      stickyPanel
       setupFirst={phase === 'setup'}
       footer={phase === 'setup' ? <PageFaq path="/coordinates" collapsible /> : undefined}
       username={username}

@@ -3814,5 +3814,11 @@
  "Attack the centre with pieces and the c-pawn instead of occupying it.": "Merkezi işgal etmek yerine taşlarla ve c piyonuyla saldır.",
  "The bishop on g2 is the backbone of White's position.": "g2'deki fil Beyaz konumunun belkemiğidir.",
  "Be ready to switch into a Queen's Gambit or an English structure.": "Vezir Gambiti veya İngiliz yapısına geçmeye hazır ol.",
- "Step through the quiet line of the Réti in Board Analysis": "Réti'nin sakin varyantını Tahta Analizi'nde adım adım inceleyin"
+ "Step through the quiet line of the Réti in Board Analysis": "Réti'nin sakin varyantını Tahta Analizi'nde adım adım inceleyin",
+ "Easy, rated under {n}": "Kolay, {n} altı puan",
+ "Medium, rated {n} to {n}": "Orta, {n} ile {n} arası puan",
+ "Hard, rated {n} to {n}": "Zor, {n} ile {n} arası puan",
+ "Expert, rated {n} and above": "Uzman, {n} ve üzeri puan",
+ "Mixed, all ratings, even share": "Karışık, tüm puanlar eşit oranda",
+ "Without an account you can play the first cycle of one set of {n} puzzles. A free account keeps your results and unlocks the next cycles.": "Hesap olmadan {n} bulmacalık bir setin ilk döngüsünü oynayabilirsin. Ücretsiz hesap sonuçlarını saklar ve sonraki döngüleri açar."
 }
