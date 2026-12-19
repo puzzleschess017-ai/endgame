@@ -8,7 +8,7 @@ import { ArrowLeft, Check, Lock, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
-import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { UnlockLinks } from '../components/locks';
 import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
@@ -78,6 +78,11 @@ const STATE_CLASS: Record<LineState, string> = {
   later: 'text-white/70 border-white/20 bg-white/5',
   learned: 'text-[#39ff88] border-[#39ff88]/40 bg-[#39ff88]/10',
 };
+
+/** "Italian Game" for "The Italian Game: Quick Development and Attack": the start screen lists twelve of them. */
+function shortName(title: string): string {
+  return title.split(':')[0].replace(/^The /, '');
+}
 
 function initialSlug(): string | null {
   if (typeof window === 'undefined') return null;
@@ -275,12 +280,11 @@ export default function OpeningTrainerPage() {
       panel={
         <>
           {!run && !entry && (
-            <div className={CARD_CLASS} data-testid="opening-picker">
+            <div className={COMPACT_CARD_CLASS} data-testid="opening-picker">
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Opening Trainer</h2>
-                <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
-                  Play the lines of every opening lesson on the board, from your side. A line you play without a mistake
-                  comes back after 1, 3, 7, 14 and 30 days, so the moves stay in your memory.
+                <p className="mt-1 text-sm font-medium text-white/70 leading-snug">
+                  Learn every opening by playing it. Each line comes back just before you would forget it.
                 </p>
               </div>
 
@@ -290,29 +294,42 @@ export default function OpeningTrainerPage() {
                 </button>
               )}
 
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3">
                 {OPENINGS.groups.map((group) => (
                   <div key={group} className="flex flex-col gap-1.5">
                     <h3 className="text-xs font-bold tracking-wide text-white/50">{group}</h3>
-                    {LESSONS_WITH_LINES.filter((e) => e.lesson.group === group).map(({ lesson, lines }) => {
-                      const learned = lines.filter((l) => progress[l.id]).length;
-                      const due = lines.filter((l) => lineOpen(lines, l.id, premium) && lineState(progress, l.id, now) === 'due').length;
-                      return (
-                        <button
-                          key={lesson.slug}
-                          type="button"
-                          onClick={() => chooseOpening(lesson.slug)}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-2.5 text-left hover:border-[#39ff88] cursor-pointer"
-                          data-testid={`opening-${lesson.slug}`}
-                        >
-                          <span className="text-sm font-semibold text-white">{lesson.title}</span>
-                          <span className="flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums">
-                            {due > 0 && <span className="text-amber-300">{`${due} due`}</span>}
-                            <span className="text-white/55">{`${learned}/${lines.length}`}</span>
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {LESSONS_WITH_LINES.filter((e) => e.lesson.group === group).map(({ lesson, lines }) => {
+                        const started = lines.filter((l) => progress[l.id]).length;
+                        const due = lines.filter((l) => lineOpen(lines, l.id, premium) && lineState(progress, l.id, now) === 'due').length;
+                        return (
+                          <button
+                            key={lesson.slug}
+                            type="button"
+                            onClick={() => chooseOpening(lesson.slug)}
+                            title={lesson.title}
+                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
+                            data-testid={`opening-${lesson.slug}`}
+                          >
+                            <span className="text-[13px] font-semibold leading-tight text-white">{shortName(lesson.title)}</span>
+                            <span className="flex items-center gap-1.5">
+                              <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+                                <span className="block h-full bg-[#39ff88]" style={{ width: `${(started / lines.length) * 100}%` }} />
+                              </span>
+                              <span className="text-[11px] font-semibold tabular-nums text-white/50">{`${started}/${lines.length}`}</span>
+                            </span>
+                            {due > 0 && (
+                              <span
+                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-[#101b2f]"
+                                aria-label={`${due} due`}
+                              >
+                                {due}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 ))}
               </div>

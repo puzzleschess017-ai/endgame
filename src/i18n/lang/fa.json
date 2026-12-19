@@ -3592,5 +3592,18 @@
  "Is the opening trainer free?": "آیا مربی گشایش رایگان است؟",
  "Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide": "مربی گشایش شطرنج با تکرار فاصله‌دار | Chess Tactics Guide",
  "Learn chess openings by playing them: the Italian, Sicilian, French, London and more, move by move. Spaced repetition brings each line back before you forget it.": "گشایش‌های شطرنج را با بازی کردن یاد بگیر: ایتالیایی، سیسیلی، فرانسوی، لندن و بیشتر، حرکت به حرکت. تکرار فاصله‌دار هر واریانت را پیش از فراموشی برمی‌گرداند.",
- "Wrong move: −10 seconds. The best move was {sq}.": "حرکت اشتباه: −۱۰ ثانیه. بهترین حرکت {sq} بود."
+ "Wrong move: −10 seconds. The best move was {sq}.": "حرکت اشتباه: −۱۰ ثانیه. بهترین حرکت {sq} بود.",
+ "Learn every opening by playing it. Each line comes back just before you would forget it.": "هر گشایش را با بازی کردنش یاد بگیر. هر واریانت درست پیش از فراموش شدن برمی‌گردد.",
+ "Italian Game": "بازی ایتالیایی",
+ "Ruy Lopez": "روی لوپز",
+ "Sicilian Defence": "دفاع سیسیلی",
+ "French Defence": "دفاع فرانسوی",
+ "Caro-Kann Defence": "دفاع کاروکان",
+ "Queen's Gambit": "گامبی وزیر",
+ "Scotch Game": "بازی اسکاتلندی",
+ "Scandinavian Defence": "دفاع اسکاندیناوی",
+ "London System": "سیستم لندن",
+ "King's Indian Defence": "دفاع هندی شاه",
+ "Nimzo-Indian Defence": "دفاع نیمزو-هندی",
+ "English Opening": "گشایش انگلیسی"
 }

@@ -3592,5 +3592,18 @@
  "Is the opening trainer free?": "Açılış antrenörü ücretsiz mi?",
  "Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide": "Aralıklı Tekrarlı Satranç Açılış Antrenörü | Chess Tactics Guide",
  "Learn chess openings by playing them: the Italian, Sicilian, French, London and more, move by move. Spaced repetition brings each line back before you forget it.": "Satranç açılışlarını oynayarak öğren: İtalyan, Sicilya, Fransız, Londra ve daha fazlası, hamle hamle. Aralıklı tekrar her varyantı unutmadan önce geri getirir.",
- "Wrong move: −10 seconds. The best move was {sq}.": "Yanlış hamle: −10 saniye. En iyi hamle {sq} idi."
+ "Wrong move: −10 seconds. The best move was {sq}.": "Yanlış hamle: −10 saniye. En iyi hamle {sq} idi.",
+ "Learn every opening by playing it. Each line comes back just before you would forget it.": "Her açılışı oynayarak öğren. Her varyant tam unutmak üzereyken geri gelir.",
+ "Italian Game": "İtalyan Oyunu",
+ "Ruy Lopez": "İspanyol Açılışı",
+ "Sicilian Defence": "Sicilya Savunması",
+ "French Defence": "Fransız Savunması",
+ "Caro-Kann Defence": "Caro-Kann Savunması",
+ "Queen's Gambit": "Vezir Gambiti",
+ "Scotch Game": "İskoç Oyunu",
+ "Scandinavian Defence": "İskandinav Savunması",
+ "London System": "Londra Sistemi",
+ "King's Indian Defence": "Şah Hint Savunması",
+ "Nimzo-Indian Defence": "Nimzo-Hint Savunması",
+ "English Opening": "İngiliz Açılışı"
 }
