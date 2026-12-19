@@ -61,13 +61,17 @@ export function lineText(moves: LineMove[]): string {
  * start of a longer line (that one covers them), in the order of the lesson.
  */
 export function linesOf(lesson: Lesson): OpeningLine[] {
-  const side: 'white' | 'black' = lesson.kind === 'Defence' ? 'black' : 'white';
+  return linesFromPgns(lesson.slug, lesson.kind === 'Defence' ? 'black' : 'white', lessonLineItems(lesson));
+}
+
+/** The lines of a lesson as PGNs with their titles: every diagram with moves, then the practice line. */
+export function lessonLineItems(lesson: Lesson): Array<{ title: string; pgn: string }> {
   const raw: Array<{ title: string; pgn: string }> = [];
   for (const section of lesson.sections) {
     if (section.diagram?.pgn) raw.push({ title: section.heading, pgn: section.diagram.pgn });
   }
   if (lesson.practice.pgn) raw.push({ title: 'The full line', pgn: lesson.practice.pgn });
-  return linesFromPgns(lesson.slug, side, raw);
+  return raw;
 }
 
 /** Lines from PGNs, without copies and without the ones that are only the start of a longer line (that one covers them). */

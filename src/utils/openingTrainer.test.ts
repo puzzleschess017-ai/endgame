@@ -47,7 +47,7 @@ test('parse and merge keep the newer copy and drop junk', () => {
   assert.ok(m['y:2']);
 });
 
-test('the openings without a lesson: legal lines, two each, unique ids and slugs', async () => {
+test('the openings without a lesson: legal lines, at least three each, unique ids and slugs', async () => {
   const { TRAINER_OPENINGS } = await import('./trainerOpenings.ts');
   const { OPENINGS } = await import('../theory/openings.ts');
   assert.ok(TRAINER_OPENINGS.length >= 24);
@@ -57,7 +57,16 @@ test('the openings without a lesson: legal lines, two each, unique ids and slugs
   for (const o of TRAINER_OPENINGS) {
     assert.ok(OPENINGS.groups.includes(o.group), o.slug);
     assert.ok(o.lines.length >= 1, o.slug);
-    if (!o.lessonPath) assert.equal(o.lines.length, 2, o.slug);
+    assert.ok(o.lines.length >= 3, o.slug);
     for (const l of o.lines) assert.equal(l.side, o.side);
+  }
+});
+
+test('the extra lines keep every line of the lessons (same ids, first line first)', async () => {
+  const { TRAINER_OPENINGS } = await import('./trainerOpenings.ts');
+  for (const lesson of OPENING_LESSONS) {
+    const own = linesOf(lesson).map((l) => l.id);
+    const all = TRAINER_OPENINGS.find((o) => o.slug === lesson.slug)!.lines.map((l) => l.id);
+    assert.deepEqual(all.slice(0, own.length), own, lesson.slug);
   }
 });
