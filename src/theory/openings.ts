@@ -664,6 +664,666 @@ export const OPENING_LESSONS: Lesson[] = [
     ),
     related: ['sicilian-defense', 'queens-gambit'],
   },
+  {
+    slug: 'vienna-game',
+    title: 'The Vienna Game: Knight First, Then f4',
+    summary: 'Play 2.Nc3 instead of 2.Nf3, keep the f-pawn free and attack with f4, or set up quietly with Bc4 or g3.',
+    group: 'Open games: 1.e4 e5',
+    kind: 'Opening',
+    intro: [
+      'In the Vienna Game White answers 1...e5 with 2.Nc3. The knight defends e4 and leaves the f-pawn free, so White can strike with f4 later, like a King\'s Gambit with better preparation.',
+    ],
+    sections: [
+      {
+        heading: 'Vienna Gambit',
+        paragraphs: [
+          'After 2...Nf6 3.f4 Black hits back in the centre with 3...d5. White pushes on with 4.fxe5 Nxe4 5.Nf3 and gets space on the kingside, while Black\'s knight on e4 is strong but can be challenged.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3',
+          'The Vienna Gambit. White has a pawn on e5 and plays for a kingside attack.',
+        ),
+      },
+      {
+        heading: 'Quiet line',
+        paragraphs: [
+          'With 3.Bc4 White aims at f7 first. After 3...Bc5 4.d3 d6 5.f4 Nc6 6.Nf3 the f-pawn break comes later, once White is fully developed.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nc3 Nf6 3. Bc4 Bc5 4. d3 d6 5. f4 Nc6 6. Nf3',
+          'The quiet line. White prepares f4 and keeps the bishop on the a2-g8 diagonal.',
+        ),
+      },
+      {
+        heading: 'Fianchetto line',
+        paragraphs: [
+          'After 2...Nc6 White can put the bishop on g2 with 3.g3. The bishop supports the centre, and White castles quickly before playing d3 and f4.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nc3 Nc6 3. g3 Nf6 4. Bg2 Bc5 5. Nge2 d6 6. O-O',
+          'The fianchetto line. The bishop on g2 watches the long diagonal.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The knight on c3 protects e4, so f4 can come without losing the e-pawn.',
+          'Black\'s best answer to f4 is often ...d5, hitting back in the centre.',
+          'Watch the f7 square: the bishop on c4 and the f-file point at it.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Be7 6. d4 O-O 7. Bd3',
+      'Step through the Vienna Gambit in Board Analysis',
+    ),
+    related: ['italian-game', 'kings-gambit'],
+  },
+  {
+    slug: 'kings-gambit',
+    title: 'The King\'s Gambit: A Pawn for the Attack',
+    summary: 'White gives the f-pawn with 2.f4 to open the f-file and take the centre. Learn the accepted line, 2...Bc5 and the Falkbeer.',
+    group: 'Open games: 1.e4 e5',
+    kind: 'Opening',
+    intro: [
+      'The King\'s Gambit, 1.e4 e5 2.f4, is one of the oldest openings. White offers a pawn to pull Black\'s e-pawn away, take the centre with d4 and attack along the open f-file.',
+    ],
+    sections: [
+      {
+        heading: 'King\'s Gambit Accepted',
+        paragraphs: [
+          'After 2...exf4 3.Nf3 g5 Black tries to keep the extra pawn. White breaks the pawn chain with 4.h4 g4 5.Ne5, and after 5...Nf6 6.Bc4 d5 7.exd5 Bd6 8.d4 the game is sharp for both sides.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. Bc4 d5 7. exd5 Bd6 8. d4',
+          'The Kieseritzky line. The knight on e5 is strong, but White\'s king is open too.',
+        ),
+      },
+      {
+        heading: 'King\'s Gambit Declined',
+        paragraphs: [
+          'With 2...Bc5 Black does not take the pawn and stops White from castling short. White plays 3.Nf3 d6 4.c3 and prepares d4 to drive the bishop away.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. f4 Bc5 3. Nf3 d6 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2',
+          'The King\'s Gambit Declined after the exchanges. White has a pawn on d4.',
+        ),
+      },
+      {
+        heading: 'Falkbeer Countergambit',
+        paragraphs: [
+          'With 2...d5 Black strikes back at once. After 3.exd5 e4 4.d3 Nf6 5.dxe4 Nxe4 6.Nf3 Bc5 7.Qe2 White pins the knight and attacks it.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. f4 d5 3. exd5 e4 4. d3 Nf6 5. dxe4 Nxe4 6. Nf3 Bc5 7. Qe2',
+          'The Falkbeer Countergambit. The queen on e2 pins the knight on e4 to the king.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'White\'s aims are the centre with d4 and the open f-file for an attack on f7.',
+          'Castle quickly: after f4 White\'s own king is also exposed.',
+          'Against the gambit, ...d5 is often the best way for Black to hit back.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 e5 2. f4 exf4 3. Nf3 g5 4. h4 g4 5. Ne5 Nf6 6. Bc4 d5 7. exd5 Bd6 8. d4',
+      'Step through the King\'s Gambit Accepted in Board Analysis',
+    ),
+    related: ['vienna-game', 'italian-game'],
+  },
+  {
+    slug: 'evans-gambit',
+    title: 'The Evans Gambit: A Pawn for a Fast Attack',
+    summary: 'In the Italian Game White gives the b-pawn with 4.b4 to win time for c3 and d4. Learn the main lines for both sides.',
+    group: 'Open games: 1.e4 e5',
+    kind: 'Opening',
+    intro: [
+      'The Evans Gambit starts 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4. White gives a pawn to drive the bishop away with tempo, build the centre with c3 and d4 and attack before Black has castled.',
+    ],
+    sections: [
+      {
+        heading: 'Evans Gambit Accepted',
+        paragraphs: [
+          'After 4...Bxb4 5.c3 Ba5 6.d4 exd4 7.O-O White has given a pawn, but has a lead in development and open lines against Black\'s king.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O',
+          'The Evans Gambit Accepted. White is a pawn down but much faster.',
+        ),
+      },
+      {
+        heading: 'Evans Gambit Declined',
+        paragraphs: [
+          'With 4...Bb6 Black keeps the material level. White gains space on the queenside with 5.a4 a6 6.Nc3 Nf6 7.Nd5 and attacks the bishop on b6.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. a4 a6 6. Nc3 Nf6 7. Nd5',
+          'The Evans Gambit Declined. The knight on d5 eyes the bishop on b6.',
+        ),
+      },
+      {
+        heading: 'Solid defence',
+        paragraphs: [
+          'With 5...Be7 Black takes the pawn and keeps the bishop near the king. After 6.d4 Na5 7.Be2 exd4 8.Qxd4 White has a strong centre, but Black\'s position is solid.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Be7 6. d4 Na5 7. Be2 exd4 8. Qxd4',
+          'The solid defence. Black has an extra pawn and a safe king.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The gambit gives time for c3 and d4: use it to open the centre.',
+          'Black should give back the pawn if that helps to finish development.',
+          'The f7 square is the main target of the bishop on c4.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Ba5 6. d4 exd4 7. O-O',
+      'Step through the Evans Gambit Accepted in Board Analysis',
+    ),
+    related: ['italian-game', 'scotch-game'],
+  },
+  {
+    slug: 'petrov-defense',
+    title: 'The Petrov Defence: Solid and Symmetrical',
+    summary: 'Answer 2.Nf3 with 2...Nf6 and attack e4 back. A solid defence for Black that leads to balanced positions.',
+    group: 'Open games: 1.e4 e5',
+    kind: 'Defence',
+    intro: [
+      'In the Petrov Defence Black answers 1.e4 e5 2.Nf3 with 2...Nf6. Instead of defending e5, Black counterattacks e4. It is one of the most solid defences to 1.e4 and is played at the top level.',
+    ],
+    sections: [
+      {
+        heading: 'Main line',
+        paragraphs: [
+          'After 3.Nxe5 Black must not take on e4 at once. First 3...d6 drives the knight back, then 4.Nf3 Nxe4 5.d4 d5 6.Bd3 Nc6 7.O-O Be7 gives a solid, symmetrical position.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7',
+          'The main line. Black\'s knight on e4 is well placed and both kings are safe.',
+        ),
+      },
+      {
+        heading: 'Steinitz line',
+        paragraphs: [
+          'With 3.d4 White opens the centre. After 3...Nxe4 4.Bd3 d5 5.Nxe5 Nd7 6.Nxd7 Bxd7 7.O-O Bd6 Black develops quickly and the position is equal.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nf6 3. d4 Nxe4 4. Bd3 d5 5. Nxe5 Nd7 6. Nxd7 Bxd7 7. O-O Bd6',
+          'The Steinitz line. Both sides have developed and Black castles next.',
+        ),
+      },
+      {
+        heading: 'Three Knights line',
+        paragraphs: [
+          'With 3.Nc3 Black can play 3...Bb4. After 4.Nxe5 O-O 5.Be2 Re8 6.Nd3 Bxc3 7.dxc3 Nxe4 8.O-O Black has won the pawn back.',
+        ],
+        diagram: board(
+          '1. e4 e5 2. Nf3 Nf6 3. Nc3 Bb4 4. Nxe5 O-O 5. Be2 Re8 6. Nd3 Bxc3 7. dxc3 Nxe4 8. O-O',
+          'The Three Knights line. Black has won back the pawn on e4.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'After 3.Nxe5 play 3...d6 first: taking on e4 at once runs into 4.Qe2.',
+          'The position is often symmetrical, so small details decide.',
+          'Black aims for quick development and a safe king, not for an early attack.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 e5 2. Nf3 Nf6 3. Nxe5 d6 4. Nf3 Nxe4 5. d4 d5 6. Bd3 Nc6 7. O-O Be7',
+      'Step through the main line of the Petrov Defence in Board Analysis',
+    ),
+    related: ['italian-game', 'ruy-lopez'],
+  },
+  {
+    slug: 'pirc-defense',
+    title: 'The Pirc Defence: Let White Build, Then Strike',
+    summary: 'Black lets White take the centre, puts the bishop on g7 and hits back later with ...c5, ...e5 or ...b5. Learn three main set-ups.',
+    group: 'Answers to 1.e4',
+    kind: 'Defence',
+    intro: [
+      'The Pirc Defence starts 1.e4 d6 2.d4 Nf6 3.Nc3 g6. Black does not fight for the centre at once. The bishop on g7 and moves like ...c5, ...e5 or ...b5 attack White\'s centre later.',
+    ],
+    sections: [
+      {
+        heading: 'Austrian Attack',
+        paragraphs: [
+          'With 4.f4 White takes as much space as possible. After 4...Bg7 5.Nf3 O-O 6.Bd3 Na6 Black prepares ...c5 to attack the centre.',
+        ],
+        diagram: board(
+          '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O 6. Bd3 Na6',
+          'The Austrian Attack. White has a big centre, and Black is ready to strike at it.',
+        ),
+      },
+      {
+        heading: 'Classical line',
+        paragraphs: [
+          'With 4.Nf3 and 5.Be2 White develops calmly and castles. After 4...Bg7 5.Be2 O-O 6.O-O c6 Black prepares ...b5 or ...e5.',
+        ],
+        diagram: board(
+          '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Nf3 Bg7 5. Be2 O-O 6. O-O c6',
+          'The Classical line. A calm position where both kings are safe.',
+        ),
+      },
+      {
+        heading: 'Kingside attack',
+        paragraphs: [
+          'With 4.Be3 and 5.Qd2 White plans Bh6 to trade the bishop on g7 and then attack the king. Black answers with 5...c6 6.f3 b5 and play on the queenside.',
+        ],
+        diagram: board(
+          '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. Be3 Bg7 5. Qd2 c6 6. f3 b5',
+          'The attack with Be3 and Qd2. Black starts queenside play with ...b5.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The bishop on g7 is Black\'s best piece: keep it.',
+          'Black must hit the centre in time with ...c5, ...e5 or ...b5.',
+          'If White\'s centre gets too strong, Black will be short of space.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 d6 2. d4 Nf6 3. Nc3 g6 4. f4 Bg7 5. Nf3 O-O 6. Bd3 Na6',
+      'Step through the Austrian Attack in Board Analysis',
+    ),
+    related: ['sicilian-defense', 'kings-indian-defense'],
+  },
+  {
+    slug: 'alekhine-defense',
+    title: 'The Alekhine Defence: Provoke the Pawns',
+    summary: '1...Nf6 invites White\'s pawns forward so that Black can attack them later. Learn the modern line, the Exchange and the Four Pawns Attack.',
+    group: 'Answers to 1.e4',
+    kind: 'Defence',
+    intro: [
+      'In the Alekhine Defence Black plays 1.e4 Nf6. The knight invites White to chase it with the pawns. White gets space, but the pawns in the centre can become targets.',
+    ],
+    sections: [
+      {
+        heading: 'Modern line',
+        paragraphs: [
+          'After 2.e5 Nd5 3.d4 d6 4.Nf3 Black pins the knight with 4...Bg4. After 5.Be2 e6 6.O-O Be7 Black\'s position is solid and the centre is under pressure.',
+        ],
+        diagram: board(
+          '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. Be2 e6 6. O-O Be7',
+          'The modern line. Black attacks the pawn centre with pieces.',
+        ),
+      },
+      {
+        heading: 'Exchange line',
+        paragraphs: [
+          'With 4.c4 Nb6 5.exd6 White trades on d6. After 5...cxd6 6.Nc3 g6 Black puts the bishop on g7 and attacks the pawn on d4.',
+        ],
+        diagram: board(
+          '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. exd6 cxd6 6. Nc3 g6',
+          'The Exchange line. White has more space, Black has a solid pawn structure.',
+        ),
+      },
+      {
+        heading: 'Four Pawns Attack',
+        paragraphs: [
+          'With 5.f4 White builds a huge centre. After 5...dxe5 6.fxe5 Nc6 7.Be3 Bf5 8.Nc3 e6 Black attacks the pawns, which need careful defence.',
+        ],
+        diagram: board(
+          '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. c4 Nb6 5. f4 dxe5 6. fxe5 Nc6 7. Be3 Bf5 8. Nc3 e6',
+          'The Four Pawns Attack. White\'s centre is big, but every pawn must be defended.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'Black wants White\'s pawns to advance and become targets.',
+          'Attack the centre with ...d6, ...c5 and the pieces.',
+          'Do not let the knight get trapped: keep squares like b6 and d5 free for it.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. e4 Nf6 2. e5 Nd5 3. d4 d6 4. Nf3 Bg4 5. Be2 e6 6. O-O Be7',
+      'Step through the modern line of the Alekhine Defence in Board Analysis',
+    ),
+    related: ['scandinavian-defense', 'pirc-defense'],
+  },
+  {
+    slug: 'slav-defense',
+    title: 'The Slav Defence: Defend d5 With the c-Pawn',
+    summary: 'Answer the Queen\'s Gambit with 2...c6, keep the centre and develop the light-squared bishop. Learn the main line, the Exchange and the Semi-Slav.',
+    group: '1.d4 and flank openings',
+    kind: 'Defence',
+    intro: [
+      'In the Slav Defence Black meets 1.d4 d5 2.c4 with 2...c6. The pawn on c6 supports d5, and unlike in the Queen\'s Gambit Declined, the bishop on c8 can still come out to f5 or g4.',
+    ],
+    sections: [
+      {
+        heading: 'Main line',
+        paragraphs: [
+          'After 3.Nf3 Nf6 4.Nc3 dxc4 Black takes the pawn on c4. White plays 5.a4 to stop ...b5, and after 5...Bf5 6.e3 e6 7.Bxc4 Bb4 both sides have developed well.',
+        ],
+        diagram: board(
+          '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4',
+          'The main line. Black\'s bishop is outside the pawn chain on f5.',
+        ),
+      },
+      {
+        heading: 'Exchange line',
+        paragraphs: [
+          'With 3.cxd5 cxd5 the structure is symmetrical. After 4.Nc3 Nf6 5.Bf4 Nc6 6.e3 Bf5 Black copies White\'s set-up and the game is equal.',
+        ],
+        diagram: board(
+          '1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6 5. Bf4 Nc6 6. e3 Bf5',
+          'The Exchange line. A symmetrical position where active pieces count.',
+        ),
+      },
+      {
+        heading: 'Semi-Slav',
+        paragraphs: [
+          'With 4...e6 Black builds a solid wall. After 5.e3 Nbd7 6.Bd3 dxc4 7.Bxc4 b5 8.Bd3 Black gains space on the queenside with tempo.',
+        ],
+        diagram: board(
+          '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 Nbd7 6. Bd3 dxc4 7. Bxc4 b5 8. Bd3',
+          'The Semi-Slav. Black expands on the queenside with ...b5.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The c6 pawn holds d5 and keeps the c8 bishop free.',
+          'In the main line, take on c4 only when you can keep the pawn or give it back on good terms.',
+          'Develop the bishop to f5 or g4 before playing ...e6.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5 6. e3 e6 7. Bxc4 Bb4',
+      'Step through the main line of the Slav Defence in Board Analysis',
+    ),
+    related: ['queens-gambit', 'nimzo-indian-defense'],
+  },
+  {
+    slug: 'grunfeld-defense',
+    title: 'The Grünfeld Defence: Attack the Centre',
+    summary: 'Black lets White build a big pawn centre and then attacks it with pieces and ...c5. Learn the Exchange line and two quieter systems.',
+    group: '1.d4 and flank openings',
+    kind: 'Defence',
+    intro: [
+      'The Grünfeld starts 1.d4 Nf6 2.c4 g6 3.Nc3 d5. Black allows White to build a big centre with e4 and then attacks it with the bishop on g7, the knights and the ...c5 break.',
+    ],
+    sections: [
+      {
+        heading: 'Exchange line',
+        paragraphs: [
+          'After 4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7 7.Nf3 c5 White has a strong centre, but the bishop on g7 and the c5 pawn put it under heavy pressure.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5',
+          'The Exchange line. The bishop on g7 and the c5 pawn attack d4.',
+        ),
+      },
+      {
+        heading: 'Quiet line',
+        paragraphs: [
+          'With 4.Nf3 Bg7 5.Bf4 White develops first and keeps the tension. After 5...O-O 6.e3 c5 Black hits the centre in the same way.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Bf4 O-O 6. e3 c5',
+          'The quiet line with Bf4. Black strikes at once with ...c5.',
+        ),
+      },
+      {
+        heading: 'Russian System',
+        paragraphs: [
+          'With 5.Qb3 White attacks d5. After 5...dxc4 6.Qxc4 O-O 7.e4 a6 Black gives up the centre for now and prepares ...b5 to hit the queen.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 5. Qb3 dxc4 6. Qxc4 O-O 7. e4 a6',
+          'The Russian System. Black prepares ...b5 to chase the queen.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'Let White have the centre, then attack it with pieces.',
+          'The bishop on g7 is the key piece: it aims straight at d4 and the queenside.',
+          'The ...c5 break is Black\'s main way to fight for the centre.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5',
+      'Step through the Exchange line of the Grünfeld in Board Analysis',
+    ),
+    related: ['kings-indian-defense', 'queens-gambit'],
+  },
+  {
+    slug: 'queens-indian-defense',
+    title: 'The Queen\'s Indian: Control e4 With the Bishop',
+    summary: 'After 3.Nf3 Black plays 3...b6 and puts the bishop on a6 or b7 to fight for the light squares. A solid, flexible defence.',
+    group: '1.d4 and flank openings',
+    kind: 'Defence',
+    intro: [
+      'The Queen\'s Indian starts 1.d4 Nf6 2.c4 e6 3.Nf3 b6. When White avoids the Nimzo-Indian with 3.Nf3, Black puts the queen\'s bishop on the long diagonal to control e4.',
+    ],
+    sections: [
+      {
+        heading: 'Main line',
+        paragraphs: [
+          'After 4.g3 Black plays 4...Ba6 to attack the pawn on c4. White defends with 5.b3, and after 5...Bb4+ 6.Bd2 Be7 Black has disturbed White\'s development.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7',
+          'The main line with 4...Ba6. The bishop puts pressure on c4.',
+        ),
+      },
+      {
+        heading: 'Classical line',
+        paragraphs: [
+          'With 4...Bb7 5.Bg2 Be7 6.O-O O-O 7.Nc3 Ne4 the two bishops fight for the long diagonal and the e4 square.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Bb7 5. Bg2 Be7 6. O-O O-O 7. Nc3 Ne4',
+          'The Classical line. The knight on e4 is supported by the bishop on b7.',
+        ),
+      },
+      {
+        heading: 'Petrosian line',
+        paragraphs: [
+          'With 4.a3 White stops ...Bb4. After 4...Bb7 5.Nc3 d5 6.cxd5 Nxd5 7.Qc2 White prepares e4 to take the centre.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. a3 Bb7 5. Nc3 d5 6. cxd5 Nxd5 7. Qc2',
+          'The Petrosian line. White wants to play e4.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The e4 square is the centre of the fight.',
+          'The bishop on b7 or a6 decides where the pressure goes.',
+          'If White plays e4 without problems, Black has lost the battle for the centre.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. d4 Nf6 2. c4 e6 3. Nf3 b6 4. g3 Ba6 5. b3 Bb4+ 6. Bd2 Be7',
+      'Step through the main line of the Queen\'s Indian in Board Analysis',
+    ),
+    related: ['nimzo-indian-defense', 'queens-gambit'],
+  },
+  {
+    slug: 'dutch-defense',
+    title: 'The Dutch Defence: Fight for e4 With 1...f5',
+    summary: 'Answer 1.d4 with 1...f5 for an unbalanced game. Learn the Leningrad, the Stonewall and the Classical Dutch.',
+    group: '1.d4 and flank openings',
+    kind: 'Defence',
+    intro: [
+      'In the Dutch Defence Black answers 1.d4 with 1...f5. The f-pawn controls e4 and gives Black chances to attack on the kingside, but it also weakens the king a little.',
+    ],
+    sections: [
+      {
+        heading: 'Leningrad',
+        paragraphs: [
+          'With ...g6 and ...Bg7 Black combines the Dutch with a King\'s Indian set-up. After 2.g3 Nf6 3.Bg2 g6 4.Nf3 Bg7 5.O-O O-O 6.c4 d6 Black prepares ...e5.',
+        ],
+        diagram: board(
+          '1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6',
+          'The Leningrad Dutch. Black plans ...e5 with the bishop on g7.',
+        ),
+      },
+      {
+        heading: 'Stonewall',
+        paragraphs: [
+          'With ...e6, ...d5 and ...c6 Black builds a wall of pawns on light squares. After 2.c4 Nf6 3.g3 e6 4.Bg2 d5 5.Nf3 c6 6.O-O Bd6 the e4 square is firmly under control.',
+        ],
+        diagram: board(
+          '1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6 6. O-O Bd6',
+          'The Stonewall. The pawns on c6, d5, e6 and f5 hold e4.',
+        ),
+      },
+      {
+        heading: 'Classical line',
+        paragraphs: [
+          'With 4...Be7 and ...d6 Black keeps a flexible centre. After 5.Nf3 O-O 6.O-O d6 7.Nc3 Qe8 the queen goes to h5 or g6 for a kingside attack.',
+        ],
+        diagram: board(
+          '1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 Be7 5. Nf3 O-O 6. O-O d6 7. Nc3 Qe8',
+          'The Classical Dutch. The queen heads for the kingside.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The f5 pawn controls e4: that square is the heart of the Dutch.',
+          'Watch the e8-h5 diagonal: Black\'s king can be weak after ...f5.',
+          'Black\'s play is often on the kingside, with ...e5 or a queen attack.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. d4 f5 2. g3 Nf6 3. Bg2 g6 4. Nf3 Bg7 5. O-O O-O 6. c4 d6',
+      'Step through the Leningrad Dutch in Board Analysis',
+    ),
+    related: ['kings-indian-defense', 'london-system'],
+  },
+  {
+    slug: 'catalan-opening',
+    title: 'The Catalan: Queen\'s Gambit With a Fianchetto',
+    summary: 'White combines d4 and c4 with g3 and Bg2. The bishop on g2 puts lasting pressure on the queenside. Learn the closed and open lines.',
+    group: '1.d4 and flank openings',
+    kind: 'Opening',
+    intro: [
+      'The Catalan starts 1.d4 Nf6 2.c4 e6 3.g3. White plays a Queen\'s Gambit with the bishop on g2, where it aims at the queenside along the long diagonal.',
+    ],
+    sections: [
+      {
+        heading: 'Closed Catalan',
+        paragraphs: [
+          'After 3...d5 4.Bg2 Be7 5.Nf3 O-O 6.O-O dxc4 7.Qc2 White wins the pawn back. After 7...a6 8.Qxc4 b5 9.Qc2 Bb7 Black has gained space, but the bishop on g2 still presses on the queenside.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7',
+          'The closed Catalan. The two bishops face each other on the long diagonal.',
+        ),
+      },
+      {
+        heading: 'Open Catalan',
+        paragraphs: [
+          'With 4...dxc4 Black takes the pawn at once. After 5.Nf3 c5 6.O-O Nc6 7.Qa4 White pins the knight and wins the pawn back.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 c5 6. O-O Nc6 7. Qa4',
+          'The open Catalan. The queen on a4 attacks c4 and pins the knight.',
+        ),
+      },
+      {
+        heading: 'Early check',
+        paragraphs: [
+          'With 3...Bb4+ Black checks first and then retreats. After 4.Bd2 Be7 5.Bg2 d5 6.Nf3 O-O 7.O-O White has a normal Catalan.',
+        ],
+        diagram: board(
+          '1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 Be7 5. Bg2 d5 6. Nf3 O-O 7. O-O',
+          'The early check line. Both sides have castled and the fight is about c4.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'The bishop on g2 is White\'s best piece: keep the long diagonal open.',
+          'If Black takes on c4, White can usually win the pawn back with Qc2 or Qa4.',
+          'The pressure on the queenside often lasts into the endgame.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O dxc4 7. Qc2 a6 8. Qxc4 b5 9. Qc2 Bb7',
+      'Step through the closed Catalan in Board Analysis',
+    ),
+    related: ['queens-gambit', 'english-opening'],
+  },
+  {
+    slug: 'reti-opening',
+    title: 'The Réti Opening: Hit the Centre From the Side',
+    summary: 'Start with 1.Nf3 and attack Black\'s centre with c4 and a fianchetto. Learn the quiet line, the advance with ...d4 and the King\'s Indian Attack.',
+    group: '1.d4 and flank openings',
+    kind: 'Opening',
+    intro: [
+      'The Réti starts 1.Nf3 d5 2.c4. White does not occupy the centre with pawns at once. The knight, the c-pawn and the bishop on g2 attack it from the side.',
+    ],
+    sections: [
+      {
+        heading: 'Quiet line',
+        paragraphs: [
+          'After 2...e6 3.g3 Nf6 4.Bg2 Be7 5.O-O O-O 6.b3 c5 7.Bb2 Nc6 both of White\'s bishops are on the long diagonals and aim at the centre.',
+        ],
+        diagram: board(
+          '1. Nf3 d5 2. c4 e6 3. g3 Nf6 4. Bg2 Be7 5. O-O O-O 6. b3 c5 7. Bb2 Nc6',
+          'The quiet line. White\'s bishops on b2 and g2 control the long diagonals.',
+        ),
+      },
+      {
+        heading: 'Advance line',
+        paragraphs: [
+          'With 2...d4 Black takes space. After 3.e3 Nc6 4.exd4 Nxd4 5.Nxd4 Qxd4 6.Nc3 White develops and gains time against the queen.',
+        ],
+        diagram: board(
+          '1. Nf3 d5 2. c4 d4 3. e3 Nc6 4. exd4 Nxd4 5. Nxd4 Qxd4 6. Nc3',
+          'The advance line. White gains time by attacking the queen.',
+        ),
+      },
+      {
+        heading: 'King\'s Indian Attack',
+        paragraphs: [
+          'Without c4 White can set up with g3, Bg2, O-O, d3 and e4. After 2.g3 Nf6 3.Bg2 c6 4.O-O Bg4 5.d3 Nbd7 6.Nbd2 e5 7.e4 the same plan works against many defences.',
+        ],
+        diagram: board(
+          '1. Nf3 d5 2. g3 Nf6 3. Bg2 c6 4. O-O Bg4 5. d3 Nbd7 6. Nbd2 e5 7. e4',
+          'The King\'s Indian Attack. White uses the same set-up against almost anything.',
+        ),
+      },
+      {
+        heading: 'Ideas to remember',
+        bullets: [
+          'Attack the centre with pieces and the c-pawn instead of occupying it.',
+          'The bishop on g2 is the backbone of White\'s position.',
+          'Be ready to switch into a Queen\'s Gambit or an English structure.',
+        ],
+      },
+    ],
+    practice: practise(
+      '1. Nf3 d5 2. c4 e6 3. g3 Nf6 4. Bg2 Be7 5. O-O O-O 6. b3 c5 7. Bb2 Nc6',
+      'Step through the quiet line of the Réti in Board Analysis',
+    ),
+    related: ['english-opening', 'catalan-opening'],
+  },
 ];
 
 export function openingBySlug(slug: string): Lesson | undefined {
