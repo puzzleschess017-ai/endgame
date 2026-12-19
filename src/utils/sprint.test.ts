@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { formatClock, loadSprintBests, saveSprintBest, sprintStrikesLeft, SPRINT_BEST_STORAGE_KEY } from './sprint.ts';
+import { comboBonus, formatClock, loadSprintBests, nextComboStep, previousComboStep, saveSprintBest, SPRINT_BEST_STORAGE_KEY } from './sprint.ts';
 
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -20,12 +20,6 @@ test('formatClock rounds seconds up', () => {
   assert.equal(formatClock(-5), '0:00');
 });
 
-test('strikes left never go below zero', () => {
-  assert.equal(sprintStrikesLeft(0), 3);
-  assert.equal(sprintStrikesLeft(2), 1);
-  assert.equal(sprintStrikesLeft(5), 0);
-});
-
 test('the best of each length is kept apart', () => {
   assert.deepEqual(saveSprintBest(3, 0), { best: 0, isNewBest: false });
   assert.deepEqual(saveSprintBest(3, 12), { best: 12, isNewBest: true });
@@ -33,4 +27,13 @@ test('the best of each length is kept apart', () => {
   assert.deepEqual(saveSprintBest(5, 20), { best: 20, isNewBest: true });
   assert.deepEqual(loadSprintBests(), { 3: 12, 5: 20 });
   assert.deepEqual(JSON.parse(store.get(SPRINT_BEST_STORAGE_KEY)!), { 3: 12, 5: 20 });
+});
+
+test('the combo gives time back at its steps', () => {
+  assert.deepEqual([1, 2, 3, 4, 6, 10, 15, 16, 20, 25].map(comboBonus), [0, 0, 3000, 0, 5000, 7000, 10000, 0, 10000, 10000]);
+  assert.deepEqual(nextComboStep(0), { at: 3, bonusMs: 3000 });
+  assert.deepEqual(nextComboStep(3), { at: 6, bonusMs: 5000 });
+  assert.deepEqual(nextComboStep(15), { at: 20, bonusMs: 10000 });
+  assert.deepEqual(nextComboStep(22), { at: 25, bonusMs: 10000 });
+  assert.deepEqual([0, 3, 7, 15, 22].map(previousComboStep), [0, 3, 6, 15, 20]);
 });

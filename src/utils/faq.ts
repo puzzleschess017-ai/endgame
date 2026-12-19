@@ -142,11 +142,11 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'How does Puzzle Sprint work?',
-        a: 'Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. The third wrong move ends the run, even with time left.',
+        a: 'Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. There are no lives: every wrong move costs 10 seconds. Puzzles solved in a row fill the combo bar: 3 in a row give 3 seconds back, 6 give 5, 10 give 7 and 15 give 10. A mistake resets the combo to 0.',
       },
       {
         q: 'How is it different from Puzzle Survival?',
-        a: 'Survival has no clock, so you can calculate every puzzle to the end. Sprint is against the clock: it trains you to see the tactic quickly, the way you need it in blitz.',
+        a: 'Survival has no clock and 3 lives, so you can calculate every puzzle to the end. Sprint has no lives but a clock, and a mistake costs time: it trains you to see the tactic quickly, the way you need it in blitz.',
       },
       {
         q: 'Is my best score saved?',

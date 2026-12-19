@@ -25,11 +25,13 @@ import { survivalAccuracy } from '../utils/survival';
 import {
   SPRINT_DURATIONS,
   SPRINT_LADDER,
-  SPRINT_STRIKES,
+  SPRINT_PENALTY_MS,
+  comboBonus,
   formatClock,
+  nextComboStep,
+  previousComboStep,
   loadSprintBests,
   saveSprintBest,
-  sprintStrikesLeft,
   type SprintMinutes,
 } from '../utils/sprint';
 import { setPageTitle } from '../utils/pageTitle';
@@ -38,8 +40,6 @@ type Phase = 'setup' | 'loading' | 'running' | 'finished';
 
 interface RunResult {
   minutes: SprintMinutes;
-  /** 'time': the clock ran out; 'strikes': the third mistake. */
-  endedBy: 'time' | 'strikes';
   solved: number;
   wrong: number;
   accuracy: number;
@@ -84,6 +84,10 @@ export default function SprintPage() {
   const [needsRetry, setNeedsRetry] = useState(false);
   const [minutes, setMinutes] = useState<SprintMinutes>(3);
   const [leftMs, setLeftMs] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  /** "+5 s" for a moment after a combo step, "−10 s" after a mistake. */
+  const [timeFlash, setTimeFlash] = useState<{ text: string; good: boolean; id: number } | null>(null);
 
   const phaseRef = useRef<Phase>('setup');
   const runIdRef = useRef(0);
@@ -95,6 +99,8 @@ export default function SprintPage() {
   const clockTimerRef = useRef<number | undefined>(undefined);
   const endsAtRef = useRef(0);
   const minutesRef = useRef<SprintMinutes>(3);
+  const comboRef = useRef(0);
+  const bestComboRef = useRef(0);
 
   const setPhaseBoth = (next: Phase) => {
     phaseRef.current = next;
@@ -107,7 +113,7 @@ export default function SprintPage() {
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Puzzle Sprint: solve as many chess puzzles as you can in 3 or 5 minutes. They get harder one by one, and the third mistake ends the run.',
+        'Puzzle Sprint: solve as many chess puzzles as you can in 3 or 5 minutes. They get harder one by one, and every mistake costs 10 seconds.',
       );
   }, []);
 
@@ -124,7 +130,7 @@ export default function SprintPage() {
     onFailed: (p, info) => handleFailedRef.current(p, info),
   });
 
-  const finishRun = useCallback((endedBy: 'time' | 'strikes') => {
+  const finishRun = useCallback((_reason: 'time') => {
     if (phaseRef.current !== 'running') return;
     clearTimers();
     runIdRef.current += 1; // anything still loading belongs to a finished run
@@ -143,7 +149,6 @@ export default function SprintPage() {
     });
     setResult({
       minutes: runMinutes,
-      endedBy,
       solved: solvedCount,
       wrong: wrongCount,
       accuracy: survivalAccuracy(solvedCount, wrongCount),
@@ -195,6 +200,17 @@ export default function SprintPage() {
     if (phaseRef.current !== 'running') return;
     solvedRef.current += 1;
     setSolved(solvedRef.current);
+    comboRef.current += 1;
+    setCombo(comboRef.current);
+    bestComboRef.current = Math.max(bestComboRef.current, comboRef.current);
+    setBestCombo(bestComboRef.current);
+    // A combo step gives time back.
+    const bonus = comboBonus(comboRef.current);
+    if (bonus > 0) {
+      endsAtRef.current += bonus;
+      setLeftMs(Math.max(0, endsAtRef.current - Date.now()));
+      setTimeFlash({ text: `+${bonus / 1000} s`, good: true, id: Date.now() });
+    }
     setNote({ kind: 'solved', text: 'Correct!' });
     scheduleNext(NEXT_AFTER_SOLVED_MS);
   };
@@ -204,11 +220,18 @@ export default function SprintPage() {
     if (phaseRef.current !== 'running') return;
     wrongRef.current += 1;
     setWrong(wrongRef.current);
-    if (sprintStrikesLeft(wrongRef.current) <= 0) {
-      finishRun('strikes');
+    // No lives: a wrong move costs time, and the combo starts again from 0.
+    comboRef.current = 0;
+    setCombo(0);
+    setTimeFlash({ text: `−${SPRINT_PENALTY_MS / 1000} s`, good: false, id: Date.now() });
+    endsAtRef.current -= SPRINT_PENALTY_MS;
+    const left = endsAtRef.current - Date.now();
+    setLeftMs(Math.max(0, left));
+    if (left <= 0) {
+      finishRun('time');
       return;
     }
-    setNote({ kind: 'wrong', text: `Wrong move. The best move was ${info.expectedSan}.` });
+    setNote({ kind: 'wrong', text: `Wrong move: −10 seconds. The best move was ${info.expectedSan}.` });
     scheduleNext(NEXT_AFTER_WRONG_MS);
   };
 
@@ -221,6 +244,11 @@ export default function SprintPage() {
     feedRef.current = feed;
     solvedRef.current = 0;
     wrongRef.current = 0;
+    comboRef.current = 0;
+    bestComboRef.current = 0;
+    setCombo(0);
+    setBestCombo(0);
+    setTimeFlash(null);
     setSolved(0);
     setWrong(0);
     setResult(null);
@@ -265,7 +293,6 @@ export default function SprintPage() {
 
   const bests = loadSprintBests();
   const best = bests[minutes] ?? 0;
-  const left = sprintStrikesLeft(wrong);
   const pickMinutes = (m: SprintMinutes) => {
     setMinutes(m);
     minutesRef.current = m;
@@ -305,8 +332,7 @@ export default function SprintPage() {
               </div>
 
               <p className="text-sm font-medium text-white/80 leading-relaxed">
-                You have <span className="font-bold text-[#ff7a7a]">{SPRINT_STRIKES} lives</span>: the third wrong move
-                ends the run, even with time left. Your score is the number of puzzles you solved.
+                {'There are no lives: every wrong move costs 10 seconds and resets the combo. Solve puzzles in a row to fill the combo bar and win time back. Your score is the number of puzzles you solved.'}
               </p>
 
               <div className="flex flex-col gap-2">
@@ -367,22 +393,38 @@ export default function SprintPage() {
               >
                 {formatClock(leftMs)}
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">Lives</span>
-                <span
-                  className="flex items-center gap-1.5 text-2xl leading-none"
-                  data-testid="lives"
-                  role="img"
-                  aria-label={`${left} of ${SPRINT_STRIKES} lives left`}
+              <p className="-mt-2 h-5 text-center text-sm font-bold" aria-live="polite">
+                {timeFlash && (
+                  <span
+                    key={timeFlash.id}
+                    className={`inline-block sprint-flash ${timeFlash.good ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
+                    data-testid="sprint-flash"
+                  >
+                    {timeFlash.text}
+                  </span>
+                )}
+              </p>
+              <div className="flex flex-col gap-1.5" data-testid="sprint-combo">
+                <div className="flex items-center justify-between text-sm font-semibold">
+                  <span className="text-white">{`Combo ${combo}`}</span>
+                  <span className="text-[#39ff88] tabular-nums">{`+${nextComboStep(combo).bonusMs / 1000} s`}</span>
+                </div>
+                <div
+                  className="h-2.5 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden"
+                  role="progressbar"
+                  aria-label="Combo"
+                  aria-valuemin={previousComboStep(combo)}
+                  aria-valuemax={nextComboStep(combo).at}
+                  aria-valuenow={combo}
                 >
-                  {Array.from({ length: SPRINT_STRIKES }, (_, i) => (
-                    <span key={i} aria-hidden="true" className={i < left ? 'text-[#ff5c7a]' : 'text-white/20'}>
-                      {i < left ? '♥' : '♡'}
-                    </span>
-                  ))}
-                </span>
+                  <div
+                    className="h-full bg-[#39ff88] transition-[width] duration-200"
+                    style={{
+                      width: `${((combo - previousComboStep(combo)) / (nextComboStep(combo).at - previousComboStep(combo))) * 100}%`,
+                    }}
+                  />
+                </div>
               </div>
-
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Solved" value={String(solved)} tone="good" />
                 <StatTile label="Wrong" value={String(wrong)} tone="bad" />
@@ -422,7 +464,7 @@ export default function SprintPage() {
           {phase === 'finished' && result && (
             <div className={CARD_CLASS} role="status" aria-live="polite">
               <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">{result.endedBy === 'time' ? 'Time!' : 'Three mistakes: run over'}</h2>
+                <h2 className="text-xl font-bold text-white tracking-tight">Time!</h2>
                 <p className="text-sm font-semibold text-white/60 mt-1">{`Puzzle Sprint · ${result.minutes} min`}</p>
                 <div
                   className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
@@ -442,7 +484,7 @@ export default function SprintPage() {
 
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Accuracy" value={`${result.accuracy}%`} />
-                <StatTile label="Wrong" value={String(result.wrong)} tone="bad" />
+                <StatTile label="Best combo" value={String(bestCombo)} />
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
 

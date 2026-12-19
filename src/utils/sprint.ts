@@ -1,12 +1,12 @@
 // Pure helpers for Puzzle Sprint (no React): as many puzzles as possible against the clock (3 or 5 minutes). The
-// puzzles start easy and get harder one by one; the third mistake ends the run early. The best score of each length is
-// saved (and synced to the account, see src/sync/data.ts).
+// puzzles start easy and get harder one by one; a wrong move costs 10 seconds (no lives, unlike Puzzle Survival). The
+// best score of each length is saved (and synced to the account, see src/sync/data.ts).
 
 export const SPRINT_DURATIONS = [3, 5] as const;
 export type SprintMinutes = (typeof SPRINT_DURATIONS)[number];
 
-/** The run ends with this mistake, even with time left. */
-export const SPRINT_STRIKES = 3;
+/** What a wrong move costs on the clock. */
+export const SPRINT_PENALTY_MS = 10_000;
 
 /** Starts easy (about 600) and gets about 30 rating points harder with every puzzle. */
 export const SPRINT_LADDER = { start: 600, step: 30, batchSize: 30 } as const;
@@ -17,9 +17,38 @@ export function isSprintMinutes(value: unknown): value is SprintMinutes {
   return SPRINT_DURATIONS.some((m) => m === value);
 }
 
-/** Mistakes left after `wrong` of them (never below 0). */
-export function sprintStrikesLeft(wrong: number): number {
-  return Math.max(0, SPRINT_STRIKES - Math.max(0, Math.floor(wrong)));
+/**
+ * The combo: puzzles solved in a row without a mistake. Reaching a step gives time back (like Lichess's Puzzle Storm):
+ * 3 in a row +3 s, 6 +5 s, 10 +7 s, 15 +10 s, then +10 s every 5 more. A wrong move resets it.
+ */
+const COMBO_STEPS: Array<{ at: number; bonusMs: number }> = [
+  { at: 3, bonusMs: 3_000 },
+  { at: 6, bonusMs: 5_000 },
+  { at: 10, bonusMs: 7_000 },
+  { at: 15, bonusMs: 10_000 },
+];
+
+/** The step after `combo`: how many in a row it needs and the time it gives. */
+export function nextComboStep(combo: number): { at: number; bonusMs: number } {
+  const step = COMBO_STEPS.find((s) => s.at > combo);
+  if (step) return step;
+  const last = COMBO_STEPS[COMBO_STEPS.length - 1].at;
+  return { at: last + (Math.floor((combo - last) / 5) + 1) * 5, bonusMs: 10_000 };
+}
+
+/** The start of the stretch the combo bar is filling (the step before the next one). */
+export function previousComboStep(combo: number): number {
+  const next = nextComboStep(combo).at;
+  const idx = COMBO_STEPS.findIndex((s) => s.at === next);
+  if (idx === 0) return 0;
+  if (idx > 0) return COMBO_STEPS[idx - 1].at;
+  return next - 5;
+}
+
+/** The time given back when the combo reaches `combo` (0 if that is not a step). */
+export function comboBonus(combo: number): number {
+  const step = nextComboStep(combo - 1);
+  return step.at === combo ? step.bonusMs : 0;
 }
 
 /** "2:59" for the clock (seconds rounded up, so it shows 0:00 only at the very end). */
