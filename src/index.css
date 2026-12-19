@@ -692,3 +692,15 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out both; 
   .transition-colors { transition-duration: 0s; }
   :where(a, button, [role='button'], label, summary).transition-all { transition-property: transform, opacity, box-shadow; }
 }
+
+/* Puzzle Sprint: "+5 s" or "−10 s" under the clock, for a moment. */
+@keyframes sprint-flash {
+  0% { opacity: 0; transform: translateY(4px); }
+  15% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.sprint-flash { animation: sprint-flash 1.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .sprint-flash { animation: none; }
+}

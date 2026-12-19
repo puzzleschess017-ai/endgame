@@ -104,6 +104,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/sprint',
+    title: 'Chess Puzzle Sprint: 3 or 5 Minutes on the Clock | Chess Tactics Guide',
+    description:
+      'Chess puzzle sprint: solve as many tactics puzzles as you can in 3 or 5 minutes. They get harder one by one, and every mistake costs 10 seconds. Beat your best.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/opening-trainer',
     title: 'Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide',
     description:
