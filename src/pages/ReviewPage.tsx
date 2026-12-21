@@ -8,7 +8,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
-import { dueItems, loadReview, nextDue, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
+import { activeCount, dueItems, loadReview, nextDue, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
 /** How long "Solved" shows before the next puzzle comes by itself. */
@@ -65,7 +65,7 @@ export default function ReviewPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const queue = useMemo(() => loadReview(), [version, phase]);
   const due = useMemo(() => dueItems(queue, new Date()), [queue]);
-  const total = Object.keys(queue).length;
+  const total = activeCount(queue);
   const next = nextDue(queue, new Date());
 
   const finishOne = useCallback((puzzle: Puzzle, solved: boolean) => {
