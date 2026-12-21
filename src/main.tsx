@@ -140,7 +140,12 @@ function App() {
       if (!target) return;
       event.preventDefault();
       const now = window.location.pathname + window.location.search + window.location.hash;
-      if (target !== now) window.history.pushState(null, '', target);
+      // A link to the page already open (the logo on Home): back to the top instead of nothing.
+      if (target === now) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      window.history.pushState(null, '', target);
       markNavigated();
       show();
     };
