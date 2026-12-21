@@ -42,7 +42,7 @@ function isItem(v: unknown): v is ReviewItem {
     p.moves.length >= 2 &&
     typeof i.box === 'number' &&
     i.box >= 0 &&
-    i.box < REVIEW_STEPS.length &&
+    i.box <= REVIEW_STEPS.length &&
     typeof i.due === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(i.due) &&
     typeof i.at === 'number'
@@ -89,6 +89,18 @@ export function addMistake(queue: ReviewQueue, puzzle: ReviewItem['puzzle'], now
   return capped({ ...queue, [puzzle.puzzleId]: item });
 }
 
+/** The due day of a learned puzzle: never. */
+export const LEARNED_DUE = '9999-12-31';
+
+export function isLearned(item: ReviewItem): boolean {
+  return item.box >= REVIEW_STEPS.length;
+}
+
+/** The puzzles still to learn (learned ones stay only as markers for syncing). */
+export function activeCount(queue: ReviewQueue): number {
+  return Object.values(queue).filter((i) => !isLearned(i)).length;
+}
+
 /** The result of one review: solved moves it a step on (or out, when learned); missed starts it again. */
 export function reviewResult(queue: ReviewQueue, puzzleId: string, solved: boolean, now: Date): ReviewQueue {
   const item = queue[puzzleId];
@@ -100,7 +112,9 @@ export function reviewResult(queue: ReviewQueue, puzzleId: string, solved: boole
   }
   const box = item.box + 1;
   if (box >= REVIEW_STEPS.length) {
-    delete out[puzzleId];
+    // Learned. Kept as a marker rather than deleted: a synced copy from the account (or another device) still has the
+    // puzzle as due, and putting the two together would bring it back (the count went down, then up again).
+    out[puzzleId] = { ...item, box: REVIEW_STEPS.length, due: LEARNED_DUE, at: now.getTime() };
     return out;
   }
   out[puzzleId] = { ...item, box, due: dayKey(now, REVIEW_STEPS[box]), at: now.getTime() };
@@ -111,14 +125,14 @@ export function reviewResult(queue: ReviewQueue, puzzleId: string, solved: boole
 export function dueItems(queue: ReviewQueue, now: Date): ReviewItem[] {
   const today = dayKey(now);
   return Object.values(queue)
-    .filter((i) => i.due <= today)
+    .filter((i) => !isLearned(i) && i.due <= today)
     .sort((a, b) => a.due.localeCompare(b.due) || a.at - b.at);
 }
 
 /** The first day after today with something due, or null. */
 export function nextDue(queue: ReviewQueue, now: Date): string | null {
   const today = dayKey(now);
-  const later = Object.values(queue).map((i) => i.due).filter((d) => d > today).sort();
+  const later = Object.values(queue).filter((i) => !isLearned(i)).map((i) => i.due).filter((d) => d > today).sort();
   return later[0] ?? null;
 }
 

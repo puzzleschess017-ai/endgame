@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { addMistake, dayKey, dueItems, mergeReview, nextDue, parseReview, reviewResult, REVIEW_LIMIT } from './mistakeReview.ts';
+import { activeCount, addMistake, dayKey, dueItems, isLearned, mergeReview, nextDue, parseReview, reviewResult, REVIEW_LIMIT } from './mistakeReview.ts';
 
 const P = { puzzleId: 'abc', fen: '8/8/8/8/8/8/8/8 w - - 0 1', moves: ['e2e4', 'e7e5'], rating: 1500, themes: ['fork'] };
 const day = (d: number) => new Date(2026, 11, d, 10);
@@ -20,7 +20,27 @@ describe('review queue', () => {
     q = reviewResult(q, 'abc', true, day(14));
     assert.deepEqual([q.abc.box, q.abc.due], [2, '2026-12-21']);
     q = reviewResult(q, 'abc', true, day(21));
-    assert.equal(q.abc, undefined);
+    assert.equal(isLearned(q.abc), true);
+    assert.equal(dueItems(q, day(400)).length, 0);
+    assert.equal(nextDue(q, day(21)), null);
+    assert.equal(activeCount(q), 0);
+  });
+  it('a learned puzzle does not come back when an older synced copy is merged in', () => {
+    const old = addMistake({}, P, day(10));
+    let q = reviewResult(old, 'abc', true, day(11));
+    q = reviewResult(q, 'abc', true, day(14));
+    q = reviewResult(q, 'abc', true, day(21));
+    const merged = mergeReview(q, old);
+    assert.equal(dueItems(merged, day(22)).length, 0);
+    assert.deepEqual(parseReview(JSON.parse(JSON.stringify(merged))), merged);
+  });
+  it('a reviewed puzzle (solved or missed) leaves today\'s count even after merging the older copy', () => {
+    const old = addMistake({}, P, day(10));
+    for (const solved of [true, false]) {
+      const q = reviewResult(old, 'abc', solved, day(11));
+      assert.equal(dueItems(mergeReview(q, old), day(11)).length, 0);
+      assert.equal(dueItems(mergeReview(old, q), day(11)).length, 0);
+    }
   });
   it('missed in review starts again from tomorrow', () => {
     let q = reviewResult(addMistake({}, P, day(10)), 'abc', true, day(11));
