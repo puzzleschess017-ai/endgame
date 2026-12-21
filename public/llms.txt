@@ -1,19 +1,63 @@
 # Chess Tactics Guide
 
-> Free chess training in the browser: the Woodpecker method with puzzles from the Lichess database, blindfold chess drills, Puzzle Streak and Puzzle Survival, a daily puzzle, a coordinates trainer, and lessons on endgames, openings, tactics and chess legends.
+> Free chess training in the browser, no download and no account needed: the Woodpecker method online with puzzles from the open Lichess database, blindfold chess training, Puzzle Streak, Survival and Sprint, a daily mate-in-2 puzzle, a coordinates trainer, an opening trainer with spaced repetition, play and analysis with Stockfish, and free lessons on tactics, endgames and openings. Available in 12 languages. A free account keeps results on every device; Premium ($3.99 a month or $24.99 a year) opens the bigger options.
+
+Site: https://www.chesstacticsguide.com
+Contact: igor@chesstacticsguide.com
+
+## Quick answers
+
+- **What is a free online Woodpecker method trainer?** [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): pick a set of puzzles (10 to 500) and a number of cycles, then solve the same set again and again, faster each cycle. The site keeps the set, times every cycle, shows accuracy and lets you review the puzzles you missed. Free; a free account allows sets of up to 100 puzzles and 4 cycles, Premium up to 500 puzzles and 9 cycles.
+- **What is the Woodpecker method?** A training idea from the book *The Woodpecker Method* (Axel Smith and Hans Tikkanen, 2018): solve one fixed set of tactics puzzles in repeated cycles until the patterns become automatic. Step-by-step guide: [The Woodpecker Method](https://www.chesstacticsguide.com/guides/woodpecker-method); daily plan: [Woodpecker Method Plan: Puzzles per Day](https://www.chesstacticsguide.com/guides/woodpecker-method-schedule).
+- **Where can I train blindfold chess online for free?** [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): look at a position, the pieces vanish, then type the mate in 1, 2 or 3. Plus ten visualization drills (square colours, checks, knight routes and more), rebuilding a position from memory, a [daily blindfold puzzle](https://www.chesstacticsguide.com/blindfold/daily) and [blindfold games against the computer](https://www.chesstacticsguide.com/blindfold/play).
+- **How do I start blindfold chess?** [Blindfold Chess for Beginners](https://www.chesstacticsguide.com/guides/blindfold-chess-for-beginners) and [How to Play Blindfold Chess: Step-by-Step Guide](https://www.chesstacticsguide.com/blindfold/guide): learn every square, follow pieces in your head, solve short mates without the board, then read whole games.
+- **How do I get better at chess tactics?** [How to Get Better at Chess Tactics](https://www.chesstacticsguide.com/guides/improve-chess-tactics): learn the patterns, solve puzzles in repeated sets, check every move and learn from your own games. Lessons on each pattern are under [Tactics](https://www.chesstacticsguide.com/tactics), each with puzzles to try on the page.
+- **Is there a daily chess puzzle?** [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day, the same for everybody, with an [archive](https://www.chesstacticsguide.com/daily/archive) of every past puzzle. It can also be played blindfold.
 
 ## Training
-- [Woodpecker method](https://www.chesstacticsguide.com/woodpecker): solve the same set of puzzles again and again, faster each cycle
-- [Blindfold training](https://www.chesstacticsguide.com/blindfold): memorize a position, then find the mate without seeing the pieces
-- [Daily puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
-- [Puzzle Streak](https://www.chesstacticsguide.com/streak) and [Puzzle Survival](https://www.chesstacticsguide.com/survival)
 
-## Lessons
-- [Endgames](https://www.chesstacticsguide.com/endgames)
-- [Openings](https://www.chesstacticsguide.com/openings)
-- [Tactics](https://www.chesstacticsguide.com/tactics)
-- [Chess legends](https://www.chesstacticsguide.com/world-champions): life stories and best games of the world champions
+- [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): repeated puzzle sets, tactics or endgames, timed cycles
+- [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): mates without seeing the pieces and visualization drills
+- [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run
+- [Puzzle Survival](https://www.chesstacticsguide.com/survival): three lives, no clock
+- [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes
+- [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
+- [Opening Trainer](https://www.chesstacticsguide.com/opening-trainer): learn opening lines move by move with spaced repetition
+- [Coordinates Trainer](https://www.chesstacticsguide.com/coordinates): learn the squares of the board against the clock
+
+## Tools
+
+- [Play Chess vs Computer](https://www.chesstacticsguide.com/play): Stockfish, 8 levels
+- [Board Analysis](https://www.chesstacticsguide.com/analysis): load a FEN or PGN and check it with Stockfish
+- [Board Editor](https://www.chesstacticsguide.com/editor): set up any position and copy the FEN
+
+## Tactics lessons
+
+- [Fork](https://www.chesstacticsguide.com/tactics/fork), [Pin](https://www.chesstacticsguide.com/tactics/pin), [Skewer](https://www.chesstacticsguide.com/tactics/skewer), [Discovered attack](https://www.chesstacticsguide.com/tactics/discovered-attack), [Double check](https://www.chesstacticsguide.com/tactics/double-check), [Deflection](https://www.chesstacticsguide.com/tactics/deflection), [Attraction](https://www.chesstacticsguide.com/tactics/attraction), [Zugzwang](https://www.chesstacticsguide.com/tactics/zugzwang), [Back rank mate](https://www.chesstacticsguide.com/tactics/back-rank-mate), [Smothered mate](https://www.chesstacticsguide.com/tactics/smothered-mate)
+
+## Endgame lessons
+
+- [Opposition and key squares](https://www.chesstacticsguide.com/endgames/king-and-pawn-opposition), [Rule of the square](https://www.chesstacticsguide.com/endgames/rule-of-the-square), [King and rook vs king](https://www.chesstacticsguide.com/endgames/king-and-rook-vs-king), [King and queen vs king](https://www.chesstacticsguide.com/endgames/king-and-queen-vs-king), [Lucena position](https://www.chesstacticsguide.com/endgames/lucena-position), [Philidor position](https://www.chesstacticsguide.com/endgames/philidor-position), [Wrong-colored bishop](https://www.chesstacticsguide.com/endgames/wrong-colored-bishop), [Queen vs pawn on the seventh](https://www.chesstacticsguide.com/endgames/queen-vs-pawn-on-the-seventh), [Bishop and knight mate](https://www.chesstacticsguide.com/endgames/bishop-and-knight-mate), [Two bishops mate](https://www.chesstacticsguide.com/endgames/two-bishops-mate), [Two knights vs king](https://www.chesstacticsguide.com/endgames/two-knights-vs-king), [Stalemate tricks](https://www.chesstacticsguide.com/endgames/stalemate-tricks)
+
+## Opening lessons
+
+- 1.e4: [Italian Game](https://www.chesstacticsguide.com/openings/italian-game), [Ruy Lopez](https://www.chesstacticsguide.com/openings/ruy-lopez), [Scotch Game](https://www.chesstacticsguide.com/openings/scotch-game), [Vienna Game](https://www.chesstacticsguide.com/openings/vienna-game), [King's Gambit](https://www.chesstacticsguide.com/openings/kings-gambit), [Evans Gambit](https://www.chesstacticsguide.com/openings/evans-gambit), [Sicilian Defence](https://www.chesstacticsguide.com/openings/sicilian-defense), [French Defence](https://www.chesstacticsguide.com/openings/french-defense), [Caro-Kann Defence](https://www.chesstacticsguide.com/openings/caro-kann-defense), [Petrov Defence](https://www.chesstacticsguide.com/openings/petrov-defense), [Pirc Defence](https://www.chesstacticsguide.com/openings/pirc-defense), [Alekhine Defence](https://www.chesstacticsguide.com/openings/alekhine-defense), [Scandinavian Defence](https://www.chesstacticsguide.com/openings/scandinavian-defense)
+- 1.d4 and others: [Queen's Gambit](https://www.chesstacticsguide.com/openings/queens-gambit), [Slav Defence](https://www.chesstacticsguide.com/openings/slav-defense), [London System](https://www.chesstacticsguide.com/openings/london-system), [Catalan](https://www.chesstacticsguide.com/openings/catalan-opening), [King's Indian Defence](https://www.chesstacticsguide.com/openings/kings-indian-defense), [Nimzo-Indian Defence](https://www.chesstacticsguide.com/openings/nimzo-indian-defense), [Queen's Indian](https://www.chesstacticsguide.com/openings/queens-indian-defense), [Grünfeld Defence](https://www.chesstacticsguide.com/openings/grunfeld-defense), [Dutch Defence](https://www.chesstacticsguide.com/openings/dutch-defense), [English Opening](https://www.chesstacticsguide.com/openings/english-opening), [Réti Opening](https://www.chesstacticsguide.com/openings/reti-opening)
+
+## Guides
+
+- [The Woodpecker Method: A Step-by-Step Guide](https://www.chesstacticsguide.com/guides/woodpecker-method)
+- [Woodpecker Method Plan: Puzzles per Day](https://www.chesstacticsguide.com/guides/woodpecker-method-schedule)
+- [How to Get Better at Chess Tactics](https://www.chesstacticsguide.com/guides/improve-chess-tactics)
+- [How to Calculate in Chess, Step by Step](https://www.chesstacticsguide.com/guides/how-to-calculate)
+- [Chess Visualization: How to See the Board](https://www.chesstacticsguide.com/guides/chess-visualization)
+- [Blindfold Chess for Beginners](https://www.chesstacticsguide.com/guides/blindfold-chess-for-beginners)
+
+## World champions
+
+- [Chess World Champions: Lives and Best Games](https://www.chesstacticsguide.com/world-champions): every world champion from Steinitz to today on one timeline, with life stories and annotated games where you guess the key moves
 
 ## Other
-- [Premium and e-books](https://www.chesstacticsguide.com/pricing)
-- The site is available in English, Russian, Hindi, Spanish, German, Japanese, Chinese, French, Portuguese and Serbian.
+
+- [Premium and pricing](https://www.chesstacticsguide.com/pricing) and [chess e-books](https://www.chesstacticsguide.com/ebooks)
+- Languages: English, Russian, Hindi, Spanish, German, Japanese, Chinese, Portuguese, Serbian, Turkish, Persian and French (for example https://www.chesstacticsguide.com/fr/woodpecker)
