@@ -74,7 +74,7 @@ export default function LessonPuzzles({ motif }: { motif: Motif }) {
     <section className="flex flex-col gap-4 border-t border-white/10 pt-6" aria-label="Try it yourself" data-testid="lesson-puzzles">
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-white">Try it yourself</h2>
-        <p className="mt-1 text-[15px] font-medium text-white/70">{`${HOW_MANY} easy puzzles with a ${name}. Find the best move on the board.`}</p>
+        <p className="mt-1 text-[15px] font-medium text-white/70">{`${HOW_MANY} easy puzzles with ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}. Find the best move on the board.`}</p>
       </div>
       <div className="flex flex-col sm:flex-row gap-5 sm:items-start">
         <div className="w-full max-w-[380px] mx-auto sm:mx-0 shrink-0">
