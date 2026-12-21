@@ -64,14 +64,16 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
       <main id="main" className="flex-1 min-w-0">
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
-          className={`${hideAccountBar ? 'hidden' : 'hidden xl:flex'} sticky top-0 z-[50] h-16 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10`}
+          className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} sticky top-0 z-[50] h-20 items-center justify-between gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10`}
           data-testid="topright"
         >
+          {/* The heading of the page (the greeting on the dashboard) on the left of the bar, as it was beside the buttons. */}
+          <div className="page-fade min-w-0 flex-1">{heading}</div>
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
-        <div className="page-fade px-4 sm:px-6 py-5 xl:px-8 xl:py-7">
-          {heading && <div className="mb-6 xl:mb-8">{heading}</div>}
+        <div className="page-fade px-4 sm:px-6 py-5 xl:py-7">
+          {heading && <div className="xl:hidden mb-6">{heading}</div>}
           {children}
           <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
         </div>

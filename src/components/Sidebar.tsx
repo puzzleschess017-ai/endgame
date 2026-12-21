@@ -302,7 +302,7 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-1 py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[80px] px-1 py-1.5 rounded-xl flex flex-col items-center text-center gap-1 text-[12px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
@@ -409,7 +409,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} active={active} />
+      <RailIcon name={icon} size={24} active={active} />
       {tr(label)}
     </a>
   );
@@ -422,10 +422,10 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       onMouseMove={track}
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
     >
-      <a href="/" className="shrink-0 pt-4 pb-3" aria-label="Chess Tactics Guide home">
-        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-14 h-14 object-contain select-none" draggable={false} />
+      <a href="/" className="shrink-0 pt-3 pb-2" aria-label="Chess Tactics Guide home">
+        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-11 h-11 object-contain select-none" draggable={false} />
       </a>
-      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pb-3 [scrollbar-width:none]">
+      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/play', 'Play', 'play', path === '/play')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
@@ -463,7 +463,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} active={active || isOpen} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={24} active={active || isOpen} />
               {tr(group.label)}
             </button>
           );
