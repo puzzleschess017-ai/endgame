@@ -13,7 +13,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
       role="region"
       aria-label="Cookies"
       data-testid="cookie-banner"
-      className="fixed inset-x-2 bottom-2 z-[90] mx-auto max-w-[620px] rounded-xl border border-white/15 bg-[#16233b] px-3 py-2 shadow-[0_8px_24px_rgba(4,9,20,0.55)] flex items-center gap-2.5"
+      className="fixed inset-x-2 bottom-[76px] xl:bottom-2 z-[95] mx-auto max-w-[620px] rounded-xl border border-white/15 bg-[#16233b] px-3 py-2 shadow-[0_8px_24px_rgba(4,9,20,0.55)] flex items-center gap-2.5"
     >
       <p className="flex-1 text-xs leading-snug text-white/80">
         We use Google Analytics cookies only if you accept.{' '}

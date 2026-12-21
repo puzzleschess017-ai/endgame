@@ -5,6 +5,7 @@ import { dayStreaks, loadActivity, totalActivity, type ActivityLog } from './act
 import { dailyStreak, loadDailyStore, puzzleDay } from './daily.ts';
 import { groupSets } from './progress.ts';
 import { levelFor, loadXp } from './xp.ts';
+import { COORDINATES_ROW_KEY } from './coordinates.ts';
 import { loadWoodpeckerHistory, type WoodpeckerCycleRecord } from './woodpeckerHistory.ts';
 
 export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level' | 'training' | 'blindfold';
@@ -36,9 +37,13 @@ export interface BadgeStats {
   woodpeckerSetCycles: number;
   /** A Woodpecker cycle of at least 10 puzzles without a mistake. */
   woodpeckerPerfect: boolean;
+  /** The most puzzles of one Woodpecker cycle solved without a mistake (0 when no cycle was flawless). */
+  woodpeckerPerfectBest: number;
   streakBest: number;
   survivalBest: number;
   coordinatesBest: number;
+  /** The most squares found in a row without a miss in Coordinate Training (with or without the clock). */
+  coordinatesRowBest: number;
   blindfoldBest: number;
   /** Best blindfold round with mate in 2 / mate in 3 puzzles. */
   blindfoldMate2Best: number;
@@ -112,7 +117,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'days-100', group: 'training', name: 'Centurion', description: 'Train on 100 different days', target: 100, value: (s) => s.daysTrained },
   { id: 'coordinates-10', group: 'training', name: 'Square Finder', description: 'Find 10 squares in 30 seconds', target: 10, value: (s) => s.coordinatesBest },
   { id: 'coordinates-20', group: 'training', name: 'Board Vision', description: 'Find 20 squares in 30 seconds', target: 20, value: (s) => s.coordinatesBest },
-  { id: 'coordinates-30', group: 'training', name: 'Coordinate Pro', description: 'Find 30 squares in 30 seconds', target: 30, value: (s) => s.coordinatesBest },
+  { id: 'coordinates-row-30', group: 'training', name: 'Coordinate Pro', description: 'Find 30 squares in a row without a mistake', target: 30, value: (s) => s.coordinatesRowBest },
 
   { id: 'blindfold-1', group: 'blindfold', name: 'Blindfolded', description: 'Solve your first blindfold puzzle', target: 1, value: (s) => s.blindfoldBest },
   { id: 'blindfold-5', group: 'blindfold', name: "Mind's Eye", description: 'Solve 5 puzzles of a blindfold round', target: 5, value: (s) => s.blindfoldBest },
@@ -122,7 +127,9 @@ export const BADGES: BadgeDef[] = [
   { id: 'puzzles-10', group: 'puzzles', name: 'Getting Started', description: 'Solve 10 puzzles', target: 10, value: (s) => s.puzzles },
   { id: 'puzzles-250', group: 'puzzles', name: 'Quarter Thousand', description: 'Solve 250 puzzles', target: 250, value: (s) => s.puzzles },
   { id: 'puzzles-10000', group: 'puzzles', name: 'Puzzle Grandmaster', description: 'Solve 10000 puzzles', target: 10000, value: (s) => s.puzzles },
-  { id: 'woodpecker-set-10', group: 'woodpecker', name: 'Relentless', description: 'Finish 10 cycles of one Woodpecker set', target: 10, value: (s) => s.woodpeckerSetCycles },
+  { id: 'woodpecker-perfect-20', group: 'woodpecker', name: 'Clean Sheet', description: 'Solve 20 puzzles of a Woodpecker cycle without a mistake', target: 20, value: (s) => s.woodpeckerPerfectBest },
+  { id: 'woodpecker-perfect-30', group: 'woodpecker', name: 'Relentless', description: 'Solve 30 puzzles of a Woodpecker cycle without a mistake', target: 30, value: (s) => s.woodpeckerPerfectBest },
+  { id: 'woodpecker-perfect-40', group: 'woodpecker', name: 'Perfect Recall', description: 'Solve 40 puzzles of a Woodpecker cycle without a mistake', target: 40, value: (s) => s.woodpeckerPerfectBest },
   { id: 'woodpecker-50', group: 'woodpecker', name: 'Woodpecker Master', description: 'Finish 50 Woodpecker cycles in all', target: 50, value: (s) => s.woodpeckerCycles },
   { id: 'streak-15', group: 'streak', name: 'Hot Streak', description: 'Solve 15 puzzles in a row in Puzzle Streak', target: 15, value: (s) => s.streakBest },
   { id: 'streak-75', group: 'streak', name: 'Untouchable', description: 'Solve 75 puzzles in a row in Puzzle Streak', target: 75, value: (s) => s.streakBest },
@@ -142,7 +149,8 @@ export const BADGES: BadgeDef[] = [
   { id: 'days-365', group: 'training', name: 'A Year of Chess', description: 'Train on 365 different days', target: 365, value: (s) => s.daysTrained },
   { id: 'coordinates-15', group: 'training', name: 'Quick Eyes', description: 'Find 15 squares in 30 seconds', target: 15, value: (s) => s.coordinatesBest },
   { id: 'coordinates-25', group: 'training', name: 'Sharp Eyes', description: 'Find 25 squares in 30 seconds', target: 25, value: (s) => s.coordinatesBest },
-  { id: 'coordinates-40', group: 'training', name: 'Eagle Eye', description: 'Find 40 squares in 30 seconds', target: 40, value: (s) => s.coordinatesBest },
+  { id: 'coordinates-row-20', group: 'training', name: 'Steady Eyes', description: 'Find 20 squares in a row without a mistake', target: 20, value: (s) => s.coordinatesRowBest },
+  { id: 'coordinates-row-40', group: 'training', name: 'Eagle Eye', description: 'Find 40 squares in a row without a mistake', target: 40, value: (s) => s.coordinatesRowBest },
   { id: 'blindfold-mate2', group: 'blindfold', name: 'Two Moves Ahead', description: 'Solve a blindfold mate in 2', target: 1, value: (s) => s.blindfoldMate2Best },
   { id: 'blindfold-mate2-10', group: 'blindfold', name: 'Blindfold Master', description: 'Solve all 10 puzzles of a blindfold mate-in-2 round', target: 10, value: (s) => s.blindfoldMate2Best },
   { id: 'blindfold-mate3', group: 'blindfold', name: 'Deep Vision', description: 'Solve a blindfold mate in 3', target: 1, value: (s) => s.blindfoldMate3Best },
@@ -179,12 +187,15 @@ function readMapMax(key: string, filter: (k: string) => boolean = () => true): n
   }
 }
 
-export function woodpeckerStats(history: WoodpeckerCycleRecord[]): Pick<BadgeStats, 'woodpeckerCycles' | 'woodpeckerSetCycles' | 'woodpeckerPerfect'> {
+export function woodpeckerStats(
+  history: WoodpeckerCycleRecord[],
+): Pick<BadgeStats, 'woodpeckerCycles' | 'woodpeckerSetCycles' | 'woodpeckerPerfect' | 'woodpeckerPerfectBest'> {
   const sets = groupSets(history);
   return {
     woodpeckerCycles: history.length,
     woodpeckerSetCycles: sets.reduce((m, s) => Math.max(m, s.cycles.length), 0),
     woodpeckerPerfect: history.some((r) => r.incorrect === 0 && r.correct >= 10),
+    woodpeckerPerfectBest: history.reduce((m, r) => (r.incorrect === 0 ? Math.max(m, r.correct) : m), 0),
   };
 }
 
@@ -205,6 +216,7 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
     survivalBest: readNumber('ctg_survival_best_v1'),
     // Only the 30-second runs: the badge says "in 30 seconds".
     coordinatesBest: readMapMax('ctg_coordinates_best_v1', (k) => k.endsWith('_30')),
+    coordinatesRowBest: readNumber(COORDINATES_ROW_KEY),
     blindfoldBest: readMapMax('ctg_blindfold_best_v1'),
     blindfoldMate2Best: readMapMax('ctg_blindfold_best_v1', (k) => k.startsWith('2:')),
     blindfoldMate3Best: readMapMax('ctg_blindfold_best_v1', (k) => k.startsWith('3:')),
@@ -218,6 +230,9 @@ export const BADGES_SEEN_KEY = 'ctg_badges_seen_v1';
 
 const BADGES_V2_MARK = '#v2';
 const BADGES_V3_MARK = '#v3';
+const BADGES_V4_MARK = '#v4';
+/** Added when the badges that could not be earned (10 cycles of one set, 30 and 40 squares in 30 seconds) were replaced. */
+const BADGES_V4 = new Set(['woodpecker-perfect-20', 'woodpecker-perfect-30', 'woodpecker-perfect-40', 'coordinates-row-20', 'coordinates-row-30', 'coordinates-row-40']);
 const BADGES_V3 = new Set([
   'puzzles-10',
   'puzzles-250',
@@ -279,11 +294,11 @@ export function saveSeenBadges(ids: Iterable<string>): void {
  */
 export function newlyEarned(badges: Badge[], seen: Set<string> | null): { fresh: Badge[]; seen: Set<string> } {
   const earned = badges.filter((b) => b.earned).map((b) => b.id);
-  const marks = [BADGES_V2_MARK, BADGES_V3_MARK];
+  const marks = [BADGES_V2_MARK, BADGES_V3_MARK, BADGES_V4_MARK];
   if (seen === null) return { fresh: [], seen: new Set([...earned, ...marks]) };
   // Badges added later: one already earned before it existed is taken as seen, not announced.
   const caughtUp = new Set(seen);
-  for (const [mark, ids] of [[BADGES_V2_MARK, BADGES_V2], [BADGES_V3_MARK, BADGES_V3]] as const) {
+  for (const [mark, ids] of [[BADGES_V2_MARK, BADGES_V2], [BADGES_V3_MARK, BADGES_V3], [BADGES_V4_MARK, BADGES_V4]] as const) {
     if (caughtUp.has(mark)) continue;
     caughtUp.add(mark);
     for (const id of earned) if (ids.has(id)) caughtUp.add(id);

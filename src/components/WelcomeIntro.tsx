@@ -8,6 +8,7 @@ import {
   BookOpen,
   ChartColumn,
   Check,
+  Cpu,
   EyeOff,
   RotateCcw,
   Repeat,
@@ -225,10 +226,11 @@ function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: s
   );
 }
 
+/** Three cards under the introduction, as links: the three things the site is built on. */
 const STATS = [
-  { icon: BookOpen, value: 'Chess theory', label: 'Openings, endgames and tactics', tint: 'bg-sky-300/15 text-sky-300' },
-  { icon: Repeat, value: 'Woodpecker Method', label: 'Repeat the set, get faster', tint: 'bg-amber-300/15 text-amber-300' },
-  { icon: EyeOff, value: 'Blindfold training', label: 'Calculate without the board', tint: 'bg-pink-400/15 text-pink-300' },
+  { icon: Repeat, value: 'Woodpecker Method', label: 'Cycle tactics for pattern retention', href: '/woodpecker', tint: 'bg-[#39ff88]/12 text-[#39ff88]' },
+  { icon: EyeOff, value: 'Blindfold Training', label: 'Mental board visualization exercises', href: '/blindfold', tint: 'bg-[#39ff88]/12 text-[#39ff88]' },
+  { icon: Cpu, value: 'Stockfish Analysis', label: 'Instant engine feedback on every move', href: '/analysis', tint: 'bg-[#39ff88]/12 text-[#39ff88]' },
 ];
 
 const FEATURES = [
@@ -314,46 +316,50 @@ export default function WelcomeIntro({
 }) {
   return (
     <div className="flex flex-col gap-10" data-testid="welcome">
-      <section className={`${CARD} p-6 sm:p-9 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.2fr_1fr] items-center`}>
-        <div className="flex flex-col gap-4">
-          <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
+      {/* The introduction straight on the page, no card: the text on the left (centred on a phone) and the daily
+          puzzle on the right (under the text on a phone). */}
+      <section className="grid gap-8 lg:gap-12 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.15fr_1fr] items-center pt-1 sm:pt-4" data-testid="welcome-hero">
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left gap-4 sm:gap-5">
+          <span className="rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Built on the Woodpecker Method
           </span>
-          <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">Spot tactics faster. See the board in your head.</h1>
-          <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/80 leading-relaxed">
-            Train chess tactics online for free: repeat Woodpecker puzzle sets until the patterns are automatic, and solve
-            blindfold mates without seeing the pieces.
+          <h1 className="text-[26px] leading-[1.2] sm:text-5xl lg:text-[42px] xl:text-[46px] sm:leading-[1.1] font-bold text-white tracking-tight lg:whitespace-nowrap">
+            <span className="block">Spot tactics faster.</span>
+            <span className="block">See the board in your head.</span>
+          </h1>
+          <p className="hidden sm:block max-w-[52ch] text-base sm:text-lg font-medium text-white/70 leading-relaxed">
+            Repeat Woodpecker puzzle cycles until patterns are automatic, and train blindfold mates without seeing the pieces.
           </p>
-          {/* One main button, Start training; Create account beside it (under it on a phone). Login is at the top right. */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
+          {/* One main button; Try Blindfold beside it from a tablet on (on a phone the main button alone, full width). */}
+          <div className="w-full sm:w-auto flex flex-col sm:flex-row gap-3 pt-1">
             <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
-            {!signedIn && (
-              <a
-                href="/login?tab=signup&next=%2F"
-                data-testid="welcome-signup"
-                className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-4 flex items-center justify-center no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
-              >
-                Create account
-              </a>
-            )}
+            <a
+              href="/blindfold"
+              data-testid="welcome-blindfold-try"
+              className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] !text-base !font-bold hidden sm:flex sm:w-auto px-5 items-center justify-center no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
+            >
+              Try Blindfold
+            </a>
           </div>
-          {!signedIn && (
-            <p className="text-sm font-medium text-white/60">
-              Try Woodpecker and Blindfold without an account. A free account keeps your results on every device.
-            </p>
-          )}
+          <p className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-1 text-sm font-medium text-white/55" data-testid="welcome-proof">
+            <span className="hidden sm:inline">3M+ monthly views on Instagram</span>
+            <span className="sm:hidden">3M+ views</span>
+            <span aria-hidden="true">•</span>
+            <span className="hidden sm:inline">Free to start</span>
+            <span className="sm:hidden">Free</span>
+            <span aria-hidden="true">•</span>
+            <span>No ads</span>
+          </p>
         </div>
         {heroAside ? (
-          // Something to do right away (the daily puzzle). On a phone it comes under the headline and the buttons, so the
-          // first screen says what the site is and where to start.
-          <div className="flex justify-center" data-testid="welcome-aside">
+          // Something to do right away (the daily puzzle). On a phone it comes under the headline and the button.
+          <div className="flex justify-center lg:justify-end" data-testid="welcome-aside">
             {heroAside}
           </div>
         ) : (
-          // Two whole phones, side by side, the left one a little lower: the board and the panel under it show in full.
-          // Hidden on a phone, where the screenshots would be too small to read.
+          // Two whole phones, side by side, the left one a little lower. Hidden on a phone, where they would be too small.
           <div className="hidden sm:flex justify-center items-start gap-4 sm:gap-5">
             <Phone shot={SHOTS.survival} className="w-[44%] max-w-[250px] mt-12" />
             <Phone shot={SHOTS.woodpecker} className="w-[44%] max-w-[250px]" />
@@ -368,14 +374,19 @@ export default function WelcomeIntro({
         {STATS.map((stat) => {
           const Icon = stat.icon;
           return (
-            <li key={stat.value} className={`${CARD} px-5 py-4 flex items-center gap-4`}>
-              <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.tint}`}>
-                <Icon className="w-5 h-5" aria-hidden={true} />
-              </span>
-              <span className="flex flex-col min-w-0">
-                <span className="text-xl font-bold text-white tracking-tight">{stat.value}</span>
-                <span className="text-sm font-medium text-white/60">{stat.label}</span>
-              </span>
+            <li key={stat.value}>
+              <a
+                href={stat.href}
+                className={`${CARD} h-full px-5 py-4 flex flex-col gap-3 no-underline transition-colors duration-150 hover:border-[#39ff88]/40 focus-visible:outline-2 focus-visible:outline-[#39ff88]`}
+              >
+                <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.tint}`}>
+                  <Icon className="w-5 h-5" aria-hidden={true} />
+                </span>
+                <span className="flex flex-col gap-0.5 min-w-0">
+                  <span className="text-base font-bold text-white tracking-tight">{stat.value}</span>
+                  <span className="text-sm font-medium text-white/60">{stat.label}</span>
+                </span>
+              </a>
             </li>
           );
         })}

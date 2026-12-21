@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import LevelBadge from './LevelBadge';
+import ReviewButton from './ReviewButton';
 import {
   Bot,
   Brain,
@@ -25,6 +26,13 @@ import {
   Swords,
   type LucideIcon,
   LogIn,
+  Play as PlayIcon,
+  Puzzle,
+  Glasses,
+  Wrench,
+  Menu,
+  Ellipsis,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
@@ -74,6 +82,12 @@ export const PLAY_ITEM: NavItem = {
   iconClass: 'text-[#39ff88]',
 };
 
+/** Review Mistakes is not in the menu: it is the icon beside the level at the top (ReviewButton), with the count due. */
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
+
+/** Puzzles made from your own games: under Tools, with the board editor and analysis. */
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
@@ -106,20 +120,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Sprint',
         icon: Timer,
         iconClass: 'text-yellow-300',
-      },
-      {
-        id: 'review',
-        href: '/review',
-        label: 'Review Mistakes',
-        icon: RotateCcw,
-        iconClass: 'text-sky-300',
-      },
-      {
-        id: 'games',
-        href: '/games',
-        label: 'From Your Games',
-        icon: Swords,
-        iconClass: 'text-violet-300',
       },
     ],
   },
@@ -182,6 +182,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Brain,
         iconClass: 'text-orange-200',
       },
+      GAMES_ITEM,
     ],
   },
   {
@@ -247,10 +248,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = NAV_GROUPS.filter((g) => g.id === 'puzzles' || g.id === 'training').flatMap((g) => g.items);
+/** The training modes with results (the puzzles, Review, From Your Games and Blindfold), in the order of the statistics. */
+export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), REVIEW_ITEM, GAMES_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items)];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -308,15 +309,29 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-1 py-2 rounded-2xl flex flex-col items-center text-center gap-1.5 text-[13px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-full px-3 py-2 rounded-lg flex items-center gap-3 text-left text-sm font-medium border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function railItemState(active: boolean, open = false): string {
-  // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
-  // and only its icon turns green, at once.
-  // The icon of the current page keeps its light background, also while its panel is open.
-  if (active) return 'bg-[#16233b] border-transparent text-white';
-  if (open) return 'border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white';
+  // The page you are on: a light background and green text; the item under the mouse (or with its panel open) white.
+  if (active) return 'bg-[#39ff88]/10 border-transparent text-[#39ff88]';
+  if (open) return 'bg-white/[0.04] border-transparent text-white';
+  return 'border-transparent text-[#b3bccb] hover:text-white hover:bg-white/[0.04]';
+}
+
+/** One thin outline icon per entry of the menu, as in the design. Premium keeps its gold crown. */
+const MENU_ICONS: Record<RailIconName, LucideIcon> = {
+  home: House,
+  play: PlayIcon,
+  puzzles: Puzzle,
+  training: Glasses,
+  tools: Wrench,
+  library: BookOpen,
+  premium: Crown,
+};
+
+function MenuIcon({ name, className = 'w-[18px] h-[18px]' }: { name: RailIconName; className?: string }) {
+  const Icon = MENU_ICONS[name];
+  return <Icon className={`${className} shrink-0 ${name === 'premium' ? 'text-amber-300' : ''}`} strokeWidth={1.8} aria-hidden="true" />;
 }
 
 /**
@@ -415,7 +430,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} active={active} />
+      <MenuIcon name={icon} />
       {tr(label)}
     </a>
   );
@@ -426,12 +441,14 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       data-testid="menu-rail"
       ref={railRef}
       onMouseMove={track}
-      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
+      className="hidden xl:flex xl:flex-col xl:w-[220px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#0a111d] border-r border-white/10"
     >
-      <a href="/" className="shrink-0 pt-4 pb-3" aria-label="Chess Tactics Guide home">
-        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-14 h-14 object-contain select-none" draggable={false} />
+      {/* The logo and the name, the height of the top bar beside it. */}
+      <a href="/" className="shrink-0 h-16 px-5 flex items-center gap-2.5 border-b border-white/10 no-underline" aria-label="Chess Tactics Guide home">
+        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-8 h-8 object-contain select-none" draggable={false} />
+        <span className="text-lg font-bold tracking-tight text-white" translate="no">CTG</span>
       </a>
-      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-1 pb-3 [scrollbar-width:none]">
+      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-1 px-3 py-4 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/play', 'Play', 'play', path === '/play')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
@@ -469,7 +486,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} active={active || isOpen} />
+              <MenuIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} />
               {tr(group.label)}
             </button>
           );
@@ -477,14 +494,6 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
         {/* Premium has one page only, so the icon opens it straight away. */}
         {link('/pricing', 'Premium', 'premium', path === '/pricing')}
       </nav>
-      {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
-      {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
-        <a href={signUpHref(path)} className="shrink-0 mb-4 mt-1 flex flex-col items-center gap-1.5 text-[11px] font-semibold text-[#b3bccb] hover:text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl px-2 py-1">
-          <span className="w-11 h-11 rounded-full bg-[#39ff88] text-[#060c17] flex items-center justify-center text-2xl font-extrabold leading-none" aria-hidden="true">+</span>
-          Sign up
-        </a>
-      )}
-
       {open && openGroup && (
         <div
           ref={flyRef}
@@ -498,7 +507,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
           }}
           onMouseLeave={scheduleClose}
           style={{ top: Math.max(8, open.top - 6) }}
-          className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
+          className="fixed left-[228px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           {openGroup.items.map((item) => (
             <NavLink key={item.id} item={item} active={isActive(item, path)} />
@@ -515,13 +524,34 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
  */
 /** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
 export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
+  if (!compact) {
+    // Big screens (Home, for a guest): Log in outlined and Sign up in green, side by side.
+    return (
+      <span className="flex items-center gap-2 shrink-0">
+        <a
+          href="/login?next=%2F"
+          data-testid="top-login"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+        >
+          Log in
+        </a>
+        <a
+          href="/login?tab=signup&next=%2F"
+          data-testid="top-signup"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+        >
+          Sign up
+        </a>
+      </span>
+    );
+  }
   return (
     <a
       href="/login?next=%2F"
       data-testid="top-login"
-      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact === 'tight' ? 'min-h-[38px] px-2.5' : compact ? 'min-h-[38px] px-3' : 'min-h-[40px] px-3.5'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
+      className={`flex items-center justify-center shrink-0 min-h-[36px] ${compact === 'tight' ? 'px-2.5' : 'px-3'} rounded-lg border border-white/20 hover:border-white text-white text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
     >
-      {compact !== 'tight' && <LogIn className="w-4 h-4" aria-hidden="true" />} Login
+      Log in
     </a>
   );
 }
@@ -551,34 +581,31 @@ export function AccountControls() {
   );
 }
 
-/**
- * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
- * Premium opens its page. Play vs Computer and the tools are not in this menu.
- */
-const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
-  { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
-];
-
 function groupItems(id: string): NavItem[] {
   return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
 }
 
-const TAB_CLASS =
-  'flex-1 min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+/**
+ * The tabs at the bottom of a phone or tablet, as in the design: Home and Play are links; Puzzles and Blindfold open a
+ * list of their pages above the bar; More opens Tools, Library and Premium.
+ */
+const BOTTOM_TABS: { id: string; label: string; icon: RailIconName | 'more'; href?: string; groups?: string[] }[] = [
+  { id: 'home', label: 'Home', icon: 'home', href: '/' },
+  { id: 'play', label: 'Play', icon: 'play', href: '/play' },
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', groups: ['puzzles'] },
+  { id: 'training', label: 'Blindfold', icon: 'training', groups: ['training'] },
+  { id: 'more', label: 'More', icon: 'more', groups: ['tools', 'library', 'premium'] },
+];
 
-function MobileTabs({ path }: { path: string }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const ref = useRef<HTMLElement | null>(null);
-
+/** Closes a menu sheet on Escape or a press outside it. */
+function useDismiss(open: boolean, close: () => void, ref: { current: HTMLElement | null }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(null);
+      if (event.key === 'Escape') close();
     };
     const onDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(null);
+      if (!ref.current?.contains(event.target as Node)) close();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', onDown);
@@ -586,17 +613,73 @@ function MobileTabs({ path }: { path: string }) {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', onDown);
     };
-  }, [open]);
+  }, [open, close, ref]);
+}
 
-  const openTab = MOBILE_TABS.find((tab) => tab.id === open);
-  const premiumActive = path === '/pricing';
+/** The entries of some groups, each group under its name. */
+function GroupList({ ids, path }: { ids: string[]; path: string }) {
   return (
-    <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
-      <div className="flex gap-1">
-        {MOBILE_TABS.map((tab) => {
-          const active = tab.items.some((item) => isActive(item, path));
+    <div className="flex flex-col gap-3">
+      {ids.map((id) => {
+        const group = NAV_GROUPS.find((g) => g.id === id);
+        if (!group) return null;
+        return (
+          <div key={id} className="flex flex-col gap-1">
+            {ids.length > 1 && <span className="px-3 text-[11px] font-bold uppercase tracking-wider text-white/45">{tr(group.label)}</span>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+              {group.items.map((item) => (
+                <NavLink key={item.id} item={item} active={isActive(item, path)} />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BottomTabs({ path }: { path: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
+  useDismiss(open !== null, () => setOpen(null), ref);
+  const openTab = BOTTOM_TABS.find((tab) => tab.id === open);
+  return (
+    <nav
+      ref={ref}
+      aria-label="Main menu"
+      data-site-tabs
+      data-testid="mobile-tabs"
+      className="xl:hidden fixed bottom-0 inset-x-0 z-[90] bg-[#0a111d]/95 backdrop-blur border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
+    >
+      {openTab?.groups && (
+        <div
+          id={`mobile-panel-${openTab.id}`}
+          role="group"
+          aria-label={tr(openTab.label)}
+          data-testid="mobile-panel"
+          className="absolute left-2 right-2 bottom-full mb-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_-12px_40px_rgba(0,0,0,0.45)]"
+        >
+          <GroupList ids={openTab.groups} path={path} />
+        </div>
+      )}
+      <div className="flex">
+        {BOTTOM_TABS.map((tab) => {
+          const items = tab.groups?.flatMap(groupItems) ?? [];
+          const active = tab.href ? (tab.href === '/' ? path === '/' : path === tab.href) : items.some((item) => isActive(item, path));
           const isOpen = open === tab.id;
-          return (
+          const colour = active || isOpen ? 'text-[#39ff88]' : 'text-[#9aa6b8]';
+          const inner = (
+            <>
+              {tab.icon === 'more' ? <Ellipsis className="w-5 h-5" strokeWidth={1.8} aria-hidden="true" /> : <MenuIcon name={tab.icon} className="w-5 h-5" />}
+              <span className="text-[11px] font-semibold leading-none">{tr(tab.label)}</span>
+            </>
+          );
+          const cls = `flex-1 min-w-0 flex flex-col items-center gap-1 pt-2.5 pb-2 ${colour} no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]`;
+          return tab.href ? (
+            <a key={tab.id} href={tab.href} aria-current={active ? 'page' : undefined} data-testid={`mobile-tab-${tab.id}`} className={cls}>
+              {inner}
+            </a>
+          ) : (
             <button
               key={tab.id}
               type="button"
@@ -604,37 +687,51 @@ function MobileTabs({ path }: { path: string }) {
               aria-controls={`mobile-panel-${tab.id}`}
               data-testid={`mobile-tab-${tab.id}`}
               onClick={() => setOpen(isOpen ? null : tab.id)}
-              className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
+              className={`${cls} cursor-pointer`}
             >
-              <RailIcon name={tab.icon} active={active || isOpen} />
-              <span className="truncate max-w-full px-1">{tr(tab.label)}</span>
+              {inner}
             </button>
           );
         })}
-        <a
-          href="/pricing"
-          aria-current={premiumActive ? 'page' : undefined}
-          data-testid="mobile-tab-premium"
-          className={`${TAB_CLASS} no-underline ${railItemState(premiumActive)}`}
-        >
-          <RailIcon name="premium" active={premiumActive} />
-          <span className="truncate max-w-full px-1">{tr('Premium')}</span>
-        </a>
       </div>
-      {openTab && (
+    </nav>
+  );
+}
+
+/** The menu button at the top right of a phone: the whole menu in one sheet, with the language. */
+function MenuSheet({ path }: { path: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, () => setOpen(false), ref);
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={open ? 'Close menu' : 'Menu'}
+        data-testid="mobile-menu-button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-9 h-9 rounded-lg flex items-center justify-center text-white/85 hover:text-white hover:bg-white/[0.06] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+      >
+        {open ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+      </button>
+      {open && (
         <div
-          id={`mobile-panel-${openTab.id}`}
-          role="group"
-          aria-label={tr(openTab.label)}
-          data-testid="mobile-panel"
-          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+          data-testid="mobile-menu"
+          className="fixed left-2 right-2 top-[60px] z-[300] max-h-[calc(100vh-150px)] overflow-y-auto rounded-2xl border border-white/12 bg-[#16233b] p-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] flex flex-col gap-4"
         >
-          {openTab.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
-          ))}
+          <div className="grid grid-cols-2 gap-1">
+            <NavLink item={HOME_ITEM} active={path === '/'} />
+            <NavLink item={PLAY_ITEM} active={path === '/play'} />
+          </div>
+          <GroupList ids={NAV_GROUPS.map((g) => g.id)} path={path} />
+          <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+            <span className="text-sm font-semibold text-white/70">{tr('Language')}</span>
+            <LanguageSwitcher compact />
+          </div>
         </div>
       )}
-    </nav>
+    </div>
   );
 }
 
@@ -643,63 +740,45 @@ interface SidebarProps {
 }
 
 /**
- * The menu. On big screens a narrow rail of icons whose groups open a panel beside them (Rail); on smaller
- * screens a bar on top of the page whose entries scroll sideways in one row.
+ * The menu. On big screens a column on the left with the logo and one entry per section, whose groups open a panel
+ * beside it (Rail). On phones and tablets: a bar on top (logo, review, level, login, menu) and tabs at the bottom.
  */
 export default function Sidebar({ username: savedName }: SidebarProps) {
   const path = currentPath();
   const showsSignUp = useShowsSignUp(path);
-  const { session, name: accountName } = useAuth();
-  // Someone signed in is greeted by the account name; a guest by the name saved in this browser.
-  const username = session ? accountName : savedName;
+  const { session } = useAuth();
   return (
     <>
-    <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
-    <aside data-site-menu className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
-      <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
-        {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
-        <a
-          href="/"
-          className="side-logo flex items-center gap-2 sm:gap-3 min-w-0 flex-1 xl:flex-none xl:pt-6 xl:pb-4 xl:border-b xl:border-white/10"
-          aria-label="Chess Tactics Guide home"
-        >
-          <img
-            src="/assets/aistudio/chess-tactics-guide-logo.png"
-            alt="Chess Tactics Guide logo"
-            className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
-            draggable={false}
-          />
-          {/* On a phone the logo stands alone (the name would be cut off beside the level and the buttons); from a
-              tablet on, the name on one line. */}
-          <span className="hidden sm:flex min-w-0" data-testid="topbar-name-text" translate="no">
-            <span className="block text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</span>
-          </span>
-        </a>
-
-        <div className={`xl:hidden flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} sm:gap-2 shrink-0`} data-testid="topbar-controls">
-          {/* A guest on a training page has Create account here instead of the level square on a phone (there is no
-              room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
-          <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
-            <LevelBadge compact />
-          </span>
-          <LanguageSwitcher compact />
-          {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
-          {/* A guest on a training page: Create account in the bar itself (it had a row of its own above the board). */}
-          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={showsSignUp ? 'tight' : true} />}
-          {showsSignUp && <SignUpPrompt path={path} compact />}
-          {/* The volume only where sounds play: the training boards. */}
-          {playsSounds(path) && (
-            // The narrowest phones have no room for it beside Create account (the sound stays on).
-            <span className={showsSignUp ? 'max-[379px]:hidden contents' : 'contents'}>
-              <SoundMenu />
+      <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
+      <aside data-site-menu className="xl:hidden sticky top-0 z-[70] bg-[#0a111d]/95 backdrop-blur border-b border-white/10">
+        <div className="h-14 px-4 flex items-center gap-2">
+          <a href="/" className="side-logo flex items-center gap-2 min-w-0 flex-1 no-underline" aria-label="Chess Tactics Guide home">
+            <img
+              src="/assets/aistudio/chess-tactics-guide-logo.png"
+              alt="Chess Tactics Guide logo"
+              className="w-8 h-8 object-contain select-none shrink-0"
+              draggable={false}
+            />
+            <span className="text-lg font-bold tracking-tight text-white" data-testid="topbar-name-text" translate="no">CTG</span>
+          </a>
+          <div className={`flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} shrink-0`} data-testid="topbar-controls">
+            {/* A guest on a training page has Create account here instead of the review and the level on a phone. */}
+            <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
+              <ReviewButton compact />
+              <LevelBadge compact />
             </span>
-          )}
+            {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={showsSignUp ? 'tight' : true} />}
+            {showsSignUp && <SignUpPrompt path={path} compact />}
+            {playsSounds(path) && (
+              <span className={showsSignUp ? 'max-[379px]:hidden contents' : 'contents'}>
+                <SoundMenu />
+              </span>
+            )}
+            <MenuSheet path={path} />
+          </div>
         </div>
-
-        <MobileTabs path={path} />
-      </div>
-
-    </aside>
+      </aside>
+      <BottomTabs path={path} />
     </>
   );
 }

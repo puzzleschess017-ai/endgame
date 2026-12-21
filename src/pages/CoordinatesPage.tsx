@@ -10,7 +10,7 @@ import {
   loadBestScore,
   loadCoordinateSettings,
   randomSquare,
-  saveBestScore,
+  saveBestScore, saveBestRow,
   saveCoordinateSettings,
   type CoordinateDuration,
   type CoordinateOrientation,
@@ -79,6 +79,9 @@ export default function CoordinatesPage() {
   const targetRef = useRef('e4');
   const correctRef = useRef(0);
   const missesRef = useRef(0);
+  /** Squares found in a row without a miss in this run, and the longest such row. */
+  const rowRef = useRef(0);
+  const bestRowRef = useRef(0);
   const endAtRef = useRef(0);
   const startAtRef = useRef(0);
   const flashTimerRef = useRef<number | undefined>(undefined);
@@ -108,6 +111,9 @@ export default function CoordinatesPage() {
     const elapsedMs = infinite ? Math.round(performance.now() - startAtRef.current) : duration * 1000;
     // A run without a clock cannot be compared with others: it makes no record.
     const { best, isNewBest } = infinite ? { best: 0, isNewBest: false } : saveBestScore(duration, c);
+    // The longest row without a miss counts for the badges, with or without the clock. Saved before the activity, whose
+    // event makes the badges look again.
+    if (bestRowRef.current > 0) saveBestRow(bestRowRef.current);
     if (!infinite || c + m > 0) recordActivity({ mode: 'coordinates', ms: elapsedMs, correct: c, wrong: m });
     setResult({ infinite, elapsedMs, correct: c, misses: m, accuracy: accuracyPercent(c, m), best, isNewBest });
     setTimeLeftMs(0);
@@ -124,6 +130,8 @@ export default function CoordinatesPage() {
     targetRef.current = first;
     correctRef.current = 0;
     missesRef.current = 0;
+    rowRef.current = 0;
+    bestRowRef.current = 0;
     startAtRef.current = performance.now();
     endAtRef.current = s.duration === 'infinite' ? 0 : startAtRef.current + s.duration * 1000;
     phaseRef.current = 'running';
@@ -169,9 +177,12 @@ export default function CoordinatesPage() {
     const ok = answer === expected;
     if (ok) {
       correctRef.current += 1;
+      rowRef.current += 1;
+      bestRowRef.current = Math.max(bestRowRef.current, rowRef.current);
       setCorrect(correctRef.current);
       playMoveSound('move');
     } else {
+      rowRef.current = 0;
       missesRef.current += 1;
       setMisses(missesRef.current);
       playMoveSound('error');

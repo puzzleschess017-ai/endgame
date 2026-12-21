@@ -25,41 +25,25 @@ export default function LevelBadge({ compact = false }: { compact?: boolean }) {
   }, [syncVersion]);
 
   const info = levelFor(total);
-  const square = (
-    <span
-      className={`inline-flex items-center justify-center rounded-xl shrink-0 font-extrabold text-amber-300 tabular-nums ${compact ? 'w-9 h-9 text-base' : 'w-10 h-10 text-lg'}`}
-      style={{ background: 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)', boxShadow: 'inset 0 0 0 2px #fbbf24, 0 0 14px #fbbf2440' }}
-      aria-hidden="true"
-    >
-      {info.level}
-    </span>
-  );
-
+  // A pill as in the design: "Level" and the level in a small gold circle; on a phone the circle alone. The chess name
+  // and the XP of the level are in its tooltip; /levels shows the bar.
   return (
     <a
       href="/levels"
-      className={`inline-flex items-center no-underline transition-colors ${
-        compact ? '' : 'gap-3 rounded-2xl bg-[#16233b] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-amber-300/50'
+      className={`inline-flex items-center shrink-0 no-underline transition-colors rounded-full border border-white/12 bg-white/[0.04] hover:border-amber-300/50 ${
+        compact ? 'h-9 px-1.5' : 'h-9 gap-2 pl-3.5 pr-1.5'
       }`}
       data-testid={compact ? 'level-badge-compact' : 'level-badge'}
       title={`${info.title} · ${info.into} / ${info.needed} XP`}
       aria-label={`Level ${info.level}`}
     >
-      {square}
-      {!compact && (
-        <span className="flex flex-col gap-1 min-w-[120px]">
-          <span className="flex items-baseline gap-1.5 text-sm font-bold text-white leading-none">
-            <span>{info.title}</span>
-            <span className="text-xs font-semibold text-white/50">{`Level ${info.level}`}</span>
-          </span>
-          <span className="block h-1.5 rounded-full bg-[#0f1a2c] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
-            <span
-              className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300 transition-[width] duration-500 ease-out"
-              style={{ width: `${Math.round(info.progress * 100)}%` }}
-            />
-          </span>
-        </span>
-      )}
+      {!compact && <span className="text-sm font-semibold text-white">{'Level'}</span>}
+      <span
+        className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#1a1300] text-xs font-extrabold tabular-nums"
+        aria-hidden="true"
+      >
+        {info.level}
+      </span>
     </a>
   );
 }

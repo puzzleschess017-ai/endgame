@@ -1,5 +1,7 @@
 import { memo, type ReactNode } from 'react';
+import { useAuth } from '../auth';
 import LevelBadge from './LevelBadge';
+import ReviewButton from './ReviewButton';
 import AccessGate, { useGateOpen } from './AccessGate';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
@@ -25,16 +27,19 @@ interface AppShellProps {
  * for its clock, and the menu and these buttons then need not render with it, which keeps the board smooth on a slow
  * device.
  */
-const TopRight = memo(function TopRight({ path, username, showLogin, showsSignUp }: { path: string; username?: string; showLogin: boolean; showsSignUp: boolean }) {
+const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path: string; username?: string; showLogin: boolean; showsSignUp: boolean }) {
+  const { session } = useAuth();
   return (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="flex items-center gap-2.5 shrink-0">
       <SignUpPrompt path={path} />
+      <ReviewButton />
       <LevelBadge />
       <LanguageSwitcher up={false} />
-      {showLogin && <TopLogin />}
-      {!showsSignUp && !showLogin && <ProfileMenu guestName={username} align="right" />}
-      <AccountControls />
       <SoundMenu />
+      {/* Signed in: the profile menu. A guest: Log in and Sign up on every page, as in the design (on a training page
+          that already offers Create account, Log in alone beside it). */}
+      {session ? <ProfileMenu guestName={username} align="right" /> : showsSignUp ? <TopLogin compact /> : <TopLogin />}
+      <AccountControls />
     </div>
   );
 });
@@ -56,15 +61,17 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
         Skip to content
       </a>
       <MemoSidebar username={username} />
-      <main id="main" className="flex-1 min-w-0 px-4 sm:px-6 py-5 xl:py-7">
-        {/* On big screens the account buttons sit at the top right of the page (on small screens they are in the top bar). */}
-        <div className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} items-center justify-between gap-4 ${heading ? 'mb-11' : 'mb-5'} min-h-10`} data-testid="topright">
-          <div className="page-fade min-w-0 flex-1">{heading}</div>
+      <main id="main" className="flex-1 min-w-0 pb-24 xl:pb-0">
+        {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
+        <div
+          className={`${hideAccountBar ? 'hidden' : 'hidden xl:flex'} sticky top-0 z-[50] h-16 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10`}
+          data-testid="topright"
+        >
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
-        {/* Only the page itself fades in on a move to another page; the account buttons above (level, language) stay. */}
-        <div className="page-fade">
-          {heading && <div className="xl:hidden mb-6">{heading}</div>}
+        {/* Only the page itself fades in on a move to another page; the bars above stay. */}
+        <div className="page-fade px-4 sm:px-6 py-5 xl:px-8 xl:py-7">
+          {heading && <div className="mb-6 xl:mb-8">{heading}</div>}
           {children}
           <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
         </div>
