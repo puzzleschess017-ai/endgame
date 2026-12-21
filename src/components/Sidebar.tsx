@@ -444,9 +444,9 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
       className="hidden xl:flex xl:flex-col xl:w-[220px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#0a111d] border-r border-white/10"
     >
       {/* The logo and the name, the height of the top bar beside it. */}
-      <a href="/" className="shrink-0 h-16 px-5 flex items-center gap-2.5 border-b border-white/10 no-underline" aria-label="Chess Tactics Guide home">
-        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-8 h-8 object-contain select-none" draggable={false} />
-        <span className="text-lg font-bold tracking-tight text-white" translate="no">CTG</span>
+      <a href="/" className="shrink-0 h-16 px-4 flex items-center gap-2.5 border-b border-white/10 no-underline" aria-label="Chess Tactics Guide home">
+        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-9 h-9 object-contain select-none shrink-0" draggable={false} />
+        <span className="text-[15px] font-bold tracking-tight text-white whitespace-nowrap" translate="no">Chess Tactics Guide</span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col gap-1 px-3 py-4 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
@@ -759,7 +759,10 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
               className="w-8 h-8 object-contain select-none shrink-0"
               draggable={false}
             />
-            <span className="text-lg font-bold tracking-tight text-white" data-testid="topbar-name-text" translate="no">CTG</span>
+            {/* The name beside the logo from a tablet on; on a phone the logo alone (no room beside review, level and login). */}
+            <span className="hidden sm:inline text-lg font-bold tracking-tight text-white whitespace-nowrap" data-testid="topbar-name-text" translate="no">
+              Chess Tactics Guide
+            </span>
           </a>
           <div className={`flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} shrink-0`} data-testid="topbar-controls">
             {/* A guest on a training page has Create account here instead of the review and the level on a phone. */}
