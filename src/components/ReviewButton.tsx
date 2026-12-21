@@ -38,7 +38,7 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
   }, [syncVersion]);
 
   const label = count > 0 ? `Review Mistakes: ${count} to solve` : 'Review Mistakes';
-  // A pill like the level beside it: "Review" and, when puzzles are due, their number in a red circle. On a phone,
+  // A pill like the level beside it: "Review" and, when puzzles are due, their number in a red circle on its corner. On a phone,
   // where there is no room for the word, a small bookmark icon with the number on its corner.
   return (
     <a
@@ -47,7 +47,7 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
         compact
           ? 'w-9 h-9 justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-sky-300/50'
           : // Beside the level on big screens, in the same box as the level badge.
-            `h-[54px] gap-2.5 rounded-2xl border border-white/10 bg-[#16233b] pl-4 ${count > 0 ? 'pr-2.5' : 'pr-4'} hover:border-sky-300/50`
+            'h-[54px] rounded-2xl border border-white/10 bg-[#16233b] px-5 hover:border-sky-300/50'
       }`}
       data-testid={compact ? 'review-button-compact' : 'review-button'}
       title={label}
@@ -56,8 +56,11 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
       {compact ? <BookmarkCheck className="w-[18px] h-[18px] text-sky-300" strokeWidth={1.8} aria-hidden="true" /> : <span className="text-sm font-semibold text-white">{'Review'}</span>}
       {count > 0 && (
         <span
-          className={`inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-rose-500 text-white text-xs font-extrabold tabular-nums ${
-            compact ? 'absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] text-[10px] shadow-[0_0_0_2px_#0a111d]' : ''
+          // On the corner, like a notification on Instagram.
+          className={`absolute inline-flex items-center justify-center rounded-full bg-[#ff3040] text-white font-extrabold tabular-nums leading-none ${
+            compact
+              ? '-top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 text-[10px] shadow-[0_0_0_2px_#0a111d]'
+              : '-top-2 -right-2 min-w-[22px] h-[22px] px-1.5 text-[11px] shadow-[0_0_0_2px_#0b1322]'
           }`}
           data-testid="review-count"
           aria-hidden="true"
