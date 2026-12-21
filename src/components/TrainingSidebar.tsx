@@ -6,6 +6,7 @@ import {
   Eye,
   RotateCcw,
   Trophy,
+  Lightbulb,
 } from 'lucide-react';
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
@@ -46,7 +47,7 @@ interface TrainingSidebarProps {
   session: TrainingSession;
   currentPuzzle: Puzzle;
   playerColor: 'white' | 'black';
-  feedback: { type: 'idle' | 'continue' | 'error' | 'solved'; message: string };
+  feedback: { type: 'idle' | 'continue' | 'error' | 'solved' | 'hint'; message: string };
   hintActive: boolean;
   onRequestHint: () => void;
   onNextPuzzle: () => void;
@@ -342,13 +343,17 @@ export default function TrainingSidebar({
         className={`rounded-xl px-3.5 py-2.5 border text-sm flex items-center gap-2.5 min-h-[46px] ${
           feedback.type === 'error'
             ? 'bg-[#401a22] border-[#8f3848] text-[#ffd2cc]'
-            : feedback.type === 'solved' || feedback.type === 'continue'
+            : feedback.type === 'hint'
+              ? 'bg-amber-400/10 border-amber-300/50 text-amber-100'
+              : feedback.type === 'solved' || feedback.type === 'continue'
               ? 'bg-[#39ff88]/12 border-[#39ff88]/60 text-white'
               : 'bg-[#101b2f] border-white/10 text-white'
         }`}
       >
         {feedback.type === 'error' ? (
           <AlertCircle className="w-4 h-4 shrink-0 text-[#ff7b7b]" />
+        ) : feedback.type === 'hint' ? (
+          <Lightbulb className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
         ) : feedback.type === 'solved' || feedback.type === 'continue' ? (
           <CheckCircle2 className="w-4 h-4 shrink-0 text-[#39ff88]" />
         ) : (

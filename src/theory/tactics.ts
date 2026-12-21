@@ -44,7 +44,7 @@ export const TACTICS_LESSONS: Lesson[] = [
     group: GROUP_MATERIAL,
     kind: 'Tactic',
     intro: [
-      'A fork is a single move that attacks two or more enemy pieces at the same time. Your opponent has only one move, so he can save one piece and you win the other. It is the simplest and most common way to win material, and it is the first tactic every player should learn.',
+      'A fork is a single move that attacks two or more enemy pieces at the same time. Your opponent has only one move, so they can save only one piece and you win the other. It is the simplest and most common way to win material, and it is the first tactic every player should learn.',
     ],
     sections: [
       {

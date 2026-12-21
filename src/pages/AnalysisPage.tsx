@@ -19,6 +19,7 @@ import ChessboardPanel, { type PendingPromotion } from '../components/Chessboard
 import { COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import EnginePanel, { bestEngineMove } from '../components/EnginePanel';
 import { useEngine } from '../hooks/useEngine';
+import EvalBar from '../components/EvalBar';
 import { useAuth } from '../auth';
 import { canUseEngine } from '../utils/access';
 import TrainerLayout from '../components/TrainerLayout';
@@ -428,6 +429,10 @@ export default function AnalysisPage() {
       onAppearanceChange={setAppearance}
       belowBoard={sharePanel}
       board={
+        <div className="flex items-stretch gap-1.5 sm:gap-2">
+          {/* The evaluation bar while the engine is on. */}
+          {engineOn && engineAllowed && <EvalBar line={engine.lines[0] ?? null} orientation={orientation} />}
+          <div className="flex-1 min-w-0">
         <ChessboardPanel
           fen={fen}
           orientation={orientation}
@@ -448,6 +453,8 @@ export default function AnalysisPage() {
             sync();
           }}
         />
+          </div>
+        </div>
       }
       panel={
         <div className={COMPACT_CARD_CLASS} data-testid="analysis-panel">

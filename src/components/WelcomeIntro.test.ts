@@ -15,9 +15,10 @@ test('the Start training button shines, and the welcome card has no Login button
   assert.doesNotMatch(html, /welcome-signin/);
 });
 
-test('the outlined "Create account" button does not shine', () => {
+test('the hero has one button, Start training: Log in and Sign up are in the top bar', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  assert.doesNotMatch(html.match(/<a [^>]*data-testid="welcome-signup"[^>]*>/)![0], /btn-shine/);
+  assert.doesNotMatch(html, /data-testid="welcome-signup"/);
+  assert.match(html, /data-testid="welcome-start"/);
 });
 
 test('the shine is switched off for people who ask for less motion, and on a disabled or "still" button', () => {
@@ -29,12 +30,6 @@ test('the shine is switched off for people who ask for less motion, and on a dis
   assert.match(css, /@layer components \{\s*\.btn-shine \{/);
 });
 
-test('Create account lifts a little on hover, and not for people who ask for less motion', () => {
-  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const tag = html.match(/<a [^>]*data-testid="welcome-signup"[^>]*>/)![0];
-  assert.match(tag, /\bhover:-translate-y-0\.5\b/);
-  assert.match(tag, /\bmotion-reduce:hover:translate-y-0\b/);
-});
 
 test('the prices come last, and not for someone who has Premium', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
