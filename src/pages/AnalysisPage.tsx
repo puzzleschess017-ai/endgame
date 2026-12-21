@@ -10,6 +10,8 @@ import {
   ChevronsRight,
   Copy,
   FlipVertical2,
+  Pause,
+  Play,
   PencilLine,
   RotateCcw,
 } from 'lucide-react';
@@ -43,6 +45,18 @@ import { buildFen, parseFen, validateFen } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { setPageTitle } from '../utils/pageTitle';
+
+/** Autoplay steps through the game one move a second. */
+const AUTOPLAY_MS = 1000;
+const AUTOPLAY_KEY = 'analysis-autoplay-on-import';
+
+function readAutoplayOnImport(): boolean {
+  try {
+    return window.localStorage.getItem(AUTOPLAY_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 const NAV_BUTTON_CLASS =
   'py-1.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -96,6 +110,8 @@ export default function AnalysisPage() {
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<string | null>(null);
   const [copied, setCopied] = useState<'fen' | 'pgn' | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [autoplayOnImport, setAutoplayOnImport] = useState(readAutoplayOnImport);
 
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -136,6 +152,7 @@ export default function AnalysisPage() {
     playMoveSound(move.check ? 'check' : move.capture ? 'capture' : 'move');
 
   const makeMove = (from: Key, to: Key, promotion?: 'q' | 'r' | 'b' | 'n') => {
+    setPlaying(false);
     const result = playMove(analysis, from, to, promotion);
     setPending(null);
     if (!result) {
@@ -161,6 +178,7 @@ export default function AnalysisPage() {
   };
 
   const navigate = useCallback((next: (a: Analysis) => Analysis) => {
+    setPlaying(false);
     setPending(null);
     setAnalysis((a) => next(a));
     setSyncToken((t) => t + 1);
@@ -179,12 +197,39 @@ export default function AnalysisPage() {
     playMoveSound(move.check ? 'check' : move.capture ? 'capture' : 'move');
   }, []);
 
+  // Autoplay: one move a second until the end of the game, then it stops by itself.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      if (forward(analysisRef.current) === analysisRef.current) setPlaying(false);
+      else stepForward();
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [playing, stepForward]);
+
+  /** Play from where the board is; at the last move, start again from the first position. */
+  const togglePlay = useCallback(() => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (forward(analysisRef.current) === analysisRef.current) {
+      setPending(null);
+      setAnalysis((a) => toStart(a));
+      setSyncToken((t) => t + 1);
+    }
+    setPlaying(true);
+  }, [playing]);
+
   // Arrow keys step through the game, Home and End jump to the ends.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'ArrowLeft') navigate(back);
-      else if (event.key === 'ArrowRight') stepForward();
+      else if (event.key === 'ArrowRight') {
+        setPlaying(false);
+        stepForward();
+      } else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) togglePlay();
       else if (event.key === 'Home') navigate(toStart);
       else if (event.key === 'End') navigate(toEnd);
       else return;
@@ -192,7 +237,7 @@ export default function AnalysisPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate, stepForward]);
+  }, [navigate, stepForward, togglePlay]);
 
   // Keep the move that is shown inside the visible part of the move list (without moving the page).
   useEffect(() => {
@@ -216,6 +261,7 @@ export default function AnalysisPage() {
   };
 
   const startFrom = (newFen: string) => {
+    setPlaying(false);
     setPending(null);
     setAnalysis(createAnalysis(newFen));
     setFenDraft(null);
@@ -240,6 +286,7 @@ export default function AnalysisPage() {
     }
     setPending(null);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
+    setPlaying(autoplayOnImport && result.moves.length > 0);
     setPgnError(null);
     setPgnDraft('');
     setFenDraft(null);
@@ -331,6 +378,23 @@ export default function AnalysisPage() {
           spellCheck={false}
           className="bg-[#101b2f] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/40 resize-y focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         />
+        <label className="flex items-center gap-2 text-xs font-semibold text-white/80 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            data-testid="pgn-autoplay"
+            checked={autoplayOnImport}
+            onChange={(e) => {
+              setAutoplayOnImport(e.target.checked);
+              try {
+                window.localStorage.setItem(AUTOPLAY_KEY, e.target.checked ? 'on' : 'off');
+              } catch {
+                // Private mode: the choice lasts until the page is closed.
+              }
+            }}
+            className="w-4 h-4 accent-[#39ff88] cursor-pointer"
+          />
+          Autoplay after import (1 move per second)
+        </label>
         {pgnError && (
           <p role="alert" data-testid="pgn-error" className="text-sm font-semibold text-[#ff7a7a]">
             {pgnError}
@@ -407,14 +471,26 @@ export default function AnalysisPage() {
             onPlay={playUci}
           />
 
-          <div className="grid grid-cols-4 gap-2" role="group" aria-label="Move navigation">
+          <div className="grid grid-cols-5 gap-2" role="group" aria-label="Move navigation">
             <button type="button" data-testid="nav-start" onClick={() => navigate(toStart)} disabled={atStart} className={NAV_BUTTON_CLASS} aria-label="First position" title="First position (Home)">
               <ChevronsLeft className="w-5 h-5" />
             </button>
             <button type="button" data-testid="nav-back" onClick={() => navigate(back)} disabled={atStart} className={NAV_BUTTON_CLASS} aria-label="Previous move" title="Previous move (Left arrow)">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button type="button" data-testid="nav-forward" onClick={stepForward} disabled={atEnd} className={NAV_BUTTON_CLASS} aria-label="Next move" title="Next move (Right arrow)">
+            <button
+              type="button"
+              data-testid="nav-autoplay"
+              onClick={togglePlay}
+              disabled={analysis.moves.length === 0}
+              aria-pressed={playing}
+              className={`${NAV_BUTTON_CLASS} ${playing ? '!border-[#39ff88] !text-[#39ff88]' : ''}`}
+              aria-label={playing ? 'Pause autoplay' : 'Autoplay, one move per second'}
+              title={playing ? 'Pause (Space)' : 'Autoplay, one move per second (Space)'}
+            >
+              {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+            </button>
+            <button type="button" data-testid="nav-forward" onClick={() => { setPlaying(false); stepForward(); }} disabled={atEnd} className={NAV_BUTTON_CLASS} aria-label="Next move" title="Next move (Right arrow)">
               <ChevronRight className="w-5 h-5" />
             </button>
             <button type="button" data-testid="nav-end" onClick={() => navigate(toEnd)} disabled={atEnd} className={NAV_BUTTON_CLASS} aria-label="Last position" title="Last position (End)">
