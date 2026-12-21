@@ -3,8 +3,6 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
-import ReviewBanner from '../components/ReviewBanner';
-import { loadReview } from '../utils/mistakeReview';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import MotifRadarCard from '../components/MotifRadarCard';
@@ -65,7 +63,6 @@ export default function HomePage() {
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const motifStats = useMemo(() => loadMotifStats(), [syncVersion, progressVersion]);
-  const reviewQueue = useMemo(() => loadReview(), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
@@ -140,7 +137,6 @@ export default function HomePage() {
               />
             </div>
 
-            <ReviewBanner queue={reviewQueue} />
 
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>
