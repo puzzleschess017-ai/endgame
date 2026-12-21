@@ -161,3 +161,54 @@ export function explainSolution(puzzle: SolvedPuzzle): string[] {
   }
   return lines;
 }
+
+/** A mating pattern or tactic that a puzzle's solution shows, with the lesson that teaches it. */
+export interface PuzzleTheme {
+  name: string;
+  /** Why this puzzle shows it, in one sentence. */
+  why: string;
+  path: string;
+}
+
+type Square = Parameters<Chess['get']>[0];
+
+/** The squares next to this one that are on the board. */
+function neighbourSquares(square: string): Square[] {
+  const file = square.charCodeAt(0);
+  const rank = Number(square[1]);
+  const out: Square[] = [];
+  for (const df of [-1, 0, 1]) for (const dr of [-1, 0, 1]) {
+    if (df === 0 && dr === 0) continue;
+    const sq = String.fromCharCode(file + df) + (rank + dr);
+    if (/^[a-h][1-8]$/.test(sq)) out.push(sq as Square);
+  }
+  return out;
+}
+
+/** The patterns the solution of a mate in 2 shows, found by playing it out: each with its lesson on the site. */
+export function puzzleThemes(puzzle: SolvedPuzzle): PuzzleTheme[] {
+  const chess = new Chess(puzzle.fen);
+  const me = puzzle.side === 'White' ? 'w' : 'b';
+  const them = me === 'w' ? 'b' : 'w';
+  const moves = puzzle.solution.map((san) => chess.move(san));
+  const [first, reply] = moves;
+  const last = moves[moves.length - 1];
+  if (!first || !last || !chess.isCheckmate()) return [];
+  const themes: PuzzleTheme[] = [];
+  const king = chess.board().flat().find((cell) => cell?.type === 'k' && cell.color === them);
+  if (!king) return [];
+  const checkers = chess.attackers(king.square, me);
+  // The first move gives up a piece and the opponent takes it on that square: the capture pulls a piece where it does harm.
+  if (reply?.captured && reply.to === first.to && (!first.captured || VALUES[first.piece] > VALUES[first.captured])) {
+    themes.push({ name: 'Attraction', why: `${first.san} gives up the ${PIECE_NAMES[first.piece]}, and taking it pulls a piece onto ${first.to}.`, path: '/tactics/attraction' });
+  }
+  if (checkers.length >= 2) themes.push({ name: 'Double check', why: `${last.san} checks with two pieces at once, so the king has to move, and it has nowhere to go.`, path: '/tactics/double-check' });
+  else if (checkers.length === 1 && checkers[0] !== last.to) themes.push({ name: 'Discovered attack', why: `${last.san} moves one piece out of the way, and the piece behind it gives the mate.`, path: '/tactics/discovered-attack' });
+  const backRank = me === 'w' ? '8' : '1';
+  if (last.piece === 'n' && neighbourSquares(king.square).every((sq) => chess.get(sq)?.color === them)) {
+    themes.push({ name: 'Smothered mate', why: `The king is boxed in by its own pieces, and the knight mates with ${last.san}.`, path: '/tactics/smothered-mate' });
+  } else if ((last.piece === 'r' || last.piece === 'q') && king.square[1] === backRank && last.to[1] === backRank) {
+    themes.push({ name: 'Back-rank mate', why: `The king is stuck on its back rank, and ${last.san} mates along it.`, path: '/tactics/back-rank-mate' });
+  }
+  return themes;
+}

@@ -18,7 +18,7 @@ import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
 import { CHAMPIONS, LEGENDS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
-import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, describeSide, materialLine, explainSolution, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
+import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, describeSide, materialLine, explainSolution, puzzleThemes, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS, GUIDES];
 
@@ -185,6 +185,29 @@ export interface ArchivePuzzle {
   id: string;
 }
 
+// The same habits solve every mate in 2: one list on every archive page, beside the patterns of that day's puzzle.
+const MATE_IN_TWO_STEPS = [
+  'Look at every check first, then every capture, then every move that threatens mate. In a mate in 2 the first move is almost always one of these.',
+  'Count the squares the enemy king can go to. The mate usually comes from taking the last one away or covering it with a check.',
+  'For each candidate move, find every reply the opponent has, not just the obvious one. A first move works only if every reply loses to mate.',
+  'A sacrifice is often the key: giving up a queen or a rook is fine when the mate comes on the next move.',
+];
+
+/** The tactics this puzzle shows, each linked to its lesson. */
+function themesHtml(puzzle: SolvedPuzzle): string[] {
+  const themes = puzzleThemes(puzzle);
+  if (themes.length === 0) return [];
+  return [
+    `<h2>Tactics in this puzzle</h2>`,
+    `<ul>${themes.map((theme) => `<li><a href="${theme.path}">${escapeHtml(theme.name)}</a>: ${escapeHtml(theme.why)}</li>`).join('')}</ul>`,
+  ];
+}
+
+/** Up to five other archive days, newest first, so every archive page links to its neighbours beyond the day before and after. */
+function recentDays(day: string, now: Date): string[] {
+  return archiveDays(now).filter((other) => other !== day).slice(0, 5);
+}
+
 function archiveHtml(entry: ArchivePuzzle, now: Date): string {
   const { day, puzzle } = entry;
   const { previous, next } = neighbourDays(day, now);
@@ -205,6 +228,12 @@ function archiveHtml(entry: ArchivePuzzle, now: Date): string {
     `<h2>Solution</h2>`,
     `<p>${escapeHtml(solutionLine(puzzle))}</p>`,
     `<ul>${explainSolution(puzzle).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`,
+    ...themesHtml(puzzle),
+    `<h2>How to solve a mate in 2</h2>`,
+    `<ul>${MATE_IN_TWO_STEPS.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ul>`,
+    `<p>Want more? Train the same patterns in a <a href="/streak">puzzle streak</a>, or learn to see them faster with <a href="/guides/how-to-calculate">how to calculate in chess</a> and <a href="/guides/improve-chess-tactics">how to improve at chess tactics</a>. Play this puzzle on Lichess: <a href="https://lichess.org/training/${escapeHtml(entry.id)}">lichess.org/training/${escapeHtml(entry.id)}</a>.</p>`,
+    `<h2>More daily puzzles</h2>`,
+    `<ul>${recentDays(day, now).map((other) => `<li><a href="${archivePath(other)}">Daily chess puzzle, ${escapeHtml(formatDay(other))}</a></li>`).join('')}</ul>`,
     `<p>${nav.join(' · ')}</p>`,
   ].join('\n');
 }

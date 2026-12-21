@@ -151,3 +151,32 @@ describe('training pages share their text with the app', () => {
     }
   });
 });
+
+describe('daily archive pages', () => {
+  const entry = {
+    day: '2026-12-06',
+    id: 'abc12',
+    rating: 1466,
+    puzzle: { fen: '2Q3rk/3Q2p1/pp6/4p1NK/P2P1q2/8/6PP/8 b - - 0 44', side: 'Black' as const, opponentMove: 'Kxh5', solution: ['g6+', 'Kh6', 'Qh4#'] },
+  };
+  const now = new Date('2026-12-21T12:00:00Z');
+
+  it('has how-to-solve steps, links to lessons and to other days, and the Lichess puzzle', () => {
+    const html = contentFor('/daily/2026-12-06', undefined, entry, now);
+    assert.ok(html);
+    assert.ok(html.includes('<h2>How to solve a mate in 2</h2>'));
+    assert.ok(html.includes('href="/guides/how-to-calculate"'));
+    assert.ok(html.includes('href="https://lichess.org/training/abc12"'));
+    assert.ok(html.includes('<h2>More daily puzzles</h2>'));
+    assert.ok(html.includes('href="/daily/2026-12-20"'));
+    assert.ok(!html.includes('href="/daily/2026-12-06"'), 'does not link to itself in the list');
+  });
+
+  it('names the tactic of a smothered mate with a queen sacrifice', () => {
+    const html = contentFor('/daily/2026-12-06', undefined, { ...entry, puzzle: { fen: 'r5rk/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1', side: 'White', opponentMove: 'Ra8', solution: ['Qg8+', 'Rxg8', 'Nf7#'] } }, now);
+    assert.ok(html);
+    assert.ok(html.includes('<h2>Tactics in this puzzle</h2>'));
+    assert.ok(html.includes('href="/tactics/smothered-mate"'));
+    assert.ok(html.includes('href="/tactics/attraction"'));
+  });
+});
