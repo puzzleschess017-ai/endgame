@@ -45,7 +45,7 @@ interface SettingsPanelProps {
 }
 
 /** The name of a setting, on the left of its choices. */
-const ROW_LABEL_CLASS = 'w-[64px] shrink-0 text-[13px] font-semibold text-white leading-tight hyphens-auto';
+const ROW_LABEL_CLASS = 'text-[13px] font-semibold text-white leading-tight whitespace-nowrap';
 
 export default function SettingsPanel({
   config,
@@ -67,8 +67,10 @@ export default function SettingsPanel({
         <WoodpeckerExplainer />
       </div>
 
-      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
-      <div className="flex items-center gap-2">
+      {/* Label on the left, choices on the right, one line per setting: the labels share one column as wide as the
+          longest of them (in any language), so nothing breaks into two lines and the whole setup fits beside the board. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2">
+      <div className="contents">
         <span className={ROW_LABEL_CLASS}>Puzzles</span>
         <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {PUZZLE_COUNTS.map((count) => {
@@ -83,7 +85,7 @@ export default function SettingsPanel({
                 aria-disabled={locked || undefined}
                 title={locked ? unlockHint(tier, needs) : undefined}
                 onClick={locks.choose(`${count} puzzles per cycle`, needs, () => onChange({ ...config, puzzleCount: count }))}
-                className={`${locked ? LOCKED_CLASS : ''} py-1 px-2 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                className={`${locked ? LOCKED_CLASS : ''} py-1 px-0.5 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
                     ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -97,8 +99,7 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
-      <div className="flex items-center gap-2">
+      <div className="contents">
         <span className={ROW_LABEL_CLASS}>Cycles</span>
         <div className="flex-1 min-w-0 grid grid-cols-8 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {CYCLE_COUNTS.map((cycles) => {
@@ -113,7 +114,7 @@ export default function SettingsPanel({
                 aria-disabled={locked || undefined}
                 title={locked ? unlockHint(tier, needs) : undefined}
                 onClick={locks.choose(`${cycles} cycles`, needs, () => onChange({ ...config, totalCycles: cycles }))}
-                className={`${locked ? LOCKED_CLASS : ''} py-1 px-1 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                className={`${locked ? LOCKED_CLASS : ''} py-1 px-0 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
                     ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -127,9 +128,8 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
-      <div className="flex items-center gap-2">
-        <span className={ROW_LABEL_CLASS}>Puzzle Type</span>
+      <div className="contents">
+        <span className={ROW_LABEL_CLASS}>Type</span>
         <div className="flex-1 min-w-0 grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {PUZZLE_MODES.map((m) => {
             const active = puzzleMode === m.value;
@@ -159,10 +159,9 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
-      <div className="flex items-center gap-2">
-        <span className={ROW_LABEL_CLASS}>Difficulty</span>
-        <div className="flex-1 min-w-0 grid grid-cols-5 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+      <div className="contents">
+        <span className={ROW_LABEL_CLASS}>Level</span>
+        <div className="min-w-0 flex flex-wrap gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {[...DIFFICULTIES, MIXED].map((d) => {
             const active = config.difficulty === d.value;
             const needs = tierFor((a) => a.woodpecker.difficulties, d.value);
@@ -177,7 +176,7 @@ export default function SettingsPanel({
                 aria-disabled={locked || undefined}
                 aria-label={d.spoken}
                 title={locked ? unlockHint(tier, needs) : d.range}
-                className={`${locked ? LOCKED_CLASS : ''} py-1 px-0 rounded-lg text-[12px] font-bold transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                className={`${locked ? LOCKED_CLASS : ''} flex-auto min-w-fit py-1 px-1.5 rounded-lg text-[12.5px] font-bold transition-all duration-150 cursor-pointer leading-tight whitespace-nowrap min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
                     ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -191,8 +190,7 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
-      <div className="flex items-center gap-2" title={'One tactic, again and again'}>
+      <div className="contents" title={'One tactic, again and again'}>
         <label htmlFor="woodpecker-motif" className={ROW_LABEL_CLASS}>Motif</label>
         {/* One tactical motif for the whole set (fork, pin...), or every motif. */}
         <select
@@ -209,6 +207,7 @@ export default function SettingsPanel({
             </option>
           ))}
         </select>
+      </div>
       </div>
 
       <UnlockNotice notice={locks.notice} />

@@ -35,7 +35,7 @@ import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
 import { signUpHref } from '../utils/signup';
 import { isMembersOnlyPath } from '../site';
-import { tr } from '../i18n';
+import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
 
@@ -302,7 +302,20 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-1 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+
+/** Shorter words for the narrow rail where the usual translation is too long for one line. */
+const RAIL_SHORT: Record<string, Record<string, string>> = {
+  Dashboard: { sr: 'Početna', fr: 'Accueil', ja: 'ホーム', hi: 'होम' },
+  Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
+  Home: { tr: 'Ana sayfa' },
+};
+
+/** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
+function RailLabel({ label }: { label: string }) {
+  const text = RAIL_SHORT[label]?.[currentLang] ?? tr(label);
+  return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{text}</span>;
+}
 
 function railItemState(active: boolean, open = false, frame = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
@@ -411,7 +424,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
       <RailIcon name={icon} size={34} active={active} />
-      {tr(label)}
+      <RailLabel label={label} />
     </a>
   );
 
@@ -469,7 +482,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
             >
               <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} active={active || isOpen} />
-              {tr(group.label)}
+              <RailLabel label={group.label} />
             </button>
           );
         })}
@@ -516,14 +529,14 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
         <a
           href={`/login?next=${back}`}
           data-testid="top-login"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           Log in
         </a>
         <a
           href={`/login?tab=signup&next=${back}`}
           data-testid="top-signup"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           Sign up
         </a>

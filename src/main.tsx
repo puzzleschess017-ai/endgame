@@ -1,4 +1,5 @@
 import { Component, lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startFitText } from './utils/fitText';
 import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
@@ -185,6 +186,7 @@ function App() {
 }
 
 const rootEl = document.getElementById('root')!;
+startFitText();
 createRoot(rootEl).render(<App />);
 
 // The logo shown while the app loads (index.html) goes once a page has drawn something of its own in #root (the
