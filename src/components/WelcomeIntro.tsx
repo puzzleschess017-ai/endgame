@@ -323,7 +323,7 @@ export default function WelcomeIntro({
           <span className="rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             Built on the Woodpecker Method
           </span>
-          <h1 className="text-[30px] leading-[1.15] sm:text-5xl lg:text-[42px] xl:text-[46px] sm:leading-[1.1] font-bold text-white tracking-tight lg:whitespace-nowrap">
+          <h1 className="text-[26px] leading-[1.2] sm:text-5xl lg:text-[42px] xl:text-[46px] sm:leading-[1.1] font-bold text-white tracking-tight lg:whitespace-nowrap">
             <span className="block">Spot tactics faster.</span>
             <span className="block">See the board in your head.</span>
           </h1>
