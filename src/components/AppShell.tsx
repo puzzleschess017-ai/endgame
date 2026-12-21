@@ -61,7 +61,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
         Skip to content
       </a>
       <MemoSidebar username={username} />
-      <main id="main" className="flex-1 min-w-0 pb-24 xl:pb-0">
+      <main id="main" className="flex-1 min-w-0">
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
           className={`${hideAccountBar ? 'hidden' : 'hidden xl:flex'} sticky top-0 z-[50] h-16 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10`}

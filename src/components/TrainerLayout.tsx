@@ -132,7 +132,7 @@ export default function TrainerLayout({
 
           <aside
             className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''} ${
-              stickyPanel ? 'lg:sticky lg:top-[68px] xl:top-[76px] lg:self-start' : ''
+              stickyPanel ? 'lg:sticky lg:top-3 xl:top-[76px] lg:self-start' : ''
             }`}
           >{panel}</aside>
         </div>
