@@ -8,7 +8,7 @@ import type {
 import { tierFor, unlockHint, type Tier } from '../utils/access';
 import GuestTrialEnd from './GuestTrialEnd';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
-import { SETUP_CARD_CLASS, SETUP_TEXT_CLASS, START_BUTTON_CLASS } from './panelUi';
+import { SETUP_CARD_CLASS, START_BUTTON_CLASS } from './panelUi';
 import WoodpeckerExplainer from './WoodpeckerExplainer';
 import { MOTIFS } from '../utils/motifs';
 
@@ -44,6 +44,9 @@ interface SettingsPanelProps {
   trialUsed?: boolean;
 }
 
+/** The name of a setting, on the left of its choices. */
+const ROW_LABEL_CLASS = 'w-[64px] shrink-0 text-[13px] font-semibold text-white leading-tight hyphens-auto';
+
 export default function SettingsPanel({
   config,
   onChange,
@@ -61,22 +64,13 @@ export default function SettingsPanel({
         <h2 className="text-lg font-bold text-white tracking-tight">
           Woodpecker Setup
         </h2>
-        <p className={`${SETUP_TEXT_CLASS} [@media(max-height:780px)]:hidden`}>
-          {puzzleMode === 'classic'
-            ? 'Solve the same set of puzzles again and again.'
-            : 'Solve the same endgame set again and again.'}
-        </p>
         <WoodpeckerExplainer />
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-white">Number of Puzzles</span>
-          <span className="text-xs font-semibold text-white/70 tabular-nums">
-            {config.puzzleCount} per cycle
-          </span>
-        </div>
-        <div className="grid grid-cols-6 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
+      <div className="flex items-center gap-2">
+        <span className={ROW_LABEL_CLASS}>Puzzles</span>
+        <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {PUZZLE_COUNTS.map((count) => {
             const active = config.puzzleCount === count;
             const needs = tierFor((a) => a.woodpecker.counts, count);
@@ -103,14 +97,10 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-white">Number of Cycles</span>
-          <span className="text-xs font-semibold text-white/70 tabular-nums">
-            {config.totalCycles} cycles
-          </span>
-        </div>
-        <div className="grid grid-cols-8 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
+      <div className="flex items-center gap-2">
+        <span className={ROW_LABEL_CLASS}>Cycles</span>
+        <div className="flex-1 min-w-0 grid grid-cols-8 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {CYCLE_COUNTS.map((cycles) => {
             const active = config.totalCycles === cycles;
             const needs = tierFor((a) => a.woodpecker.cycles, cycles);
@@ -137,14 +127,10 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-white">Puzzle Type</span>
-          <span className="text-xs font-semibold text-white/70">
-            {PUZZLE_MODES.find((m) => m.value === puzzleMode)?.hint}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
+      <div className="flex items-center gap-2">
+        <span className={ROW_LABEL_CLASS}>Puzzle Type</span>
+        <div className="flex-1 min-w-0 grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {PUZZLE_MODES.map((m) => {
             const active = puzzleMode === m.value;
             const needs = tierFor((a) => a.woodpecker.types, m.value);
@@ -173,14 +159,10 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-white">Difficulty</span>
-          <span className="text-xs font-semibold text-white/70 tabular-nums">
-            {[...DIFFICULTIES, MIXED].find((d) => d.value === config.difficulty)?.range}
-          </span>
-        </div>
-        <div className="grid grid-cols-5 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
+      <div className="flex items-center gap-2">
+        <span className={ROW_LABEL_CLASS}>Difficulty</span>
+        <div className="flex-1 min-w-0 grid grid-cols-5 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
           {[...DIFFICULTIES, MIXED].map((d) => {
             const active = config.difficulty === d.value;
             const needs = tierFor((a) => a.woodpecker.difficulties, d.value);
@@ -195,7 +177,7 @@ export default function SettingsPanel({
                 aria-disabled={locked || undefined}
                 aria-label={d.spoken}
                 title={locked ? unlockHint(tier, needs) : d.range}
-                className={`${locked ? LOCKED_CLASS : ''} py-1 px-0.5 rounded-lg text-[13px] font-bold transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                className={`${locked ? LOCKED_CLASS : ''} py-1 px-0 rounded-lg text-[12px] font-bold transition-all duration-150 cursor-pointer leading-tight hyphens-auto min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
                     ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -209,20 +191,16 @@ export default function SettingsPanel({
         </div>
       </div>
 
-      <div className="space-y-1">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="woodpecker-motif" className="text-sm font-semibold text-white">
-            Motif
-          </label>
-          <span className="text-xs font-semibold text-white/70">One tactic, again and again</span>
-        </div>
+      {/* Label on the left, choices on the right: one line per setting, so the whole setup fits beside the board. */}
+      <div className="flex items-center gap-2" title={'One tactic, again and again'}>
+        <label htmlFor="woodpecker-motif" className={ROW_LABEL_CLASS}>Motif</label>
         {/* One tactical motif for the whole set (fork, pin...), or every motif. */}
         <select
           id="woodpecker-motif"
           data-testid="woodpecker-motif"
           value={config.motif ?? ''}
           onChange={(e) => onChange({ ...config, motif: e.target.value || undefined })}
-          className="w-full min-h-[40px] rounded-xl bg-[#101b2f] border border-white/10 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] cursor-pointer"
+          className="flex-1 min-w-0 min-h-[40px] rounded-xl bg-[#101b2f] border border-white/10 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] cursor-pointer"
         >
           <option value="">Every motif</option>
           {MOTIFS.map((m) => (
