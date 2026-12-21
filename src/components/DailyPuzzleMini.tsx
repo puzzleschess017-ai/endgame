@@ -143,7 +143,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   const board = (
     <span
       className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
-        hero ? '' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
+        hero ? 'max-w-[380px]' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
       {!state && (
@@ -194,38 +194,30 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   );
 
   if (hero) {
-    // Beside the welcome text: a header (the badge and who is to play), the board, and a footer with the button.
-    const heroTitle = state?.solved ? 'Solved: checkmate!' : state ? `Mate in 2 · ${state.side} to play` : 'Mate in 2';
+    // Upright, beside the welcome text: the badge, the board, who is to play and the button, one under the other.
     return (
-      <section
-        aria-label="Puzzle of the day"
-        className="w-full max-w-[440px] bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] overflow-hidden"
-        data-testid="daily-mini"
-      >
-        <a href="/daily" className="group flex flex-col no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-2xl" data-testid="daily-mini-link">
-          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-4 sm:px-5 pt-4 pb-3">
-            {/* From a tablet on: the green badge and who is to play. On a phone one line: "Puzzle of the day · Mate in 2". */}
-            <span className="hidden sm:inline-flex">{badge}</span>
-            <span className="hidden sm:inline text-base font-bold text-white tracking-tight">{heroTitle}</span>
-            <span className="sm:hidden text-base font-bold text-white tracking-tight">
-              {state?.solved ? 'Solved: checkmate!' : 'Puzzle of the day · Mate in 2'}
-            </span>
-          </span>
-          <span className="block px-4 sm:px-5">{board}</span>
-          <span className="mt-4 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-white/10">
-            <span className="text-sm font-medium text-white/60 leading-snug" data-testid="daily-mini-note">
-              {state?.solved ? `Next puzzle in ${untilNextPuzzle(new Date())}` : 'New puzzle daily'}
-            </span>
-            {state?.solved ? (
-              <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
-                <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
-              </span>
+      <section aria-label="Puzzle of the day" className="w-full max-w-[420px] bg-[#101b2f] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
+        <a
+          href="/daily"
+          className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
+          data-testid="daily-mini-link"
+        >
+          {badge}
+          {board}
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            {state ? (
+              <span className="text-lg font-bold text-white tracking-tight">{title}</span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#39ff88] px-3 py-1.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
-                Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
+              // Until the puzzle arrives, the title keeps the room of the full one, so the button does not jump.
+              <span className="relative text-lg font-bold text-white tracking-tight">
+                <span className="invisible" aria-hidden="true">Mate in 2, White to play</span>
+                <span className="absolute inset-0">{title}</span>
               </span>
             )}
+            {action}
           </span>
+          {state && state.day && <DailyStreakNote streak={state.streak} compact />}
+          <span className="text-sm font-medium text-white/60 leading-snug" data-testid="daily-mini-note">{note}</span>
         </a>
       </section>
     );
