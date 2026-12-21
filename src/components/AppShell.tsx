@@ -7,7 +7,7 @@ import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
 import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
-import ProfileMenu from './ProfileMenu';
+import ProfileMenu, { PremiumCrown } from './ProfileMenu';
 import SoundMenu from './SoundMenu';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -51,6 +51,20 @@ const MemoSiteLinks = memo(SiteLinks);
  * Frame of every page: the menu panel on the left (a bar on top on small screens) and the page
  * content next to it. Home, Statistics and all training modes use it, so the menu never moves.
  */
+/** Left side of the bar on big screens: "Hello, name!" for someone signed in, the same on every page. */
+const BarGreeting = memo(function BarGreeting({ username }: { username?: string }) {
+  const { session, name, tier } = useAuth();
+  if (!session) return null;
+  return (
+    <h2 className="mr-auto min-w-0 flex items-center gap-2.5 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-greeting">
+      {'Hello, '}
+      {name || username || 'Guest'}
+      {'!'}
+      {tier === 'premium' && <PremiumCrown className="w-6 h-6" />}
+    </h2>
+  );
+});
+
 export default function AppShell({ username, heading, hideAccountBar = false, showLogin = false, children }: AppShellProps) {
   const gateOpen = useGateOpen();
   const path = currentPath();
@@ -68,12 +82,13 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
           className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10"
           data-testid="topright"
         >
+          <BarGreeting username={username} />
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade px-4 sm:px-6 py-5 xl:py-7">
-          {/* The heading of the page (the greeting on the dashboard) under the bar, so the bar is the same on every page. */}
-          {heading && <div className="mb-6 xl:mb-8">{heading}</div>}
+                    {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
+          {heading && <div className="mb-6 xl:hidden">{heading}</div>}
           {children}
           <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
         </div>

@@ -304,11 +304,12 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 const RAIL_ITEM_CLASS =
   'rail-item w-[84px] px-1 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] hyphens-auto [overflow-wrap:anywhere] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
-function railItemState(active: boolean, open = false): string {
+function railItemState(active: boolean, open = false, frame = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
   // and only its icon turns green, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
-  if (active) return 'bg-[#16233b] border-transparent text-white';
+  // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
+  if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
   if (open) return 'border-transparent text-white';
   return 'border-transparent text-[#b3bccb] hover:text-white';
 }
@@ -408,8 +409,8 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
 
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={28} active={active} />
+    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
+      <RailIcon name={icon} size={34} active={active} />
       {tr(label)}
     </a>
   );
@@ -462,9 +463,9 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
               onFocus={() => {
                 if (open && open.id !== group.id) setOpen(null);
               }}
-              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
+              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={28} active={active || isOpen} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} active={active || isOpen} />
               {tr(group.label)}
             </button>
           );
