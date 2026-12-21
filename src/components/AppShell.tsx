@@ -79,7 +79,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
       <main id="main" className="flex-1 min-w-0">
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
-          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10"
+          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322] border-b border-white/10"
           data-testid="topright"
         >
           <BarGreeting username={username} />
