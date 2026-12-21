@@ -680,7 +680,9 @@
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out both; }
+/* "backwards", not "both": once the fade is over nothing of it stays on the page. A kept final opacity left the whole
+   page content on a layer of its own after the first move inside the app, and scrolling and the menus lagged. */
+html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwards; }
 @media (prefers-reduced-motion: reduce) {
   html[data-navigated] #main .page-fade { animation: none; }
 }
