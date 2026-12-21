@@ -9,7 +9,11 @@ import { levelFor, loadXp, PROGRESS_EVENT } from '../utils/xp';
  * Always shown, for a new guest too (Level 1, Pawn, empty bar): if it appeared only once there was XP, the top bar
  * would widen and push the buttons around the first time a guest played.
  */
-export default function LevelBadge({ compact = false }: { compact?: boolean }) {
+/**
+ * `hideUntilPlayed`: for a guest, the badge appears only once there is some XP (after a first puzzle in any mode), not on
+ * the first visit.
+ */
+export default function LevelBadge({ compact = false, hideUntilPlayed = false }: { compact?: boolean; hideUntilPlayed?: boolean }) {
   const syncVersion = useSyncVersion();
   const [total, setTotal] = useState(() => loadXp().total);
 
@@ -24,6 +28,7 @@ export default function LevelBadge({ compact = false }: { compact?: boolean }) {
     setTotal(loadXp().total);
   }, [syncVersion]);
 
+  if (hideUntilPlayed && total <= 0) return null;
   const info = levelFor(total);
   if (compact) {
     // On a phone: the level in a small gold circle.

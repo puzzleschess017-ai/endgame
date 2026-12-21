@@ -30,11 +30,13 @@ interface AppShellProps {
 const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path: string; username?: string; showLogin: boolean; showsSignUp: boolean }) {
   const { session } = useAuth();
   return (
-    // The same buttons in the same order on every page: Review, Level, language, sound, then Log in and Sign up for a
-    // guest or the profile for someone signed in. Nothing comes or goes from one tab to the next.
+    // The same buttons in the same order on every page: for someone signed in Review, Level, language, sound and the
+    // profile; for a guest language, sound, Log in and Sign up. Nothing comes or goes from one tab to the next.
     <div className="flex items-center gap-2.5 shrink-0">
-      <ReviewButton />
-      <LevelBadge />
+      {/* Review only for an account. The level for an account, and for a guest once they have played something (not on a
+          first visit). */}
+      {session && <ReviewButton />}
+      <LevelBadge hideUntilPlayed={!session} />
       <LanguageSwitcher up={false} />
       <SoundMenu />
       {session ? <ProfileMenu guestName={username} align="right" /> : <TopLogin next={path} />}

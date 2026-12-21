@@ -696,9 +696,11 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
         <div className={`xl:hidden flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} sm:gap-2 shrink-0`} data-testid="topbar-controls">
           {/* A guest on a training page has Create account here instead of the level square on a phone (there is no
               room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
+          {/* Review only for someone signed in. The level too, and for a guest once they have played something; on a
+              training page a guest has Create account there instead (no room for both on a phone). */}
+          {session && <ReviewButton compact />}
           <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
-            <ReviewButton compact />
-            <LevelBadge compact />
+            <LevelBadge compact hideUntilPlayed={!session} />
           </span>
           <LanguageSwitcher compact />
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
