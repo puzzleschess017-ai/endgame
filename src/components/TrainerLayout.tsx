@@ -131,7 +131,12 @@ export default function TrainerLayout({
           </section>
 
           <aside
-            className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''} ${
+            // Before a run (the setup): on big screens the panel never runs below the screen. A long setup scrolls inside
+            // the panel and its Start button stays at the bottom, so everything is on one screen without scrolling the page;
+            // the questions and answers of the page come below.
+            className={`w-full max-w-[560px] lg:w-[370px] shrink-0 ${
+              setupFirst ? 'max-lg:order-first lg:max-h-[calc(100dvh-136px)] xl:max-h-[calc(100dvh-124px)] lg:overflow-y-auto lg:rounded-2xl setup-scroll' : ''
+            } ${
               stickyPanel ? 'lg:sticky lg:top-3 xl:top-[92px] lg:self-start' : ''
             }`}
           >{panel}</aside>

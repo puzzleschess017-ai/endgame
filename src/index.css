@@ -723,3 +723,6 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }
 }
+
+/* A setup panel that scrolls inside itself (src/components/TrainerLayout.tsx): a thin scrollbar that does not take room. */
+.setup-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.18) transparent; overscroll-behavior: contain; }
