@@ -43,8 +43,11 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
   return (
     <a
       href="/review"
-      className={`relative inline-flex items-center shrink-0 h-9 rounded-full border border-white/12 bg-white/[0.04] no-underline transition-colors hover:border-sky-300/50 focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-        compact ? 'w-9 justify-center' : `gap-2 pl-3.5 ${count > 0 ? 'pr-1.5' : 'pr-3.5'}`
+      className={`relative inline-flex items-center shrink-0 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+        compact
+          ? 'w-9 h-9 justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-sky-300/50'
+          : // Beside the level on big screens, in the same box as the level badge.
+            `h-[54px] gap-2.5 rounded-2xl border border-white/10 bg-[#16233b] pl-4 ${count > 0 ? 'pr-2.5' : 'pr-4'} hover:border-sky-300/50`
       }`}
       data-testid={compact ? 'review-button-compact' : 'review-button'}
       title={label}

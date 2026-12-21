@@ -704,8 +704,3 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out both; 
 @media (prefers-reduced-motion: reduce) {
   .sprint-flash { animation: none; }
 }
-
-/* The tabs at the bottom of a phone stay above the blur of a members-only mode, like the top bar. */
-.members-gate nav[data-site-tabs] {
-  z-index: 101;
-}
