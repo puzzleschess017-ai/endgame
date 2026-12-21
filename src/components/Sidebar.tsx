@@ -425,10 +425,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
       <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
-        {/* Under the mouse: a green frame around the logo, like the current page in the menu. */}
-        <span className="logo-frame flex items-center justify-center w-16 h-16 rounded-2xl border border-transparent">
-          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
-        </span>
+        <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}

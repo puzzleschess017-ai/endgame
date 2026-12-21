@@ -706,7 +706,6 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
 @media (prefers-reduced-motion: reduce) {
   .sprint-flash { animation: none; }
 }
-
 /* The logo in the menu hops a little when the mouse comes over it (once, not over and over). */
 @keyframes logo-hop {
   0% { transform: translateY(0); }
@@ -717,8 +716,6 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
 }
 .logo-hop:hover img,
 .logo-hop:focus-visible img { animation: logo-hop 0.5s ease-out; }
-.logo-hop:hover .logo-frame,
-.logo-hop:focus-visible .logo-frame { border-color: #39ff88; background: #16233b; }
 @media (prefers-reduced-motion: reduce) {
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }
