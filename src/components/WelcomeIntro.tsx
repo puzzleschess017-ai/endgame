@@ -324,20 +324,11 @@ export default function WelcomeIntro({
             Train chess tactics online for free: repeat Woodpecker puzzle sets until the patterns are automatic, and solve
             blindfold mates without seeing the pieces.
           </p>
-          {/* One main button, Start training; Create account beside it (under it on a phone). Login is at the top right. */}
+          {/* One main button, Start training. Log in and Sign up are in the top bar, the same on every page. */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
             <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
-            {!signedIn && (
-              <a
-                href="/login?tab=signup&next=%2F"
-                data-testid="welcome-signup"
-                className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-4 flex items-center justify-center no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0`}
-              >
-                Create account
-              </a>
-            )}
           </div>
           {!signedIn && (
             <p className="text-sm font-medium text-white/60">
@@ -521,7 +512,7 @@ export default function WelcomeIntro({
               action={(plan) =>
                 plan === 'free' ? (
                   <a href="/login?tab=signup&next=%2F" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
-                    Create a free account
+                    Sign up free
                   </a>
                 ) : (
                   <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>

@@ -71,7 +71,7 @@ export default function App() {
   const [hintArrow, setHintArrow] = useState<[Key, Key] | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
   const [feedback, setFeedback] = useState<{
-    type: 'idle' | 'continue' | 'error' | 'solved';
+    type: 'idle' | 'continue' | 'error' | 'solved' | 'hint';
     message: string;
   }>({ type: 'idle', message: 'Find the best move' });
 
@@ -557,7 +557,7 @@ export default function App() {
     setFeedback((prev) =>
       prev.type === 'error' || prev.type === 'solved'
         ? prev
-        : { type: 'idle', message: 'Hint used — this puzzle counts as incorrect' },
+        : { type: 'hint', message: 'Hint used — this puzzle counts as incorrect' },
     );
   }, [currentPuzzle, session]);
 

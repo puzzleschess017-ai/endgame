@@ -86,7 +86,7 @@ export default function PricingPage() {
             plan === 'free' ? (
               !signedIn ? (
                 <a href="/login?tab=signup&next=%2Fpricing" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
-                  Create a free account
+                  Sign up free
                 </a>
               ) : null
             ) : !isPremium ? (

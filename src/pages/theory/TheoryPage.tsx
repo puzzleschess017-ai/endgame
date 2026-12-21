@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import LessonPuzzles from '../../components/LessonPuzzles';
+import type { Motif } from '../../utils/motifs';
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Trophy } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
@@ -235,6 +237,18 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
   );
 }
 
+/** The puzzle motif that matches a tactics lesson, for "Try it yourself" at its end. */
+const LESSON_MOTIF: Record<string, Motif> = {
+  fork: 'fork',
+  pin: 'pin',
+  skewer: 'skewer',
+  'discovered-attack': 'discoveredAttack',
+  deflection: 'deflection',
+  attraction: 'attraction',
+  zugzwang: 'zugzwang',
+  'back-rank-mate': 'backRankMate',
+};
+
 function LessonView({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
   useEffect(() => setTitle(lesson.title), [lesson.title]);
   const path = collection.pathFor(lesson.slug);
@@ -246,9 +260,12 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
   const after = lessons[index + 1] ?? null;
   const done = lessons.filter((l) => l.slug === lesson.slug || read.has(collection.pathFor(l.slug))).length;
   const related = lesson.related.map((slug) => collection.bySlug(slug)).filter((l): l is Lesson => !!l);
+  // The first diagram goes up beside the title (under it on a phone), so the position is seen at once.
+  const lead = lesson.sections.find((section) => section.diagram)?.diagram ?? null;
+  const motif = collection.base === '/tactics' ? LESSON_MOTIF[lesson.slug] : undefined;
 
   return (
-    <article className="mx-auto flex w-full max-w-[720px] flex-col gap-7" data-testid="lesson">
+    <article className={`mx-auto flex w-full ${lead ? 'max-w-[1080px]' : 'max-w-[720px]'} flex-col gap-7`} data-testid="lesson">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 text-sm font-semibold">
           <nav aria-label="Breadcrumb">
@@ -262,6 +279,8 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         <ProgressBar done={done} total={lessons.length} />
       </div>
 
+      <div className={lead ? 'grid gap-7 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start' : 'contents'}>
+      <div className="flex flex-col gap-7 min-w-0">
       <header className="flex flex-col gap-3">
         <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#39ff88]">
           {KIND_TEXT[lesson.kind]}
@@ -277,9 +296,17 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
           <p key={text}>{text}</p>
         ))}
       </div>
+      </div>
+      {lead && (
+        <figure className="flex flex-col items-center gap-3 lg:sticky lg:top-[100px]" data-testid="lead-figure">
+          <DiagramBoard fen={lead.fen} arrows={lead.arrows} className="w-full max-w-[380px]" />
+          <figcaption className="max-w-[380px] text-center text-sm font-semibold leading-relaxed text-white/60">{lead.caption}</figcaption>
+        </figure>
+      )}
+      </div>
 
       {lesson.sections.map((section) => (
-        <section key={section.heading} className="flex flex-col gap-4" data-testid="lesson-section">
+        <section key={section.heading} className={`flex flex-col gap-4 ${lead ? 'w-full max-w-[720px]' : ''}`} data-testid="lesson-section">
           <h2 className="text-2xl font-bold tracking-tight text-white">{section.heading}</h2>
           {section.paragraphs?.map((text) => (
             <p key={text} className="text-[16px] font-medium leading-[1.75] text-white/80">
@@ -296,7 +323,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
               ))}
             </ul>
           )}
-          {section.diagram && (
+          {section.diagram && section.diagram !== lead && (
             <figure className="my-2 flex flex-col items-center gap-3" data-testid="figure">
               <DiagramBoard fen={section.diagram.fen} arrows={section.diagram.arrows} className="w-full max-w-[420px]" />
               <figcaption className="max-w-[420px] text-center text-sm font-semibold leading-relaxed text-white/60">{section.diagram.caption}</figcaption>
@@ -305,7 +332,9 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         </section>
       ))}
 
-      <section className="flex flex-col gap-3 border-t border-white/10 pt-6" aria-label="Practise this" data-testid="practise">
+      {motif && <div className={lead ? 'w-full max-w-[720px]' : ''}><LessonPuzzles motif={motif} /></div>}
+
+      <section className={`flex flex-col gap-3 border-t border-white/10 pt-6 ${lead ? 'w-full max-w-[720px]' : ''}`} aria-label="Practise this" data-testid="practise">
         <h2 className="text-lg font-bold text-white">Practise this</h2>
         <p className="text-sm font-medium leading-relaxed text-white/70">{lesson.training?.text ?? collection.practiceText}</p>
         <PractiseButtons lesson={lesson} collection={collection} />
@@ -316,7 +345,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
       </section>
 
       {/* The next stop of the path, then the related lessons as plain links. */}
-      <section aria-label="Read next" className="flex flex-col gap-4" data-testid="related">
+      <section aria-label="Read next" className={`flex flex-col gap-4 ${lead ? 'w-full max-w-[720px]' : ''}`} data-testid="related">
         {after ? (
           <a
             href={collection.pathFor(after.slug)}

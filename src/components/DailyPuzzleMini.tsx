@@ -189,6 +189,20 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
             const p = xy(piece.square, flipped);
             return <image key={piece.square} href={`/pieces/${appearance.pieceSet}/${piece.code}.svg`} x={p.x} y={p.y} width="1" height="1" />;
           })}
+          {/* Coordinates as on the training boards: files along the bottom row, ranks down the right edge, each in the
+              colour of the other square so it stays readable. */}
+          {Array.from({ length: 8 }, (_, i) => {
+            const file = 'abcdefgh'[flipped ? 7 - i : i];
+            const rank = String(flipped ? i + 1 : 8 - i);
+            const fileOnLight = (7 + i) % 2 === 0;
+            const rankOnLight = (i + 7) % 2 === 0;
+            return (
+              <g key={`c${i}`} fontSize="0.24" fontWeight="700" fontFamily="system-ui, sans-serif" aria-hidden="true">
+                <text x={i + 0.06} y={7.94} fill={fileOnLight ? palette.dark : palette.light}>{file}</text>
+                <text x={7.94} y={i + 0.26} textAnchor="end" fill={rankOnLight ? palette.dark : palette.light}>{rank}</text>
+              </g>
+            );
+          })}
         </svg>
       )}
     </span>

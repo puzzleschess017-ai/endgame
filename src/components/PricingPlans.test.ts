@@ -4,14 +4,16 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PricingPlans from './PricingPlans.tsx';
 
-test('Monthly and Yearly do not repeat the same text: Yearly says what paying once a year saves', () => {
+test('Yearly is the featured plan, priced per month and billed once a year', () => {
   const html = renderToStaticMarkup(createElement(PricingPlans, { action: () => null }));
   const card = (id: string) => html.split(`data-testid="plan-${id}"`)[1].split('</section>')[0];
   const monthly = card('monthly');
   const yearly = card('yearly');
-  assert.match(monthly, /Every Woodpecker set/);
-  assert.doesNotMatch(yearly, /Every Woodpecker set, up to 9/);
-  assert.match(yearly, /Everything in Monthly/);
+  assert.match(monthly, /sets of up to 500 puzzles/);
+  assert.match(yearly, /\$2\.08/);
+  assert.match(yearly, /Billed yearly at \$24\.99/);
+  assert.match(yearly, /Best value/);
   assert.match(yearly, /Save \$22\.89 a year, about 6 months free/);
-  assert.match(yearly, /One payment a year/);
+  // The featured (biggest) card is Yearly.
+  assert.match(html.split('data-testid="plan-yearly"')[0], /md:-my-10|ring-1/);
 });

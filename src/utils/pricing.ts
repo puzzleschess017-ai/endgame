@@ -1,3 +1,4 @@
+import { EBOOKS } from './ebooks.ts';
 // The comparison table of the Pricing page: what a guest, a free account and Premium get. Every row is worked out from
 // the same rules the browser and the server use (src/utils/access.ts), so the table cannot say something else than the
 // site does when a limit changes.
@@ -49,7 +50,7 @@ export function pricingGroups(): PricingGroup[] {
       title: 'Your account',
       rows: [
         row('Results saved to your account on every device', (tier) => tier !== 'guest'),
-        row('Every e-book to download', getsEbooksFree),
+        row(`All ${EBOOKS.length} e-books to download`, getsEbooksFree),
       ],
     },
     {

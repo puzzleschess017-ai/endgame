@@ -473,13 +473,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
         {/* Premium has one page only, so the icon opens it straight away. */}
         {link('/pricing', 'Premium', 'premium', path === '/pricing')}
       </nav>
-      {/* A locked mode (Woodpecker, Blindfold) already shows its own sign-up card over the page. */}
-      {!signedIn && !showsSignUp && !isMembersOnlyPath(path) && (
-        <a href={signUpHref(path)} className="shrink-0 mb-4 mt-1 flex flex-col items-center gap-1.5 text-[11px] font-semibold text-[#b3bccb] hover:text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl px-2 py-1">
-          <span className="w-8 h-8 rounded-full bg-[#39ff88] text-[#060c17] flex items-center justify-center text-lg font-extrabold leading-none" aria-hidden="true">+</span>
-          Sign up
-        </a>
-      )}
+      {/* No Sign up here: the top bar has Log in and Sign up on every page. */}
 
       {open && openGroup && (
         <div
@@ -533,14 +527,26 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
       </span>
     );
   }
+  // Phones: the same pair as on big screens (Log in outlined, Sign up green), only smaller.
+  const back = encodeURIComponent(next || '/');
+  const pad = compact === 'tight' ? 'px-2' : 'px-2.5';
   return (
-    <a
-      href="/login?next=%2F"
-      data-testid="top-login"
-      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact === 'tight' ? 'min-h-[38px] px-2.5' : 'min-h-[38px] px-3'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
-    >
-      {compact !== 'tight' && <LogIn className="w-4 h-4" aria-hidden="true" />} Login
-    </a>
+    <span className="flex items-center gap-1.5 shrink-0">
+      <a
+        href={`/login?next=${back}`}
+        data-testid="top-login"
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg border border-white/20 hover:border-white text-white text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
+      >
+        Log in
+      </a>
+      <a
+        href={`/login?tab=signup&next=${back}`}
+        data-testid="top-signup"
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
+      >
+        Sign up
+      </a>
+    </span>
   );
 }
 
@@ -694,24 +700,25 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           </span>
         </a>
 
-        <div className={`xl:hidden flex items-center ${showsSignUp ? 'gap-1' : 'gap-1.5'} sm:gap-2 shrink-0`} data-testid="topbar-controls">
+        <div className="xl:hidden flex items-center gap-1 sm:gap-2 shrink-0" data-testid="topbar-controls">
           {/* A guest on a training page has Create account here instead of the level square on a phone (there is no
               room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
           {/* Review only for someone signed in. The level too, and for a guest once they have played something; on a
               training page a guest has Create account there instead (no room for both on a phone). */}
           {session && <ReviewButton compact />}
-          <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
+          {/* A guest's level only from a tablet on: on a phone Log in and Sign up need the room. */}
+          <span className={session ? 'contents' : 'max-sm:hidden contents'}>
             <LevelBadge compact hideUntilPlayed={!session} />
           </span>
           <LanguageSwitcher compact />
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
           {/* A guest on a training page: Create account in the bar itself (it had a row of its own above the board). */}
-          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={showsSignUp ? 'tight' : true} />}
-          {showsSignUp && <SignUpPrompt path={path} compact />}
+          {/* Signed in: the profile icon. A guest: Log in and Sign up, the same on every page. */}
+          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={playsSounds(path) ? 'tight' : true} next={path} />}
           {/* The volume only where sounds play: the training boards. */}
           {playsSounds(path) && (
             // The narrowest phones have no room for it beside Create account (the sound stays on).
-            <span className={showsSignUp ? 'max-[379px]:hidden contents' : 'contents'}>
+            <span className={session ? 'contents' : 'max-[379px]:hidden contents'}>
               <SoundMenu />
             </span>
           )}
