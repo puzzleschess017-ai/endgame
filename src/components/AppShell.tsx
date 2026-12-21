@@ -30,15 +30,14 @@ interface AppShellProps {
 const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path: string; username?: string; showLogin: boolean; showsSignUp: boolean }) {
   const { session } = useAuth();
   return (
+    // The same buttons in the same order on every page: Review, Level, language, sound, then Log in and Sign up for a
+    // guest or the profile for someone signed in. Nothing comes or goes from one tab to the next.
     <div className="flex items-center gap-2.5 shrink-0">
-      <SignUpPrompt path={path} />
       <ReviewButton />
       <LevelBadge />
       <LanguageSwitcher up={false} />
       <SoundMenu />
-      {/* Signed in: the profile menu. A guest: Log in and Sign up on every page, as in the design (on a training page
-          that already offers Create account, Log in alone beside it). */}
-      {session ? <ProfileMenu guestName={username} align="right" /> : showsSignUp ? <TopLogin compact /> : <TopLogin />}
+      {session ? <ProfileMenu guestName={username} align="right" /> : <TopLogin next={path} />}
       <AccountControls />
     </div>
   );
@@ -64,16 +63,15 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
       <main id="main" className="flex-1 min-w-0">
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
-          className={`${hideAccountBar && !heading ? 'hidden' : 'hidden xl:flex'} sticky top-0 z-[50] h-20 items-center justify-between gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10`}
+          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322]/90 backdrop-blur border-b border-white/10"
           data-testid="topright"
         >
-          {/* The heading of the page (the greeting on the dashboard) on the left of the bar, as it was beside the buttons. */}
-          <div className="page-fade min-w-0 flex-1">{heading}</div>
           <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade px-4 sm:px-6 py-5 xl:py-7">
-          {heading && <div className="xl:hidden mb-6">{heading}</div>}
+          {/* The heading of the page (the greeting on the dashboard) under the bar, so the bar is the same on every page. */}
+          {heading && <div className="mb-6 xl:mb-8">{heading}</div>}
           {children}
           <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
         </div>
