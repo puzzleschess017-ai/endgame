@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import LevelBadge from './LevelBadge';
+import ReviewButton from './ReviewButton';
 import {
   Bot,
   Brain,
@@ -74,6 +75,12 @@ export const PLAY_ITEM: NavItem = {
   iconClass: 'text-[#39ff88]',
 };
 
+/** Review Mistakes is not in the menu: it is the icon beside the level at the top (ReviewButton), with the count due. */
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
+
+/** Puzzles made from your own games: under Tools, with the board editor and analysis. */
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
@@ -106,20 +113,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Sprint',
         icon: Timer,
         iconClass: 'text-yellow-300',
-      },
-      {
-        id: 'review',
-        href: '/review',
-        label: 'Review Mistakes',
-        icon: RotateCcw,
-        iconClass: 'text-sky-300',
-      },
-      {
-        id: 'games',
-        href: '/games',
-        label: 'From Your Games',
-        icon: Swords,
-        iconClass: 'text-violet-300',
       },
     ],
   },
@@ -182,6 +175,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Brain,
         iconClass: 'text-orange-200',
       },
+      GAMES_ITEM,
     ],
   },
   {
@@ -247,10 +241,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = NAV_GROUPS.filter((g) => g.id === 'puzzles' || g.id === 'training').flatMap((g) => g.items);
+/** The training modes with results (the puzzles, Review, From Your Games and Blindfold), in the order of the statistics. */
+export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), REVIEW_ITEM, GAMES_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items)];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -515,11 +509,32 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
  */
 /** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
 export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
+  if (!compact) {
+    // Big screens (Home, for a guest): Log in outlined and Sign up in green, side by side.
+    return (
+      <span className="flex items-center gap-2 shrink-0">
+        <a
+          href="/login?next=%2F"
+          data-testid="top-login"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+        >
+          Log in
+        </a>
+        <a
+          href="/login?tab=signup&next=%2F"
+          data-testid="top-signup"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+        >
+          Sign up
+        </a>
+      </span>
+    );
+  }
   return (
     <a
       href="/login?next=%2F"
       data-testid="top-login"
-      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact === 'tight' ? 'min-h-[38px] px-2.5' : compact ? 'min-h-[38px] px-3' : 'min-h-[40px] px-3.5'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
+      className={`flex items-center justify-center gap-1.5 shrink-0 ${compact === 'tight' ? 'min-h-[38px] px-2.5' : 'min-h-[38px] px-3'} rounded-xl bg-sky-300 hover:bg-sky-200 text-[#0b1a33] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300`}
     >
       {compact !== 'tight' && <LogIn className="w-4 h-4" aria-hidden="true" />} Login
     </a>
@@ -681,6 +696,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
               room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
           <span className={showsSignUp ? 'max-sm:hidden contents' : 'contents'}>
             <LevelBadge compact />
+            <ReviewButton compact />
           </span>
           <LanguageSwitcher compact />
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}

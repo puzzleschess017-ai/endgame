@@ -1,5 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import LevelBadge from './LevelBadge';
+import ReviewButton from './ReviewButton';
 import AccessGate, { useGateOpen } from './AccessGate';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
@@ -30,6 +31,7 @@ const TopRight = memo(function TopRight({ path, username, showLogin, showsSignUp
     <div className="flex items-center gap-2 shrink-0">
       <SignUpPrompt path={path} />
       <LevelBadge />
+      <ReviewButton />
       <LanguageSwitcher up={false} />
       {showLogin && <TopLogin />}
       {!showsSignUp && !showLogin && <ProfileMenu guestName={username} align="right" />}

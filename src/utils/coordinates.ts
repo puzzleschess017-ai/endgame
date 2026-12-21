@@ -19,6 +19,19 @@ export const DEFAULT_COORDINATE_SETTINGS: CoordinateSettings = {
 
 export const SETTINGS_STORAGE_KEY = 'ctg_coordinates_settings_v1';
 export const BEST_STORAGE_KEY = 'ctg_coordinates_best_v1';
+/** The most squares found in a row without a miss, in any run (with or without the clock). */
+export const COORDINATES_ROW_KEY = 'ctg_coordinates_row_v1';
+
+/** Saves a run of squares found in a row without a miss if it beats the best; returns the best. */
+export function saveBestRow(row: number): number {
+  try {
+    const best = Number(localStorage.getItem(COORDINATES_ROW_KEY)) || 0;
+    if (row > best) localStorage.setItem(COORDINATES_ROW_KEY, String(row));
+    return Math.max(best, row);
+  } catch {
+    return row;
+  }
+}
 
 export function isSquare(value: string): boolean {
   return /^[a-h][1-8]$/.test(value);

@@ -15,9 +15,25 @@ test('the Start training button shines, and the welcome card has no Login button
   assert.doesNotMatch(html, /welcome-signin/);
 });
 
-test('the outlined "Create account" button does not shine', () => {
+test('the outlined "Try Blindfold" button does not shine, and goes to blindfold training', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  assert.doesNotMatch(html.match(/<a [^>]*data-testid="welcome-signup"[^>]*>/)![0], /btn-shine/);
+  const tag = html.match(/<a [^>]*data-testid="welcome-blindfold-try"[^>]*>/)![0];
+  assert.doesNotMatch(tag, /btn-shine/);
+  assert.match(tag, /href="\/blindfold"/);
+});
+
+test('under the buttons: the views on Instagram, free to start, no ads', () => {
+  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
+  const proof = html.slice(html.indexOf('data-testid="welcome-proof"'));
+  assert.match(proof, /3M\+ monthly views on Instagram/);
+  assert.match(proof, /Free to start/);
+  assert.match(proof, /No ads/);
+});
+
+test('the three cards under the introduction link to Woodpecker, Blindfold and the analysis board', () => {
+  const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
+  const cards = html.slice(html.indexOf('data-testid="welcome-stats"'), html.indexOf('data-testid="welcome-features"'));
+  assert.deepEqual([...cards.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/woodpecker', '/blindfold', '/analysis']);
 });
 
 test('the shine is switched off for people who ask for less motion, and on a disabled or "still" button', () => {
@@ -29,9 +45,9 @@ test('the shine is switched off for people who ask for less motion, and on a dis
   assert.match(css, /@layer components \{\s*\.btn-shine \{/);
 });
 
-test('Create account lifts a little on hover, and not for people who ask for less motion', () => {
+test('Try Blindfold lifts a little on hover, and not for people who ask for less motion', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const tag = html.match(/<a [^>]*data-testid="welcome-signup"[^>]*>/)![0];
+  const tag = html.match(/<a [^>]*data-testid="welcome-blindfold-try"[^>]*>/)![0];
   assert.match(tag, /\bhover:-translate-y-0\.5\b/);
   assert.match(tag, /\bmotion-reduce:hover:translate-y-0\b/);
 });

@@ -20,6 +20,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: 'ctg_survival_best_v1', kind: 'best-number' },
   { key: 'ctg_sprint_best_v1', kind: 'best-map' },
   { key: 'ctg_coordinates_best_v1', kind: 'best-map' },
+  { key: 'ctg_coordinates_row_v1', kind: 'best-number' },
   { key: 'ctg_blindfold_best_v1', kind: 'best-map' },
   { key: 'ctg_drills_best_v1', kind: 'best-map' },
   { key: DAILY_STORAGE_KEY, kind: 'daily' },
