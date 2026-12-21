@@ -509,20 +509,21 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
  * to the sign-in page, so a second Login button beside it only repeated it.
  */
 /** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
-export function TopLogin({ compact = false }: { compact?: boolean | 'tight' }) {
+export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 'tight'; next?: string }) {
   if (!compact) {
+    const back = encodeURIComponent(next || '/');
     // The top bar of big screens: Log in outlined and Sign up in green, side by side.
     return (
       <span className="flex items-center gap-2 shrink-0">
         <a
-          href="/login?next=%2F"
+          href={`/login?next=${back}`}
           data-testid="top-login"
           className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           Log in
         </a>
         <a
-          href="/login?tab=signup&next=%2F"
+          href={`/login?tab=signup&next=${back}`}
           data-testid="top-signup"
           className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
