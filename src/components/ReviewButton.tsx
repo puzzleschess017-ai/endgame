@@ -47,13 +47,14 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
         compact
           ? 'w-9 h-9 justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-sky-300/50'
           : // Beside the level on big screens, in the same box as the level badge.
-            'h-[54px] rounded-2xl border border-white/10 bg-[#16233b] px-5 hover:border-sky-300/50'
+            'w-[54px] h-[54px] justify-center rounded-2xl border border-white/10 bg-[#16233b] hover:border-sky-300/50'
       }`}
       data-testid={compact ? 'review-button-compact' : 'review-button'}
       title={label}
       aria-label={label}
     >
-      {compact ? <BookmarkCheck className="w-[18px] h-[18px] text-sky-300" strokeWidth={1.8} aria-hidden="true" /> : <span className="text-sm font-semibold text-white">{'Review'}</span>}
+      {/* The same bookmark icon on phones and big screens; the word is in the tooltip. */}
+      <BookmarkCheck className={`${compact ? 'w-[18px] h-[18px]' : 'w-6 h-6'} text-sky-300`} strokeWidth={1.8} aria-hidden="true" />
       {count > 0 && (
         <span
           // On the corner, like a notification on Instagram.
