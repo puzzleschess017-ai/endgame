@@ -1,7 +1,7 @@
 // The daily puzzle near the top of Home: today's position (after the opponent's move) in the player's own board
 // colours and pieces, who is to play, and a click opens /daily to solve it.
 import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, History } from 'lucide-react';
+import { ArrowRight, CheckCircle2, EyeOff, History } from 'lucide-react';
 import { BOARD_THEME_PALETTES } from '../utils/appearance';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';
@@ -57,6 +57,7 @@ function NextPuzzleClock() {
 /** Beside the daily puzzle on Home: the puzzle's rating, the time to the next one, yesterday's puzzle. */
 function DailySidePanel({ state }: { state: MiniState }) {
   const yesterday = previousPuzzleDay(state.day);
+  const blindDone = loadDailyResult(state.day, 'ctg_daily_blind_same_v1') !== null;
   return (
     <div
       className="flex flex-col gap-4 border-t border-white/10 pt-4 md:border-t-0 md:pt-0 md:border-l md:pl-6 md:w-[250px] md:shrink-0"
@@ -72,6 +73,27 @@ function DailySidePanel({ state }: { state: MiniState }) {
           <NextPuzzleClock />
         </div>
       </div>
+      {/* The same puzzle without seeing the pieces. */}
+      <a
+        href="/daily?blindfold=1"
+        className="group rounded-xl bg-[#101b2f] border border-white/10 hover:border-[#39ff88]/60 px-3 py-2.5 flex items-center gap-3 no-underline transition-colors"
+        data-testid="daily-blindfold-link"
+      >
+        <span className="w-9 h-9 shrink-0 rounded-lg bg-[#39ff88]/10 flex items-center justify-center">
+          <EyeOff className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
+        </span>
+        <span className="flex flex-col min-w-0">
+          <span className="text-sm font-bold text-white">Blindfold daily puzzle</span>
+          <span className="text-[11px] font-semibold text-white/60">
+            {blindDone ? 'Played today' : "Today's puzzle, without the pieces"}
+          </span>
+        </span>
+        {blindDone ? (
+          <CheckCircle2 className="ml-auto w-4 h-4 text-[#39ff88] shrink-0" aria-hidden="true" />
+        ) : (
+          <ArrowRight className="ml-auto w-4 h-4 text-white/50 group-hover:text-[#39ff88] shrink-0" aria-hidden="true" />
+        )}
+      </a>
       {isArchiveDay(yesterday) && (
         <a
           href={archivePath(yesterday)}
