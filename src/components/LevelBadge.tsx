@@ -69,7 +69,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
       {square}
       {!compact && (
         <span className="flex flex-col gap-1 min-w-[120px]">
-          <span className="flex items-baseline gap-1.5 text-sm font-bold text-white leading-none">
+          <span className="flex items-baseline gap-1.5 text-sm font-bold text-white leading-none whitespace-nowrap">
             <span>{info.title}</span>
             <span className="text-xs font-semibold text-white/50">{`Level ${info.level}`}</span>
           </span>

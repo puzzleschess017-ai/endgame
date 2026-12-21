@@ -110,9 +110,9 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
           className={`flex items-center justify-center gap-2 rounded-xl border border-sky-300/30 bg-sky-300/10 px-2 py-1.5 text-sky-300 no-underline hover:bg-sky-300/15 ${focus}`}
         >
           <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <span className="text-left leading-tight">
-            <span className="block text-[13px] font-bold">Free account</span>
-            <span className="block text-[11px] font-semibold opacity-80">unlocks more options</span>
+          <span className="min-w-0 flex-1 text-left leading-tight">
+            <span className="fit-text block text-[13px] font-bold whitespace-nowrap overflow-hidden">Free account</span>
+            <span className="fit-text block text-[11px] font-semibold opacity-80 whitespace-nowrap overflow-hidden">unlocks more options</span>
           </span>
         </a>
         <a
@@ -121,9 +121,9 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
           className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2 py-1.5 text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
         >
           <Crown aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <span className="text-left leading-tight">
-            <span className="block text-[13px] font-bold">Get Premium</span>
-            <span className="block text-[11px] font-semibold opacity-80">unlocks every option</span>
+          <span className="min-w-0 flex-1 text-left leading-tight">
+            <span className="fit-text block text-[13px] font-bold whitespace-nowrap overflow-hidden">Get Premium</span>
+            <span className="fit-text block text-[11px] font-semibold opacity-80 whitespace-nowrap overflow-hidden">unlocks every option</span>
           </span>
         </a>
       </div>

@@ -39,7 +39,7 @@ function tabClass(active: boolean, tone: 'blue' | 'green'): string {
     tone === 'blue'
       ? 'bg-sky-300/15 text-sky-300 ring-1 ring-inset ring-sky-300/50'
       : 'bg-[#39ff88]/15 text-[#39ff88] ring-1 ring-inset ring-[#39ff88]/50';
-  return `py-1.5 px-2 min-h-[36px] rounded-lg text-sm font-bold leading-tight transition-all duration-150 cursor-pointer hyphens-auto focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+  return `py-1.5 px-2 min-h-[36px] rounded-lg text-sm font-bold leading-tight transition-all duration-150 cursor-pointer fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
     active ? on : 'text-white/85 hover:text-white hover:bg-white/10'
   }`;
 }
