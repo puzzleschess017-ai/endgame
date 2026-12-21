@@ -329,6 +329,14 @@ export default function WelcomeIntro({
             <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
+            {/* The second way in: blindfold, the site's other main training. */}
+            <a
+              href="/blindfold"
+              data-testid="welcome-try-blindfold"
+              className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center gap-2 no-underline`}
+            >
+              <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
+            </a>
           </div>
           {!signedIn && (
             <p className="text-sm font-medium text-white/60">
