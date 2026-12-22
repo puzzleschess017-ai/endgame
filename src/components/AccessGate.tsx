@@ -27,7 +27,6 @@ export default function AccessGate() {
   }, [open]);
 
   if (!open) return null;
-  const next = encodeURIComponent(window.location.pathname || '/');
   return (
     <div
       role="dialog"
@@ -49,14 +48,14 @@ export default function AccessGate() {
         <div className="flex flex-col gap-2.5">
           <a
             ref={firstButton}
-            href={`/login?tab=signup&next=${next}`}
+            href="/login?tab=signup"
             data-testid="gate-create"
             className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
           </a>
           <a
-            href={`/login?next=${next}`}
+            href="/login"
             data-testid="gate-sign-in"
             className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >

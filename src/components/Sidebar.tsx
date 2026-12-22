@@ -434,9 +434,9 @@ function Rail({ path }: { path: string }) {
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and the menu. */}
-      <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
-        {/* Under the mouse: a small, faint green frame around the logo. */}
-        <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl border border-transparent">
+      <a href="/" aria-current={path === '/' ? 'page' : undefined} className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
+        {/* On the Dashboard the logo is framed like any current page of the menu; the mouse alone draws no frame. */}
+        <span className={`logo-frame flex items-center justify-center w-[84px] h-[68px] rounded-2xl border ${path === '/' ? 'bg-[#16233b] border-[#39ff88]' : 'border-transparent'}`}>
           <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
@@ -736,7 +736,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           {/* Signed in: the profile icon, whose menu also signs out. A guest: Login. */}
           {/* A guest on a training page: Create account in the bar itself (it had a row of its own above the board). */}
           {/* Signed in: the profile icon. A guest: Log in and Sign up, the same on every page. */}
-          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={playsSounds(path) ? 'tight' : true} next={path} />}
+          {session ? <ProfileMenu guestName={savedName} align="right" testId="topbar-name" /> : <TopLogin compact={playsSounds(path) ? 'tight' : true} />}
           {/* The volume only where sounds play: the training boards. */}
           {playsSounds(path) && (
             // The narrowest phones have no room for it beside Create account (the sound stays on).

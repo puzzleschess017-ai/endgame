@@ -39,7 +39,7 @@ const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path:
       <LevelBadge hideUntilPlayed={!session} />
       <LanguageSwitcher up={false} />
       <SoundMenu />
-      {session ? <ProfileMenu guestName={username} align="right" /> : <TopLogin next={path} />}
+      {session ? <ProfileMenu guestName={username} align="right" /> : <TopLogin />}
       <AccountControls />
     </div>
   );
@@ -54,9 +54,10 @@ const MemoSiteLinks = memo(SiteLinks);
 /** Left side of the bar on big screens: the site's name, or "Hello, name!" for someone signed in; the same on every page. */
 const BarGreeting = memo(function BarGreeting({ username }: { username?: string }) {
   const { session, name, tier, status } = useAuth();
-  // The sign-in page keeps the site's name while it signs someone in, so the bar is never seen changing: the
+  // The sign-in page leaves this place empty, so the site's name is never seen turning into the greeting: the
   // greeting is simply there on the next page.
-  if (!session || currentPath() === '/login') {
+  if (currentPath() === '/login') return <span className="mr-auto" />;
+  if (!session) {
     return (
       <p className="brand-name mr-auto min-w-0 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
         Chess Tactics Guide
