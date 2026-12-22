@@ -744,8 +744,7 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
 }
 .logo-hop:hover img,
 .logo-hop:focus-visible img { animation: logo-hop 0.3s ease-out; }
-.logo-hop:hover .logo-frame,
-.logo-hop:focus-visible .logo-frame { border-color: rgba(57, 255, 136, 0.35); }
+.logo-hop:focus-visible .logo-frame { outline: 2px solid #39ff88; }
 @media (prefers-reduced-motion: reduce) {
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }
