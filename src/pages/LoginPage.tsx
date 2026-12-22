@@ -1,3 +1,4 @@
+import { goTo } from '../utils/goTo';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Crown, LogOut, UserRound } from 'lucide-react';
 import LogoLoader from '../components/LogoLoader';
@@ -152,7 +153,7 @@ export default function LoginPage() {
     setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
       if (result.ok) {
-        window.location.assign(next);
+        goTo(next);
         return;
       }
       setBusy(false);
@@ -171,7 +172,7 @@ export default function LoginPage() {
       setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
         if (result.ok) {
-          window.location.assign(returned.next);
+          goTo(returned.next);
           return;
         }
         setBusy(false);
@@ -208,7 +209,7 @@ export default function LoginPage() {
 
   const goNext = () => {
     setLeaving(true);
-    window.location.assign(nextPath(window.location.search));
+    goTo(nextPath(window.location.search));
   };
 
   const submit = async (e: FormEvent) => {
@@ -406,7 +407,7 @@ export default function LoginPage() {
             </p>
           </div>
         )}
-        {signedIn && askName === null && state.status !== 'loading' && state.tier === 'free' && (
+        {!leaving && signedIn && askName === null && state.status !== 'loading' && state.tier === 'free' && (
           <a
             href="/pricing"
             data-testid="account-get-premium"
