@@ -324,11 +324,11 @@ function railItemState(active: boolean, open = false, frame = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. The logo goes to the start page; Play and Premium are links
- * (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Play and Premium
+ * are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
-function Rail({ path }: { path: string }) {
+function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
   const [open, setOpen] = useState<{ id: string; top: number } | null>(null);
   const closeTimer = useRef<number | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
@@ -433,14 +433,14 @@ function Rail({ path }: { path: string }) {
       onMouseMove={track}
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
     >
-      {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and the menu. */}
-      <a href="/" aria-current={path === '/' ? 'page' : undefined} className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
-        {/* On the Dashboard the logo is framed like any current page of the menu; the mouse alone draws no frame. */}
-        <span className={`logo-frame flex items-center justify-center w-[84px] h-[68px] rounded-2xl border ${path === '/' ? 'bg-[#16233b] border-[#39ff88]' : 'border-transparent'}`}>
+      {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
+      <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
+        <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl">
           <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
+        {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/play', 'Play', 'play', path === '/play')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
@@ -700,7 +700,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   const username = session ? accountName : savedName;
   return (
     <>
-    <Rail path={path} />
+    <Rail path={path} signedIn={Boolean(session)} />
     <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
