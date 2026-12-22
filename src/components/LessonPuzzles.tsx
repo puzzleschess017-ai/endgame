@@ -84,7 +84,7 @@ export default function LessonPuzzles({ motif }: { motif: Motif }) {
           {!puzzles && <p className="text-sm font-medium text-white/60">Loading the puzzles…</p>}
           {puzzles && (
             <>
-              <div className="flex items-center gap-2" aria-label="Progress">
+              <div className="flex items-center gap-2" role="group" aria-label="Progress">
                 {puzzles.map((p, i) => (
                   <span
                     key={p.puzzleId}

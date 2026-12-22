@@ -203,7 +203,7 @@ export default function EditorPage() {
                     className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       tool === code
                         ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                        : 'bg-[#101b2f] border-white/15 hover:border-white/60'
+                        : `${row === BLACK_PIECES ? 'bg-[#64748f]' : 'bg-[#101b2f]'} border-white/15 hover:border-white/60`
                     }`}
                   >
                     <img

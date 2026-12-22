@@ -1,3 +1,4 @@
+import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import { CARD_CLASS, StatTile, segmentClass } from '../components/panelUi';
@@ -222,6 +223,7 @@ export default function CoordinatesPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'running' ? <PhoneTask text="Click this square" right={<span className="flex items-baseline gap-4"><span className="text-3xl leading-none" data-testid="phone-target" translate="no">{target}</span><span className="text-base text-white">{infinite ? clockText(timeLeftMs) : secondsLeft}</span></span>} /> : undefined}
       board={
         <CoordinateBoard
           orientation={phase === 'setup' ? settings.orientation : orientation}

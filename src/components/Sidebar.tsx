@@ -432,6 +432,7 @@ function Rail({ path, signedIn, showsSignUp }: { path: string; signedIn: boolean
     <aside
       data-site-menu
       data-testid="menu-rail"
+      aria-label="Menu"
       ref={railRef}
       onMouseMove={track}
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
@@ -593,13 +594,24 @@ export function AccountControls() {
 
 /**
  * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
- * Premium opens its page. Play vs Computer and the tools are not in this menu.
+ * and so does Tools (with Play vs Computer first); Premium opens its page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
+  { id: 'tools', label: 'Tools', icon: 'tools', items: [PLAY_ITEM, ...groupItems('tools')] },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
 ];
+
+/** Shorter words for the five narrow tabs of a phone. */
+const TAB_SHORT: Record<string, Record<string, string>> = {
+  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Recursos', de: 'Extras' },
+  Library: { fr: 'Biblio', ru: 'Книги' },
+};
+
+function tabLabel(label: string): string {
+  return TAB_SHORT[label]?.[currentLang] ?? RAIL_SHORT[label]?.[currentLang] ?? tr(label);
+}
 
 function groupItems(id: string): NavItem[] {
   return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
@@ -647,7 +659,7 @@ function MobileTabs({ path }: { path: string }) {
               className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
             >
               <RailIcon name={tab.icon} active={active || isOpen} />
-              <span className="truncate max-w-full px-1">{tr(tab.label)}</span>
+              <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
             </button>
           );
         })}
@@ -658,7 +670,7 @@ function MobileTabs({ path }: { path: string }) {
           className={`${TAB_CLASS} no-underline ${railItemState(premiumActive)}`}
         >
           <RailIcon name="premium" active={premiumActive} />
-          <span className="truncate max-w-full px-1">{tr('Premium')}</span>
+          <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tr('Premium')}</span>
         </a>
       </div>
       {openTab && (
@@ -695,7 +707,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} showsSignUp={showsSignUp} />
-    <aside data-site-menu className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
+    <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
         <a

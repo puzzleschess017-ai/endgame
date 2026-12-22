@@ -1203,7 +1203,7 @@ async function startServer() {
         .status(page ? 200 : 404)
         .set('Cache-Control', 'no-cache')
         .type('html')
-        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath), language));
+        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath, lang), language));
     });
   }
 

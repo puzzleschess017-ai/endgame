@@ -1,3 +1,4 @@
+import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import {
@@ -313,6 +314,7 @@ export default function SprintPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'running' ? <PhoneTask side={puzzle ? solver.playerColor : undefined} text={status || ' '} right={formatClock(leftMs)} /> : undefined}
       board={
         <ChessboardPanel
           {...solver.boardProps}

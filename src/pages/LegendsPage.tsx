@@ -127,7 +127,7 @@ function Timeline() {
         </h2>
         <p className="inline-flex items-center gap-1.5 rounded-full border border-[#39ff88]/40 bg-[#39ff88]/10 px-3 py-1 text-xs font-bold text-[#39ff88]">
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          Click a champion to open his life story and best games
+          Choose a champion: his life story and best games
         </p>
       </div>
       {/* Wide screens: the ribbon fits, no scrolling. Narrow screens: it scrolls sideways with a finger, without a visible bar. */}
@@ -167,21 +167,25 @@ function Timeline() {
               <span className="w-0.5 flex-1 opacity-50" style={{ background: colour(i) }} aria-hidden="true" />
             </div>
           ))}
-          <div className="absolute inset-x-0 top-[var(--rt)] flex h-3.5 overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="absolute inset-x-0 top-[var(--rt)] h-3.5 rounded-full bg-white/[0.06]" aria-hidden="true" />
+          {/* The bars look 14 px high; the link around each one is 42 px, so a finger hits it. */}
+          <div className="absolute inset-x-0 top-[calc(var(--rt)-14px)] h-[42px]">
             {reigns.map(({ legend, i, from, to }) => (
               <a
                 key={`${legend.slug}-${from}`}
                 href={legendPath(legend)}
                 tabIndex={-1}
                 aria-hidden="true"
-                className="absolute inset-y-0 border-r-2 border-[#132036] hover:brightness-125"
-                style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%`, background: colour(i) }}
+                className="absolute inset-y-0 flex items-center hover:brightness-125"
+                style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%` }}
                 title={`${legend.name}: ${from}–${to}`}
-              />
+              >
+                <span className="block h-3.5 w-full border-r-2 border-[#132036]" style={{ background: colour(i) }} />
+              </a>
             ))}
           </div>
           {RIBBON_TICKS.map((year) => (
-            <span key={year} className="absolute top-[calc(var(--rt)+20px)] -translate-x-1/2 text-[11px] font-semibold tabular-nums text-white/45" style={{ left: `${pos(year)}%` }} aria-hidden="true">
+            <span key={year} className="absolute top-[calc(var(--rt)+20px)] -translate-x-1/2 text-[11px] font-semibold tabular-nums text-white/60" style={{ left: `${pos(year)}%` }} aria-hidden="true">
               {year}
             </span>
           ))}
@@ -220,7 +224,7 @@ function PlayerView({ legend }: { legend: Legend }) {
       <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <figure className="flex shrink-0 flex-col items-center gap-1.5 self-center sm:self-auto">
           <Portrait legend={legend} className="h-[230px] w-[190px]" priority />
-          {legend.photo && <figcaption className="max-w-[190px] text-center text-[11px] font-medium text-white/40">{legend.photo.credit}</figcaption>}
+          {legend.photo && <figcaption className="max-w-[190px] text-center text-[11px] font-medium text-white/60">{legend.photo.credit}</figcaption>}
         </figure>
         <div className="flex flex-col gap-3">
           {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{legend.nickname}</span>}
@@ -504,7 +508,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
               <RotateCcw className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <p className="hidden text-center text-xs font-medium text-white/40 lg:block">Use the ← and → keys to step through the moves.</p>
+          <p className="hidden text-center text-xs font-medium text-white/60 lg:block">Use the ← and → keys to step through the moves.</p>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
@@ -556,7 +560,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                 {note ? (
                   <p className="text-[15px] font-medium leading-relaxed text-white/85">{note.text}</p>
                 ) : (
-                  <p className="text-[15px] font-medium leading-relaxed text-white/45">{ply === last ? 'The end of the game.' : 'Keep going: the next note is a few moves ahead.'}</p>
+                  <p className="text-[15px] font-medium leading-relaxed text-white/60">{ply === last ? 'The end of the game.' : 'Keep going: the next note is a few moves ahead.'}</p>
                 )}
               </>
             )}
@@ -585,7 +589,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
 
           {keyMoments.length > 0 && (
             <div className="flex flex-wrap items-center gap-2" data-testid="key-moments">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/45">Key moments</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-white/60">Key moments</span>
               {keyMoments.map((n) => (
                 <button
                   key={n.ply}
@@ -603,7 +607,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
             <ol className="grid grid-cols-[2.4rem_1fr_1fr] gap-y-0.5">
               {rows.map((row) => (
                 <li key={row.number} className="contents">
-                  <span className="py-1 pl-1 text-sm font-semibold tabular-nums text-white/40">{`${row.number}.`}</span>
+                  <span className="py-1 pl-1 text-sm font-semibold tabular-nums text-white/60">{`${row.number}.`}</span>
                   {moveButton(row.white)}
                   {moveButton(row.black)}
                 </li>
@@ -634,7 +638,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           <a href={gamePath(legend, previous)} className={`${CARD} flex items-center gap-3 p-4 no-underline hover:border-[#39ff88]/60`}>
             <ArrowLeft className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
             <span className="min-w-0">
-              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">Previous game</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/60">Previous game</span>
               <span className="block truncate text-base font-bold text-white">{`${gameTitle(previous)}, ${previous.place}`}</span>
             </span>
           </a>
@@ -644,7 +648,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         {next ? (
           <a href={gamePath(legend, next)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
             <span className="min-w-0">
-              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">Next game</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/60">Next game</span>
               <span className="block truncate text-base font-bold text-white">{`${gameTitle(next)}, ${next.place}`}</span>
             </span>
             <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
@@ -652,7 +656,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         ) : (
           <a href={legendPath(legend)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
             <span className="min-w-0">
-              <span className="block text-xs font-bold uppercase tracking-wider text-white/45">All games</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-white/60">All games</span>
               <span className="block truncate text-base font-bold text-white">{legend.name}</span>
             </span>
             <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />

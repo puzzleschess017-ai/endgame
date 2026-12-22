@@ -37,9 +37,10 @@ describe('preload links', () => {
     for (const file of ['StreakPage-DDDD4444', 'deep-CCCC3333', 'shared-BBBB2222']) {
       assert.ok(lines.includes(`<link rel="modulepreload" crossorigin href="/assets/${file}.js" />`), file);
     }
-    assert.ok(lines.includes('<link rel="prefetch" crossorigin href="/assets/SurvivalPage-EEEE5555.js" />'));
-    assert.ok(lines.includes('<link rel="prefetch" crossorigin href="/assets/EndgameTheoryPage-FFFF6666.js" />'));
-    assert.ok(!lines.some((l) => l.includes('prefetch') && l.includes('shared-BBBB2222')), 'a shared file is already preloaded');
+    const ahead = lines.find((l) => l.startsWith('<meta name="ctg-prefetch"')) ?? '';
+    assert.ok(ahead.includes('assets/SurvivalPage-EEEE5555.js'));
+    assert.ok(ahead.includes('assets/EndgameTheoryPage-FFFF6666.js'));
+    assert.ok(!ahead.includes('shared-BBBB2222'), 'a shared file is already preloaded');
     assert.equal(new Set(lines).size, lines.length);
     assert.ok(!tags.includes('index-AAAA1111'));
   });
@@ -47,6 +48,17 @@ describe('preload links', () => {
     const tags = preloadTags(MANIFEST, '/');
     assert.ok(!tags.includes('modulepreload'));
     assert.ok(tags.includes('StreakPage-DDDD4444'));
+  });
+  it('a page in another language preloads the texts of that language', () => {
+    const manifest: Manifest = { ...MANIFEST, 'src/i18n/lang/ru.json?core': { file: 'assets/ru-GGGG7777.js' }, 'src/i18n/lang/ru.json?more': { file: 'assets/ru-MMMM8888.js' } };
+    assert.ok(preloadTags(manifest, '/ru', 'ru').includes('<link rel="modulepreload" crossorigin href="/assets/ru-GGGG7777.js" />'));
+    assert.ok(!preloadTags(manifest, '/ru', 'ru').includes('ru-MMMM8888'));
+    assert.ok(preloadTags(manifest, '/tactics/fork', 'ru').includes('ru-MMMM8888'));
+    assert.ok(!preloadTags(manifest, '/').includes('ru-GGGG7777'));
+  });
+  it('the font of the page is preloaded', () => {
+    const manifest: Manifest = { 'index.html': { file: 'assets/index-AAAA1111.js', isEntry: true, assets: ['assets/inter-latin-wght-normal-HHHH.woff2'] } };
+    assert.ok(preloadTags(manifest, '/').includes('rel="preload" as="font"'));
   });
   it('without a manifest (dev server, old build) there is nothing to add', () => {
     assert.equal(preloadTags(undefined, '/streak'), '');
@@ -69,7 +81,7 @@ describe('the table of pages', () => {
   it('lists exactly the pages that src/main.tsx loads, with the same file', () => {
     const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
     const fromMain: Record<string, string> = {};
-    for (const m of main.matchAll(/'(\/[a-z-]+)': (?:membersOnly\('[^']+', )?(?:bigScreenOnly\([^,]+, )?lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
+    for (const m of main.matchAll(/'(\/[a-z-]+)': (?:membersOnly\('[^']+', )?lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
     assert.ok(Object.keys(fromMain).length >= 15, 'the pattern no longer finds the pages of main.tsx');
     assert.deepEqual(ROUTE_SOURCES, fromMain);
   });

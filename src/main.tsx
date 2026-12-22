@@ -3,7 +3,6 @@ import { startFitText } from './utils/fitText';
 import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
-import BigScreenOnly from './components/BigScreenOnly.tsx';
 import { membersOnly } from './components/MembersOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
@@ -14,20 +13,8 @@ import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './uti
 import { appPathname } from './i18n/paths.ts';
 import { currentLang } from './i18n/index.ts';
 
-// One page per path. Home (statistics) is the landing page and the fallback for unknown paths, so it
-// is in the main bundle; every other page is loaded when it is opened, so the boards, chess rules and
+// One page per path. Home is the landing page, so it is in the main bundle; every other page is loaded when it is opened, so the boards, chess rules and
 // the like are not downloaded by someone who only looks at the dashboard.
-/** Board Editor and Board Analysis are not for phones: there they show a short note and load nothing else. */
-function bigScreenOnly(title: string, Page: ComponentType): ComponentType {
-  return function BigScreenPage() {
-    return (
-      <BigScreenOnly title={title}>
-        <Page />
-      </BigScreenOnly>
-    );
-  };
-}
-
 // Every page is open to everybody. Woodpecker and Blindfold give a guest one trial (utils/guestTrial.ts), then ask for a free account.
 // Loaded after the page: the badge messages are never needed for the first paint.
 const BadgeToaster = lazy(() => import('./components/BadgeToaster.tsx'));
@@ -51,10 +38,10 @@ const PAGES: Record<string, ComponentType> = {
   '/statistics': lazy(() => import('./pages/StatisticsPage.tsx')),
   '/badges': lazy(() => import('./pages/BadgesPage.tsx')),
   '/levels': lazy(() => import('./pages/LevelsPage.tsx')),
-  '/editor': bigScreenOnly('Board Editor', lazy(() => import('./pages/EditorPage.tsx'))),
-  '/analysis': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
+  '/editor': lazy(() => import('./pages/EditorPage.tsx')),
+  '/analysis': lazy(() => import('./pages/AnalysisPage.tsx')),
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).
-  '/tablebase': bigScreenOnly('Board Analysis', lazy(() => import('./pages/AnalysisPage.tsx'))),
+  '/tablebase': lazy(() => import('./pages/AnalysisPage.tsx')),
   '/login': lazy(() => import('./pages/LoginPage.tsx')),
   '/endgames': lazy(() => import('./pages/theory/EndgameTheoryPage.tsx')),
   '/openings': lazy(() => import('./pages/theory/OpeningTheoryPage.tsx')),
@@ -70,20 +57,44 @@ const PAGES: Record<string, ComponentType> = {
   '/contact': lazy(() => import('./pages/legal/ContactPage.tsx')),
 };
 
-void startDomTranslation();
 initConsent();  // Google Analytics is loaded only for a visitor who accepted cookies
 
-/** The page for an address. Every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>) is shown by the page of its index; an unknown address shows Home (the server answers it with 404). */
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));
+
+/** The page for an address. Every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>) is shown by the page of its index; an unknown address says so (the server answers it with 404). */
 function pageFor(pathname: string): ComponentType {
   const path = normalizePath(pathname);
   const base = LESSON_BASES.find((b) => path.startsWith(`${b}/`));
   // A past daily puzzle (/daily/2026-12-07) is shown by the archive page.
   if (!PAGES[path] && path.startsWith('/daily/')) return PAGES['/daily/archive'];
-  return PAGES[path] ?? (base ? PAGES[base] : HomePage);
+  if (path === '/') return HomePage;
+  return PAGES[path] ?? (base ? PAGES[base] : NotFoundPage);
 }
 
 function currentLocation() {
   return { path: normalizePath(appPathname()), search: window.location.search };
+}
+
+/**
+ * The files of the other pages (the server lists them, server/preload.ts) are fetched once this page is loaded and the
+ * browser has nothing to do, so they never slow down the first page; not at all when the visitor saves data.
+ */
+function prefetchPages(): void {
+  const list = document.querySelector<HTMLMetaElement>('meta[name="ctg-prefetch"]')?.content;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!list || connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
+  const run = () => {
+    for (const file of list.split(' ')) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.crossOrigin = '';
+      link.href = `/${file}`;
+      document.head.append(link);
+    }
+  };
+  const later = () => window.setTimeout(run, 2500);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 }
 
 const RELOADED_KEY = 'ctg_chunk_reload';
@@ -187,7 +198,22 @@ function App() {
 
 const rootEl = document.getElementById('root')!;
 startFitText();
-createRoot(rootEl).render(<App />);
+const render = () => createRoot(rootEl).render(<App />);
+if (currentLang === 'en') {
+  render();
+} else {
+  // Another language: its texts first (the server preloads the file), then the page, so nobody sees a moment of English
+  // and a page that jumps. After 6 seconds, or without the file, the page shows anyway and is translated when it can be.
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    render();
+  };
+  window.setTimeout(start, 6000);
+  startDomTranslation().then(start, start);
+}
+prefetchPages();
 
 // The logo shown while the app loads (index.html) goes once a page has drawn something of its own in #root (the
 // text the server wrote there is hidden and does not count), and after 10 seconds in any case.

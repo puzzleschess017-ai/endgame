@@ -1,3 +1,4 @@
+import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
@@ -127,11 +128,12 @@ export default function ReviewPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'playing' ? <PhoneTask side={solver.playerColor} text={`Find the best move for ${solver.playerColor === 'white' ? 'White' : 'Black'}`} right={`${index + 1}/${list.length}`} /> : undefined}
       board={<ChessboardPanel {...solver.boardProps} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
         <div className={CARD_CLASS} data-testid="review-panel">
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">Review your mistakes</h2>
+            <h1 className="text-xl font-bold text-white tracking-tight">Review your mistakes</h1>
             <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
               Puzzles you missed come back tomorrow, then after 3 days, then after 7. Solve one every time and it is learned.
             </p>

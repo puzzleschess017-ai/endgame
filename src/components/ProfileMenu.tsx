@@ -70,7 +70,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           href="/login"
           data-testid={testId}
           aria-label={guestName || 'Guest'}
-          title="Login or create an account"
+          title="Log in or sign up"
           className={`${buttonClass} no-underline`}
         >
           {icon}

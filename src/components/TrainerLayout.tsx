@@ -19,6 +19,8 @@ interface TrainerLayoutProps {
   board: ReactNode;
   /** Right-hand panel (setup, run info, results). */
   panel: ReactNode;
+  /** One line above the board on phones and tablets while a run is on (src/components/PhoneBar.tsx). */
+  phoneBar?: ReactNode;
   /** Under the board and its size buttons, in the same column (it does not scroll with the panel). */
   belowBoard?: ReactNode;
   /** Full width, under the board and the panel (the common questions of the page). */
@@ -51,6 +53,7 @@ export default function TrainerLayout({
   onAppearanceChange,
   board,
   panel,
+  phoneBar,
   belowBoard,
   footer,
   children,
@@ -90,6 +93,7 @@ export default function TrainerLayout({
             style={{ ['--board-max' as string]: `${clampBoardSize(appearance.boardSize)}px` }}
             className="scroll-mt-3 w-full max-w-[var(--board-max)] xl:max-w-[min(var(--board-max),calc(100dvh-190px))] transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0"
           >
+            {phoneBar && <div className="lg:hidden">{phoneBar}</div>}
             {board}
 
             {!hideBoardControls && (

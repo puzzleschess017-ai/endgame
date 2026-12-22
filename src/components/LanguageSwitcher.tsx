@@ -32,7 +32,7 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
         data-testid="language-button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${tr('Language')}: ${current.native}`}
+        aria-label={`${current.short}, ${tr('Language')}: ${current.native}`}
         title={tr('Language')}
         onClick={() => setOpen((v) => !v)}
         className={`rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${

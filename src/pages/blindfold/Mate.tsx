@@ -1,3 +1,4 @@
+import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SessionXp from '../../components/SessionXp';
 import { awardAnswer } from '../../utils/xp';
@@ -358,6 +359,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       appearance={appearance}
       onAppearanceChange={setAppearance}
       footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" collapsible /> : undefined}
+      phoneBar={phase === 'memorize' && show === 'board' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} /> : undefined}
       board={
         <ViewBoard
           fen={boardFen}

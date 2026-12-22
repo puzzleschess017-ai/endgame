@@ -85,7 +85,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
     ) : (
       <span
         className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#101b2f] ${
-          state === 'next' ? 'border-2 border-[#39ff88] bg-[#16233b] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#16233b] text-white/45'
+          state === 'next' ? 'border-2 border-[#39ff88] bg-[#16233b] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#16233b] text-white/60'
         }`}
       >
         {number}
@@ -127,7 +127,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
       <a href={href} className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-2.5 no-underline hover:bg-white/5">
         <span className="min-w-0">
           <span className={`block text-[15px] font-bold leading-snug group-hover:text-white ${state === 'read' ? 'text-white/80' : 'text-white/60'}`}>{lesson.title}</span>
-          <span className="block text-xs font-semibold text-white/40 tabular-nums">{state === 'read' ? 'Read' : `${readingMinutes(lesson)} min read`}</span>
+          <span className="block text-xs font-semibold text-white/60 tabular-nums">{state === 'read' ? 'Read' : `${readingMinutes(lesson)} min read`}</span>
         </span>
         <ArrowRight className="h-4 w-4 shrink-0 text-white/25 group-hover:text-[#39ff88]" aria-hidden="true" />
       </a>
@@ -171,7 +171,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
         if (inGroup.length === 0) return null;
         return (
           <section key={group} aria-label={group} className="flex flex-col gap-3" data-testid="lesson-group">
-            <h2 className="pl-1 text-xs font-bold uppercase tracking-[0.12em] text-white/45">{group}</h2>
+            <h2 className="pl-1 text-xs font-bold uppercase tracking-[0.12em] text-white/60">{group}</h2>
             <ol className="relative flex flex-col gap-2" data-testid="lesson-list">
               {/* The line of the path, behind the stops. */}
               <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#22314f]" aria-hidden="true" />
@@ -338,7 +338,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         <h2 className="text-lg font-bold text-white">Practise this</h2>
         <p className="text-sm font-medium leading-relaxed text-white/70">{lesson.training?.text ?? collection.practiceText}</p>
         <PractiseButtons lesson={lesson} collection={collection} />
-        {!collection.trainingOnly && <p className="text-xs font-medium text-white/45">
+        {!collection.trainingOnly && <p className="text-xs font-medium text-white/60">
           Board Analysis is made for larger screens.{' '}
           {collection.woodpecker ? 'The engine is free for everybody; Woodpecker endgame puzzles are part of Premium.' : 'The engine is free for everybody.'}
         </p>}
@@ -356,7 +356,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-bold uppercase tracking-wider text-[#39ff88]">Next lesson</span>
               <span className="block text-lg font-bold leading-snug text-white">{after.title}</span>
-              <span className="block text-sm font-medium text-white/55">{after.summary}</span>
+              <span className="block text-sm font-medium text-white/60">{after.summary}</span>
             </span>
             <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88] transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </a>
@@ -371,7 +371,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
           </a>
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold">
-          <span className="text-white/40">Also read:</span>
+          <span className="text-white/60">Also read:</span>
           {related.map((l) => (
             <a key={l.slug} href={collection.pathFor(l.slug)} className="text-white/65 underline underline-offset-2 hover:text-[#39ff88]">
               {l.title}

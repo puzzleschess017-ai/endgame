@@ -45,7 +45,7 @@ export default function StatisticsPage() {
     <AppShell username={username}>
       <div className="w-full max-w-[860px] mx-auto flex flex-col gap-6" data-testid="statistics">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Statistics</h2>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Statistics</h1>
           <p className="mt-1.5 text-sm sm:text-base font-medium text-white/70">
             {session
               ? 'Your best results in every mode. They are saved on your account and follow you to every device.'
@@ -54,7 +54,7 @@ export default function StatisticsPage() {
         </div>
 
         <section className={`${CARD_BASE} p-6 flex flex-col gap-5`} data-testid="records" aria-label="Your records">
-          <h3 className="text-lg font-bold text-white tracking-tight">Your records</h3>
+          <h2 className="text-lg font-bold text-white tracking-tight">Your records</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
             {MODE_ITEMS.map((item) => {
               const lines = stats.modes[item.id] ?? [];
@@ -89,7 +89,7 @@ export default function StatisticsPage() {
           <section className={`${CARD_BASE} p-6 flex flex-col gap-4`} data-testid="progress" aria-label="Woodpecker progress">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-white tracking-tight">Woodpecker progress</h3>
+                <h2 className="text-lg font-bold text-white tracking-tight">Woodpecker progress</h2>
                 <p className="text-sm font-medium text-white/60" data-testid="progress-summary">
                   {speedSummary(progressSet) ?? 'Finish a second cycle of the same puzzles to see your progress.'}
                 </p>
@@ -152,7 +152,7 @@ export default function StatisticsPage() {
 
         {recentCycles.length > 0 && (
           <section className={`${CARD_BASE} p-6 flex flex-col gap-3`} data-testid="recent" aria-label="Recent Woodpecker cycles">
-            <h3 className="text-lg font-bold text-white tracking-tight">Recent Woodpecker cycles</h3>
+            <h2 className="text-lg font-bold text-white tracking-tight">Recent Woodpecker cycles</h2>
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs font-semibold text-white/50">

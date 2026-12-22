@@ -4,7 +4,7 @@
 import { DICTIONARY } from './dictionary';
 import { currentLang } from './index';
 import { lookup as lookupText, type Dict } from './lookup.ts';
-import { localizedHref } from './paths.ts';
+import { localizedHref, splitLangPath } from './paths.ts';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
@@ -59,7 +59,8 @@ function localizeLink(el: Element): void {
 }
 
 function translateAttrs(el: Element): void {
-  if (skipped(el)) return;
+  // What somebody types in a text field is never translated, its placeholder is.
+  if (skipped(el.tagName === 'TEXTAREA' ? el.parentElement : el)) return;
   localizeLink(el);
   for (const a of ATTRS) {
     const v = el.getAttribute(a);
@@ -101,21 +102,41 @@ function translateTitle(): void {
   if (t && t !== document.title) document.title = t;
 }
 
-const LOADERS = import.meta.glob('./lang/*.json', { import: 'default' }) as Record<string, () => Promise<Record<string, string>>>;
+// A language is two files (server/langSplit.ts): the words of the site, and the long texts of the lessons and champions.
+type Loaders = Record<string, () => Promise<Dict>>;
+const CORE = import.meta.glob('./lang/*.json', { import: 'default', query: '?core' }) as Loaders;
+const MORE = import.meta.glob('./lang/*.json', { import: 'default', query: '?more' }) as Loaders;
+
+/** The pages made of those long texts: they wait for both files. The same list is in server/preload.ts. */
+const CONTENT_PAGES = /^\/(?:endgames|openings|tactics|guides|world-champions|opening-trainer)(?:\/|$)/;
 
 export async function startDomTranslation(): Promise<void> {
   if (currentLang === 'en' || typeof document === 'undefined') return;
-  const load = LOADERS[`./lang/${currentLang}.json`];
-  const big = load ? await load() : {};
+  const file = `./lang/${currentLang}.json`;
+  const loadMore = MORE[file];
+  const needsMore = CONTENT_PAGES.test(splitLangPath(window.location.pathname).path);
+  const [core, more] = await Promise.all([CORE[file]?.() ?? {}, needsMore ? loadMore?.() : undefined]);
   const small: Record<string, string> = {};
   for (const [k, v] of Object.entries(DICTIONARY)) if (v[currentLang]) small[k] = v[currentLang];
-  dict = { ...big, ...small };
+  dict = { ...core, ...more, ...small };
 
   const run = () => {
     translateTree(document.body);
     translateTitle();
   };
   run();
+  if (!more && loadMore) {
+    // The rest comes when the page is up, for the lessons opened from here.
+    window.setTimeout(() => {
+      loadMore().then(
+        (rest) => {
+          dict = { ...rest, ...dict };
+          run();
+        },
+        () => {},
+      );
+    }, 1500);
+  }
 
   let queued = false;
   const pending = new Set<Node>();

@@ -74,7 +74,7 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
   return (
     <form onSubmit={save} className={FORM_CARD_CLASS} data-testid="ask-name">
       <div>
-        <h2 className="text-xl font-bold text-white tracking-tight">What should we call you?</h2>
+        <h1 className="text-xl font-bold text-white tracking-tight">What should we call you?</h1>
         <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">Your account is ready. Pick the name shown on your profile.</p>
       </div>
       <input
@@ -258,9 +258,9 @@ export default function LoginPage() {
                 <UserRound className="w-6 h-6 text-[#39ff88]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-xl font-bold text-white tracking-tight truncate" data-testid="account-name">
+                <h1 className="text-xl font-bold text-white tracking-tight truncate" data-testid="account-name">
                   {state.name}
-                </h2>
+                </h1>
                 <p className="text-sm font-medium text-white/70 truncate" data-testid="account-email">
                   {state.session?.email}
                 </p>
@@ -314,20 +314,20 @@ export default function LoginPage() {
         ) : (
           <div className={FORM_CARD_CLASS}>
             <div>
-              <h2 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h2>
+              <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h1>
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
                 {mode === 'signup'
                   ? 'Only an email and a password. Your puzzles, streak and XP are saved on every device.'
-                  : 'Login to keep your results on every device and unlock more training options.'}
+                  : 'Log in to keep your results on every device and unlock more training options.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10" role="group" aria-label="Login or create an account">
+            <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
               <button type="button" data-testid="tab-signin" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null); }} className={tabClass(mode === 'signin', 'blue')}>
-                Login
+                Log in
               </button>
               <button type="button" data-testid="tab-signup" aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setError(null); setNotice(null); }} className={tabClass(mode === 'signup', 'green')}>
-                Create account
+                Sign up
               </button>
             </div>
 
@@ -375,7 +375,7 @@ export default function LoginPage() {
               )}
 
               <button type="submit" data-testid="auth-submit" disabled={busy} className={`${mode === 'signin' ? LOGIN_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
-                {busy ? 'Please wait…' : mode === 'signin' ? 'Login' : 'Create account'}
+                {busy ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
               </button>
             </form>
 
@@ -401,8 +401,8 @@ export default function LoginPage() {
             )}
 
             <p className="text-xs font-medium text-white/60 leading-snug">
-              Woodpecker and Blindfold Training need an account. It is free. Puzzle Streak, Puzzle Survival and the
-              other modes can be played without one.
+              You can try every mode without an account. A free account keeps your results and opens more options in
+              Woodpecker and Blindfold Training.
             </p>
           </div>
         )}

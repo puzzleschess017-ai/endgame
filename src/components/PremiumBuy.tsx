@@ -83,7 +83,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
           data-testid={`premium-signin-${plan}`}
           className={`${LOGIN_BUTTON_CLASS} flex items-center justify-center no-underline`}
         >
-          Login to get Premium
+          Log in to get Premium
         </a>
       ) : open === null ? (
         <p className="text-sm font-medium text-white/70">Checking…</p>

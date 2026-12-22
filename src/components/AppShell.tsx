@@ -77,6 +77,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
       </a>
       <MemoSidebar username={username} />
       <main id="main" className="flex-1 min-w-0">
+        <CookieBanner hidden={gateOpen} />
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
           className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322] border-b border-white/10"
@@ -94,7 +95,6 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
         </div>
       </main>
       <AccessGate />
-      <CookieBanner hidden={gateOpen} />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { SideDisc } from './PhoneBar';
 import { useState } from 'react';
 import {
   AlertCircle,
@@ -357,14 +358,7 @@ export default function TrainingSidebar({
         ) : feedback.type === 'solved' || feedback.type === 'continue' ? (
           <CheckCircle2 className="w-4 h-4 shrink-0 text-[#39ff88]" />
         ) : (
-          <span
-            className={`w-3.5 h-3.5 rounded-sm shrink-0 border ${
-              playerColor === 'white'
-                ? 'bg-white border-white/80'
-                : 'bg-[#101b2f] border-white/60'
-            }`}
-            aria-hidden="true"
-          />
+          <SideDisc side={playerColor === 'white' ? 'white' : 'black'} />
         )}
         <span className="font-semibold leading-snug">{feedback.message}</span>
       </div>

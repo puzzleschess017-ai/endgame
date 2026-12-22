@@ -23,7 +23,7 @@ function BadgeCard({ b }: { b: Badge }) {
           <span className="h-1 rounded-full bg-[#101b2f] overflow-hidden">
             <span className="block h-full rounded-full bg-white/35" style={{ width: `${Math.round(b.progress * 100)}%` }} />
           </span>
-          <span className="text-[11px] font-semibold text-white/45 tabular-nums">{`${Math.min(b.current, b.target)} / ${b.target}`}</span>
+          <span className="text-[11px] font-semibold text-white/60 tabular-nums">{`${Math.min(b.current, b.target)} / ${b.target}`}</span>
         </span>
       )}
     </li>
@@ -57,7 +57,7 @@ export default function BadgesPage() {
     <AppShell username={username}>
       <div className="w-full max-w-[1000px] mx-auto flex flex-col gap-6" data-testid="badges-page">
         <div className="flex flex-col gap-3">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">My badges</h2>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">My badges</h1>
           <p className="text-sm sm:text-base font-medium text-white/70" data-testid="badges-count">{`${earned} of ${badges.length} earned`}</p>
           <div className="h-2.5 rounded-full bg-white/10 overflow-hidden max-w-md" aria-hidden="true">
             <div className="h-full rounded-full bg-[#39ff88]" style={{ width: `${share}%` }} />
