@@ -66,7 +66,7 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
   // The account's name is still on its way: keep the place empty rather than show one name and then another.
   if (status === 'loading') return <span className="mr-auto" />;
   return (
-    <h2 className="mr-auto min-w-0 flex items-center gap-2.5 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-greeting">
+    <h2 className="brand-name mr-auto min-w-0 flex items-center gap-2.5 text-2xl text-white truncate" data-testid="bar-greeting">
       {'Hello, '}
       {name || username || 'Guest'}
       {'!'}
