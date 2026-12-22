@@ -2630,7 +2630,7 @@
  "Do I need an account?": "Hesap gerekli mi?",
  "No. Without an account you can try a Woodpecker set of 10 puzzles and a blindfold round of 5 puzzles, and Puzzle Streak, Puzzle Survival, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.": "Hayır. Hesap olmadan 10 bulmacalık bir Woodpecker setini ve 5 bulmacalık bir kör turu deneyebilirsin; Bulmaca Serisi, Bulmaca Hayatta Kalma, koordinat antrenmanı ve Tahta Analizi herkese açıktır. Ücretsiz hesap sonuçlarını tüm cihazlarda saklar ve daha fazla seçenek açar.",
  "What is free, and what does Premium add?": "Ne ücretsiz, Premium ne ekler?",
- "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "Antrenman ücretsizdir. Ücretsiz hesapla en fazla 100 bulmacalık ve en fazla 4 döngülük Woodpecker setleri açılır. Premium (ayda $3.99 veya yılda $24.99) en fazla 500 bulmacalık setleri, en fazla 9 döngüyü, Expert ve oyun sonu bulmacalarını, tüm kör satranç seviyelerini ve alıştırmalarını ve tüm e-kitapları açar.",
+ "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "Antrenman ücretsiz. Ücretsiz hesap 100 bulmacaya ve 4 döngüye kadar Woodpecker setleri sunar. Premium (ayda $3.99 veya yılda $24.99) 500 bulmacaya kadar setleri, 9 döngüye kadar, Uzman ve oyun sonu bulmacalarını, tüm kör satranç seviyelerini ve alıştırmalarını ve tüm e-kitapları açar.",
  "Is it right for my level?": "Seviyeme uygun mu?",
  "Yes, if you know how the pieces move. Woodpecker sets go from Easy to Expert, and blindfold training starts with a mate in one move and only a few pieces on the board.": "Evet, taşların nasıl hareket ettiğini biliyorsan. Woodpecker setleri Easy'den Expert'e kadar gider; kör antrenman tek hamlede mat ve tahtada yalnızca birkaç taşla başlar.",
  "How do I enter a move in blindfold training?": "Kör antrenmanda hamleyi nasıl girerim?",
@@ -3854,7 +3854,6 @@
  "Blindfold: mate in {n}, {n} and {n}, up to all {n} pieces, all {n} drills": "Kör satranç: {n}, {n} ve {n} hamlede mat, {n} taşın hepsine kadar, {n} alıştırmanın hepsi",
  "All {n} e-books to download": "{n} e-kitabın hepsi indirilebilir",
  "Save ${n}.{n} a year, about {n} months free": "Yılda ${n}.{n} tasarruf, yaklaşık {n} ay ücretsiz",
- "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "Antrenman ücretsiz. Ücretsiz hesap 100 bulmacaya ve 4 döngüye kadar Woodpecker setleri sunar. Premium (ayda $3.99 veya yılda $24.99) 500 bulmacaya kadar setleri, 9 döngüye kadar, Uzman ve oyun sonu bulmacalarını, tüm kör satranç seviyelerini ve alıştırmalarını ve tüm e-kitapları açar.",
  "Chess Puzzle Sprint: {n} or {n} Minutes on the Clock": "Bulmaca Sprinti: Saatte {n} veya {n} dakika",
  "Queen's Indian": "Vezir Hint",
  "Catalan": "Katalan",
@@ -4084,5 +4083,12 @@
  "Chess puzzle sprint: solve as many tactics puzzles as you can in 3 or 5 minutes. They get harder one by one, and every mistake costs 10 seconds. Beat your best.": "Satranç bulmaca sprinti: 3 ya da 5 dakikada olabildiğince çok taktik bulmacası çöz. Giderek zorlaşır, her hata 10 saniyeye mal olur. Rekorunu kır.",
  "Compare the plans": "Planları karşılaştır",
  "Menu": "Menü",
- "Cookies for statistics?": "İstatistik çerezleri?"
+ "Cookies for statistics?": "İstatistik çerezleri?",
+ "Resume": "Devam et",
+ "Paused": "Duraklatıldı",
+ "The clock is stopped": "Süre durdu",
+ "This is the solution": "Çözüm bu",
+ "Analyse": "Analiz et",
+ "Time goal for the next cycle": "Sonraki tur için süre hedefi",
+ "Start Cycle {n}": "{n}. turu başlat"
 }

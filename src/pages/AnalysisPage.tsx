@@ -102,7 +102,7 @@ export default function AnalysisPage() {
   const [username] = useState(() => readSavedUsername());
 
   const [analysis, setAnalysis] = useState<Analysis>(initialAnalysis);
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [orientation, setOrientation] = useState<'white' | 'black'>(() => (new URLSearchParams(window.location.search).get('side') === 'black' ? 'black' : 'white'));
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [syncToken, setSyncToken] = useState(0);
   const [hoverUci, setHoverUci] = useState<string | null>(null);
