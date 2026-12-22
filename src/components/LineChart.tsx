@@ -171,7 +171,7 @@ export default function LineChart({
               </div>
             ))}
           </div>
-          <p className="mt-0.5 text-center text-xs font-medium text-white/40" aria-hidden="true">
+          <p className="mt-0.5 text-center text-xs font-medium text-white/60" aria-hidden="true">
             {xTitle}
           </p>
         </div>

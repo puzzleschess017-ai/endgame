@@ -1,5 +1,6 @@
 // /blindfold/daily: one blindfold puzzle a day, the same for everybody. Look at the position, let the pieces vanish,
 // type the mate in one. No account, no setup; the result is remembered in this browser for the day.
+import { PhoneMemorize } from '../components/PhoneBar';
 import { awardAnswer } from '../utils/xp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
@@ -141,6 +142,7 @@ export default function BlindfoldDailyPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'memorize' ? <PhoneMemorize seconds={left} onReady={toAnswer} /> : undefined}
       board={
         <ViewBoard
           fen={position && showPieces ? position.fen : EMPTY_FEN}

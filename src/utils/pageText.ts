@@ -84,6 +84,14 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/sprint': {
+    h1: 'Puzzle Sprint',
+    paragraphs: [
+      'Solve as many chess puzzles as you can in 3 or 5 minutes. They start easy and get harder one by one, so you train to see a tactic quickly, the way you need it in blitz.',
+      'There are no lives: a wrong move costs 10 seconds. Puzzles solved in a row fill the combo bar and win time back.',
+    ],
+    start: { href: '/sprint', label: 'Start a sprint' },
+  },
   '/opening-trainer': {
     h1: 'Chess Opening Trainer',
     paragraphs: ['Learn the openings by playing them: you make the moves of your side on the board, and spaced repetition brings each line back just before you would forget it.'],

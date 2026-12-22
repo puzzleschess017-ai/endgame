@@ -425,7 +425,7 @@ export default function OpeningTrainerPage() {
                         {line.text}
                       </span>
                       {open && p && state !== 'due' && (
-                        <span className="text-[11px] font-semibold text-white/45">{`Next review: ${whenText(daysUntil(p.due, now))}`}</span>
+                        <span className="text-[11px] font-semibold text-white/60">{`Next review: ${whenText(daysUntil(p.due, now))}`}</span>
                       )}
                     </button>
                   );
@@ -464,7 +464,7 @@ export default function OpeningTrainerPage() {
                 <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
               </div>
 
-              <p className="text-xs font-medium text-white/55 leading-relaxed" translate="no" data-testid="run-moves">
+              <p className="text-xs font-medium text-white/60 leading-relaxed" translate="no" data-testid="run-moves">
                 {run.line.moves
                   .slice(0, run.ply)
                   .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san))

@@ -377,7 +377,7 @@ export default function AnalysisPage() {
           rows={3}
           placeholder="Paste a game here, for example 1. e4 e5 2. Nf3 Nc6"
           spellCheck={false}
-          className="bg-[#101b2f] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/40 resize-y focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          className="bg-[#101b2f] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 resize-y focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         />
         <label className="flex items-center gap-2 text-xs font-semibold text-white/80 cursor-pointer select-none">
           <input
@@ -516,8 +516,8 @@ export default function AnalysisPage() {
               <ol className="flex flex-col gap-0.5">
                 {rows.map((row) => (
                   <li key={row.number} className="flex items-center gap-1">
-                    <span className="w-9 shrink-0 text-right pr-1.5 text-xs font-semibold text-white/55 tabular-nums">{row.number}.</span>
-                    {row.white ? moveButton(row.white.san, row.white.index) : <span className="flex-1 px-2.5 text-sm font-bold text-white/40">…</span>}
+                    <span className="w-9 shrink-0 text-right pr-1.5 text-xs font-semibold text-white/60 tabular-nums">{row.number}.</span>
+                    {row.white ? moveButton(row.white.san, row.white.index) : <span className="flex-1 px-2.5 text-sm font-bold text-white/60">…</span>}
                     {row.black ? moveButton(row.black.san, row.black.index) : <span className="flex-1" />}
                   </li>
                 ))}

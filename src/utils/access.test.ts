@@ -177,7 +177,7 @@ describe('helpers', () => {
     assert.equal(tierFor((a) => a.blindfold.levels, 7), 'free');
   });
   it('unlockHint', () => {
-    assert.equal(unlockHint('guest', 'free'), 'Login to unlock');
+    assert.equal(unlockHint('guest', 'free'), 'Log in to unlock');
     assert.equal(unlockHint('guest', 'premium'), 'Premium');
     assert.equal(unlockHint('free', 'premium'), 'Premium');
     assert.equal(unlockHint('free', 'free'), '');

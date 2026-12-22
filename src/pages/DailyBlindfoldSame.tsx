@@ -1,6 +1,7 @@
 // /daily?blindfold=1: today's daily puzzle (the same mate in 2 as /daily), played blindfold. Look at the position, the
 // pieces vanish, then type the moves; the opponent's reply is shown as text. Remembered in this browser for the day,
 // apart from the normal daily puzzle.
+import { PhoneMemorize } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, CheckCircle2, EyeOff, XCircle } from 'lucide-react';
@@ -144,6 +145,7 @@ export default function DailyBlindfoldSame() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'memorize' ? <PhoneMemorize seconds={left} onReady={toAnswer} /> : undefined}
       board={
         <ViewBoard
           fen={position && showPieces ? position.fen : EMPTY_FEN}

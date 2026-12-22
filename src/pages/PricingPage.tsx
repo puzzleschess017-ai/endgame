@@ -110,7 +110,7 @@ export default function PricingPage() {
           <h2 id="compare-title" className="px-2 pt-1 pb-3 text-xl font-bold text-white tracking-tight">
             Compare
           </h2>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Compare the plans">
             <table className="w-full min-w-[560px] text-sm" data-testid="pricing-table">
               <thead>
                 <tr className="text-xs font-bold uppercase tracking-wider text-white/60">

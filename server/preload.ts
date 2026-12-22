@@ -2,8 +2,8 @@
 // import() (src/main.tsx), so without help the browser first downloads and runs the main bundle, only then learns
 // which page file it needs, and only after that which shared files that page needs: a chain of three requests, with
 // a blank dark screen all the time. The server knows the path that was asked for, so it writes the files of that
-// page into the HTML (modulepreload: fetched together with the main bundle), and asks the browser to fetch the files
-// of all the other pages when it is idle (prefetch), so the next tab is already in the cache. The names of the files
+// page into the HTML (modulepreload: fetched together with the main bundle), and lists the files of
+// the other pages, which src/main.tsx fetches once the page has loaded, so the next tab is already in the cache. The names of the files
 // come from the Vite manifest of the build (dist/.vite/manifest.json).
 
 import fs from 'node:fs';
@@ -13,6 +13,7 @@ export interface ManifestEntry {
   file: string;
   imports?: string[];
   isEntry?: boolean;
+  assets?: string[];
 }
 export type Manifest = Record<string, ManifestEntry>;
 
@@ -88,15 +89,28 @@ export function chunkFiles(manifest: Manifest, source: string): string[] {
 
 const SAFE_FILE = /^[A-Za-z0-9_./-]+\.js$/;
 
-/** The <link> tags for the head of the page at this path: its own files first, the files of every other page after them. */
-export function preloadTags(manifest: Manifest | undefined, pathname: string): string {
+/** Pages made of the lesson texts (the same list is in src/i18n/dom.ts). */
+const CONTENT_PAGES = /^\/(?:endgames|openings|tactics|guides|world-champions|opening-trainer)(?:\/|$)/;
+
+/** Big pages few people open from another page: loaded when they are opened, not ahead of time. */
+const NOT_AHEAD = new Set(['src/pages/LegendsPage.tsx']);
+
+/**
+ * The tags for the head of the page at this path: its own files, the texts of its language and the font are preloaded;
+ * the files of the other pages are listed for src/main.tsx, which fetches them after the page has loaded.
+ */
+export function preloadTags(manifest: Manifest | undefined, pathname: string, lang = 'en'): string {
   if (!manifest) return '';
   const own = routeSource(pathname);
   const ownFiles = own ? chunkFiles(manifest, own) : [];
+  if (lang !== 'en') {
+    ownFiles.push(...chunkFiles(manifest, `src/i18n/lang/${lang}.json?core`));
+    if (CONTENT_PAGES.test(pathname)) ownFiles.push(...chunkFiles(manifest, `src/i18n/lang/${lang}.json?more`));
+  }
   const taken = new Set(ownFiles);
   const otherFiles: string[] = [];
   for (const source of new Set(Object.values(ROUTE_SOURCES))) {
-    if (source === own) continue;
+    if (source === own || NOT_AHEAD.has(source)) continue;
     for (const file of chunkFiles(manifest, source)) {
       if (!taken.has(file)) {
         taken.add(file);
@@ -104,6 +118,11 @@ export function preloadTags(manifest: Manifest | undefined, pathname: string): s
       }
     }
   }
-  const tag = (rel: string, file: string) => (SAFE_FILE.test(file) ? `<link rel="${rel}" crossorigin href="/${file}" />` : '');
-  return [...ownFiles.map((file) => tag('modulepreload', file)), ...otherFiles.map((file) => tag('prefetch', file))].filter(Boolean).join('\n    ');
+  const font = Object.values(manifest).flatMap((entry) => entry.assets ?? []).find((file) => /inter-latin-wght-normal[^/]*\.woff2$/.test(file));
+  const others = otherFiles.filter((file) => SAFE_FILE.test(file));
+  return [
+    font && /^[A-Za-z0-9_./-]+$/.test(font) ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}" />` : '',
+    ...ownFiles.filter((file) => SAFE_FILE.test(file)).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    others.length ? `<meta name="ctg-prefetch" content="${others.join(' ')}" />` : '',
+  ].filter(Boolean).join('\n    ');
 }

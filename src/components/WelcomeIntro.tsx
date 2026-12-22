@@ -141,7 +141,7 @@ const GUIDES: Guide[] = [
     extra: (
       <ol className="grid gap-3 sm:gap-4 md:grid-cols-3" data-testid="blindfold-steps">
         {BLINDFOLD_STEPS.map((step, i) => (
-          <li key={step.title} className="rounded-2xl bg-[#101b2f] border border-white/10 px-5 pt-5 pb-5 flex flex-col items-center gap-4 text-center">
+          <li key={step.title} className="rounded-2xl bg-[#101b2f] border border-white/10 p-3.5 sm:p-5 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-4 md:flex md:flex-col md:text-center">
             <div className="w-full flex justify-center">
               {i === 0 && <MiniBoard fen={MINI_FEN} />}
               {i === 1 && (
@@ -156,7 +156,7 @@ const GUIDES: Guide[] = [
               )}
               {i === 2 && (
                 <div className="w-full max-w-[168px] aspect-square flex flex-col items-center justify-center gap-3" aria-hidden="true">
-                  <span className="w-full rounded-xl bg-[#0b1424] border border-white/15 px-4 py-3 text-2xl font-bold text-white tabular-nums tracking-wide">{MINI_MATE}</span>
+                  <span className="w-full rounded-xl bg-[#0b1424] border border-white/15 px-2 py-3 text-center text-xl sm:text-2xl font-bold text-white tabular-nums tracking-wide">{MINI_MATE}</span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/15 px-3 py-1 text-xs font-bold text-[#39ff88]">
                     <Check className="w-3.5 h-3.5" /> Checkmate
                   </span>
@@ -164,7 +164,7 @@ const GUIDES: Guide[] = [
               )}
             </div>
             <div>
-              <span className="mx-auto mb-2 w-7 h-7 rounded-full bg-pink-400/15 text-pink-300 text-sm font-bold flex items-center justify-center">{i + 1}</span>
+              <span className="md:mx-auto mb-2 w-7 h-7 rounded-full bg-pink-400/15 text-pink-300 text-sm font-bold flex items-center justify-center">{i + 1}</span>
               <span className="block text-base font-bold text-white">{step.title}</span>
               <span className="block mt-0.5 text-sm font-medium text-white/65 leading-snug">{step.text}</span>
             </div>
@@ -217,9 +217,9 @@ const ACCOUNT_WHY: WhyItem[] = [
 /** A section's heading, centred: a small coloured word over it, and a line of text under it if there is one. */
 function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: string; text?: string; tone: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
+    <div className="flex flex-col items-center gap-2 sm:gap-3 text-center">
       <span className={`text-xs font-bold uppercase tracking-[0.14em] ${tone}`}>{eyebrow}</span>
-      <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">{title}</h2>
+      <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">{title}</h2>
       {text && <p className="max-w-[62ch] text-base sm:text-lg font-medium text-white/65 leading-relaxed">{text}</p>}
     </div>
   );
@@ -312,8 +312,10 @@ export default function WelcomeIntro({
   /** Shown beside the introduction in place of the phone screenshots (the home page puts the daily puzzle there). */
   heroAside?: ReactNode;
 }) {
+  // On a phone the questions are closed (they made Home a screen and a half longer); they stay in the page for search engines.
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
   return (
-    <div className="flex flex-col gap-10" data-testid="welcome">
+    <div className="flex flex-col gap-8 sm:gap-10" data-testid="welcome">
       <section className={`${CARD} p-6 sm:p-9 grid gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.2fr_1fr] items-center`}>
         <div className="flex flex-col gap-4">
           <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
@@ -367,12 +369,12 @@ export default function WelcomeIntro({
         {STATS.map((stat) => {
           const Icon = stat.icon;
           return (
-            <li key={stat.value} className={`${CARD} px-5 py-4 flex items-center gap-4`}>
+            <li key={stat.value} className={`${CARD} px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-4`}>
               <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${stat.tint}`}>
                 <Icon className="w-5 h-5" aria-hidden={true} />
               </span>
               <span className="flex flex-col min-w-0">
-                <span className="text-xl font-bold text-white tracking-tight">{stat.value}</span>
+                <span className="text-lg sm:text-xl font-bold text-white tracking-tight">{stat.value}</span>
                 <span className="text-sm font-medium text-white/60">{stat.label}</span>
               </span>
             </li>
@@ -380,25 +382,25 @@ export default function WelcomeIntro({
         })}
       </ul>
 
-      <section className="flex flex-col gap-8 pt-6" aria-label="Features" data-testid="welcome-features">
+      <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="Features" data-testid="welcome-features">
         <SectionHead eyebrow="Core features" title="Everything you need to improve" tone="text-[#39ff88]" />
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-3 sm:gap-4 sm:grid-cols-2">
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
-              <li key={feature.title} className={`${CARD} p-6 flex flex-col gap-3`}>
+              <li key={feature.title} className={`${CARD} p-4 sm:p-6 grid grid-cols-[auto_minmax(0,1fr)] sm:flex sm:flex-col items-center sm:items-start gap-x-3.5 gap-y-2 sm:gap-3`}>
                 <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${feature.tint}`}>
                   <Icon className="w-5 h-5" aria-hidden={true} />
                 </span>
                 <h3 className="text-lg font-bold text-white tracking-tight">{feature.title}</h3>
-                <p className="text-[15px] font-medium text-white/65 leading-relaxed">{feature.text}</p>
+                <p className="max-sm:col-span-2 text-[15px] font-medium text-white/70 leading-relaxed">{feature.text}</p>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section className="flex flex-col gap-8 pt-6" aria-label="The site on a phone" data-testid="welcome-screens">
+      <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="The site on a phone" data-testid="welcome-screens">
         <SectionHead eyebrow="Platform overview" title="Built for focused training" tone="text-sky-300" />
         <ul className="grid grid-cols-2 gap-6 sm:gap-10 max-w-[620px] mx-auto w-full">
           {SCREENS.map((screen) => (
@@ -410,14 +412,14 @@ export default function WelcomeIntro({
         </ul>
       </section>
 
-      <section id="woodpecker" className={`${CARD} px-6 py-10 sm:px-12 sm:py-14 flex flex-col gap-8`} aria-label="The Woodpecker Method" data-testid="welcome-method">
+      <section id="woodpecker" className={`${CARD} px-4 py-6 sm:px-12 sm:py-14 flex flex-col gap-5 sm:gap-8`} aria-label="The Woodpecker Method" data-testid="welcome-method">
         <SectionHead
           eyebrow="The method"
           title="Built on the Woodpecker Method"
           tone="text-amber-300"
           text="Made popular by GM Axel Smith and GM Hans Tikkanen. Instead of solving endless new puzzles, you solve the same set over several cycles, and each cycle you recognize the patterns faster."
         />
-        <ol className="grid gap-8 md:grid-cols-2 max-w-[860px] mx-auto">
+        <ol className="grid gap-5 sm:gap-8 md:grid-cols-2 max-w-[860px] mx-auto">
           {METHOD_STEPS.map((step, i) => (
             <li key={step.title} className="flex items-start gap-4">
               <span className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold ${i === 0 ? 'bg-sky-300/15 text-sky-300' : 'bg-amber-300/15 text-amber-300'}`}>{i + 1}</span>
@@ -428,7 +430,7 @@ export default function WelcomeIntro({
             </li>
           ))}
         </ol>
-        <div className="max-w-[860px] w-full mx-auto rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7 flex flex-col gap-4" data-testid="welcome-method-start">
+        <div className="max-w-[860px] w-full mx-auto rounded-2xl bg-[#101b2f] border border-white/10 p-4 sm:p-7 flex flex-col gap-3 sm:gap-4" data-testid="welcome-method-start">
           <h3 className="text-lg font-bold text-white">How to start</h3>
           <p className="text-[15px] font-medium text-white/65 leading-relaxed">
             For players who know the basic tactics but miss them in their own games, or take too long to find them.
@@ -450,7 +452,7 @@ export default function WelcomeIntro({
         </a>
       </section>
 
-      <section id="blindfold" className={`${CARD} px-6 py-10 sm:px-12 sm:py-14 flex flex-col gap-8`} aria-label="Blindfold training" data-testid="welcome-blindfold">
+      <section id="blindfold" className={`${CARD} px-4 py-6 sm:px-12 sm:py-14 flex flex-col gap-5 sm:gap-8`} aria-label="Blindfold training" data-testid="welcome-blindfold">
         <SectionHead
           eyebrow="Blindfold training"
           title="See the board in your head"
@@ -463,7 +465,7 @@ export default function WelcomeIntro({
         </a>
       </section>
 
-      <section className="flex flex-col gap-8 pt-6" aria-label="Chess eBooks" data-testid="welcome-books">
+      <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="Chess eBooks" data-testid="welcome-books">
         <SectionHead
           eyebrow="With Premium"
           title="Seven chess eBooks included"
@@ -481,15 +483,15 @@ export default function WelcomeIntro({
         <section
           aria-label="Create a free account"
           data-testid="why-account"
-          className="rounded-2xl border border-[#39ff88]/25 bg-gradient-to-b from-[#39ff88]/[0.08] to-[#16233b] px-6 py-10 sm:px-12 sm:py-14 flex flex-col items-center gap-8 text-center"
+          className="rounded-2xl border border-[#39ff88]/25 bg-gradient-to-b from-[#39ff88]/[0.08] to-[#16233b] px-4 py-6 sm:px-12 sm:py-14 flex flex-col items-center gap-5 sm:gap-8 text-center"
         >
           <SectionHead eyebrow="Free account" title="Start your first cycle today" tone="text-[#39ff88]" />
-          <ul className="grid gap-6 sm:grid-cols-3 max-w-[860px] w-full">
+          <ul className="grid gap-4 sm:gap-6 sm:grid-cols-3 max-w-[860px] w-full">
             {ACCOUNT_WHY.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="flex flex-col items-center gap-2">
-                  <span className="w-11 h-11 rounded-xl flex items-center justify-center bg-[#39ff88]/15 text-[#39ff88]">
+                <li key={item.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 text-start sm:flex sm:flex-col sm:items-center sm:gap-2 sm:text-center">
+                  <span className="max-sm:row-span-2 w-11 h-11 rounded-xl flex items-center justify-center bg-[#39ff88]/15 text-[#39ff88]">
                     <Icon className="w-5 h-5" aria-hidden={true} />
                   </span>
                   <span className="text-base font-bold text-white">{item.title}</span>
@@ -502,13 +504,13 @@ export default function WelcomeIntro({
             <a href="/login?tab=signup&next=%2F" data-testid="why-account-signup" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
               Create a free account <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
-            <span className="text-sm font-medium text-white/55">Free, no card needed.</span>
+            <span className="text-sm font-medium text-white/65">Free, no card needed.</span>
           </div>
         </section>
       )}
 
       {!premium && (
-        <section className="flex flex-col gap-8 pt-6" aria-label="Pricing">
+        <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="Pricing">
           <SectionHead
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
@@ -540,7 +542,7 @@ export default function WelcomeIntro({
       )}
 
       {/* Common questions (utils/faq.ts): the same list goes to search engines as FAQPage data. */}
-      <PageFaq path="/" />
+      <PageFaq path="/" collapsible={phone} />
     </div>
   );
 }

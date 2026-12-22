@@ -1,3 +1,4 @@
+import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import {
@@ -255,6 +256,7 @@ export default function SurvivalPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'running' ? <PhoneTask side={puzzle ? solver.playerColor : undefined} text={status || ' '} right={<span className="text-[#ff5c7a]">{'♥'.repeat(left)}</span>} /> : undefined}
       board={
         <ChessboardPanel
           {...solver.boardProps}

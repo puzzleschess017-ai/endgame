@@ -60,7 +60,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
       </div>
 
       <p className="text-3xl font-bold tracking-tight tabular-nums text-white leading-none" data-testid="goal-text">
-        {progress.today} <span className="text-white/45 text-2xl">/ {progress.goal}</span>
+        {progress.today} <span className="text-white/60 text-2xl">/ {progress.goal}</span>
         <span className="ml-2 text-sm font-semibold text-white/60">puzzles today</span>
       </p>
 
@@ -96,7 +96,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
               >
                 {reached && <Check className="w-3 h-3 text-[#0b1424]" strokeWidth={3} aria-hidden="true" />}
               </span>
-              <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/45'}`}>{weekday(day)}</span>
+              <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/60'}`}>{weekday(day)}</span>
             </li>
           );
         })}

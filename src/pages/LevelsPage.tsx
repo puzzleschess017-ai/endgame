@@ -62,7 +62,7 @@ export default function LevelsPage() {
     <AppShell username={username}>
       <div className="w-full max-w-[860px] mx-auto flex flex-col gap-6" data-testid="levels">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Levels</h2>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Levels</h1>
           <p className="mt-1.5 text-sm sm:text-base font-medium text-white/70">
             Every puzzle you solve gives XP, and XP is never taken away. Collect it to climb from Pawn to Grandmaster.
           </p>
@@ -78,7 +78,7 @@ export default function LevelsPage() {
                 <span className="flex flex-col gap-0.5 min-w-0">
                   <span className="text-sm font-bold text-white">{row.what}</span>
                   <span className="text-sm font-medium text-white/60">{row.how}</span>
-                  <span className="text-xs font-medium text-white/45">{row.note}</span>
+                  <span className="text-xs font-medium text-white/60">{row.note}</span>
                 </span>
                 <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-amber-300/10 px-3 py-1 text-sm font-bold text-amber-300 tabular-nums">
                   <Zap className="w-3.5 h-3.5" aria-hidden="true" />
@@ -123,7 +123,7 @@ export default function LevelsPage() {
                     <span className="text-sm font-medium text-white/60 tabular-nums">
                       {rank.to === null ? `Level ${rank.from} and up` : `Levels ${rank.from}–${rank.to}`}
                     </span>
-                    <span className="text-xs font-medium text-white/45 tabular-nums">{rank.xp === 0 ? 'From the start' : `From ${rank.xp} XP`}</span>
+                    <span className="text-xs font-medium text-white/60 tabular-nums">{rank.xp === 0 ? 'From the start' : `From ${rank.xp} XP`}</span>
                   </span>
                   <span className="shrink-0">
                     {current ? (
@@ -154,8 +154,8 @@ export default function LevelsPage() {
                     here ? 'bg-amber-300/15 border-amber-300' : done ? 'bg-white/[0.04] border-white/10' : 'bg-transparent border-white/5'
                   }`}
                 >
-                  <span className={`text-base font-extrabold tabular-nums ${here ? 'text-amber-300' : done ? 'text-white' : 'text-white/45'}`}>{level}</span>
-                  <span className={`text-[11px] font-semibold tabular-nums ${done || here ? 'text-white/60' : 'text-white/35'}`}>{`${xpAtLevel(level)} XP`}</span>
+                  <span className={`text-base font-extrabold tabular-nums ${here ? 'text-amber-300' : done ? 'text-white' : 'text-white/60'}`}>{level}</span>
+                  <span className={`text-[11px] font-semibold tabular-nums ${done || here ? 'text-white/80' : 'text-white/60'}`}>{`${xpAtLevel(level)} XP`}</span>
                 </li>
               );
             })}

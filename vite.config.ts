@@ -3,12 +3,29 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {contentTest, splitDictionary} from './server/langSplit.ts';
+
+let isContent: ((key: string) => boolean) | undefined;
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      // src/i18n/lang/ru.json?core and ?more: the two halves of a language (server/langSplit.ts).
+      {
+        name: 'split-dictionaries',
+        enforce: 'pre' as const,
+        load(id: string) {
+          const match = /^(.*\/i18n\/lang\/[a-z]+\.json)\?(core|more)$/.exec(id);
+          if (!match) return null;
+          isContent ??= contentTest(__dirname);
+          const dict = JSON.parse(fs.readFileSync(match[1], 'utf8')) as Record<string, string>;
+          const half = JSON.stringify(splitDictionary(dict, isContent)[match[2] as 'core' | 'more']);
+          // As a string for JSON.parse: a browser reads that faster than a big object in the code.
+          return { code: `export default JSON.parse(${JSON.stringify(half)});`, moduleType: 'js' as const };
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

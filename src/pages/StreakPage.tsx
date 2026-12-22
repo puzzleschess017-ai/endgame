@@ -1,3 +1,4 @@
+import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
@@ -295,6 +296,13 @@ export default function StreakPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'running' && !error ? (
+        <PhoneTask
+          side={puzzle ? solver.playerColor : undefined}
+          text={advancing ? 'Correct!' : puzzle ? `Find the best move for ${sideName}` : 'Loading the next puzzle…'}
+          right={streak}
+        />
+      ) : undefined}
       board={
         <ChessboardPanel
           {...solver.boardProps}

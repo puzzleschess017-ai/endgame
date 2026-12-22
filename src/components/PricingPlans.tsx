@@ -61,7 +61,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
     >
       <section className="p-4 sm:p-6 flex flex-col gap-4 md:order-1" data-testid="plan-free">
         <p className="text-4xl font-bold text-white tracking-tight tabular-nums">
-          $0 <span className="text-sm font-semibold text-white/55">/ forever</span>
+          $0 <span className="text-sm font-semibold text-white/60">/ forever</span>
         </p>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Free</h2>
@@ -81,10 +81,10 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         </span>
         <div>
           <p className="text-5xl sm:text-6xl leading-none font-bold text-white tracking-tight tabular-nums" data-testid="plan-yearly-monthly">
-            {priceLabel(Math.round(PREMIUM_YEARLY_CENTS / 12))} <span className="text-sm font-semibold text-white/55">/ month</span>
+            {priceLabel(Math.round(PREMIUM_YEARLY_CENTS / 12))} <span className="text-sm font-semibold text-white/60">/ month</span>
           </p>
           <p className="mt-2 text-sm font-semibold text-white/70">
-            Billed yearly at {PREMIUM_YEARLY_LABEL} <span className="text-white/45 line-through">{priceLabel(PREMIUM_MONTHLY_CENTS * 12)}</span>
+            Billed yearly at {PREMIUM_YEARLY_LABEL} <span className="text-white/60 line-through">{priceLabel(PREMIUM_MONTHLY_CENTS * 12)}</span>
           </p>
         </div>
         <div>
@@ -99,7 +99,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
 
       <section className="p-4 sm:p-6 flex flex-col gap-4 md:order-3" data-testid="plan-monthly">
         <p className="text-4xl font-bold text-white tracking-tight tabular-nums">
-          {PREMIUM_MONTHLY_LABEL} <span className="text-sm font-semibold text-white/55">/ month</span>
+          {PREMIUM_MONTHLY_LABEL} <span className="text-sm font-semibold text-white/60">/ month</span>
         </p>
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">

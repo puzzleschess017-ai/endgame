@@ -1,3 +1,4 @@
+import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import SessionXp from '../../components/SessionXp';
 import { awardAnswer } from '../../utils/xp';
@@ -339,6 +340,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
+      phoneBar={phase === 'memorize' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} /> : undefined}
       board={board}
       panel={
         <>

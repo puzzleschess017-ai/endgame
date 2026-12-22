@@ -8,7 +8,7 @@ import { appPathname } from '../i18n/paths.ts';
 export interface LockNotice {
   /** What was clicked, e.g. "4 cycles". */
   what: string;
-  /** "Login to unlock" or "Premium". */
+  /** "Log in to unlock" or "Premium". */
   hint: string;
 }
 
@@ -62,7 +62,7 @@ function signUpHref(): string {
 /** The message under the choices after a click on a locked one. */
 export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
   if (!notice) return null;
-  const signIn = notice.hint === 'Login to unlock';
+  const signIn = notice.hint === 'Log in to unlock';
   const what = notice.what.charAt(0).toUpperCase() + notice.what.slice(1);
   return (
     <div
@@ -75,7 +75,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
         <span>
           {what} is free once you have an account.{' '}
           <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-sky-300 underline underline-offset-2">
-            Login or create an account
+            Log in or sign up
           </a>
           .
         </span>
