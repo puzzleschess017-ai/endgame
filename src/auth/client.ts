@@ -194,9 +194,10 @@ export function createAuthClient(config: AuthConfig, now: () => number = () => M
       return session ? { ok: true, value: session } : fail('Your session has ended. Please sign in again.', { rejected: true });
     },
 
-    /** Best effort: the visitor is signed out in the browser whatever this answers. */
+    /** Best effort: the visitor is signed out in the browser whatever this answers. Only this sign-in ends
+     * (`scope=local`): without it Supabase signs the account out on every device. */
     async signOut(accessToken: string): Promise<void> {
-      await call('/auth/v1/logout', { method: 'POST', token: accessToken });
+      await call('/auth/v1/logout?scope=local', { method: 'POST', token: accessToken });
     },
 
     async fetchProfile(session: AuthSession): Promise<AuthResult<Profile>> {

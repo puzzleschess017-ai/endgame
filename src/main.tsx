@@ -158,13 +158,9 @@ function App() {
         return;
       }
       window.history.pushState(null, '', target);
-      markNavigated();
       show();
     };
-    const onPop = () => {
-      markNavigated();
-      show();
-    };
+    const onPop = () => show();
     window.addEventListener('popstate', onPop);
     document.addEventListener('click', onClick);
     return () => {
@@ -180,6 +176,9 @@ function App() {
       return;
     }
     window.scrollTo(0, 0);
+    // Here, with the new page already in place: set on the click, the fade ran on the old page first (it vanished,
+    // came back, and only then the new page appeared).
+    markNavigated();
   }, [where.path, where.search]);
 
   const Page = pageFor(where.path);
