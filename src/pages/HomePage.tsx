@@ -95,7 +95,7 @@ export default function HomePage() {
 
   const greeting = (
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-    <h2 className="flex items-center gap-2.5 text-2xl sm:text-3xl font-bold text-white tracking-tight">
+    <h2 className="brand-name flex items-center gap-2.5 text-2xl sm:text-3xl text-white">
       {'Hello, '}
       {username || 'Guest'}
       {'!'}
