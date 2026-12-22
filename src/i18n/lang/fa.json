@@ -2630,7 +2630,7 @@
  "Do I need an account?": "آیا به حساب کاربری نیاز دارم؟",
  "No. Without an account you can try a Woodpecker set of 10 puzzles and a blindfold round of 5 puzzles, and Puzzle Streak, Puzzle Survival, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.": "نه. بدون حساب می‌توانید یک مجموعه دارکوب ۱۰ معمایی و یک دور کور ۵ معمایی را امتحان کنید، و زنجیره معما، بقای معما، تمرین مختصات و تحلیل صفحه برای همه باز است. حساب رایگان نتایج شما را در همه دستگاه‌ها نگه می‌دارد و گزینه‌های بیشتری باز می‌کند.",
  "What is free, and what does Premium add?": "چه چیزی رایگان است و پریمیوم چه اضافه می‌کند؟",
- "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "تمرین رایگان است. حساب رایگان مجموعه‌های دارکوب تا ۱۰۰ معما و تا ۴ دور دارد. پریمیوم (ماهانه $3.99 یا سالانه $24.99) مجموعه‌های تا ۵۰۰ معما، تا ۹ دور، معماهای Expert و آخر بازی، همه سطح‌ها و تمرین‌های کور و همه کتاب‌های الکترونیکی را باز می‌کند.",
+ "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "تمرین رایگان است. حساب رایگان مجموعه‌های Woodpecker تا ۱۰۰ معما و تا ۴ دور دارد. Premium (ماهی $3.99 یا سالی $24.99) مجموعه‌های تا ۵۰۰ معما، تا ۹ دور، معماهای حرفه‌ای و آخر بازی، همه سطح‌ها و تمرین‌های شطرنج کور و همه کتاب‌های الکترونیکی را باز می‌کند.",
  "Is it right for my level?": "آیا برای سطح من مناسب است؟",
  "Yes, if you know how the pieces move. Woodpecker sets go from Easy to Expert, and blindfold training starts with a mate in one move and only a few pieces on the board.": "بله، اگر حرکت مهره‌ها را بلدید. مجموعه‌های دارکوب از Easy تا Expert هستند و تمرین کور با مات در یک حرکت و فقط چند مهره روی صفحه شروع می‌شود.",
  "How do I enter a move in blindfold training?": "در تمرین کور چطور حرکت را وارد کنم؟",
@@ -3854,7 +3854,6 @@
  "Blindfold: mate in {n}, {n} and {n}, up to all {n} pieces, all {n} drills": "شطرنج کور: مات در {n}، {n} و {n} حرکت، تا همه {n} مهره، همه {n} تمرین",
  "All {n} e-books to download": "همه {n} کتاب الکترونیکی برای دانلود",
  "Save ${n}.{n} a year, about {n} months free": "صرفه‌جویی ${n}.{n} در سال، حدود {n} ماه رایگان",
- "Training is free. A free account gets Woodpecker sets of up to 100 puzzles and up to 4 cycles. Premium ($3.99 a month or $24.99 a year) opens sets of up to 500 puzzles, up to 9 cycles, Expert and endgame puzzles, every blindfold level and drill, and all the e-books.": "تمرین رایگان است. حساب رایگان مجموعه‌های Woodpecker تا ۱۰۰ معما و تا ۴ دور دارد. Premium (ماهی $3.99 یا سالی $24.99) مجموعه‌های تا ۵۰۰ معما، تا ۹ دور، معماهای حرفه‌ای و آخر بازی، همه سطح‌ها و تمرین‌های شطرنج کور و همه کتاب‌های الکترونیکی را باز می‌کند.",
  "Chess Puzzle Sprint: {n} or {n} Minutes on the Clock": "اسپرینت معما: {n} یا {n} دقیقه روی ساعت",
  "Queen's Indian": "دفاع هندی وزیر",
  "Catalan": "کاتالان",
@@ -4084,5 +4083,12 @@
  "Chess puzzle sprint: solve as many tactics puzzles as you can in 3 or 5 minutes. They get harder one by one, and every mistake costs 10 seconds. Beat your best.": "اسپرینت معمای شطرنج: در ۳ یا ۵ دقیقه هر چه می‌توانید معمای تاکتیکی حل کنید. معماها سخت‌تر می‌شوند و هر اشتباه ۱۰ ثانیه کم می‌کند. رکوردتان را بزنید.",
  "Compare the plans": "مقایسهٔ طرح‌ها",
  "Menu": "منو",
- "Cookies for statistics?": "کوکی برای آمار؟"
+ "Cookies for statistics?": "کوکی برای آمار؟",
+ "Resume": "ادامه",
+ "Paused": "متوقف شد",
+ "The clock is stopped": "زمان متوقف است",
+ "This is the solution": "این راه‌حل است",
+ "Analyse": "تحلیل",
+ "Time goal for the next cycle": "هدف زمانی چرخه بعد",
+ "Start Cycle {n}": "شروع چرخه {n}"
 }

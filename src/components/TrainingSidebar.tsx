@@ -5,12 +5,19 @@ import {
   ArrowRight,
   CheckCircle2,
   Eye,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Search,
+  BookOpen,
   RotateCcw,
   Trophy,
   Lightbulb,
 } from 'lucide-react';
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
+import { cycleGoalMs } from '../utils/cycleGoal';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
 import SessionXp from './SessionXp';
@@ -52,6 +59,14 @@ interface TrainingSidebarProps {
   hintActive: boolean;
   onRequestHint: () => void;
   onNextPuzzle: () => void;
+  paused: boolean;
+  onTogglePause: () => void;
+  /** How many moves of a missed puzzle's line are on the board while it is being looked through, else null. */
+  solutionStep: number | null;
+  onShowSolution: () => void;
+  onSolutionStep: (step: number) => void;
+  /** Board Analysis with this puzzle's line. */
+  analysisHref: string;
   onResetSession: () => void;
   onStartNextCycleNow: () => void;
   onRepeatSameSet: () => void;
@@ -71,6 +86,12 @@ export default function TrainingSidebar({
   hintActive,
   onRequestHint,
   onNextPuzzle,
+  paused,
+  onTogglePause,
+  solutionStep,
+  onShowSolution,
+  onSolutionStep,
+  analysisHref,
   onResetSession,
   onStartNextCycleNow,
   onRepeatSameSet,
@@ -94,6 +115,9 @@ export default function TrainingSidebar({
     const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
     const previous = session.cycleResults.length > 1 ? session.cycleResults[session.cycleResults.length - 2] : undefined;
     const faster = previous && latestResult ? previous.totalTimeMs - latestResult.totalTimeMs : 0;
+
+    const goal = session.review ? null : cycleGoalMs(session.cycleResults.slice(0, -1), totalPuzzles);
+    const nextGoal = session.review ? null : cycleGoalMs(session.cycleResults, totalPuzzles);
 
     // One look: what the cycle gave, then the next step; the details come after.
     return (
@@ -130,6 +154,16 @@ export default function TrainingSidebar({
           </p>
         )}
 
+        {!guest && nextGoal !== null && (
+          <div className="-mt-1 rounded-xl border border-white/10 bg-[#101b2f] px-3 py-2 flex items-center justify-between gap-3" data-testid="next-goal">
+            <span className="text-xs font-semibold text-white/75">
+              {goal !== null && latestResult && latestResult.totalTimeMs <= goal && <span className="block text-[#39ff88]">Goal reached</span>}
+              <span className="block">Time goal for the next cycle</span>
+            </span>
+            <span className="text-lg font-bold text-white tabular-nums">{formatDuration(nextGoal)}</span>
+          </div>
+        )}
+
         {guest ? (
           <GuestTrialEnd
             path="/woodpecker"
@@ -144,7 +178,7 @@ export default function TrainingSidebar({
               data-testid="start-next-cycle"
               className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
             >
-              <span>Start Cycle {nextCycleNum}</span>
+              <span>{`Start Cycle ${nextCycleNum}`}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <ReviewBox result={latestResult} onStart={onStartReview} midRun />
@@ -290,6 +324,11 @@ export default function TrainingSidebar({
   // Active training view
   const cycleNumbers = Array.from({ length: session.config.totalCycles }, (_, i) => i + 1);
   const puzzleSolved = feedback.type === 'solved';
+  const goalMs = session.review ? null : cycleGoalMs(session.cycleResults, totalPuzzles);
+  const overGoal = goalMs !== null && session.cycleElapsedMs > goalMs;
+  const lineLength = currentPuzzle.moves.length;
+  const secondary =
+    'flex-1 py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white disabled:opacity-40 disabled:hover:border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer min-h-[42px] whitespace-nowrap';
 
   return (
     <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(4,9,20,0.45)]">
@@ -363,6 +402,64 @@ export default function TrainingSidebar({
         <span className="font-semibold leading-snug">{feedback.message}</span>
       </div>
 
+      {/* Action Controls */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        {paused ? (
+          <button type="button" onClick={onTogglePause} className={secondary}>
+            <Play className="w-4 h-4" aria-hidden="true" />
+            <span>Resume</span>
+          </button>
+        ) : (
+          <>
+            {solutionStep !== null && (
+              <div className="w-full flex items-center gap-2.5" data-testid="solution-controls">
+                <button type="button" onClick={() => onSolutionStep(solutionStep - 1)} disabled={solutionStep <= 1} aria-label="Previous move" title="Previous move" className={secondary}>
+                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => onSolutionStep(solutionStep + 1)} disabled={solutionStep >= lineLength} aria-label="Next move" title="Next move" className={secondary}>
+                  <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                </button>
+                <a href={analysisHref} target="_blank" rel="noopener" data-testid="analyse-puzzle" className={secondary}>
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span>Analyse</span>
+                </a>
+              </div>
+            )}
+
+            {!puzzleSolved && solutionStep === null && (
+              <button
+                type="button"
+                onClick={onRequestHint}
+                disabled={hintActive}
+                title="Using the arrow counts this puzzle as incorrect"
+                className={secondary}
+              >
+                <Eye className="w-4 h-4" />
+                <span>{hintActive ? 'Arrow Shown' : 'Show Arrow'}</span>
+              </button>
+            )}
+
+            {session.currentPuzzleFailed && solutionStep === null && !puzzleSolved && (
+              <button type="button" onClick={onShowSolution} data-testid="show-solution" className={secondary}>
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                <span>Show solution</span>
+              </button>
+            )}
+
+            {(puzzleSolved || session.currentPuzzleFailed) && (
+              <button
+                type="button"
+                onClick={onNextPuzzle}
+                className="flex-1 py-2.5 px-3.5 rounded-xl btn-still bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-150 shadow-[0_4px_14px_rgba(57,255,136,0.2)] cursor-pointer min-h-[42px] whitespace-nowrap"
+              >
+                <span>Next Puzzle</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
       {/* Live Statistics */}
       <div className="grid grid-cols-3 gap-2.5">
         <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
@@ -385,49 +482,37 @@ export default function TrainingSidebar({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5 flex items-center justify-between">
-          <span className="text-xs font-semibold text-white/70">Puzzle Time</span>
-          <span className="text-sm font-bold text-white tabular-nums">
-            {formatDuration(session.puzzleElapsedMs)}
-          </span>
+      <div className="flex items-stretch gap-2.5">
+        <div className="flex-1 grid grid-cols-2 gap-2.5">
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2">
+            <div className="text-[11px] font-semibold text-white/70">Puzzle Time</div>
+            <div className="text-sm font-bold text-white tabular-nums">{formatDuration(session.puzzleElapsedMs)}</div>
+          </div>
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2">
+            <div className="text-[11px] font-semibold text-white/70">Cycle Time</div>
+            <div className={`text-sm font-bold tabular-nums ${overGoal ? 'text-[#ff7b7b]' : 'text-white'}`}>
+              {formatDuration(session.cycleElapsedMs)}
+              {goalMs !== null && (
+                <span className="ml-1.5 text-[11px] font-semibold text-white/60" data-testid="cycle-goal">
+                  <span>Goal</span> {formatDuration(goalMs)}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5 flex items-center justify-between">
-          <span className="text-xs font-semibold text-white/70">Cycle Time</span>
-          <span className="text-sm font-bold text-white tabular-nums">
-            {formatDuration(session.cycleElapsedMs)}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={onTogglePause}
+          aria-label={paused ? 'Resume' : 'Pause'}
+          title={paused ? 'Resume' : 'Pause'}
+          data-testid="pause"
+          className="shrink-0 w-12 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer"
+        >
+          {paused ? <Play className="w-5 h-5" aria-hidden="true" /> : <Pause className="w-5 h-5" aria-hidden="true" />}
+        </button>
       </div>
 
       {session.cycleResults.length > 0 && <CycleHistoryTable results={session.cycleResults} />}
-
-      {/* Action Controls */}
-      <div className="flex flex-wrap items-center gap-2.5 pt-1">
-        {!puzzleSolved && (
-          <button
-            type="button"
-            onClick={onRequestHint}
-            disabled={hintActive}
-            title="Using the arrow counts this puzzle as incorrect"
-            className="flex-1 py-2.5 px-3.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer min-h-[42px] whitespace-nowrap"
-          >
-            <Eye className="w-4 h-4" />
-            <span>{hintActive ? 'Arrow Shown' : 'Show Arrow'}</span>
-          </button>
-        )}
-
-        {(puzzleSolved || session.currentPuzzleFailed) && (
-          <button
-            type="button"
-            onClick={onNextPuzzle}
-            className="flex-1 py-2.5 px-3.5 rounded-xl btn-still bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-150 shadow-[0_4px_14px_rgba(57,255,136,0.2)] cursor-pointer min-h-[42px] whitespace-nowrap"
-          >
-            <span>Next Puzzle</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        )}
-      </div>
 
       {session.review && session.resume && (
         <button

@@ -33,6 +33,7 @@ import { setPageTitle } from './utils/pageTitle';
 import { recordMotifResult } from './utils/motifStats';
 import { recordMistake } from './utils/mistakeReview';
 import { isMotif } from './utils/motifs';
+import { solutionPositions, analysisLink } from './utils/solution';
 
 
 interface BoardState {
@@ -74,6 +75,13 @@ export default function App() {
     type: 'idle' | 'continue' | 'error' | 'solved' | 'hint';
     message: string;
   }>({ type: 'idle', message: 'Find the best move' });
+
+  // The player stopped the clock; the board is covered so the time stays honest.
+  const [paused, setPaused] = useState(false);
+  // The line of a missed puzzle, being looked through: how many of its moves are on the board. The clock stops.
+  const [solutionStep, setSolutionStep] = useState<number | null>(null);
+  // The puzzle already written down as missed, so it is not counted twice.
+  const missRecordedRef = useRef('');
 
   const firstPreview = previewFen('woodpecker');
   const [boardState, setBoardState] = useState<BoardState>({
@@ -171,7 +179,7 @@ export default function App() {
 
   // Live training timer (only active once inside the training workspace)
   useEffect(() => {
-    if (!session || session.status !== 'training') return;
+    if (!session || session.status !== 'training' || paused || solutionStep !== null) return;
     lastTickRef.current = Date.now();
     const interval = window.setInterval(() => {
       const now = Date.now();
@@ -198,6 +206,8 @@ export default function App() {
     session?.id,
     session?.currentCycle,
     session?.currentPuzzleIndex,
+    paused,
+    solutionStep !== null,
   ]);
 
   // Load current puzzle onto the chessboard when puzzle index, cycle, or auth view changes
@@ -210,6 +220,8 @@ export default function App() {
     clearScheduledTimeouts();
     setPendingPromotion(null);
     setHintArrow(null);
+    setPaused(false);
+    setSolutionStep(null);
 
     if (!session || session.status !== 'training' || !currentPuzzle) {
       if (!session) {
@@ -345,6 +357,15 @@ export default function App() {
     [clearScheduledTimeouts]
   );
 
+  const recordMiss = useCallback((s: TrainingSession, puzzle: Puzzle) => {
+    const key = `${s.id}:${s.currentCycle}:${s.currentPuzzleIndex}`;
+    if (missRecordedRef.current === key) return;
+    missRecordedRef.current = key;
+    recordMotifResult(puzzle.themes, false);
+    // Missed (a wrong move, the hint or the solution): it also comes back in Review.
+    recordMistake(puzzle);
+  }, []);
+
   const executeUserMove = useCallback(
     (orig: Key, dest: Key, promotion?: 'q' | 'r' | 'b' | 'n') => {
       if (!session || session.status !== 'training' || !currentPuzzle) return;
@@ -423,25 +444,21 @@ export default function App() {
           check: testChess.inCheck() ? oppColor : false,
           locked: true,
         }));
-        // XP only for a puzzle solved without a mistake or the hint arrow.
-        if (!session.currentPuzzleFailed) awardPuzzle(currentPuzzle);
-        recordMotifResult(currentPuzzle.themes, !session.currentPuzzleFailed);
-        // Missed (a wrong move or the hint) in this cycle: it also comes back in Review.
-        if (session.currentPuzzleFailed) recordMistake(currentPuzzle);
         setFeedback({ type: 'solved', message: 'Puzzle solved' });
+        // A missed puzzle stays on the board, so the line can be looked through before going on.
+        if (session.currentPuzzleFailed) {
+          recordMiss(session, currentPuzzle);
+          setSolutionStep(currentPuzzle.moves.length);
+          return;
+        }
+        // XP only for a puzzle solved without a mistake or the hint arrow.
+        awardPuzzle(currentPuzzle);
+        recordMotifResult(currentPuzzle.themes, true);
 
-        const nextCorrect = session.currentPuzzleFailed
-          ? session.cycleCorrect
-          : session.cycleCorrect + 1;
+        const nextCorrect = session.cycleCorrect + 1;
         const nextIncorrect = session.cycleIncorrect;
 
-        setSession((prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            cycleCorrect: prev.currentPuzzleFailed ? prev.cycleCorrect : prev.cycleCorrect + 1,
-          };
-        });
+        setSession((prev) => (prev ? { ...prev, cycleCorrect: prev.cycleCorrect + 1 } : prev));
 
         // The same pause as Puzzle Streak (NEXT_PUZZLE_DELAY_MS), so both modes feel equally quick.
         scheduleTimeout(() => {
@@ -501,7 +518,7 @@ export default function App() {
         });
       }, 280);
     },
-    [session, currentPuzzle, scheduleTimeout, advanceToNextPuzzle]
+    [session, currentPuzzle, scheduleTimeout, advanceToNextPuzzle, recordMiss]
   );
 
   const handleUserMoveLatest = (orig: Key, dest: Key) => {
@@ -560,6 +577,52 @@ export default function App() {
         : { type: 'hint', message: 'Hint used — this puzzle counts as incorrect' },
     );
   }, [currentPuzzle, session]);
+
+  /** Puts the position after `step` moves of the puzzle's line on the board. */
+  const showSolutionStep = useCallback(
+    (step: number) => {
+      if (!currentPuzzle) return;
+      const positions = solutionPositions(currentPuzzle);
+      const at = Math.max(1, Math.min(positions.length - 1, step));
+      const { fen, lastMove, turnColor, check } = positions[at];
+      setSolutionStep(at);
+      setBoardState((prev) => ({ ...prev, fen, lastMove, turnColor, check: check ? turnColor : false, dests: new Map(), locked: true }));
+      setSyncToken((t) => t + 1);
+    },
+    [currentPuzzle],
+  );
+
+  /** "Show solution" after a mistake: the rest of the line plays by itself, then it can be stepped through. */
+  const handleShowSolution = useCallback(() => {
+    if (!currentPuzzle || !session || session.status !== 'training' || !session.currentPuzzleFailed) return;
+    clearScheduledTimeouts();
+    setPendingPromotion(null);
+    setHintArrow(null);
+    recordMiss(session, currentPuzzle);
+    setFeedback({ type: 'hint', message: 'This is the solution' });
+    const from = moveIndexRef.current;
+    showSolutionStep(from);
+    for (let step = from + 1; step <= currentPuzzle.moves.length; step++) {
+      scheduleTimeout(() => {
+        showSolutionStep(step);
+        playMoveSound('move');
+      }, (step - from) * 700);
+    }
+  }, [currentPuzzle, session, clearScheduledTimeouts, recordMiss, showSolutionStep, scheduleTimeout]);
+
+  const handleSolutionStep = useCallback(
+    (step: number) => {
+      clearScheduledTimeouts();
+      showSolutionStep(step);
+    },
+    [clearScheduledTimeouts, showSolutionStep],
+  );
+
+  const handleNextPuzzle = useCallback(() => {
+    // Skipping a puzzle after a wrong move is a miss too.
+    if (session?.currentPuzzleFailed && currentPuzzle) recordMiss(session, currentPuzzle);
+    advanceToNextPuzzle();
+  }, [session, currentPuzzle, recordMiss, advanceToNextPuzzle]);
 
   const handleStartTraining = useCallback(async () => {
     const allowed = checkWoodpecker(tier, config);
@@ -696,7 +759,7 @@ export default function App() {
       onAppearanceChange={setAppearance}
       footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" collapsible /> : undefined}
       board={
-        <>
+        <div className="relative">
           <ChessboardPanel
             fen={boardState.fen}
             orientation={boardState.playerColor}
@@ -714,7 +777,20 @@ export default function App() {
             onSelectPromotion={handleSelectPromotion}
             onCancelPromotion={handleCancelPromotion}
           />
-        </>
+          {paused && session?.status === 'training' && (
+            <div className="absolute inset-0 z-40 rounded-xl bg-[#101b2f] border border-white/10 flex flex-col items-center justify-center gap-3 text-center p-4" data-testid="paused">
+              <div className="text-xl font-bold text-white">Paused</div>
+              <div className="text-sm font-medium text-white/75">The clock is stopped</div>
+              <button
+                type="button"
+                onClick={() => setPaused(false)}
+                className="min-h-[44px] rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-6 text-sm font-bold text-[#101b2f] cursor-pointer"
+              >
+                Resume
+              </button>
+            </div>
+          )}
+        </div>
       }
       panel={
         <>
@@ -736,7 +812,13 @@ export default function App() {
               feedback={feedback}
               hintActive={Boolean(hintArrow)}
               onRequestHint={handleRequestHint}
-              onNextPuzzle={() => advanceToNextPuzzle()}
+              onNextPuzzle={handleNextPuzzle}
+              paused={paused}
+              onTogglePause={() => setPaused((p) => !p)}
+              solutionStep={solutionStep}
+              onShowSolution={handleShowSolution}
+              onSolutionStep={handleSolutionStep}
+              analysisHref={solutionStep !== null ? analysisLink(currentPuzzle) : ''}
               onResetSession={handleResetSession}
               onStartNextCycleNow={startNextCycle}
               onRepeatSameSet={handleRepeatSameSet}
