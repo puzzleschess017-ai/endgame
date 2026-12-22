@@ -51,10 +51,16 @@ const MemoSiteLinks = memo(SiteLinks);
  * Frame of every page: the menu panel on the left (a bar on top on small screens) and the page
  * content next to it. Home, Statistics and all training modes use it, so the menu never moves.
  */
-/** Left side of the bar on big screens: "Hello, name!" for someone signed in, the same on every page. */
+/** Left side of the bar on big screens: the site's name, or "Hello, name!" for someone signed in; the same on every page. */
 const BarGreeting = memo(function BarGreeting({ username }: { username?: string }) {
   const { session, name, tier } = useAuth();
-  if (!session) return null;
+  if (!session) {
+    return (
+      <p className="mr-auto min-w-0 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-brand" translate="no">
+        Chess Tactics Guide
+      </p>
+    );
+  }
   return (
     <h2 className="mr-auto min-w-0 flex items-center gap-2.5 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-greeting">
       {'Hello, '}

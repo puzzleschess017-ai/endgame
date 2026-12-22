@@ -158,6 +158,16 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
 
   const sync = () => setSyncToken((t) => t + 1);
 
+  // The move list follows the game: the newest move is always in view (only the list scrolls, never the page).
+  const listRef = useRef<HTMLDivElement>(null);
+  const moveCount = analysis.moves.length;
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [moveCount]);
+  // The computer's move, when it was the last one played (it is also written above the list).
+  const computerSan = game && moveCount > 0 && turn === game.player ? analysis.moves[moveCount - 1].san : null;
+
   // The computer's turn: ask the bot, then play its move (a short pause so the move can be seen coming).
   useEffect(() => {
     if (!game || over || turn === game.player) return;
@@ -418,6 +428,12 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
       </div>
 
       <div aria-live="polite">
+        {computerSan && !engineError && (
+          <p data-testid="play-computer-move" className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-sm font-semibold text-white/80">
+            <span>Computer played</span>
+            <span className="text-xl font-extrabold text-cyan-200" translate="no">{computerSan}</span>
+          </p>
+        )}
         {engineError ? (
           <p role="alert" data-testid="play-error" className="text-sm font-semibold text-[#ff7a7a]">
             {engineError}
@@ -444,7 +460,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         )}
       </div>
 
-      <div data-testid="move-list" className={`${blindfold ? 'max-h-[220px]' : 'max-h-[120px]'} min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5`}>
+      <div ref={listRef} data-testid="move-list" className={`${blindfold ? 'max-h-[220px]' : 'max-h-[120px]'} min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5`}>
         {rows.length === 0 ? (
           <p className="px-2 py-1 text-sm font-medium text-white/60">{game.player === 'white' ? 'You start: make your first move.' : 'The computer starts.'}</p>
         ) : (
