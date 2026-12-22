@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, Bot, CalendarDays, Lock, MapIcon } from 'lucide-react';
 import ChessboardPanel from '../../components/ChessboardPanel';
@@ -52,6 +53,8 @@ export function ViewBoard({
   syncToken,
   boardTheme,
   pieceSet,
+  overlay,
+  veil,
 }: {
   fen: string;
   orientation: 'white' | 'black';
@@ -60,8 +63,12 @@ export function ViewBoard({
   syncToken: number;
   boardTheme: BoardTheme;
   pieceSet: PieceSet;
+  overlay?: ReactNode;
+  /** Faded pieces or discs instead of the pieces themselves. */
+  veil?: 'faded' | 'discs';
 }) {
   return (
+    <div className={veil ? `veil-${veil}` : undefined}>
     <ChessboardPanel
       fen={fen}
       orientation={orientation}
@@ -78,7 +85,9 @@ export function ViewBoard({
       pendingPromotion={null}
       onSelectPromotion={NOOP}
       onCancelPromotion={NOOP}
+      overlay={overlay}
     />
+    </div>
   );
 }
 

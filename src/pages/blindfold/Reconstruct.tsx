@@ -519,7 +519,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                     off.
                   </p>
                   <button type="button" onClick={check} data-testid="rebuild-check" className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    Check
+                    Check answer
                   </button>
                   <button
                     type="button"

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, CheckCircle2, EyeOff, XCircle } from 'lucide-react';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import TapBoard from '../components/TapBoard';
 import TrainerLayout from '../components/TrainerLayout';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
@@ -105,10 +106,10 @@ export default function DailyBlindfoldSame() {
     setSyncToken((t) => t + 1);
   };
 
-  const submit = () => {
+  const submit = (value: string = text) => {
     if (phase !== 'answer' || !position) return;
     const view = stepView(position, step);
-    const answer = checkStep(view.fen, text, view.expectedUci);
+    const answer = checkStep(view.fen, value, view.expectedUci);
     if (answer.kind === 'empty') return;
     if (answer.kind === 'illegal') {
       setHint('That is not a legal move here. Check the notation (for example Qh7+ or Rxe8) and try again.');
@@ -155,6 +156,11 @@ export default function DailyBlindfoldSame() {
           syncToken={syncToken}
           boardTheme={appearance.boardTheme}
           pieceSet={appearance.pieceSet}
+          overlay={
+            phase === 'answer' && position ? (
+              <TapBoard fen={stepView(position, step).fen} orientation={position.playerColor} onMove={submit} />
+            ) : undefined
+          }
         />
       }
       panel={
@@ -221,7 +227,7 @@ export default function DailyBlindfoldSame() {
                     setText(event.target.value);
                     setHint(null);
                   }}
-                  autoFocus
+                  autoFocus={window.matchMedia('(pointer: fine)').matches}
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
@@ -231,7 +237,7 @@ export default function DailyBlindfoldSame() {
                   className={INPUT_CLASS}
                 />
                 <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} !w-auto px-4`}>
-                  Check
+                  Check answer
                 </button>
               </div>
               {hint && (

@@ -723,3 +723,33 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }
 }
+
+/* Blindfold, the easier steps: faded pieces, or plain discs that only tell the colour. */
+.veil-faded cg-board piece,
+.veil-faded .board-shell canvas.z-20 {
+  opacity: 0.22;
+}
+
+.veil-discs cg-board piece {
+  background-image: none !important;
+}
+
+.veil-discs cg-board piece::after {
+  content: '';
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  border: 2px solid rgb(0 0 0 / 0.55);
+}
+
+.veil-discs cg-board piece.white::after {
+  background: #fff;
+}
+
+.veil-discs cg-board piece.black::after {
+  background: #14141a;
+}
+
+.veil-discs .board-shell canvas.z-20 {
+  display: none;
+}

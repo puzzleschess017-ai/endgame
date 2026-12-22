@@ -74,6 +74,9 @@ import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
+import TapBoard from '../../components/TapBoard';
+import VeilRow from '../../components/VeilRow';
+import type { Veil } from '../../utils/veil';
 import SpeakToggle from '../../components/SpeakToggle';
 import { speakMove } from '../../utils/speech';
 import { currentLang } from '../../i18n';
@@ -83,6 +86,8 @@ type Phase = 'setup' | 'loading' | 'memorize' | 'answer' | 'feedback' | 'finishe
 interface Feedback {
   kind: 'correct' | 'wrong' | 'gaveup';
   typedSan?: string;
+  /** Solved only after looking again: no point for it. */
+  looked?: boolean;
 }
 
 interface RoundResult {
@@ -93,6 +98,11 @@ interface RoundResult {
 }
 
 const TICK_MS = 100;
+/** How long "Look again" shows the position. */
+const PEEK_MS = 2000;
+
+/** Focusing the answer box opens the keyboard over the board on a phone, where moves can be tapped instead. */
+const hasKeyboard = () => window.matchMedia('(pointer: fine)').matches;
 
 export default function Mate({ username, mode, onModeChange }: BlindfoldModeProps) {
   const { tier } = useAuth();
@@ -116,6 +126,11 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [result, setResult] = useState<RoundResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // "Look again": once a puzzle, the position shows for two seconds.
+  const [peeking, setPeeking] = useState(false);
+  const [looked, setLooked] = useState(false);
+  const peekTimerRef = useRef(0);
+  const lookedSolvedRef = useRef(0);
   const [syncToken, setSyncToken] = useState(0);
 
   const phaseRef = useRef<Phase>('setup');
@@ -170,6 +185,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     setText('');
     setHint(null);
     setFeedback(null);
+    window.clearTimeout(peekTimerRef.current);
+    setPeeking(false);
+    setLooked(false);
     // The opponent's move, said aloud when reading aloud is on.
     const item = itemsRef.current[nextIndex];
     if (item) speakMove(opponentMoveSan(item.puzzle), currentLang);
@@ -197,7 +215,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   // The answer box is ready as soon as the pieces disappear.
   useEffect(() => {
-    if (phase === 'answer') inputRef.current?.focus();
+    if (phase === 'answer' && hasKeyboard()) inputRef.current?.focus();
   }, [phase]);
 
   // A guest plays one short trial round; after it, a free account opens Blindfold.
@@ -216,6 +234,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     setResult(null);
     setCorrect(0);
     correctRef.current = 0;
+    lookedSolvedRef.current = 0;
     go('loading');
     try {
       const round = await fetchBlindfoldRound(
@@ -241,8 +260,10 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     const total = itemsRef.current.length;
     // A guest's trial round is shorter than a real one, so it sets no record.
     const guest = isGuestRef.current;
-    const { best, isNewBest } = guest
-      ? { best: 0, isNewBest: false }
+    // The easier steps (faded pieces, discs) set no record.
+    const easier = (settingsRef.current.show ?? 'board') === 'board' && (settingsRef.current.veil ?? 'hidden') !== 'hidden';
+    const { best, isNewBest } = guest || easier
+      ? { best: guest ? 0 : loadBlindfoldBest(settingsRef.current.level, settingsRef.current.mateIn), isNewBest: false }
       : saveBlindfoldBest(settingsRef.current.level, correctRef.current, settingsRef.current.mateIn);
     if (guest) {
       markTrialUsed('blindfold');
@@ -251,9 +272,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     recordActivity({
       mode: 'blindfold',
       ms: Date.now() - roundStartedAtRef.current,
-      correct: correctRef.current,
-      wrong: Math.max(0, total - correctRef.current),
-      puzzles: correctRef.current,
+      correct: correctRef.current + lookedSolvedRef.current,
+      wrong: Math.max(0, total - correctRef.current - lookedSolvedRef.current),
+      puzzles: correctRef.current + lookedSolvedRef.current,
     });
     setResult({ correct: correctRef.current, total, best, isNewBest });
     go('finished');
@@ -263,22 +284,28 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const current = items[index];
 
   const settle = (kind: Feedback['kind'], typedSan?: string) => {
+    window.clearTimeout(peekTimerRef.current);
+    setPeeking(false);
     if (kind === 'correct') {
-      correctRef.current += 1;
-      setCorrect(correctRef.current);
-      awardAnswer('blindfold');
+      if (looked) {
+        lookedSolvedRef.current += 1;
+      } else {
+        correctRef.current += 1;
+        setCorrect(correctRef.current);
+        awardAnswer('blindfold');
+      }
       playMoveSound('success');
     } else {
       playMoveSound('error');
     }
-    setFeedback({ kind, typedSan });
+    setFeedback({ kind, typedSan, looked });
     go('feedback');
   };
 
-  const submit = () => {
+  const submit = (value: string = text) => {
     if (phaseRef.current !== 'answer' || !current) return;
     const view = stepView(current.position, step);
-    const answer = checkStep(view.fen, text, view.expectedUci);
+    const answer = checkStep(view.fen, value, view.expectedUci);
     if (answer.kind === 'empty') return;
     if (answer.kind === 'illegal') {
       setHint('That is not a legal move here. Check the notation (for example Qh7# or Rxe8) and try again.');
@@ -299,6 +326,15 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       playMoveSound('move');
     }
   };
+
+  const lookAgain = () => {
+    if (phaseRef.current !== 'answer' || looked) return;
+    setLooked(true);
+    setPeeking(true);
+    peekTimerRef.current = window.setTimeout(() => setPeeking(false), PEEK_MS);
+  };
+
+  useEffect(() => () => window.clearTimeout(peekTimerRef.current), []);
 
   const giveUp = () => {
     if (phaseRef.current !== 'answer') return;
@@ -334,12 +370,16 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   let lastMove: [Key, Key] | undefined;
   let arrow: [Key, Key] | null = null;
   const show: ShowAs = settings.show ?? 'board';
+  const veilSetting: Veil = settings.veil ?? 'hidden';
+  let veil: 'faded' | 'discs' | undefined;
   if (current && running) {
     orientation = current.position.playerColor;
+    // The easier steps: the position stays on the board, faded or as discs.
+    if (phase === 'answer' && show === 'board' && veilSetting !== 'hidden' && !peeking) veil = veilSetting;
     if (phase === 'answer' && show === 'ahead') {
       // The position before the opponent's move stays; everything after it is text.
       boardFen = current.puzzle.fen;
-    } else if (phase === 'answer' || (phase === 'memorize' && show === 'list')) {
+    } else if ((phase === 'answer' && !veil && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
       boardFen = EMPTY_FEN;
     } else {
       // While memorizing (step 0) and at the end: the position the player faced, with the wanted move.
@@ -369,6 +409,12 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
           syncToken={syncToken}
           boardTheme={appearance.boardTheme}
           pieceSet={appearance.pieceSet}
+          veil={veil}
+          overlay={
+            phase === 'answer' && current ? (
+              <TapBoard fen={stepView(current.position, step).fen} orientation={orientation} onMove={submit} />
+            ) : undefined
+          }
         />
       }
       panel={
@@ -414,6 +460,10 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
               <p className="-mt-2 text-xs font-semibold text-white/65">{SHOW_AS_HINT[show]}</p>
+
+              {show === 'board' && (
+                <VeilRow value={veilSetting} disabled={phase === 'loading'} onChange={(next) => setSettings({ ...settings, veil: next })} />
+              )}
 
               <SpeakToggle />
 
@@ -600,6 +650,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       replied <span className="font-bold text-white">{played[played.length - 1]}</span>.
                     </p>
                   )}
+                  {peeking && show === 'list' && <PieceListView fen={stepView(current.position, step).fen} />}
+                  <p className="text-xs font-semibold text-white/65">Tap the two squares on the board, or type the move.</p>
                   <label className="sr-only" htmlFor="blindfold-answer">
                     Your move
                   </label>
@@ -626,8 +678,13 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                     </p>
                   )}
                   <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    Check
+                    Check answer
                   </button>
+                  {show !== 'ahead' && (
+                    <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} disabled:opacity-50`}>
+                      {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
+                    </button>
+                  )}
                   <button type="button" onClick={giveUp} className={SECONDARY_BUTTON_CLASS}>
                     Give up and show the answer
                   </button>
@@ -648,6 +705,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                           : `Not mate (${feedback.typedSan}).`
                         : 'The answer was:'}
                   </p>
+                  {feedback.kind === 'correct' && feedback.looked && (
+                    <p className="text-sm font-medium text-white/75">No point: you looked again.</p>
+                  )}
                   {feedback.kind !== 'correct' && (
                     <p className="text-sm font-semibold text-white/85">
                       {longMate ? 'The solution was ' : 'The mate was '}
