@@ -2,6 +2,20 @@
 @import "tailwindcss";
 @import "chessground/assets/chessground.base.css";
 
+/* The site's name in the top bar has its own blocky font, like the letters of the logo (Russo One, OFL, served from here). */
+@font-face {
+  font-family: "Russo One";
+  src: url("./assets/fonts/russo-one-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+.brand-name {
+  font-family: "Russo One", var(--font-sans);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 /* The font of the whole site is Inter, served from this site (the @fontsource-variable/inter package), not from Google. */
 @layer base {
   :root {

@@ -53,14 +53,18 @@ const MemoSiteLinks = memo(SiteLinks);
  */
 /** Left side of the bar on big screens: the site's name, or "Hello, name!" for someone signed in; the same on every page. */
 const BarGreeting = memo(function BarGreeting({ username }: { username?: string }) {
-  const { session, name, tier } = useAuth();
-  if (!session) {
+  const { session, name, tier, status } = useAuth();
+  // The sign-in page keeps the site's name while it signs someone in, so the bar is never seen changing: the
+  // greeting is simply there on the next page.
+  if (!session || currentPath() === '/login') {
     return (
-      <p className="mr-auto min-w-0 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-brand" translate="no">
+      <p className="brand-name mr-auto min-w-0 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
         Chess Tactics Guide
       </p>
     );
   }
+  // The account's name is still on its way: keep the place empty rather than show one name and then another.
+  if (status === 'loading') return <span className="mr-auto" />;
   return (
     <h2 className="mr-auto min-w-0 flex items-center gap-2.5 text-2xl font-bold text-white tracking-tight truncate" data-testid="bar-greeting">
       {'Hello, '}

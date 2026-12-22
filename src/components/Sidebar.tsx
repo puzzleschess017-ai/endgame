@@ -718,7 +718,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           {/* On a phone the logo stands alone (the name would be cut off beside the level and the buttons); from a
               tablet on, the name on one line. */}
           <span className="hidden sm:flex min-w-0" data-testid="topbar-name-text" translate="no">
-            <span className="block text-lg font-bold tracking-tight text-white whitespace-nowrap">Chess Tactics Guide</span>
+            <span className="brand-name block text-lg text-white whitespace-nowrap">Chess Tactics Guide</span>
           </span>
         </a>
 
