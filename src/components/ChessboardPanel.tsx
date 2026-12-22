@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { MutableRefObject } from 'react';
 import { Chessground } from 'chessground';
 import type { Api } from 'chessground/api';
@@ -54,6 +54,8 @@ interface ChessboardPanelProps {
   onCancelPromotion: () => void;
   /** Turns the board into a board editor. */
   edit?: BoardEditOptions;
+  /** Drawn over the squares (the tap targets of blindfold). */
+  overlay?: ReactNode;
 }
 
 const PROMO_PIECES: Array<{ role: 'q' | 'r' | 'b' | 'n'; name: string; svgCode: 'Q' | 'R' | 'B' | 'N' }> = [
@@ -205,6 +207,7 @@ function ChessboardPanel({
   onSelectPromotion,
   onCancelPromotion,
   edit,
+  overlay,
 }: ChessboardPanelProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -725,6 +728,8 @@ function ChessboardPanel({
                 className="absolute inset-0 w-full h-full pointer-events-none z-20"
               />
             )}
+
+            {overlay}
 
             {pendingPromotion && (
               <div

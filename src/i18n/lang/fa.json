@@ -4090,5 +4090,18 @@
  "This is the solution": "این راه‌حل است",
  "Analyse": "تحلیل",
  "Time goal for the next cycle": "هدف زمانی چرخه بعد",
- "Start Cycle {n}": "شروع چرخه {n}"
+ "Start Cycle {n}": "شروع چرخه {n}",
+ "After hiding": "پس از پنهان شدن",
+ "Empty board": "صفحه خالی",
+ "Faded": "کم‌رنگ",
+ "Discs": "دایره‌ها",
+ "Tap the two squares on the board, or type the move.": "دو خانه را روی صفحه لمس کنید یا حرکت را بنویسید.",
+ "Look for 2 seconds (no point)": "۲ ثانیه نگاه کن (بدون امتیاز)",
+ "No point for this puzzle": "این معما امتیاز ندارد",
+ "No point: you looked again.": "بدون امتیاز: دوباره نگاه کردید.",
+ "The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board.": "مهره‌ها پنهان می‌مانند. حرکت‌ها را در فهرست دنبال کنید، سپس دو خانه را لمس کنید یا حرکت خود را بنویسید، مثلاً e4 یا Nf3. اگر گم شدید، می‌توانید به صفحه نگاهی بیندازید.",
+ "Check answer": "بررسی",
+ "Rating about {n}": "ریتینگ حدود {n}",
+ "you play White": "شما سفید هستید",
+ "you play Black": "شما سیاه هستید"
 }

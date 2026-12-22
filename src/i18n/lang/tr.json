@@ -4090,5 +4090,18 @@
  "This is the solution": "Çözüm bu",
  "Analyse": "Analiz et",
  "Time goal for the next cycle": "Sonraki tur için süre hedefi",
- "Start Cycle {n}": "{n}. turu başlat"
+ "Start Cycle {n}": "{n}. turu başlat",
+ "After hiding": "Gizlendikten sonra",
+ "Empty board": "Boş tahta",
+ "Faded": "Soluk",
+ "Discs": "Daireler",
+ "Tap the two squares on the board, or type the move.": "Tahtada iki kareye dokun veya hamleyi yaz.",
+ "Look for 2 seconds (no point)": "2 saniye bak (puan yok)",
+ "No point for this puzzle": "Bu bulmacadan puan yok",
+ "No point: you looked again.": "Puan yok: tekrar baktın.",
+ "The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board.": "Taşlar gizli kalır. Hamleleri listeden takip et, sonra iki kareye dokun veya hamleni yaz, örneğin e4 ya da Nf3. Kaybolursan tahtaya göz atabilirsin.",
+ "Check answer": "Kontrol et",
+ "Rating about {n}": "Reyting yaklaşık {n}",
+ "you play White": "beyazla oynuyorsun",
+ "you play Black": "siyahla oynuyorsun"
 }
