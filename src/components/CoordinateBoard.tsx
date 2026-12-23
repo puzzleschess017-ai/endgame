@@ -89,7 +89,7 @@ export default function CoordinateBoard({
                 data-square={square}
                 aria-label="Board square"
                 onClick={() => onSquareClick(square)}
-                className={`${base} cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ffffff]`}
+                className={`${base} cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]`}
               >
                 {content}
               </button>

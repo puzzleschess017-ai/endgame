@@ -57,14 +57,14 @@ export default function TapBoard({
               aria-pressed={from === square}
               data-square={square}
               onClick={() => tap(square)}
-              className={`cursor-pointer ${from === square ? 'bg-[#ffffff]/45 ring-2 ring-inset ring-[#ffffff]' : ''}`}
+              className={`cursor-pointer ${from === square ? 'bg-[#39ff88]/45 ring-2 ring-inset ring-[#39ff88]' : ''}`}
               translate="no"
             />
           );
         }),
       )}
       {promotion && from && (
-        <div className="absolute inset-0 bg-[#000000]/80 flex flex-col items-center justify-center gap-2" role="dialog" aria-label="Choose promotion piece">
+        <div className="absolute inset-0 bg-[#101b2f]/80 flex flex-col items-center justify-center gap-2" role="dialog" aria-label="Choose promotion piece">
           {PROMOTIONS.map((p) => (
             <button
               key={p.role}
@@ -75,7 +75,7 @@ export default function TapBoard({
                 setPromotion(null);
                 if (move && move !== 'promotion') onMove(move.san);
               }}
-              className="min-h-[44px] w-40 rounded-xl bg-[#111111] border border-white/25 hover:border-[#ffffff] text-white text-sm font-bold cursor-pointer"
+              className="min-h-[44px] w-40 rounded-xl bg-[#16233b] border border-white/25 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer"
             >
               {p.name}
             </button>

@@ -16,7 +16,7 @@ import {
   Check,
   EyeOff,
 } from 'lucide-react';
-import { PREMIUM_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from './panelUi';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
@@ -91,7 +91,7 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)] ${faded ? 'opacity-70' : ''}`}
+      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(4,9,20,0.5)] ${faded ? 'opacity-70' : ''}`}
       aria-hidden="true"
     />
   );
@@ -123,15 +123,15 @@ const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
  * Opening Trainer in that place, so the tiles still fill their rows.
  */
 const MORE = [
-  { href: '/play', label: 'Play vs Computer', text: 'Pick a level and play', icon: Bot, tint: 'text-[#ffffff]', show: 'max-sm:hidden' },
-  { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-white', show: 'sm:hidden' },
-  { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-white' },
-  { href: '/survival', label: 'Puzzle Survival', text: 'Three lives', icon: Heart, tint: 'text-white' },
-  { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-white' },
-  { href: '/coordinates', label: 'Coordinates', text: 'Know every square', icon: Crosshair, tint: 'text-white' },
-  { href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', icon: Cpu, tint: 'text-white' },
-  { href: '/endgames', label: 'Theory', text: 'Openings, endgames, tactics', icon: BookOpen, tint: 'text-white' },
-  { href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: Crown, tint: 'text-white' },
+  { href: '/play', label: 'Play vs Computer', text: 'Pick a level and play', icon: Bot, tint: 'text-[#39ff88]', show: 'max-sm:hidden' },
+  { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200', show: 'sm:hidden' },
+  { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-orange-400' },
+  { href: '/survival', label: 'Puzzle Survival', text: 'Three lives', icon: Heart, tint: 'text-rose-400' },
+  { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-yellow-300' },
+  { href: '/coordinates', label: 'Coordinates', text: 'Know every square', icon: Crosshair, tint: 'text-violet-400' },
+  { href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', icon: Cpu, tint: 'text-cyan-300' },
+  { href: '/endgames', label: 'Theory', text: 'Openings, endgames, tactics', icon: BookOpen, tint: 'text-sky-300' },
+  { href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: Crown, tint: 'text-amber-300' },
 ];
 
 export default function WelcomeIntro({ premium, heroAside }: { premium: boolean; /** Beside the introduction: the daily puzzle. */ heroAside: ReactNode }) {
@@ -142,13 +142,13 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
       <section className="grid gap-8 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.08fr_1fr] items-center pt-1 sm:pt-6">
         <div className="flex flex-col gap-5">
           <h1 className="text-[2.35rem] sm:text-6xl font-bold text-white tracking-tight leading-[1.04]">
-            Spot tactics faster. <span className="block text-[#ffffff]">See the board in your head.</span>
+            Spot tactics faster. <span className="block text-[#39ff88]">See the board in your head.</span>
           </h1>
           <p className="max-w-[46ch] text-base sm:text-xl font-medium text-white/75 leading-relaxed">
             Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 pt-1">
-            <a href="/woodpecker" data-testid="welcome-start" className={`${START_BUTTON_CLASS} !py-3.5 min-h-[48px] sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
+            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a href="/blindfold" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
@@ -158,7 +158,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm font-semibold text-white/65">
             {HERO_POINTS.map((point) => (
               <li key={point} className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-[#ffffff]" aria-hidden="true" />
+                <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" />
                 {point}
               </li>
             ))}
@@ -168,12 +168,12 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
       </section>
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
-        <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#111111] to-60% p-5 sm:p-8 flex flex-col gap-5">
+        <article className="rounded-3xl border border-red-400/25 bg-gradient-to-b from-red-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Woodpecker Method</h2>
             <p className="text-base font-medium text-white/70 leading-relaxed">Solve one set, then solve it again, faster. Every cycle is timed.</p>
           </div>
-          <div className="rounded-2xl bg-[#000000] border border-white/10 p-4 sm:p-5 flex flex-col gap-3 flex-1 justify-center">
+          <div className="rounded-2xl bg-[#101b2f] border border-white/10 p-4 sm:p-5 flex flex-col gap-3 flex-1 justify-center">
             <span className="text-sm font-semibold text-white/60">Example: the same 50 puzzles, 4 cycles</span>
             {CYCLES.map((cycle, i) => {
               const last = i === CYCLES.length - 1;
@@ -181,9 +181,9 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                 <div key={cycle.label} className="grid grid-cols-[72px_minmax(0,1fr)_62px] items-center gap-3 text-sm font-bold">
                   <span className="text-white/75">{cycle.label}</span>
                   <span className="h-7 rounded-lg bg-white/[0.05] overflow-hidden" aria-hidden="true">
-                    <span className={`block h-full rounded-lg ${last ? 'bg-[#ffffff]' : 'bg-white'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
+                    <span className={`block h-full rounded-lg ${last ? 'bg-[#39ff88]' : 'bg-red-400'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
                   </span>
-                  <span className={`text-end tabular-nums whitespace-nowrap ${last ? 'text-[#ffffff]' : 'text-white'}`}>{cycle.time}</span>
+                  <span className={`text-end tabular-nums whitespace-nowrap ${last ? 'text-[#39ff88]' : 'text-white'}`}>{cycle.time}</span>
                 </div>
               );
             })}
@@ -192,12 +192,12 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             Start a Woodpecker set <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </article>
-        <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#111111] to-60% p-5 sm:p-8 flex flex-col gap-5">
+        <article className="rounded-3xl border border-pink-400/25 bg-gradient-to-b from-pink-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Blindfold training</h2>
             <p className="text-base font-medium text-white/70 leading-relaxed">Memorize the position. The pieces vanish. Find the mate.</p>
           </div>
-          <div className="rounded-2xl bg-[#000000] border border-white/10 p-4 sm:p-5 grid grid-cols-2 gap-3 sm:gap-5 flex-1 items-center">
+          <div className="rounded-2xl bg-[#101b2f] border border-white/10 p-4 sm:p-5 grid grid-cols-2 gap-3 sm:gap-5 flex-1 items-center">
             <div className="flex flex-col items-center gap-2.5 text-center">
               <MiniBoard fen={MINI_FEN} />
               <span className="text-sm font-bold text-white/75">You see this</span>
@@ -206,7 +206,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <div className="relative w-full max-w-[200px]">
                 <MiniBoard fen="" faded />
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="rounded-xl bg-[#000000]/95 border border-[#ffffff]/50 px-3.5 py-2 text-lg sm:text-xl font-bold text-[#ffffff]">{MINI_MATE}</span>
+                  <span className="rounded-xl bg-[#0b1424]/95 border border-[#39ff88]/50 px-3.5 py-2 text-lg sm:text-xl font-bold text-[#39ff88]">{MINI_MATE}</span>
                 </span>
               </div>
               <span className="text-sm font-bold text-white/75">Then only this</span>
@@ -223,7 +223,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <ul className="grid gap-2.5 sm:gap-3 grid-cols-2 lg:grid-cols-4">
           {MORE.map(({ href, label, text, icon: Icon, tint, show }) => (
             <li key={href} className={show}>
-              <a href={href} className="h-full rounded-2xl bg-[#111111] border border-white/10 hover:border-[#ffffff]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
+              <a href={href} className="h-full rounded-2xl bg-[#16233b] border border-white/10 hover:border-[#39ff88]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
                 <Icon className={`w-7 h-7 ${tint}`} aria-hidden="true" />
                 <span className="flex flex-col gap-1">
                   <span className="text-[15px] sm:text-lg font-bold text-white leading-tight hyphens-auto [overflow-wrap:anywhere]">{label}</span>
@@ -240,7 +240,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           <SectionHead
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
-            tone="text-white"
+            tone="text-sky-300"
             text="Everything is free to start. Premium opens every Woodpecker and Blindfold option."
           />
           <div data-testid="welcome-premium">
@@ -251,7 +251,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                     Sign up free
                   </a>
                 ) : (
-                  <a href="/pricing" className={`${plan === 'yearly' ? PREMIUM_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
+                  <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
                     {`Choose ${plan} plan`}
                   </a>
                 )

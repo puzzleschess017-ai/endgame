@@ -24,7 +24,7 @@ export function ModeTabs({
     { id: 'drills', label: 'Drills' },
   ];
   return (
-    <div className="grid grid-cols-2 gap-1.5 bg-[#000000] p-1.5 rounded-xl border border-white/10" role="tablist">
+    <div className="grid grid-cols-2 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10" role="tablist">
       {items.map((item) => (
         <button
           key={item.id}
@@ -151,7 +151,7 @@ export function GuestStart({ tried = false }: { tried?: boolean }) {
         <a
           href={`/login?next=${next}`}
           data-testid="blindfold-sign-in"
-          className="text-white/85 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ffffff]"
+          className="text-white/85 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         >
           I already have an account
         </a>
@@ -165,7 +165,7 @@ export function OrientationNote({ color }: { color: 'white' | 'black' }) {
   const white = color === 'white';
   return (
     <div
-      className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#000000] px-3.5 py-2.5"
+      className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-2.5"
       data-testid="orientation-note"
     >
       <span
@@ -192,14 +192,14 @@ export function BlindfoldMore() {
     { href: '/blindfold/guide', label: 'How to learn blindfold chess', icon: MapIcon },
   ];
   return (
-    <nav aria-label="More blindfold training" className="mt-3 rounded-2xl bg-[#000000] border border-white/10 p-2" data-testid="blindfold-more">
+    <nav aria-label="More blindfold training" className="mt-3 rounded-2xl bg-[#101b2f] border border-white/10 p-2" data-testid="blindfold-more">
       {links.map(({ href, label, icon: Icon }) => (
         <a
           key={href}
           href={href}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#111111] no-underline focus-visible:outline-2 focus-visible:outline-[#ffffff]"
+          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#16233b] no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         >
-          <Icon className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+          <Icon className="w-4 h-4 text-pink-300 shrink-0" aria-hidden="true" />
           <span className="flex-1">{label}</span>
           <ArrowRight className="w-4 h-4 text-white/50" aria-hidden="true" />
         </a>

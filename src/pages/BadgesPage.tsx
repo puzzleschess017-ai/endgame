@@ -12,7 +12,7 @@ function BadgeCard({ b }: { b: Badge }) {
     <li
       data-testid={`badge-${b.id}`}
       data-earned={b.earned}
-      className={`bg-[#111111] border rounded-xl p-2.5 flex flex-col items-center text-center gap-1 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
+      className={`bg-[#16233b] border rounded-xl p-2.5 flex flex-col items-center text-center gap-1 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
       title={b.description}
     >
       <BadgeIcon group={b.group} earned={b.earned} size={38} />
@@ -20,7 +20,7 @@ function BadgeCard({ b }: { b: Badge }) {
       <span className="text-[11px] font-medium text-white/50 leading-snug">{b.description}</span>
       {!b.earned && b.target > 1 && b.current > 0 && (
         <span className="w-full flex flex-col gap-0.5 mt-auto pt-1">
-          <span className="h-1 rounded-full bg-[#000000] overflow-hidden">
+          <span className="h-1 rounded-full bg-[#101b2f] overflow-hidden">
             <span className="block h-full rounded-full bg-white/35" style={{ width: `${Math.round(b.progress * 100)}%` }} />
           </span>
           <span className="text-[11px] font-semibold text-white/60 tabular-nums">{`${Math.min(b.current, b.target)} / ${b.target}`}</span>
@@ -60,7 +60,7 @@ export default function BadgesPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">My badges</h1>
           <p className="text-sm sm:text-base font-medium text-white/70" data-testid="badges-count">{`${earned} of ${badges.length} earned`}</p>
           <div className="h-2.5 rounded-full bg-white/10 overflow-hidden max-w-md" aria-hidden="true">
-            <div className="h-full rounded-full bg-[#ffffff]" style={{ width: `${share}%` }} />
+            <div className="h-full rounded-full bg-[#39ff88]" style={{ width: `${share}%` }} />
           </div>
         </div>
 

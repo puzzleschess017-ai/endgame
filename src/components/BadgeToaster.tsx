@@ -140,11 +140,11 @@ export default function BadgeToaster() {
       role="status"
       aria-live="polite"
       data-testid="badge-toast"
-      className="badge-toast fixed z-[60] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] bg-[#111111] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
+      className="badge-toast fixed z-[60] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] p-4 flex items-center gap-3.5"
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">
-        <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-amber-300' : 'text-[#ffffff]'}`}>{current.kicker ?? 'New badge!'}</p>
+        <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-amber-300' : 'text-[#39ff88]'}`}>{current.kicker ?? 'New badge!'}</p>
         <p className="text-base font-bold text-white leading-tight">{current.name}</p>
         <p className="text-xs font-medium text-white/65 leading-snug">{current.description}</p>
       </div>

@@ -40,7 +40,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
         title={`${info.title} · ${info.into} / ${info.needed} XP`}
         aria-label={`Level ${info.level}`}
       >
-        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#000000] text-xs font-extrabold tabular-nums" aria-hidden="true">
+        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#1a1300] text-xs font-extrabold tabular-nums" aria-hidden="true">
           {info.level}
         </span>
       </a>
@@ -60,7 +60,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
     <a
       href="/levels"
       className={`inline-flex items-center no-underline transition-colors ${
-        compact ? '' : 'gap-3 rounded-2xl bg-[#111111] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-amber-300/50'
+        compact ? '' : 'gap-3 rounded-2xl bg-[#16233b] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-amber-300/50'
       }`}
       data-testid={compact ? 'level-badge-compact' : 'level-badge'}
       title={`${info.title} · ${info.into} / ${info.needed} XP`}
@@ -73,7 +73,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
             <span>{info.title}</span>
             <span className="text-xs font-semibold text-white/50">{`Level ${info.level}`}</span>
           </span>
-          <span className="block h-1.5 rounded-full bg-[#0c0c0c] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
+          <span className="block h-1.5 rounded-full bg-[#0f1a2c] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
             <span
               className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300 transition-[width] duration-500 ease-out"
               style={{ width: `${Math.round(info.progress * 100)}%` }}

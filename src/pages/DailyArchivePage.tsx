@@ -20,8 +20,8 @@ import {
 } from '../utils/dailyArchive';
 import { appPathname } from '../i18n/paths.ts';
 
-const CARD = 'bg-[#111111] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
-const LINK = 'inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-[#ffffff] no-underline hover:underline underline-offset-2';
+const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const LINK = 'inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
 
 function ArchiveIndex() {
   const days = archiveDays();
@@ -43,8 +43,8 @@ function ArchiveIndex() {
         <ul className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
           {days.map((day) => (
             <li key={day}>
-              <a href={archivePath(day)} className={`${CARD} flex items-center gap-3 px-4 py-3.5 no-underline hover:border-[#ffffff]/50`}>
-                <CalendarDays className="w-4 h-4 text-[#ffffff] shrink-0" aria-hidden="true" />
+              <a href={archivePath(day)} className={`${CARD} flex items-center gap-3 px-4 py-3.5 no-underline hover:border-[#39ff88]/50`}>
+                <CalendarDays className="w-4 h-4 text-[#39ff88] shrink-0" aria-hidden="true" />
                 <span className="text-sm font-semibold text-white">{formatDay(day)}</span>
               </a>
             </li>
@@ -83,7 +83,7 @@ function ArchiveDay({ day }: { day: string }) {
   return (
     <div className="w-full max-w-[960px] mx-auto flex flex-col gap-6" data-testid="daily-archive-day">
       <div className="flex flex-col gap-2">
-        <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#ffffff]/10 border border-[#ffffff]/30 px-3 py-1 text-xs font-bold text-[#ffffff]">
+        <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
           <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle archive
         </span>
         {/* One text each (not split around the date, the move or the rating), so the page translates as whole sentences. */}
@@ -93,7 +93,7 @@ function ArchiveDay({ day }: { day: string }) {
       <section className={`${CARD} p-5 sm:p-7 grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] items-start`}>
         <div className="w-full">
           {loaded && <DiagramBoard fen={loaded.puzzle.fen} orientation={loaded.puzzle.side === 'White' ? 'white' : 'black'} />}
-          {!loaded && !failed && <div className="aspect-square w-full max-w-[360px] rounded-lg bg-[#000000]" aria-hidden="true" />}
+          {!loaded && !failed && <div className="aspect-square w-full max-w-[360px] rounded-lg bg-[#101b2f]" aria-hidden="true" />}
         </div>
         <div className="flex flex-col gap-4">
           {failed && <p className="text-sm font-medium text-rose-300">The puzzle could not be loaded.</p>}
@@ -105,7 +105,7 @@ function ArchiveDay({ day }: { day: string }) {
                 <span>{`A popular puzzle from the Lichess puzzle database, rated ${loaded.rating}.`}</span>
               </p>
               {shown ? (
-                <div className="rounded-xl bg-[#000000] border border-white/10 px-4 py-3" data-testid="archive-solution">
+                <div className="rounded-xl bg-[#101b2f] border border-white/10 px-4 py-3" data-testid="archive-solution">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-white/50">Solution</h3>
                   <p className="mt-1 text-lg font-bold text-white tabular-nums">{solutionLine(loaded.puzzle)}</p>
                 </div>

@@ -56,8 +56,8 @@ function useRead(): Set<string> {
 
 function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-[#0c0c0c]" role="progressbar" aria-label="Lessons read" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
-      <div className="h-full rounded-full bg-[#ffffff] transition-all duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
+    <div className="h-2 overflow-hidden rounded-full bg-[#0f1a2c]" role="progressbar" aria-label="Lessons read" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+      <div className="h-full rounded-full bg-[#39ff88] transition-all duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
     </div>
   );
 }
@@ -79,13 +79,13 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
   const preview = lesson.sections.find((s) => s.diagram)?.diagram;
   const dot =
     state === 'read' ? (
-      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ffffff] text-[#000000] shadow-[0_0_0_5px_#000000]">
+      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0b1424] shadow-[0_0_0_5px_#101b2f]">
         <Check className="h-5 w-5" strokeWidth={3} aria-label="Read" />
       </span>
     ) : (
       <span
-        className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#000000] ${
-          state === 'next' ? 'border-2 border-[#ffffff] bg-[#111111] text-[#ffffff] station-pulse' : 'border-2 border-white/15 bg-[#111111] text-white/60'
+        className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#101b2f] ${
+          state === 'next' ? 'border-2 border-[#39ff88] bg-[#16233b] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#16233b] text-white/60'
         }`}
       >
         {number}
@@ -98,7 +98,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
         {dot}
         <a
           href={href}
-          className="group flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-[#ffffff]/50 bg-[#111111] p-4 no-underline shadow-[0_0_0_1px_rgba(255,255,255,0.15),0_16px_40px_rgba(0,0,0,0.5)] hover:border-[#ffffff] sm:flex-row"
+          className="group flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline shadow-[0_0_0_1px_rgba(57,255,136,0.15),0_16px_40px_rgba(4,9,20,0.5)] hover:border-[#39ff88] sm:flex-row"
         >
           {preview && (
             <span className="shrink-0 self-center sm:self-start" aria-hidden="true">
@@ -106,11 +106,11 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
             </span>
           )}
           <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">Next lesson</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Next lesson</span>
             <span className="text-lg font-bold leading-snug text-white">{lesson.title}</span>
             <span className="text-sm font-medium leading-snug text-white/65">{lesson.summary}</span>
             <span className="mt-2 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-xl bg-[#ffffff] px-4 py-2 text-sm font-bold text-[#000000] group-hover:bg-[#d9d9d9]">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
                 Start lesson <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
               <Minutes lesson={lesson} />
@@ -129,7 +129,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
           <span className={`block text-[15px] font-bold leading-snug group-hover:text-white ${state === 'read' ? 'text-white/80' : 'text-white/60'}`}>{lesson.title}</span>
           <span className="block text-xs font-semibold text-white/60 tabular-nums">{state === 'read' ? 'Read' : `${readingMinutes(lesson)} min read`}</span>
         </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-white/25 group-hover:text-[#ffffff]" aria-hidden="true" />
+        <ArrowRight className="h-4 w-4 shrink-0 text-white/25 group-hover:text-[#39ff88]" aria-hidden="true" />
       </a>
     </li>
   );
@@ -152,14 +152,14 @@ function Index({ collection }: { collection: TheoryCollection }) {
           <h1 className="text-3xl font-bold tracking-tight text-white">{collection.index.heading}</h1>
           <p className="mt-2 text-[15px] font-medium leading-relaxed text-white/70">{collection.index.intro}</p>
         </div>
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#111111] p-4">
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#16233b] p-4">
           <div className="flex items-center justify-between gap-3 text-sm font-bold">
             <span className="text-white">{done === lessons.length ? 'Path complete' : 'Your path'}</span>
             <span className="text-white/60 tabular-nums" data-testid="path-count">{`${done} / ${lessons.length} read`}</span>
           </div>
           <ProgressBar done={done} total={lessons.length} />
           {nextLesson && next && done > 0 && (
-            <a href={next} className="mt-1 inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#ffffff] no-underline hover:underline">
+            <a href={next} className="mt-1 inline-flex items-center gap-1.5 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline">
               {`Continue: ${nextLesson.title}`} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           )}
@@ -174,7 +174,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
             <h2 className="pl-1 text-xs font-bold uppercase tracking-[0.12em] text-white/60">{group}</h2>
             <ol className="relative flex flex-col gap-2" data-testid="lesson-list">
               {/* The line of the path, behind the stops. */}
-              <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#2b2b2b]" aria-hidden="true" />
+              <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#22314f]" aria-hidden="true" />
               {inGroup.map((lesson) => {
                 number += 1;
                 const path = collection.pathFor(lesson.slug);
@@ -187,7 +187,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
       })}
 
       {done === lessons.length && (
-        <div className="flex items-center gap-3 rounded-2xl border border-white/40 bg-white/10 p-4 text-sm font-semibold text-white">
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 text-sm font-semibold text-amber-200">
           <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />
           You have read every lesson here. Keep the patterns sharp with puzzles.
         </div>
@@ -269,7 +269,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 text-sm font-semibold">
           <nav aria-label="Breadcrumb">
-            <a href={collection.base} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#ffffff]">
+            <a href={collection.base} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#39ff88]">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {collection.name}
             </a>
@@ -282,7 +282,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
       <div className={lead ? 'grid gap-7 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start' : 'contents'}>
       <div className="flex flex-col gap-7 min-w-0">
       <header className="flex flex-col gap-3">
-        <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ffffff]">
+        <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#39ff88]">
           {KIND_TEXT[lesson.kind]}
           <span className="text-white/25" aria-hidden="true">·</span>
           <Minutes lesson={lesson} />
@@ -317,7 +317,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
             <ul className="flex flex-col gap-2.5">
               {section.bullets.map((text) => (
                 <li key={text} className="flex gap-3 text-[16px] font-medium leading-relaxed text-white/80">
-                  <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-[#ffffff]" aria-hidden="true" />
+                  <span className="mt-[9px] h-2 w-2 shrink-0 rounded-full bg-[#39ff88]" aria-hidden="true" />
                   <span>{text}</span>
                 </li>
               ))}
@@ -349,35 +349,35 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         {after ? (
           <a
             href={collection.pathFor(after.slug)}
-            className="group flex items-center gap-4 rounded-2xl border border-[#ffffff]/50 bg-[#111111] p-4 no-underline hover:border-[#ffffff]"
+            className="group flex items-center gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline hover:border-[#39ff88]"
             data-testid="next-lesson"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#ffffff] text-base font-extrabold text-[#ffffff] tabular-nums">{index + 2}</span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#39ff88] text-base font-extrabold text-[#39ff88] tabular-nums">{index + 2}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-bold uppercase tracking-wider text-[#ffffff]">Next lesson</span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#39ff88]">Next lesson</span>
               <span className="block text-lg font-bold leading-snug text-white">{after.title}</span>
               <span className="block text-sm font-medium text-white/60">{after.summary}</span>
             </span>
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#ffffff] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88] transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </a>
         ) : (
-          <a href={collection.base} className="flex items-center gap-4 rounded-2xl border border-white/40 bg-white/10 p-4 no-underline" data-testid="next-lesson">
-            <Trophy className="h-6 w-6 shrink-0 text-white" aria-hidden="true" />
+          <a href={collection.base} className="flex items-center gap-4 rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 no-underline" data-testid="next-lesson">
+            <Trophy className="h-6 w-6 shrink-0 text-amber-300" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="block text-lg font-bold text-white">End of the path</span>
               <span className="block text-sm font-medium text-white/60">{collection.allLabel}</span>
             </span>
-            <ArrowRight className="h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
           </a>
         )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold">
           <span className="text-white/60">Also read:</span>
           {related.map((l) => (
-            <a key={l.slug} href={collection.pathFor(l.slug)} className="text-white/65 underline underline-offset-2 hover:text-[#ffffff]">
+            <a key={l.slug} href={collection.pathFor(l.slug)} className="text-white/65 underline underline-offset-2 hover:text-[#39ff88]">
               {l.title}
             </a>
           ))}
-          <a href={collection.base} className="text-white/65 underline underline-offset-2 hover:text-[#ffffff]">
+          <a href={collection.base} className="text-white/65 underline underline-offset-2 hover:text-[#39ff88]">
             {collection.allLabel}
           </a>
         </div>

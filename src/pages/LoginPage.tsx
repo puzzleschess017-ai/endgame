@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Crown, LogOut, UserRound } from 'lucide-react';
 import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
-import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SIGNUP_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { auth, supabaseConfig, useAuth } from '../auth';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
@@ -16,11 +16,11 @@ import { setPageTitle } from '../utils/pageTitle';
 type Mode = 'signin' | 'signup';
 
 const INPUT_CLASS =
-  'w-full rounded-xl bg-[#000000] border border-white/20 focus:border-[#ffffff] focus:ring-2 focus:ring-[#ffffff]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
+  'w-full rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
 
 /** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
-  'bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
+  'bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 const PLAN_NAME = { free: 'Free', premium: 'Premium' } as const;
 
@@ -32,15 +32,15 @@ export function nextPath(search: string): string {
 
 /** Sign in or create an account (needed to play); and, for someone signed in, the account. */
 /**
- * The Login / Create account switch: the chosen tab is tinted and outlined,
+ * The Login / Create account switch: the chosen tab is tinted and outlined (blue for Login, green for Create account),
  * so it never looks like a second copy of the solid button under the form.
  */
 function tabClass(active: boolean, tone: 'blue' | 'green'): string {
   const on =
     tone === 'blue'
-      ? 'bg-white/15 text-white ring-1 ring-inset ring-white/50'
+      ? 'bg-sky-300/15 text-sky-300 ring-1 ring-inset ring-sky-300/50'
       : 'bg-[#39ff88]/15 text-[#39ff88] ring-1 ring-inset ring-[#39ff88]/50';
-  return `py-1.5 px-2 min-h-[36px] rounded-lg text-sm font-bold leading-tight transition-all duration-150 cursor-pointer fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#ffffff] ${
+  return `py-1.5 px-2 min-h-[36px] rounded-lg text-sm font-bold leading-tight transition-all duration-150 cursor-pointer fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
     active ? on : 'text-white/85 hover:text-white hover:bg-white/10'
   }`;
 }
@@ -255,8 +255,8 @@ export default function LoginPage() {
         ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded-xl bg-[#ffffff]/15 flex items-center justify-center shrink-0">
-                <UserRound className="w-6 h-6 text-[#ffffff]" aria-hidden="true" />
+              <span className="w-11 h-11 rounded-xl bg-[#39ff88]/15 flex items-center justify-center shrink-0">
+                <UserRound className="w-6 h-6 text-[#39ff88]" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <h1 className="text-xl font-bold text-white tracking-tight truncate" data-testid="account-name">
@@ -271,7 +271,7 @@ export default function LoginPage() {
               Plan:{' '}
               <span
                 data-testid="account-plan"
-                className={state.tier === 'premium' ? 'text-red-500' : 'text-[#ffffff]'}
+                className={state.tier === 'premium' ? 'text-amber-300' : 'text-[#39ff88]'}
               >
                 {state.status === 'loading' ? '…' : PLAN_NAME[state.tier === 'premium' ? 'premium' : 'free']}
               </span>
@@ -288,7 +288,7 @@ export default function LoginPage() {
                   : 'Saving your results on the account…'}
             </p>
             {notice && (
-              <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#ffffff] bg-[#1c1c1c] border border-[#ffffff]/40 rounded-xl px-3.5 py-2.5">
+              <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#d6ffe6] bg-[#12382a] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5">
                 {notice}
               </p>
             )}
@@ -323,7 +323,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 bg-[#000000] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
+            <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
               <button type="button" data-testid="tab-signin" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null); }} className={tabClass(mode === 'signin', 'blue')}>
                 Log in
               </button>
@@ -370,12 +370,12 @@ export default function LoginPage() {
                 </p>
               )}
               {notice && (
-                <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#ffffff] bg-[#1c1c1c] border border-[#ffffff]/40 rounded-xl px-3.5 py-2.5">
+                <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#d6ffe6] bg-[#12382a] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5">
                   {notice}
                 </p>
               )}
 
-              <button type="submit" data-testid="auth-submit" disabled={busy} className={`${mode === 'signin' ? LOGIN_BUTTON_CLASS : SIGNUP_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
+              <button type="submit" data-testid="auth-submit" disabled={busy} className={`${mode === 'signin' ? LOGIN_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
                 {busy ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
               </button>
             </form>
@@ -411,7 +411,7 @@ export default function LoginPage() {
           <a
             href="/pricing"
             data-testid="account-get-premium"
-            className="flex items-center justify-center gap-2 rounded-2xl border border-red-500/50 bg-[#111111] px-5 py-3.5 text-sm font-bold text-red-400 no-underline hover:bg-red-500/10"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[#16233b] px-5 py-3.5 text-sm font-bold text-amber-300 no-underline hover:bg-[#1b2b47]"
           >
             <Crown className="w-4 h-4" aria-hidden="true" /> Get Premium
           </a>

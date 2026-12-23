@@ -35,7 +35,7 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
         aria-label={`${current.short}, ${tr('Language')}: ${current.native}`}
         title={tr('Language')}
         onClick={() => setOpen((v) => !v)}
-        className={`rounded-xl text-white/85 hover:text-[#ffffff] hover:bg-[#111111] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#ffffff] ${
+        className={`rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
           compact ? 'min-w-[40px] px-1.5' : 'px-2.5'
         }`}
       >
@@ -49,7 +49,7 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
           data-testid="language-list"
           className={`absolute z-[400] w-[200px] max-h-[70vh] overflow-y-auto ${compact || !up ? 'right-0' : 'left-0'} ${
             up && !compact ? 'bottom-full mb-2' : 'top-full mt-2'
-          } bg-[#111111] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.6)] p-2 flex flex-col gap-0.5`}
+          } bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.6)] p-2 flex flex-col gap-0.5`}
         >
           {LANGUAGES.map((l) => (
             <li key={l.code} role="option" aria-selected={l.code === currentLang}>
@@ -58,7 +58,7 @@ export default function LanguageSwitcher({ compact = false, up = true }: { compa
                 data-testid={`language-${l.code}`}
                 onClick={() => (l.code === currentLang ? setOpen(false) : setLang(l.code))}
                 className={`flex items-center justify-between gap-2 w-full px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer text-left hover:bg-white/5 ${
-                  l.code === currentLang ? 'text-[#ffffff]' : 'text-white/85'
+                  l.code === currentLang ? 'text-[#39ff88]' : 'text-white/85'
                 }`}
               >
                 <span className="flex items-center gap-2.5">

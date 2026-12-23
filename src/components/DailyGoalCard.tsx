@@ -43,12 +43,12 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
       aria-label="Daily goal"
       data-testid="daily-goal"
       onAnimationEnd={() => setCelebrate(false)}
-      className={`bg-[#111111] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] px-5 py-4 flex flex-col gap-3 ${celebrate ? 'goal-celebrate' : ''}`}
+      className={`bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3 ${celebrate ? 'goal-celebrate' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-sm font-semibold text-white/70">Daily goal</h3>
         <span
-          className={`flex items-center gap-1 text-sm font-bold tabular-nums ${streak.current > 0 ? 'text-[#ffffff]' : 'text-white/60'}`}
+          className={`flex items-center gap-1 text-sm font-bold tabular-nums ${streak.current > 0 ? 'text-[#39ff88]' : 'text-white/60'}`}
           data-testid="goal-streak"
           title={streak.best === 1 ? 'Best: 1 day' : `Best: ${streak.best} days`}
         >
@@ -70,16 +70,16 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
         aria-valuemin={0}
         aria-valuemax={progress.goal}
         aria-valuenow={Math.min(progress.today, progress.goal)}
-        className="h-2.5 rounded-full bg-[#000000] overflow-hidden"
+        className="h-2.5 rounded-full bg-[#101b2f] overflow-hidden"
       >
         <div
           data-testid="goal-bar"
-          className={`h-full rounded-full transition-all duration-300 ${progress.reached ? 'bg-[#ffffff]' : 'bg-[#ffffff]'}`}
+          className={`h-full rounded-full transition-all duration-300 ${progress.reached ? 'bg-[#39ff88]' : 'bg-[#38bdf8]'}`}
           style={{ width: `${progress.percent}%` }}
         />
       </div>
 
-      {/* This week: a white dot for every day the goal was reached (the days that count for the days in a row), a
+      {/* This week: a green dot for every day the goal was reached (the days that count for the days in a row), a
           half one for a day with puzzles under the goal; today ringed. */}
       <ol className="flex justify-between" aria-label="This week" data-testid="goal-week">
         {week.map((day, i) => {
@@ -91,10 +91,10 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
             <li key={day} className="flex flex-col items-center gap-1" data-reached={reached} title={`${puzzles} / ${goal}`}>
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                  reached ? 'bg-[#ffffff]' : some ? 'border-2 border-[#ffffff] bg-[#ffffff]/20' : 'bg-[#000000] border border-white/10'
-                } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#111111]' : ''}`}
+                  reached ? 'bg-[#39ff88]' : some ? 'border-2 border-[#38bdf8] bg-[#38bdf8]/20' : 'bg-[#101b2f] border border-white/10'
+                } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#16233b]' : ''}`}
               >
-                {reached && <Check className="w-3 h-3 text-[#000000]" strokeWidth={3} aria-hidden="true" />}
+                {reached && <Check className="w-3 h-3 text-[#0b1424]" strokeWidth={3} aria-hidden="true" />}
               </span>
               <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/60'}`}>{weekday(day)}</span>
             </li>
@@ -105,7 +105,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
       <div className="flex items-center justify-between gap-3 mt-auto">
         <p className="text-sm font-medium text-white/70" data-testid="goal-note">
           {progress.reached ? (
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#ffffff]">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#39ff88]">
               <Check className="w-4 h-4" aria-hidden="true" /> Goal reached
             </span>
           ) : (
