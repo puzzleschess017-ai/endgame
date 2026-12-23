@@ -18,11 +18,16 @@ export default function PrivacyPage() {
         Your results, settings and sound choices are saved in your own browser (local storage). They never leave
         your device, and clearing your browser data removes them.
       </p>
+      <p>
+        If you search your own games, the username you type is sent to our server, which loads your public games from
+        Lichess or Chess.com. The games are analysed in your browser, and our server does not keep them.
+      </p>
 
       <h2>With an account</h2>
       <ul>
         <li>Your e-mail address, the name you chose and your password (stored only in a protected, hashed form).</li>
         <li>Your plan (Free or Premium) and your training results, so they follow you to other devices.</li>
+        <li>If you search your own games: your username there, which games were searched and the puzzles found in them.</li>
       </ul>
       <p>
         Accounts and results are stored with our service provider Supabase. The site is hosted on Render. Both

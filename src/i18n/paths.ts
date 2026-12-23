@@ -27,7 +27,7 @@ export function localizedPath(lang: SiteLang, path: string): string {
 // every day (the archive) or private to a visitor (sign-in, statistics). The server sends /ru/pricing to /pricing.
 const ENGLISH_ONLY = new Set([
   '/pricing', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
-  '/login', '/statistics', '/badges', '/levels', '/review', '/games',
+  '/login', '/statistics', '/badges', '/levels', '/review',
 ]);
 
 /** True for a page that has an address in every language: not the daily archive nor an annotated champion's game. */

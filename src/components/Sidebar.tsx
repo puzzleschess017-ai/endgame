@@ -74,7 +74,7 @@ export const PLAY_ITEM: NavItem = {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
 
-/** Puzzles made from your own games: under Tools, with the board editor and analysis. */
+/** What you missed in your own games: among the puzzles, right after the ones people come for. */
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -96,6 +96,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Skull,
         iconClass: 'text-[#39ff88]',
       },
+      GAMES_ITEM,
       {
         id: 'streak',
         href: '/streak',
@@ -178,7 +179,6 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Brain,
         iconClass: 'text-orange-200',
       },
-      GAMES_ITEM,
     ],
   },
   {
@@ -238,7 +238,7 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), REVIEW_ITEM, GAMES_ITEM, ...groupItems('training')];
+export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), REVIEW_ITEM, ...groupItems('training')];
 
 export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
@@ -563,7 +563,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
 }
 
 /** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/review', '/play', '/daily', '/mate-in-2', '/blindfold', '/coordinates'];
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/review', '/play', '/daily', '/mate-in-2', '/games', '/blindfold', '/coordinates'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';

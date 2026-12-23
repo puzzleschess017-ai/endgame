@@ -54,7 +54,7 @@ test('beside the introduction: the daily puzzle', () => {
 
 test('the sections come in order: start, the two trainings, more ways to train, prices', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
-  const order = ['welcome-start', 'welcome-trainings', 'welcome-more', 'welcome-premium'];
+  const order = ['welcome-start', 'home-games', 'welcome-trainings', 'welcome-more', 'welcome-premium'];
   const at = order.map((id) => html.indexOf(`data-testid="${id}"`));
   at.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is on the page`));
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], `${order[i - 1]} comes before ${order[i]}`);

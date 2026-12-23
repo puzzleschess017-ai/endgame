@@ -20,6 +20,7 @@ import {
   clampDrillLimit,
   ENGINE_TIER,
   checkBlindfoldMate,
+  checkGamesCount,
   checkWoodpecker,
   defaultWoodpecker,
   isTier,
@@ -63,6 +64,19 @@ describe('the three tiers', () => {
     assert.equal(ok(checkBlindfoldMate('free', { level: 6, memorize: 20 })), false);
     assert.equal(ok(checkBlindfoldMate('free', { level: 8, memorize: 10 })), false);
     assert.equal(ok(checkBlindfoldMate('free', { level: 32, memorize: 10 })), false);
+  });
+  it('own games: everybody searches the last 10, a free account solves 3 of what was found, Premium has all of it', () => {
+    assert.deepEqual([ACCESS.guest.games.puzzles, ACCESS.free.games.puzzles, ACCESS.premium.games.puzzles], [0, 3, Infinity]);
+    for (const tier of TIERS) assert.equal(ok(checkGamesCount(tier, 10)), true, tier);
+    for (const tier of ['guest', 'free'] as const) {
+      const check = checkGamesCount(tier, 50);
+      assert.deepEqual([check.ok, !check.ok && check.needs], [false, 'premium'], tier);
+      assert.equal(ACCESS[tier].games.training, false);
+      assert.equal(ACCESS[tier].openingLines, 'first');
+    }
+    assert.equal(ok(checkGamesCount('premium', 100)), true);
+    assert.equal(ok(checkGamesCount('premium', 101)), false);
+    assert.equal(ACCESS.premium.openingLines, 'all');
   });
   it('signed in: only the square colours drill; every other drill is Premium', () => {
     assert.ok(ok(checkBlindfoldDrill('free', 'color')));

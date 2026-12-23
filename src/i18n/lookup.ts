@@ -43,6 +43,27 @@ function lookupOne(dict: Dict, key: string): string | null {
   return null;
 }
 
+/** A whole date the way the account pages write it: "December 27, 2026". */
+const LONG_DATE = /\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})\b/g;
+
+/**
+ * A sentence with a whole date in it ("Your subscription renews on December 27, 2026."): the sentence stands in the
+ * dictionary with the date as {d}, and the date is written the way the language writes "27 December 2026".
+ */
+function lookupDated(dict: Dict, key: string): string | null {
+  const dates: string[] = [];
+  const templ = key.replace(LONG_DATE, (_, month: string, day: string, year: string) => {
+    dates.push(`${day} ${month} ${year}`);
+    return '{d}';
+  });
+  if (dates.length === 0) return null;
+  const sentence = templ === '{d}' ? templ : dict[templ];
+  const written = dates.map((date) => lookupOne(dict, date));
+  if (!sentence || written.includes(null)) return null;
+  let i = 0;
+  return sentence.replace(/\{d\}/g, () => written[i++] ?? '');
+}
+
 // A move or a square on its own ("Qh7#", "e4", "O-O") reads the same in every language.
 const NOTATION = /^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?$/;
 
@@ -87,7 +108,7 @@ function lookupParts(dict: Dict, lang: string, key: string): string | null {
 export function lookup(dict: Dict, lang: string, text: string): string | null {
   const key = norm(text);
   if (!key) return null;
-  const hit = lookupOne(dict, key) ?? lookupParts(dict, lang, key);
+  const hit = lookupOne(dict, key) ?? lookupDated(dict, key) ?? lookupParts(dict, lang, key);
   if (hit !== null) return hit;
   // The text after a link in a list ("<a>Lesson</a>: what it teaches") starts with its separator: keep the separator
   // and translate the rest.

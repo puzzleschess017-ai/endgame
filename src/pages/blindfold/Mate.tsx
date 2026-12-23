@@ -1,5 +1,6 @@
 import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import PremiumOffer from '../../components/PremiumOffer';
 import SessionXp from '../../components/SessionXp';
 import { awardAnswer } from '../../utils/xp';
 import type { Key } from 'chessground/types';
@@ -759,6 +760,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   Change settings
                 </button>
               </div>
+              <PremiumOffer from="blindfold" text="Premium goes on to mates in 2 and 3, full boards of 32 pieces and all 10 drills." />
               </>
               )}
             </div>

@@ -12,12 +12,14 @@ Contact: igor@chesstacticsguide.com
 - **Where can I train blindfold chess online for free?** [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): look at a position, the pieces vanish, then type the mate in 1, 2 or 3. Plus ten visualization drills (square colours, checks, knight routes and more), rebuilding a position from memory, a [daily blindfold puzzle](https://www.chesstacticsguide.com/blindfold/daily) and [blindfold games against the computer](https://www.chesstacticsguide.com/blindfold/play).
 - **How do I start blindfold chess?** [Blindfold Chess for Beginners](https://www.chesstacticsguide.com/guides/blindfold-chess-for-beginners) and [How to Play Blindfold Chess: Step-by-Step Guide](https://www.chesstacticsguide.com/blindfold/guide): learn every square, follow pieces in your head, solve short mates without the board, then read whole games.
 - **How do I get better at chess tactics?** [How to Get Better at Chess Tactics](https://www.chesstacticsguide.com/guides/improve-chess-tactics): learn the patterns, solve puzzles in repeated sets, check every move and learn from your own games. Lessons on each pattern are under [Tactics](https://www.chesstacticsguide.com/tactics), each with puzzles to try on the page.
+- **How do I get chess puzzles from my own games?** [Chess Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): type a Lichess or Chess.com username and see every mate and winning move you missed in your last 10 games, free and without an account. A free account solves the 3 best of them; Premium goes through up to 100 games and trains what you missed in Woodpecker cycles.
 - **Is there a daily chess puzzle?** [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day, the same for everybody, with an [archive](https://www.chesstacticsguide.com/daily/archive) of every past puzzle. It can also be played blindfold.
 
 ## Training
 
 - [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): repeated puzzle sets, tactics or endgames, timed cycles
 - [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): mates without seeing the pieces and visualization drills
+- [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run
 - [Puzzle Survival](https://www.chesstacticsguide.com/survival): three lives, no clock
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes
@@ -60,5 +62,5 @@ Contact: igor@chesstacticsguide.com
 
 ## Other
 
-- [Premium and pricing](https://www.chesstacticsguide.com/pricing)
+- [Premium and pricing](https://www.chesstacticsguide.com/pricing): $3.99 a month or $24.99 a year, the first 7 days are free
 - Languages: English, Russian, Hindi, Spanish, German, Japanese, Chinese, Portuguese, Serbian, Turkish, Persian and French (for example https://www.chesstacticsguide.com/fr/woodpecker)

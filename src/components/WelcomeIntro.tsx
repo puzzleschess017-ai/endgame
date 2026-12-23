@@ -18,10 +18,12 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import GamesSearchCard from './GamesSearchCard';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
 import { DEFAULT_APPEARANCE } from '../utils/appearance';
+import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 
 /** A mate in one for White (Qxf7#), the position of the blindfold example. */
 const MINI_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR';
@@ -172,6 +174,8 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <div className="max-lg:order-2 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
 
+      <GamesSearchCard />
+
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
         <article className="rounded-3xl border border-red-400/25 bg-gradient-to-b from-red-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
@@ -246,7 +250,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
             tone="text-sky-300"
-            text="Everything is free to start. Premium opens every Woodpecker and Blindfold option."
+            text="Everything is free to start. Premium trains the chances you miss in your own games and opens every option."
           />
           <div data-testid="welcome-premium">
             <PricingPlans
@@ -257,7 +261,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                   </a>
                 ) : (
                   <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
-                    {`Choose ${plan} plan`}
+                    {`Try ${PREMIUM_TRIAL_DAYS} days free`}
                   </a>
                 )
               }
@@ -265,7 +269,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a href="/pricing" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-5 flex items-center justify-center no-underline`}>
-              Compare the plans and subscribe
+              Compare the plans
             </a>
             <span className="text-sm font-medium text-white/60">Payment is handled by Dodo Payments. Cancel at any time.</span>
           </div>

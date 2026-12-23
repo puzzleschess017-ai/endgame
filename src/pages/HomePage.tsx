@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
+import GamesInvite from '../components/GamesInvite';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import MotifRadarCard from '../components/MotifRadarCard';
@@ -140,6 +141,7 @@ export default function HomePage() {
               />
             </div>
 
+            {!loadingResults && <GamesInvite />}
 
             {!anyTraining && (
               <p className={`${CARD_BASE} px-5 py-4 text-sm font-medium text-white/70`} data-testid="home-no-results">

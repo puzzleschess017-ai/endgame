@@ -13,6 +13,22 @@ const RACE = 'ctg_coordinates_best_v1';
 const day = (sessions: number, correct = 0) => ({ sessions, ms: sessions * 1000, puzzles: correct, correct, wrong: 0 });
 const cycle = (key: string, completedAt: number) => ({ key, completedAt, correct: 5, incorrect: 0, accuracy: 100, timeMs: 1000, puzzleCount: 10, difficulty: 'easy' });
 
+describe('own games on the account', () => {
+  const copy = (id: string, extra: Record<string, unknown> = {}) => ({
+    players: { lichess: { user: 'Marko', checkedAt: 5 } },
+    games: { [`lichess-${id}`]: [10, 1] },
+    puzzles: [{ id: `lichess-${id}-34`, fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1', moves: 'g8f8 d1d8', played: 'Rd2', gain: 300, at: 10, vs: 'Ana', ...extra }],
+    free: [],
+  });
+  it('are put together, solved in either copy, and saving the same again changes nothing', () => {
+    assert.ok(SYNCED_KEYS.includes('ctg_own_games_v4'));
+    const merged = mergeData('games', copy('a', { done: 1 }), copy('b'), 'combine') as { puzzles: Array<{ id: string; done?: number }> };
+    assert.deepEqual(merged.puzzles.map((p) => [p.id, p.done ?? 0]), [['lichess-a-34', 1], ['lichess-b-34', 0]]);
+    assert.equal(serialize(mergeData('games', merged, merged, 'reconcile')), serialize(merged));
+    assert.equal(serialize(mergeData('games', copy('a'), null, 'reconcile')), serialize(copy('a')));
+  });
+});
+
 describe('mergeData', () => {
   it('activity: combine adds the days up, reconcile keeps the larger number', () => {
     const a = { '2026-11-01': day(2, 10), '2026-11-02': day(1, 3) };

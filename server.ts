@@ -15,12 +15,14 @@ import {
   createPremiumGuard,
   subscriptionOf,
   subscriptionView,
+  trialDaysFor,
   verifyWebhook,
 } from './server/payments.ts';
 import { createTablebase } from './server/tablebase.ts';
 import { createTierLookup } from './server/tier.ts';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from './src/auth/project.ts';
-import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker } from './src/utils/access.ts';
+import { checkBlindfoldLevel, checkBlindfoldMateIn, checkGamesCount, checkWoodpecker } from './src/utils/access.ts';
+import { PREMIUM_TRIAL_DAYS } from './src/utils/premium.ts';
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
@@ -653,12 +655,25 @@ async function startServer() {
     res.json({ url: authorizeUrl(lichess, pkce) });
   });
 
-  // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up).
-  app.get('/api/premium', (_req, res) => {
-    res.set('Cache-Control', 'no-store');
+  // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up), and the free
+  // days a new subscription starts with: 0 for an account that has had them.
+  app.get('/api/premium', async (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    let trialDays = paymentStore ? PREMIUM_TRIAL_DAYS : 0;
+    const visitor = await tierOf(req.headers.authorization);
+    if (visitor.ok && visitor.userId && paymentStore) {
+      try {
+        trialDays = await trialDaysFor(paymentStore, visitor.userId);
+      } catch (err) {
+        // Not known just now: the page then promises nothing, and the checkout asks again.
+        console.error('[payments] could not read the trial', err instanceof Error ? err.message : err);
+        trialDays = 0;
+      }
+    }
     res.json({
       monthly: Boolean(payments.checkout?.offers['premium:monthly']),
       yearly: Boolean(payments.checkout?.offers['premium:yearly']),
+      trialDays,
     });
   });
 
@@ -695,12 +710,19 @@ async function startServer() {
       return;
     }
     try {
+      const trialDays = paymentStore ? await trialDaysFor(paymentStore, visitor.userId) : 0;
+      // The button said that nothing is charged today: never open a page that charges at once instead.
+      if (req.body?.trial === true && trialDays === 0) {
+        res.status(409).json({ error: 'This account has already had its free days, so a new subscription starts with a payment.', trialDays: 0 });
+        return;
+      }
       const url = await createCheckout({
         config,
         offer,
         productId,
         userId: visitor.userId,
         email: visitor.email,
+        trialDays,
         // Dodo adds the result of the payment (for example status=succeeded) to the return address.
         returnUrl: `${siteUrl}/pricing?purchase=premium`,
         cancelUrl: `${siteUrl}/pricing`,
@@ -843,13 +865,25 @@ async function startServer() {
     }
   });
 
-  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
   // The player's recent games from Lichess or Chess.com, for "Puzzles from your games" (the engine runs in the browser).
   app.get('/api/own-games', async (req, res) => {
     const query = parseOwnGamesQuery(req.query);
     if (!query.ok) {
       res.status(400).json({ error: query.error });
       return;
+    }
+    // Everybody may search their newest games; more than that is Premium.
+    if (!checkGamesCount('guest', query.max).ok) {
+      const visitor = await tierOf(req.headers.authorization);
+      if (!visitor.ok) {
+        res.status(visitor.status).json({ error: visitor.error });
+        return;
+      }
+      const allowed = checkGamesCount(visitor.tier, query.max);
+      if (!allowed.ok) {
+        res.status(403).json({ error: allowed.reason, needs: allowed.needs });
+        return;
+      }
     }
     const result = await fetchOwnGames(query.site, query.user, query.max, fetch);
     if (!result.ok) {
@@ -860,6 +894,7 @@ async function startServer() {
     res.json({ games: result.games });
   });
 
+  // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.
   app.get('/api/puzzles/daily', (_req, res) => {
     try {
       const now = new Date();

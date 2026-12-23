@@ -30,6 +30,8 @@ export interface SearchUpdate {
 interface Request {
   fen: string;
   depth: number;
+  /** How many best lines to search. */
+  lines: number;
   onUpdate: (update: SearchUpdate) => void;
 }
 
@@ -65,6 +67,8 @@ export class UciEngine {
   private waiting: Request | null = null;
   private found = new Map<number, EngineLine>();
   private waiters: Array<(line: string) => boolean> = [];
+  /** The number of lines the engine is set to now. */
+  private linesSet = 0;
 
   constructor(
     private readonly factory: WorkerFactory = defaultWorkerFactory,
@@ -95,9 +99,15 @@ export class UciEngine {
     };
     this.send('uci');
     await this.waitFor((line) => line === 'uciok');
-    this.send(`setoption name MultiPV value ${this.multiPv}`);
+    this.setLines(this.multiPv);
     this.send('isready');
     await this.waitFor((line) => line === 'readyok');
+  }
+
+  private setLines(lines: number) {
+    if (lines === this.linesSet) return;
+    this.linesSet = lines;
+    this.send(`setoption name MultiPV value ${lines}`);
   }
 
   private send(message: string) {
@@ -162,17 +172,19 @@ export class UciEngine {
     this.current = request;
     this.busy = true;
     this.found = new Map();
+    this.setLines(request.lines);
     this.send(`position fen ${request.fen}`);
     this.send(`go depth ${request.depth}`);
   }
 
   /**
    * Searches a position. A search that is running is stopped first. `onUpdate` is called with better and better
-   * lines and a last time with `done: true`. Wait for `start()` before the first call.
+   * lines and a last time with `done: true`. Wait for `start()` before the first call. `lines` best lines are searched
+   * (as many as the engine was made for, when left out).
    */
-  analyse(fen: string, depth: number, onUpdate: (update: SearchUpdate) => void): void {
+  analyse(fen: string, depth: number, onUpdate: (update: SearchUpdate) => void, lines: number = this.multiPv): void {
     if (this.disposed || !this.worker) return;
-    const request: Request = { fen, depth, onUpdate };
+    const request: Request = { fen, depth, lines, onUpdate };
     if (this.busy) {
       this.waiting = request;
       if (!this.stopping) {

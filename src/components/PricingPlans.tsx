@@ -2,6 +2,7 @@
 // standing out of the panel above and below as a darker card with a badge: the plan we want people to pick. Its price is
 // shown per month ($2.08), billed once a year.
 // The Pricing page puts the buy buttons in it and the home page puts links to the Pricing page, so the buttons are handed in.
+// They stand under the price, over what the plan holds, so they are on the first screen of a laptop.
 import type { ReactNode } from 'react';
 import { Check, Crown } from 'lucide-react';
 import {
@@ -12,19 +13,28 @@ import {
   priceLabel,
   yearlySavingPercent,
 } from '../utils/premium';
+import { ACCESS } from '../utils/access';
+import { OPENING_LINES_COUNT } from '../utils/pricing';
 
 export type PlanId = 'free' | 'monthly' | 'yearly';
 
+const most = (list: number[]) => Math.max(...list);
+
 const FREE_POINTS = [
   'Puzzle Streak, Survival, Coordinates, Analysis with Stockfish, Board Editor and every theory lesson',
+  `Your own games: what you missed in the last ${most(ACCESS.free.games.counts)}, the ${ACCESS.free.games.puzzles} best to solve`,
   'Woodpecker: sets of up to 100 puzzles, up to 4 cycles, Easy to Hard',
   'Blindfold: mate in 1 with up to 7 pieces, 1 drill',
   'Your results on every device with a free account',
 ];
 
+/** What it does for the player comes first, the bigger sets and levels after it. */
 const PREMIUM_POINTS = [
+  `Your own games: every chance you missed in up to ${most(ACCESS.premium.games.counts)} games, trained in cycles until you see it at once`,
+  'A weekly report: do you miss less than last week?',
   'Woodpecker: sets of up to 500 puzzles, up to 9 cycles, Expert and Endgame puzzles',
   'Blindfold: mate in 1, 2 and 3, up to all 32 pieces, all 10 drills',
+  `Opening Trainer: all ${OPENING_LINES_COUNT} lines`,
 ];
 
 /** What Yearly says: everything Monthly has, and why paying once a year is better. */
@@ -65,8 +75,8 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           <h2 className="text-xl font-bold text-white tracking-tight">Free</h2>
           <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Puzzles and a Woodpecker and Blindfold trial without an account; more with a free one.</p>
         </div>
+        {action('free')}
         <Points items={FREE_POINTS} tick="bg-white/10 text-white/70" />
-        <div className="mt-auto pt-2">{action('free')}</div>
       </section>
 
       {/* The middle one is the biggest: it stands out of the panel above and below. */}
@@ -91,8 +101,8 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           </h2>
           <p className="mt-1 text-sm font-semibold text-white/70 leading-snug">One payment a year. Cancel any time.</p>
         </div>
+        {action('yearly')}
         <Points items={yearlyPoints(PREMIUM_POINTS)} tick="bg-[#39ff88]/20 text-[#39ff88]" />
-        <div className="mt-auto pt-2">{action('yearly')}</div>
       </section>
 
       <section className="p-4 sm:p-6 flex flex-col gap-4 md:order-3" data-testid="plan-monthly">
@@ -105,8 +115,8 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           </h2>
           <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Billed every month. Cancel any time.</p>
         </div>
+        {action('monthly')}
         <Points items={PREMIUM_POINTS} tick="bg-white/10 text-white/70" />
-        <div className="mt-auto pt-2">{action('monthly')}</div>
       </section>
     </div>
   );
