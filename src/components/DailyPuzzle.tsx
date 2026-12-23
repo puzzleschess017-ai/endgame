@@ -9,6 +9,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
+import FollowInstagram from './FollowInstagram';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
 import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyRevealed, loadDailyStore, saveDailyResult, saveDailyRevealed, sideToPlay, untilNextPuzzle } from '../utils/daily';
@@ -345,6 +346,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
+
+        {/* One puzzle a day here, so the way to more of them is Instagram. */}
+        {finished && <FollowInstagram />}
 
         {day && finished && (
           <ShareButton

@@ -79,11 +79,11 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
         </p>
       ) : !signedIn ? (
         <a
-          href={`/login?next=${encodeURIComponent(returnTo)}`}
-          data-testid={`premium-signin-${plan}`}
+          href={`/login?tab=signup&next=${encodeURIComponent(returnTo)}`}
+          data-testid={`premium-signup-${plan}`}
           className={`${LOGIN_BUTTON_CLASS} flex items-center justify-center no-underline`}
         >
-          Log in to get Premium
+          Sign up to get Premium
         </a>
       ) : open === null ? (
         <p className="text-sm font-medium text-white/70">Checking…</p>

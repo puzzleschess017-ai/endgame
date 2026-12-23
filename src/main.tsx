@@ -25,6 +25,7 @@ const PAGES: Record<string, ComponentType> = {
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
   '/daily/archive': lazy(() => import('./pages/DailyArchivePage.tsx')),
+  '/mate-in-2': lazy(() => import('./pages/MateInTwoPage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/review': lazy(() => import('./pages/ReviewPage.tsx')),
   '/games': membersOnly('Puzzles from your games', lazy(() => import('./pages/OwnGamesPage.tsx'))),

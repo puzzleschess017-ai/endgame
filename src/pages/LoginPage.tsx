@@ -378,6 +378,14 @@ export default function LoginPage() {
               <button type="submit" data-testid="auth-submit" disabled={busy} className={`${mode === 'signin' ? LOGIN_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
                 {busy ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
               </button>
+              {mode === 'signup' && (
+                <p className="text-center text-xs font-medium text-white/60" data-testid="signup-terms">
+                  <span>By signing up you accept:</span>{' '}
+                  <a href="/terms" className="text-white/80 underline underline-offset-2 hover:text-white">Terms</a>
+                  {' · '}
+                  <a href="/privacy" className="text-white/80 underline underline-offset-2 hover:text-white">Privacy</a>
+                </p>
+              )}
             </form>
 
             <div className="flex items-center gap-3 text-xs font-semibold text-white/50" aria-hidden="true">

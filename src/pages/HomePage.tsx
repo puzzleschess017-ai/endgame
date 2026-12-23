@@ -91,6 +91,9 @@ export default function HomePage() {
   const toData = (pick: (p: (typeof series)[number]) => number | null): BarDatum[] =>
     series.map((p) => ({ key: p.day, ...labels(p.day, range), value: pick(p) }));
 
+  // A new account has nothing to show yet: a row of zeros and empty charts says less than one line.
+  const anyTraining = Object.values(overview.log).some((day) => day.sessions > 0 || day.puzzles > 0);
+
   const rangeLabel = `last ${range} days`;
 
   const greeting = (
@@ -138,6 +141,14 @@ export default function HomePage() {
             </div>
 
 
+            {!anyTraining && (
+              <p className={`${CARD_BASE} px-5 py-4 text-sm font-medium text-white/70`} data-testid="home-no-results">
+                Your statistics and charts appear here after your first puzzles.
+              </p>
+            )}
+
+            {anyTraining && (
+            <>
             <section className="flex flex-col gap-4" aria-label="Training overview">
               <h3 className="text-xl font-bold text-white tracking-tight">Training Overview</h3>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-testid="overview">
@@ -229,6 +240,8 @@ export default function HomePage() {
               <MotifRadarCard stats={motifStats} />
               </div>
             </section>
+            </>
+            )}
             </div>
 
           </>

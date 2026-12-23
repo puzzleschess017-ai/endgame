@@ -1,0 +1,362 @@
+// "Mate in 2": the composed problems of the Instagram reels, one after another. White's first move is usually a quiet one,
+// so a wrong try is answered with the move that lets Black escape, and after the right one Black defends and the mate has
+// to be found too. The rules are in src/matein2/solve.ts.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Chess, type Square } from 'chess.js';
+import type { Key } from 'chessground/types';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Swords, XCircle } from 'lucide-react';
+import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
+import FollowInstagram from '../components/FollowInstagram';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import TrainerLayout from '../components/TrainerLayout';
+import PageFaq from '../components/PageFaq';
+import { useAppearance } from '../hooks/useAppearance';
+import { MATE_POSITIONS } from '../matein2/positions';
+import { loadMateProgress, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
+import { recordSolvedPuzzle } from '../utils/activity';
+import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
+import { setPageTitle } from '../utils/pageTitle';
+import { readSavedUsername } from '../utils/profile';
+import { playMoveSound } from '../utils/sound';
+import { addXp } from '../utils/xp';
+
+const SETUPS = MATE_POSITIONS.map((position) => position.setup);
+/** XP for a problem solved without its solution: they are harder than the usual puzzles, which give 5 to 30. */
+const SOLVED_XP = 25;
+const REPLY_MS = 450;
+const ESCAPE_MS = 2400;
+const MISS_MS = 900;
+
+type Promotion = 'q' | 'r' | 'b' | 'n';
+/** first: White's first move is awaited; second: Black has defended, the mate is awaited; wait: a move is being answered. */
+type Phase = 'first' | 'second' | 'wait' | 'solved';
+type Note = { kind: 'escape'; first: string; reply: string } | { kind: 'stalemate'; first: string } | { kind: 'right'; reply: string } | { kind: 'not-mate' } | null;
+
+interface BoardState {
+  fen: string;
+  lastMove?: [Key, Key];
+}
+
+function soundOf(san: string): 'move' | 'capture' | 'check' {
+  return /[+#]/.test(san) ? 'check' : san.includes('x') ? 'capture' : 'move';
+}
+
+/** The state of the puzzle in a few words, on a chip: above the board on a phone, in the panel on a big screen. */
+function StateChip({ phase, note }: { phase: Phase; note: Note }) {
+  const base = 'inline-flex items-center gap-1.5 h-[30px] rounded-full px-3 text-sm font-bold border whitespace-nowrap';
+  if (phase === 'solved') {
+    return (
+      <span className={`${base} bg-[#39ff88]/15 border-[#39ff88]/45 text-[#39ff88]`} data-testid="mate2-chip">
+        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> Checkmate!
+      </span>
+    );
+  }
+  if (note && note.kind !== 'right') {
+    return (
+      <span className={`${base} bg-rose-500/15 border-rose-400/45 text-rose-200`} role="status" data-testid="mate2-chip">
+        <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+        {note.kind === 'escape' ? <span>{`Black escapes: ${note.reply}`}</span> : note.kind === 'stalemate' ? <span>Stalemate</span> : <span>Not mate, try again</span>}
+      </span>
+    );
+  }
+  if (note?.kind === 'right') {
+    return (
+      <span className={`${base} bg-[#39ff88]/15 border-[#39ff88]/45 text-[#39ff88]`} role="status" data-testid="mate2-chip">
+        <Check className="w-4 h-4 shrink-0" aria-hidden="true" /> <span>Right! Now mate</span>
+      </span>
+    );
+  }
+  return (
+    <span className={`${base} bg-white/[0.08] border-white/15 text-white/90`} data-testid="mate2-chip">
+      <span className="w-3 h-3 rounded-full shrink-0 bg-white" aria-hidden="true" /> White to play
+    </span>
+  );
+}
+
+export default function MateInTwoPage() {
+  const [appearance, setAppearance] = useAppearance();
+  const [username] = useState(() => readSavedUsername());
+  const [progress, setProgress] = useState(loadMateProgress);
+  const [index, setIndex] = useState(() => startIndex(window.location.search, SETUPS, progress));
+  const position = MATE_POSITIONS[index];
+  const start = useMemo(() => startFen(position), [position]);
+
+  const [board, setBoard] = useState<BoardState>({ fen: start });
+  const [phase, setPhase] = useState<Phase>('first');
+  const [note, setNote] = useState<Note>(null);
+  const [solutionOpen, setSolutionOpen] = useState(false);
+  const [pending, setPending] = useState<PendingPromotion | null>(null);
+  const [syncToken, setSyncToken] = useState(0);
+  const timer = useRef<number | undefined>(undefined);
+  const later = (ms: number, run: () => void) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(run, ms);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    setPageTitle('Mate in 2 Chess Puzzles: Hard Problems | Chess Tactics Guide');
+  }, []);
+
+  /** Puts a position on the board; the token makes the board drop a move that was taken back. */
+  const show = (next: BoardState) => {
+    setBoard(next);
+    setPending(null);
+    setSyncToken((t) => t + 1);
+  };
+
+  const open = useCallback((next: number) => {
+    const to = (next + MATE_POSITIONS.length) % MATE_POSITIONS.length;
+    window.clearTimeout(timer.current);
+    setIndex(to);
+    show({ fen: startFen(MATE_POSITIONS[to]) });
+    setPhase('first');
+    setNote(null);
+    setSolutionOpen(false);
+    // The address names the puzzle, so it can be shared and opened again.
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?p=${to + 1}`);
+  }, []);
+
+  const remember = (result: MateResult) => {
+    // Read again: another tab may have saved something meanwhile.
+    const saved = loadMateProgress();
+    const next = withMateResult({ ...progress, ...saved }, position.setup, result);
+    saveMateProgress(next);
+    setProgress(next);
+  };
+
+  const solved = () => {
+    setPhase('solved');
+    if (!progress[position.setup]) {
+      recordSolvedPuzzle();
+      addXp(SOLVED_XP);
+    }
+    remember('solved');
+  };
+
+  const play = (from: Key, to: Key, promotion?: Promotion) => {
+    const chess = new Chess(board.fen);
+    const move = chess.move({ from: from as Square, to: to as Square, promotion });
+    playMoveSound(soundOf(move.san));
+    setPending(null);
+    setBoard({ fen: chess.fen(), lastMove: [from, to] });
+
+    if (phase === 'second') {
+      if (chess.isCheckmate()) return solved();
+      const before = board;
+      setPhase('wait');
+      setNote({ kind: 'not-mate' });
+      later(MISS_MS, () => {
+        show(before);
+        setPhase('second');
+      });
+      return;
+    }
+
+    setPhase('wait');
+    setNote(null);
+    later(REPLY_MS, () => {
+      const answer = answerFirstMove(chess.fen());
+      if (answer.kind !== 'stalemate') {
+        playMoveSound(soundOf(answer.reply.san));
+        setBoard({ fen: answer.reply.after, lastMove: [answer.reply.from as Key, answer.reply.to as Key] });
+      }
+      if (answer.kind === 'right') {
+        setNote({ kind: 'right', reply: answer.reply.san });
+        setPhase('second');
+        return;
+      }
+      setNote(answer.kind === 'stalemate' ? { kind: 'stalemate', first: move.san } : { kind: 'escape', first: move.san, reply: answer.reply.san });
+      later(ESCAPE_MS, () => {
+        show({ fen: start });
+        setPhase('first');
+      });
+    });
+  };
+
+  const chess = useMemo(() => new Chess(board.fen), [board.fen]);
+  const turn = chess.turn() === 'w' ? 'white' : 'black';
+  const playable = phase === 'first' || phase === 'second';
+  const dests = useMemo(() => (playable ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playable]);
+  const keyMove = useMemo(() => {
+    const move = new Chess(start).move(position.key);
+    return [move.from as Key, move.to as Key] as [Key, Key];
+  }, [start, position]);
+  const lines = useMemo(() => (solutionOpen || phase === 'solved' ? solutionLines(position) : []), [solutionOpen, phase, position]);
+
+  const onUserMove = (from: Key, to: Key) => {
+    if (!playable) return setSyncToken((t) => t + 1);
+    if (isPromotionMove(chess, from as Square, to as Square)) return setPending({ from, to, color: 'white' });
+    play(from, to);
+  };
+
+  const showSolution = () => {
+    window.clearTimeout(timer.current);
+    show({ fen: start });
+    setPhase('first');
+    setNote(null);
+    setSolutionOpen(true);
+    remember('shown');
+  };
+
+  const done = phase === 'solved';
+  const finished = done || solutionOpen;
+  const nextButton = (
+    <button type="button" onClick={() => open(index + 1)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
+      Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
+    </button>
+  );
+  const solvedCount = SETUPS.filter((setup) => progress[setup] === 'solved').length;
+
+  // The chosen number is kept in view in the list, which scrolls on its own (never the page).
+  const listRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (list && item) list.scrollTop = item.offsetTop - list.clientHeight / 2 + item.clientHeight / 2;
+  }, [index]);
+
+  const counter = (
+    <span className="text-sm font-semibold text-white/60 tabular-nums whitespace-nowrap" data-testid="mate2-counter">{`Puzzle ${index + 1} / ${MATE_POSITIONS.length}`}</span>
+  );
+
+  return (
+    <TrainerLayout
+      username={username}
+      appearance={appearance}
+      onAppearanceChange={setAppearance}
+      board={
+        <>
+          <div className="lg:hidden flex items-center justify-between gap-2.5 min-h-[34px] -mb-1">
+            {counter}
+            <StateChip phase={phase} note={note} />
+          </div>
+          <ChessboardPanel
+            fen={board.fen}
+            orientation="white"
+            turnColor={turn}
+            dests={dests}
+            lastMove={board.lastMove}
+            check={chess.inCheck() ? turn : false}
+            hintArrow={solutionOpen && phase === 'first' ? keyMove : null}
+            viewOnly={!playable}
+            syncToken={syncToken}
+            boardTheme={appearance.boardTheme}
+            pieceSet={appearance.pieceSet}
+            onUserMove={onUserMove}
+            pendingPromotion={pending}
+            onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
+            onCancelPromotion={() => show(board)}
+          />
+        </>
+      }
+      // On a phone the panel is under the screen's edge: the way on stays right under the board.
+      belowBoard={finished ? <div className="lg:hidden">{nextButton}</div> : undefined}
+      footer={<PageFaq path="/mate-in-2" collapsible />}
+      panel={
+        <section aria-label="Mate in 2" data-testid="mate2" className={CARD_CLASS}>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-bold text-white tracking-tight">Mate in 2</h2>
+              <span className="hidden lg:inline">{counter}</span>
+            </div>
+            <div className="hidden lg:block">
+              <StateChip phase={phase} note={note} />
+            </div>
+            <p className="text-sm font-medium text-white/70 leading-relaxed">
+              Find White&apos;s first move, then the mate against Black&apos;s best defence. The first move is almost never a check.
+            </p>
+            {position.views && (
+              <p className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</p>
+            )}
+          </div>
+
+          {!done && note && (
+            <p role="status" data-testid="mate2-note" className={`text-sm font-semibold leading-relaxed ${note.kind === 'right' ? 'text-[#39ff88]' : 'text-[#ff9a9a]'}`}>
+              {note.kind === 'escape' && <span>{`After ${note.first} Black plays ${note.reply} and there is no mate.`}</span>}
+              {note.kind === 'stalemate' && <span>{`After ${note.first} Black has no move: a draw by stalemate.`}</span>}
+              {note.kind === 'right' && <span>{`That is the move! Black played ${note.reply}. Now give mate.`}</span>}
+              {note.kind === 'not-mate' && <span>The first move was right, but this is not mate yet.</span>}
+            </p>
+          )}
+
+          {done && (
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]" data-testid="mate2-solved">
+              <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" /> Checkmate! Well done.
+            </p>
+          )}
+
+          {(solutionOpen || done) && (
+            <div className="rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 text-sm font-medium text-white/80" data-testid="mate2-solution">
+              <p className="font-bold text-white">
+                <span>Solution</span>: <span translate="no">1. {position.key}</span>
+              </p>
+              <ul className="mt-1.5 flex flex-col gap-1 tabular-nums" translate="no">
+                {lines.map((line) => (
+                  <li key={line.mate}>
+                    <span className="text-white/60">1... {line.replies.join(' / ')}</span> <strong className="text-white">2. {line.mate}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-2">
+            {finished && <div className="hidden lg:block">{nextButton}</div>}
+            {!finished && (
+              <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
+                <Eye className="w-4 h-4" aria-hidden="true" /> Show solution
+              </button>
+            )}
+            {!finished && (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => open(index - 1)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="mate2-prev">
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Previous
+              </button>
+              <button type="button" onClick={() => open(index + 1)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="mate2-skip">
+                Next <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            )}
+            <FollowInstagram />
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-white/10 pt-4">
+            <p className="flex items-center justify-between gap-3 text-sm font-bold text-white">
+              <span className="flex items-center gap-2">
+                <Swords className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
+              </span>
+              <span className="font-semibold text-white/60 tabular-nums" data-testid="mate2-count">{`${solvedCount} of ${MATE_POSITIONS.length} solved`}</span>
+            </p>
+            <div ref={listRef} className="relative grid grid-cols-8 lg:grid-cols-7 gap-1.5 max-h-[212px] overflow-y-auto overscroll-contain pr-1" role="group" aria-label="All puzzles">
+              {MATE_POSITIONS.map((item, i) => {
+                const result = progress[item.setup];
+                return (
+                  <button
+                    key={item.setup}
+                    type="button"
+                    aria-current={i === index ? 'true' : undefined}
+                    data-result={result}
+                    onClick={() => open(i)}
+                    className={`min-h-[36px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                      i === index
+                        ? 'bg-[#39ff88] border-[#39ff88] text-[#0b1424]'
+                        : result === 'solved'
+                          ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
+                          : result === 'shown'
+                            ? 'bg-white/[0.08] border-white/20 text-white/60'
+                            : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
+                    }`}
+                  >
+                    {i + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      }
+    />
+  );
+}

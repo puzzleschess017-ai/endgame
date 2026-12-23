@@ -23,6 +23,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/woodpecker': 'src/App.tsx',
   '/coordinates': 'src/pages/CoordinatesPage.tsx',
   '/daily': 'src/pages/DailyPage.tsx',
+  '/mate-in-2': 'src/pages/MateInTwoPage.tsx',
   '/streak': 'src/pages/StreakPage.tsx',
   '/review': 'src/pages/ReviewPage.tsx',
   '/games': 'src/pages/OwnGamesPage.tsx',

@@ -84,6 +84,14 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/mate-in-2': {
+    h1: 'Mate in 2 Chess Puzzles: Hard Problems',
+    paragraphs: [
+      'Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. They are free and need no account.',
+      'These are composed problems, not positions from games, so the first move is almost never a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
+    ],
+    start: { href: '/mate-in-2', label: 'Start solving' },
+  },
   '/sprint': {
     h1: 'Puzzle Sprint',
     paragraphs: [

@@ -137,6 +137,23 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/mate-in-2': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How do I solve a mate in 2?',
+        a: "Look at the squares the black king can go to and at the moves Black has. Then look for a quiet move that covers the last free square, or one after which every move of Black makes things worse. A check on the first move usually lets the king out.",
+      },
+      {
+        q: 'Can a puzzle have two solutions?',
+        a: 'No. Every puzzle here was checked by computer: exactly one first move mates in two against every defence. If you think you found another one, play it and the board shows the move that saves Black.',
+      },
+      {
+        q: 'Is my progress saved?',
+        a: 'Yes, the solved puzzles are marked in this browser. The XP you earn is added to your level.',
+      },
+    ],
+  },
   '/sprint': {
     heading: 'Common questions',
     items: [
