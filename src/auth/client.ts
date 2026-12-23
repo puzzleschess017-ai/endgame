@@ -58,6 +58,8 @@ export function describeAuthError(status: number, body: unknown): string {
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'Too many attempts. Please wait a while and try again.';
+    case 'same_password':
+      return 'The new password must be different from the old one.';
     case 'signup_disabled':
       return 'New accounts cannot be created right now.';
     case 'validation_failed':
@@ -73,8 +75,10 @@ export function describeAuthError(status: number, body: unknown): string {
   return 'Something went wrong. Please try again.';
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function validateCredentials(email: string, password: string): string | null {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Please enter a valid email address.';
+  if (!EMAIL.test(email.trim())) return 'Please enter a valid email address.';
   if (password.length < MIN_PASSWORD) return `The password needs at least ${MIN_PASSWORD} characters.`;
   return null;
 }
@@ -192,6 +196,28 @@ export function createAuthClient(config: AuthConfig, now: () => number = () => M
       }
       const session = toSession(response.body, now());
       return session ? { ok: true, value: session } : fail('Your session has ended. Please sign in again.', { rejected: true });
+    },
+
+    /**
+     * Sends the email with the link for a new password; the link comes back to `redirectTo` signed in (parseRecoveryHash).
+     * Supabase answers the same way for an address without an account, so nobody can find out who has one.
+     */
+    async requestPasswordReset(email: string, redirectTo: string): Promise<AuthResult<true>> {
+      if (!EMAIL.test(email.trim())) return fail('Please enter a valid email address.');
+      const response = await call(`/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+        method: 'POST',
+        body: { email: email.trim() },
+      });
+      if (!response) return unreachable;
+      return response.ok ? { ok: true, value: true } : fail(describeAuthError(response.status, response.body), { rejected: true });
+    },
+
+    async updatePassword(session: AuthSession, password: string): Promise<AuthResult<true>> {
+      if (password.length < MIN_PASSWORD) return fail(`The password needs at least ${MIN_PASSWORD} characters.`);
+      const response = await call('/auth/v1/user', { method: 'PUT', body: { password }, token: session.accessToken });
+      if (!response) return unreachable;
+      if (response.status === 401) return fail('Your session has ended. Please sign in again.', { rejected: true });
+      return response.ok ? { ok: true, value: true } : fail(describeAuthError(response.status, response.body), { rejected: true });
     },
 
     /** Best effort: the visitor is signed out in the browser whatever this answers. Only this sign-in ends

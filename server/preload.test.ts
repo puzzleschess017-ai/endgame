@@ -81,7 +81,7 @@ describe('the table of pages', () => {
   it('lists exactly the pages that src/main.tsx loads, with the same file', () => {
     const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
     const fromMain: Record<string, string> = {};
-    for (const m of main.matchAll(/'(\/[a-z-]+)': (?:membersOnly\('[^']+', )?lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
+    for (const m of main.matchAll(/'(\/[a-z0-9-]+)': (?:membersOnly\('[^']+', )?lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
     assert.ok(Object.keys(fromMain).length >= 15, 'the pattern no longer finds the pages of main.tsx');
     assert.deepEqual(ROUTE_SOURCES, fromMain);
   });

@@ -4,7 +4,7 @@ import { dayKey, shiftDay, type ActivityLog } from './activity.ts';
 
 export const GOAL_STORAGE_KEY = 'ctg_daily_goal_v1';
 export const GOAL_OPTIONS = [10, 20, 30, 50, 100] as const;
-export const DEFAULT_GOAL = 20;
+export const DEFAULT_GOAL = 10;
 export const MAX_GOAL = 1000;
 
 /** A saved goal is a whole number from 1 to 1000; anything else is the default. */

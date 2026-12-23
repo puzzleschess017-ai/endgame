@@ -111,13 +111,14 @@ export default function PricingPage() {
             Compare
           </h2>
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Compare the plans">
-            <table className="w-full min-w-[560px] text-sm" data-testid="pricing-table">
+            <table className="w-full sm:min-w-[560px] text-[13px] sm:text-sm" data-testid="pricing-table">
               <thead>
                 <tr className="text-xs font-bold uppercase tracking-wider text-white/60">
                   <th scope="col" className="text-left px-2 py-2 font-bold">
                     <span className="sr-only">Feature</span>
                   </th>
-                  <th scope="col" className="px-2 py-2 font-bold">Guest</th>
+                  {/* A phone has room for two plans: Guest is left out there, so Premium is not off the screen. */}
+                  <th scope="col" className="max-sm:hidden px-2 py-2 font-bold">Guest</th>
                   <th scope="col" className="px-2 py-2 font-bold">Free account</th>
                   <th scope="col" className="px-2 py-2 font-bold text-amber-300">Premium</th>
                 </tr>
@@ -134,7 +135,7 @@ export default function PricingPage() {
                       <th scope="row" className="text-left px-2 py-2 font-medium text-white/80">
                         {row.label}
                       </th>
-                      <td className="px-2 py-2"><CellView value={row.guest} /></td>
+                      <td className="max-sm:hidden px-2 py-2"><CellView value={row.guest} /></td>
                       <td className="px-2 py-2"><CellView value={row.free} /></td>
                       <td className="px-2 py-2"><CellView value={row.premium} premium /></td>
                     </tr>

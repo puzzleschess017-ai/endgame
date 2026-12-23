@@ -7,6 +7,7 @@
 const PREFIXES = [
   '/play',
   '/daily',
+  '/mate-in-2',
   '/blindfold',
   '/woodpecker',
   '/streak',

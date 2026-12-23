@@ -95,6 +95,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/mate-in-2',
+    title: 'Mate in 2 Chess Puzzles: Hard Problems | Chess Tactics Guide',
+    description:
+      'Hard mate in 2 chess puzzles, free and without an account: find the quiet first move, then the mate against every defence. The board shows how Black escapes.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
     path: '/survival',
     title: 'Chess Puzzle Survival: 3 Lives, No Clock | Chess Tactics Guide',
     description:

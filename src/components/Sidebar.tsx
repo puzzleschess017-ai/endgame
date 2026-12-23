@@ -20,6 +20,7 @@ import {
   LogOut,
   PencilLine,
   Repeat,
+  Skull,
   RotateCcw,
   Swords,
   type LucideIcon,
@@ -87,6 +88,13 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Woodpecker Method',
         icon: Repeat,
         iconClass: 'text-amber-300',
+      },
+      {
+        id: 'mate-in-2',
+        href: '/mate-in-2',
+        label: 'Hard Mate in 2',
+        icon: Skull,
+        iconClass: 'text-[#39ff88]',
       },
       {
         id: 'streak',
@@ -555,7 +563,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
 }
 
 /** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/review', '/play', '/daily', '/blindfold', '/coordinates'];
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/review', '/play', '/daily', '/mate-in-2', '/blindfold', '/coordinates'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
