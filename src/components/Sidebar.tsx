@@ -580,21 +580,20 @@ export function AccountControls() {
 }
 
 /**
- * The tabs of the phone and tablet menu, in the order of the big-screen rail: Play opens the game against the computer
- * and Premium its page (both plain links, see MobileTabs); the groups between them open a list of their pages.
+ * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
+ * and so does Tools (with Play vs Computer first); Premium opens its page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
+  { id: 'tools', label: 'Tools', icon: 'tools', items: [PLAY_ITEM, ...groupItems('tools')] },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
 ];
 
-/** Shorter words for the six narrow tabs of a phone. */
+/** Shorter words for the five narrow tabs of a phone. */
 const TAB_SHORT: Record<string, Record<string, string>> = {
   Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Recursos', de: 'Extras' },
-  Puzzles: { tr: 'Bulmaca' },
-  Library: { fr: 'Biblio', ru: 'Книги', de: 'Bücher', tr: 'Kitaplık' },
+  Library: { fr: 'Biblio', ru: 'Книги' },
 };
 
 function tabLabel(label: string): string {
@@ -629,24 +628,10 @@ function MobileTabs({ path }: { path: string }) {
   }, [open]);
 
   const openTab = MOBILE_TABS.find((tab) => tab.id === open);
-  const tabLink = (href: string, label: string, icon: 'play' | 'premium') => {
-    const active = path === href;
-    return (
-      <a
-        href={href}
-        aria-current={active ? 'page' : undefined}
-        data-testid={`mobile-tab-${icon}`}
-        className={`${TAB_CLASS} no-underline ${railItemState(active)}`}
-      >
-        <RailIcon name={icon} active={active} />
-        <span className="fit-text block w-full text-center whitespace-nowrap leading-tight">{tabLabel(label)}</span>
-      </a>
-    );
-  };
+  const premiumActive = path === '/pricing';
   return (
-    <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative -mx-2.5 sm:mx-0 w-[calc(100%+1.25rem)] sm:w-full pb-2">
-      <div className="flex gap-0 sm:gap-1">
-        {tabLink('/play', 'Play', 'play')}
+    <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
+      <div className="flex gap-1">
         {MOBILE_TABS.map((tab) => {
           const active = tab.items.some((item) => isActive(item, path));
           const isOpen = open === tab.id;
@@ -661,11 +646,19 @@ function MobileTabs({ path }: { path: string }) {
               className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
             >
               <RailIcon name={tab.icon} active={active || isOpen} />
-              <span className="fit-text block w-full text-center whitespace-nowrap leading-tight">{tabLabel(tab.label)}</span>
+              <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
             </button>
           );
         })}
-        {tabLink('/pricing', 'Premium', 'premium')}
+        <a
+          href="/pricing"
+          aria-current={premiumActive ? 'page' : undefined}
+          data-testid="mobile-tab-premium"
+          className={`${TAB_CLASS} no-underline ${railItemState(premiumActive)}`}
+        >
+          <RailIcon name="premium" active={premiumActive} />
+          <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tr('Premium')}</span>
+        </a>
       </div>
       {openTab && (
         <div
