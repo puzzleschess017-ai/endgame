@@ -92,7 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'mate-in-2',
         href: '/mate-in-2',
-        label: 'Hard Mate in 2',
+        label: 'Mate in 2',
         icon: Skull,
         iconClass: 'text-[#39ff88]',
       },

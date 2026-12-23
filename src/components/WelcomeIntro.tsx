@@ -126,7 +126,7 @@ const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
 const MORE = [
   { href: '/play', label: 'Play vs Computer', text: 'Pick a level and play', icon: Bot, tint: 'text-[#39ff88]', show: 'max-sm:hidden' },
   { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200', show: 'sm:hidden' },
-  { href: '/mate-in-2', label: 'Hard Mate in 2', text: 'The puzzles from our reels', icon: Skull, tint: 'text-[#39ff88]' },
+  { href: '/mate-in-2', label: 'Mate in 2', text: 'The puzzles from our reels', icon: Skull, tint: 'text-[#39ff88]' },
   { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-orange-400' },
   { href: '/survival', label: 'Puzzle Survival', text: 'Three lives', icon: Heart, tint: 'text-rose-400' },
   { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-yellow-300' },
