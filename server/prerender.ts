@@ -11,7 +11,7 @@ import { TACTICS } from '../src/theory/tactics.ts';
 import { GUIDES } from '../src/theory/guides.ts';
 import type { Lesson, Section, TheoryCollection } from '../src/theory/types.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
-import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
+import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
@@ -79,7 +79,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/play', '/daily', '/mate-in-2', '/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/pricing'];
+const SITE_LINKS = ['/play', '/daily', '/mate-in-2', '/games', '/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -135,7 +135,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
     '/pricing': {
       h1: 'Free and Premium',
       paragraphs: [
-        `Training is free. Premium opens every Woodpecker and Blindfold option and every drill. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). Payment is handled by Dodo Payments, and you can cancel at any time.`,
+        `Training is free. Premium finds the chances you miss in your own games and trains them until you see them, and it opens every Woodpecker, Blindfold and Opening Trainer option. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). The first ${PREMIUM_TRIAL_DAYS} days are free. Payment is handled by Dodo Payments, and you can cancel at any time.`,
         'What each kind of visitor gets:',
       ],
       bullets: pricingBullets(),

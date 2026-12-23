@@ -1,0 +1,91 @@
+// Goes through a game quickly and finds the chances the player missed. Every position gets a short look (one line, a low
+// depth); only the moves that may have thrown a win or a mate away are then searched properly (three lines, deeper).
+// Pure code: the engine is handed in as a function, so it is tested with a fake one.
+import { Chess } from 'chess.js';
+import type { EngineLine } from '../engine/uci.ts';
+import {
+  findMissed,
+  gamePositions,
+  MAX_MATE,
+  MISTAKE_DROP,
+  scoreOf,
+  TACTIC_WIN,
+  verdictFromLines,
+  winChance,
+  type OwnGame,
+  type OwnPuzzle,
+  type Verdict,
+} from './ownGames.ts';
+
+/** Asks the engine about a position: `lines` best lines, `depth` half-moves deep, best first. */
+export type Evaluate = (fen: string, depth: number, lines: number) => Promise<EngineLine[]>;
+
+export interface ScanOptions {
+  /** Every position: a short look. */
+  quickDepth: number;
+  /** The moves that looked like a mistake: is it one? */
+  sureDepth: number;
+  /** The mistakes: the best three lines, to see that there was one clear answer. */
+  fullDepth: number;
+  /** How far from the real limits (TACTIC_WIN, MISTAKE_DROP) the short look may be and still ask for the next one. */
+  margin: number;
+  sureMargin: number;
+}
+
+export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, fullDepth: 14, margin: 0.07, sureMargin: 0.03 };
+
+/** True when the short look says this move may have missed something. `before` and `after` are for the player. */
+export function worthALook(before: number, after: number, margin: number): boolean {
+  // A mate in up to MAX_MATE moves (or one more: the short look may count it a move too long) that is no longer there.
+  const mateScore = 10000 - (MAX_MATE + 1) * 10;
+  if (before >= mateScore) return after < 9000;
+  return winChance(before) >= TACTIC_WIN - margin && winChance(before) - winChance(after) >= MISTAKE_DROP - margin;
+}
+
+/**
+ * The chances missed in one game (see findMissed), or null when `stopped` said so on the way.
+ * `onMove` is called for every position, for the progress bar.
+ */
+export async function scanGame(
+  game: OwnGame,
+  evaluate: Evaluate,
+  onMove: (done: number, of: number) => void = () => {},
+  stopped: () => boolean = () => false,
+  options: ScanOptions = SCAN,
+): Promise<OwnPuzzle[] | null> {
+  const positions = gamePositions(game.moves);
+  const count = positions.length;
+  if (count === 0) return [];
+  // The position after the last move: a game often ends with the opponent resigning in it. (Mate or a draw: no look needed.)
+  const end = new Chess(positions[count - 1].fen);
+  end.move(positions[count - 1].san);
+  const fens = [...positions.map((p) => p.fen), ...(end.isGameOver() ? [] : [end.fen()])];
+  const look = async (at: number, depth: number, lines: number) => verdictFromLines(await evaluate(fens[at], depth, lines));
+
+  // From the last move back to the first: what the engine saw in the later positions helps it in the earlier ones.
+  const quick: Verdict[] = new Array(fens.length);
+  for (let i = fens.length - 1; i >= 0; i--) {
+    if (stopped()) return null;
+    onMove(fens.length - i, fens.length);
+    quick[i] = await look(i, options.quickDepth, 1);
+  }
+
+  const full: Array<Verdict | undefined> = positions.map(() => undefined);
+  let after: Verdict | null = null;
+  for (let i = count - 1; i >= 1; i--) {
+    if (positions[i].turn !== game.color || quick[i].best === positions[i].uci) continue;
+    // A game that ended on this move: with mate there was nothing to find, with a draw the look at the end is "level".
+    if (i + 1 === fens.length && end.isCheckmate()) continue;
+    const level: Verdict = { cp: 0, mate: null, best: '' };
+    if (!worthALook(scoreOf(quick[i]), -scoreOf(quick[i + 1] ?? level), options.margin)) continue;
+    if (stopped()) return null;
+    // Was it really a mistake? One line each, deeper: most of the moves that looked bad for a moment stop here.
+    const next = i + 1 < fens.length ? await look(i + 1, options.sureDepth, 1) : level;
+    const sure = await look(i, options.sureDepth, 1);
+    if (sure.best === positions[i].uci || !worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
+    full[i] = await look(i, options.fullDepth, 3);
+    if (i + 1 < count) full[i + 1] = next;
+    else after = next;
+  }
+  return stopped() ? null : findMissed(game, positions, full, after);
+}

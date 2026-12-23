@@ -2,10 +2,13 @@
 // payment, handles VAT and sales tax, and pays the money out. The site sells one thing, Premium, as a monthly or a yearly
 // subscription: the webhook sets the plan in profiles.tier.
 // The flow: the page asks POST /api/checkout, the server asks Dodo for a checkout session with the signed-in person's id in
-// the metadata, the person pays on Dodo's page, and Dodo calls POST /api/webhooks/dodo. The person can cancel from the
+// the metadata, the person pays on Dodo's page, and Dodo calls POST /api/webhooks/dodo. An account's first subscription starts
+// with free days (PREMIUM_TRIAL_DAYS): Dodo saves the card, the subscription is active at once, and the first payment comes when
+// they are over. The person can cancel from the
 // account page: the webhook saves the id of the subscription, and the cancel stops the renewal at the end of the paid period.
 // Everything here is switched off until the environment variables below are set (see .env.example).
 import crypto from 'node:crypto';
+import { PREMIUM_TRIAL_DAYS } from '../src/utils/premium.ts';
 
 // ---------------------------------------------------------------------------------------------
 // What is for sale
@@ -303,6 +306,8 @@ export interface SubscriptionState {
   nextBillingDate: string | null;
   /** True when the subscription is cancelled for the end of the paid period. */
   cancelScheduled: boolean;
+  /** True while the free days at the start are running: nothing has been paid yet. */
+  inTrial: boolean;
 }
 
 /** The subscription as the account page shows it. */
@@ -311,12 +316,14 @@ export interface SubscriptionView {
   managed: boolean;
   nextBillingDate: string | null;
   cancelScheduled: boolean;
+  /** True while the free days at the start are running. */
+  inTrial: boolean;
 }
 
-export const NO_SUBSCRIPTION: SubscriptionView = { managed: false, nextBillingDate: null, cancelScheduled: false };
+export const NO_SUBSCRIPTION: SubscriptionView = { managed: false, nextBillingDate: null, cancelScheduled: false, inTrial: false };
 
 export function subscriptionView(state: SubscriptionState | null): SubscriptionView {
-  return state ? { managed: true, nextBillingDate: state.nextBillingDate, cancelScheduled: state.cancelScheduled } : NO_SUBSCRIPTION;
+  return state ? { managed: true, nextBillingDate: state.nextBillingDate, cancelScheduled: state.cancelScheduled, inTrial: state.inTrial } : NO_SUBSCRIPTION;
 }
 
 function dodoHeaders(api: DodoApi): Record<string, string> {
@@ -325,6 +332,13 @@ function dodoHeaders(api: DodoApi): Record<string, string> {
 
 function dateOf(value: unknown): string | null {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? new Date(value).toISOString() : null;
+}
+
+/** True until the free days of a subscription (`trial_period_days` of Dodo, 0 without a trial) are over. */
+function trialRunning(data: Record<string, unknown>, now: number): boolean {
+  const days = typeof data.trial_period_days === 'number' ? data.trial_period_days : 0;
+  const start = typeof data.created_at === 'string' ? Date.parse(data.created_at) : NaN;
+  return days > 0 && !Number.isNaN(start) && now < start + days * 86_400_000;
 }
 
 /** Asks Dodo about a subscription. Null when Dodo has no such subscription (404); throws on any other failure. */
@@ -346,6 +360,7 @@ export async function fetchSubscription(api: DodoApi, id: string, fetchImpl: typ
     active: data.status === 'active',
     nextBillingDate: dateOf(data.next_billing_date),
     cancelScheduled: data.cancel_at_next_billing_date === true,
+    inTrial: trialRunning(data, Date.now()),
   };
 }
 
@@ -403,6 +418,14 @@ export async function cancelUserSubscription(options: { store: PaymentStore; api
 // Asking Dodo for a checkout
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * How many free days this person's next subscription starts with: every account gets them once. The id of a subscription is
+ * saved as soon as its free days begin and stays saved, so whoever has one has had them. Throws when Supabase cannot be asked.
+ */
+export async function trialDaysFor(store: PaymentStore, userId: string): Promise<number> {
+  return (await store.subscriptionIdOf(userId)) === null ? PREMIUM_TRIAL_DAYS : 0;
+}
+
 export interface CheckoutRequest {
   config: CheckoutConfig;
   offer: string;
@@ -413,6 +436,8 @@ export interface CheckoutRequest {
   returnUrl: string;
   /** Where the "back" button of the checkout goes. */
   cancelUrl: string;
+  /** Free days before the first payment; 0: the first payment is now. */
+  trialDays?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -425,6 +450,7 @@ export async function createCheckout(request: CheckoutRequest): Promise<string> 
     body: JSON.stringify({
       product_cart: [{ product_id: request.productId, quantity: 1 }],
       ...(request.email ? { customer: { email: request.email } } : {}),
+      ...(request.trialDays ? { subscription_data: { trial_period_days: request.trialDays } } : {}),
       metadata: { user_id: request.userId, offer: request.offer },
       return_url: request.returnUrl,
       cancel_url: request.cancelUrl,

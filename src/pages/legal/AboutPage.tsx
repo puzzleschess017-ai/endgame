@@ -63,7 +63,7 @@ export default function AboutPage() {
       </p>
       <h2>Accounts</h2>
       <p>
-        Every mode works without an account, and you can try Woodpecker and Blindfold Training once as a guest;
+        Most of the site works without an account, and you can try Woodpecker and Blindfold Training once as a guest;
         creating an account is free. A free account keeps your results on every device and unlocks more training options. Some of the more advanced options are reserved
         for Premium, a monthly or yearly subscription.
       </p>

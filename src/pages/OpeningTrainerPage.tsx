@@ -6,11 +6,13 @@ import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, Check, Lock, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
+import PremiumOffer from '../components/PremiumOffer';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { UnlockLinks } from '../components/locks';
 import { useAuth } from '../auth';
+import { ACCESS } from '../utils/access';
 import { useSyncVersion } from '../sync';
 import { useAppearance } from '../hooks/useAppearance';
 import { readSavedUsername } from '../utils/profile';
@@ -34,6 +36,7 @@ import {
 /** Pause before the other side's move is played. */
 const REPLY_MS = 450;
 const START_FEN = new Chess().fen();
+const ALL_LINES = TRAINER_OPENINGS.reduce((n, opening) => n + opening.lines.length, 0);
 
 type Mode = 'learn' | 'review' | 'practice';
 
@@ -107,7 +110,7 @@ export default function OpeningTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
   const { tier } = useAuth();
-  const premium = tier === 'premium';
+  const premium = ACCESS[tier].openingLines === 'all';
   const syncVersion = useSyncVersion();
   const [progress, setProgress] = useState<OpeningProgress>(() => loadOpeningProgress());
   const [slug, setSlug] = useState<string | null>(initialSlug);
@@ -534,6 +537,7 @@ export default function OpeningTrainerPage() {
               <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS}>
                 Back to the lines
               </button>
+              {!nextLine(run.line) && <PremiumOffer from="openings" text={`That was the free line of this opening. Premium opens all ${ALL_LINES} lines of the ${TRAINER_OPENINGS.length} openings.`} />}
             </div>
           )}
         </>

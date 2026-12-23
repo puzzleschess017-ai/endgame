@@ -1,7 +1,7 @@
-// Puzzles from the player's own games: their recent games (Lichess or Chess.com, fetched by the server), every
-// position searched by the engine in the browser, and each move where they lost two pawns or more (or missed a mate)
-// while the right move kept them fine becomes a puzzle: "find the move you missed".
-// Pure code (no browser, no engine), so it is tested with made-up evaluations.
+// Puzzles from the player's own games: their recent games (Lichess or Chess.com, fetched by the server) searched by the
+// engine in the browser (gameScan.ts), and each move that missed a mate or a clear win becomes a puzzle: "find the move
+// you missed". What was found is kept in the browser and on the account (src/sync/data.ts).
+// Pure code (no engine), so it is tested with made-up evaluations.
 
 import { Chess } from 'chess.js';
 import type { Puzzle } from '../types';
@@ -98,10 +98,10 @@ export function winChance(score: number): number {
 }
 /** A missed tactic: the best move left the player clearly better (about +1.7 or more) ... */
 export const TACTIC_WIN = 0.65;
-/** ... the move played threw at least this much of the chance to win away ... */
-export const MISTAKE_DROP = 0.15;
+/** ... the move played threw at least this much of the chance to win away (what Lichess calls a mistake) ... */
+export const MISTAKE_DROP = 0.1;
 /** ... and the best move was the only good one: the next best was at least this much worse. */
-export const ONLY_MOVE = 0.13;
+export const ONLY_MOVE = 0.09;
 /** At most this many puzzles from one game: the biggest misses. */
 export const PER_GAME = 3;
 
@@ -109,6 +109,11 @@ export interface OwnPuzzle extends Puzzle {
   gameId: string;
   gameUrl: string;
   site: GameSite;
+  opponent: string;
+  /** When the game was played (ms). */
+  playedAt: number;
+  /** The number of the move in the game ("move 23"). */
+  moveNumber: number;
   /** The move the player made in the game. */
   played: string;
   /** A missed mate, or a missed tactic that won material. */
@@ -117,11 +122,14 @@ export interface OwnPuzzle extends Puzzle {
   mateIn?: number;
   /** What the best move was worth, in centipawns, for a missed tactic (capped at 1000). */
   gain: number;
+  /** How the game would have gone on after the right move (UCI, the right move first), to show why it wins. */
+  line: string[];
   /** Solved here after it was found. */
   solved?: boolean;
-  /** Other moves accepted as the answer on the last move. */
-  alternatives?: string[];
 }
+
+/** How many half-moves of the engine's line are kept with a missed tactic. */
+export const LINE_KEPT = 5;
 
 /** Whether an engine line (UCI) can be played from a position. */
 function lineIsLegal(fen: string, uci: string[]): boolean {
@@ -139,15 +147,17 @@ function lineIsLegal(fen: string, uci: string[]): boolean {
  * best move that leaves the player well on top) that was not played. Positions with several good moves, and finding a
  * defence in a lost position, are left out.
  *
- * `verdicts[i]` is the engine's verdict for `positions[i]` (before the i-th move), and `after` the verdict for the final
- * position (null when the game ended in mate or stalemate; then the result counts).
+ * `verdicts[i]` is the engine's verdict for `positions[i]` (before the i-th move; undefined for a move that needs no
+ * look), and `after` the verdict for the final position (null when the game ended in mate or stalemate; then the result
+ * counts).
  */
-export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: Verdict[], after: Verdict | null): OwnPuzzle[] {
+export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: Array<Verdict | undefined>, after: Verdict | null): OwnPuzzle[] {
   const found: OwnPuzzle[] = [];
   for (let i = 1; i < positions.length && i < verdicts.length; i++) {
     const p = positions[i];
     if (p.turn !== game.color) continue;
     const v = verdicts[i];
+    if (!v) continue;
     const best = v.best;
     if (!best || best === p.uci || (v.good ?? []).includes(p.uci)) continue;
     // The verdict after the move is for the opponent (the side to move then): turn it round.
@@ -169,18 +179,23 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: V
       gameId: game.id,
       gameUrl: game.url,
       site: game.site,
+      opponent: game.opponent,
+      playedAt: game.playedAt,
+      moveNumber: Math.floor(i / 2) + 1,
       played: p.san,
-      alternatives: [] as string[],
     };
 
     // A mate that was there and not played: the puzzle is the whole mating line.
     if (v.mate !== null && v.mate > 0 && v.mate <= MAX_MATE && afterScore < 9000) {
       const line = (v.pv ?? [best]).slice(0, 2 * v.mate - 1);
       if (line.length !== 2 * v.mate - 1 || line[0] !== best || !lineIsLegal(p.fen, line)) continue;
-      found.push({ ...base, moves: [previous.uci, ...line], themes: ['mate', `mateIn${v.mate}`], numMoves: v.mate, kind: 'mate', mateIn: v.mate, gain: 1000 });
+      // Two first moves that mate as fast: the puzzle would call one of them wrong. (In a mate in 1 every mate counts.)
+      if (v.mate > 1 && v.second !== undefined && v.second !== null && v.second >= scoreOf(v)) continue;
+      found.push({ ...base, moves: [previous.uci, ...line], themes: ['mate', `mateIn${v.mate}`], numMoves: v.mate, kind: 'mate', mateIn: v.mate, gain: 1000, line });
       continue;
     }
-    if (v.mate !== null) continue;
+    // Getting mated is no chance; a longer mate counts as a winning move, like any other.
+    if (v.mate !== null && v.mate <= 0) continue;
 
     // A tactic: one clearly best move that left the player well on top, and the move played threw it away. (It does
     // not matter whether the chance came from the opponent's last move or was there already: a missed capture of a
@@ -188,7 +203,16 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: V
     const before = winChance(scoreOf(v));
     const unique = v.second === undefined || v.second === null || before - winChance(v.second) >= ONLY_MOVE;
     if (before >= TACTIC_WIN && before - winChance(afterScore) >= MISTAKE_DROP && unique) {
-      found.push({ ...base, moves: [previous.uci, best], themes: [], numMoves: 1, kind: 'tactic', gain: Math.min(1000, scoreOf(v)) });
+      const line = (v.pv ?? [best]).slice(0, LINE_KEPT);
+      found.push({
+        ...base,
+        moves: [previous.uci, best],
+        themes: [],
+        numMoves: 1,
+        kind: 'tactic',
+        gain: Math.min(1000, scoreOf(v)),
+        line: line[0] === best && lineIsLegal(p.fen, line) ? line : [best],
+      });
     }
   }
   // Mates first, then the biggest chances.
@@ -232,13 +256,24 @@ export function parseLichessGames(ndjson: string, user: string): OwnGame[] {
   return out;
 }
 
-/** Chess.com: the games of a monthly archive (JSON with PGNs). Standard chess only. */
-export function parseChessComGames(json: unknown, user: string): OwnGame[] {
+interface ChessComGame {
+  url?: string;
+  pgn?: string;
+  rules?: string;
+  end_time?: number;
+  white?: { username?: string };
+  black?: { username?: string };
+}
+
+/** Chess.com: the newest games of a monthly archive (JSON with PGNs), at most `limit` of them. Standard chess only. */
+export function parseChessComGames(json: unknown, user: string, limit = Infinity): OwnGame[] {
   const games = (json as { games?: unknown[] } | null)?.games;
   if (!Array.isArray(games)) return [];
   const out: OwnGame[] = [];
-  for (const raw of games) {
-    const g = raw as { url?: string; pgn?: string; rules?: string; end_time?: number; white?: { username?: string }; black?: { username?: string } };
+  // A month can hold hundreds of games, and reading a PGN takes time: the newest first, and only as many as are needed.
+  const newest = (games.filter((g) => g !== null && typeof g === 'object') as ChessComGame[]).sort((a, b) => (b.end_time ?? 0) - (a.end_time ?? 0));
+  for (const g of newest) {
+    if (out.length >= limit) break;
     if (!g.pgn || (g.rules && g.rules !== 'chess') || /\[SetUp "1"\]/.test(g.pgn)) continue;
     const white = g.white?.username ?? '';
     const black = g.black?.username ?? '';
@@ -266,37 +301,266 @@ export function parseChessComGames(json: unknown, user: string): OwnGame[] {
   return out;
 }
 
-// ---- Kept in the browser ----
+// ---- What is kept (in the browser and on the account) ----
 
-export const OWN_GAMES_KEY = 'ctg_own_games_v3';
+export const OWN_GAMES_KEY = 'ctg_own_games_v4';
 /** Earlier versions, found with other rules: only who and where are kept from them, and the games are searched again. */
-const OLD_OWN_GAMES_KEYS = ['ctg_own_games_v2', 'ctg_own_games_v1'];
+const OLD_OWN_GAMES_KEYS = ['ctg_own_games_v3', 'ctg_own_games_v2', 'ctg_own_games_v1'];
+/** The account keeps at most 200 kB for each kind of result (supabase/schema.sql); these stay well under it. */
+export const PUZZLES_KEPT = 300;
+export const GAMES_KEPT = 400;
+export const OWN_GAMES_EVENT = 'ctg:own-games';
+
+export interface OwnPlayer {
+  user: string;
+  /** When the newest games were last looked at (ms). */
+  checkedAt: number;
+}
+
+export interface SearchedGame {
+  /** When it was played (ms). */
+  at: number;
+  /** How many chances were missed in it. */
+  missed: number;
+}
 
 export interface OwnGamesStore {
-  site: GameSite;
-  user: string;
-  /** Games already searched (no need to search them again). */
-  analysed: string[];
+  /** The player on each site: one on Lichess and one on Chess.com. */
+  players: Partial<Record<GameSite, OwnPlayer>>;
+  /** Every game searched ("lichess-abc123"), so it is not searched twice and the weekly report can count. */
+  games: Record<string, SearchedGame>;
+  /** The puzzles found, those of the newest game first. */
   puzzles: OwnPuzzle[];
+  /** The puzzles a free account may solve: picked once, so searching again does not open others (see pickFree). */
+  free: string[];
+}
+
+export const EMPTY_STORE: OwnGamesStore = { players: {}, games: {}, puzzles: [], free: [] };
+
+export function gameKey(site: GameSite, id: string): string {
+  return `${site}-${id}`;
+}
+
+/** Newest game first; in one game the later move first; then by id, so the same puzzles always stand in the same order. */
+function byNewest(a: OwnPuzzle, b: OwnPuzzle): number {
+  return b.playedAt - a.playedAt || b.moveNumber - a.moveNumber || (a.puzzleId < b.puzzleId ? -1 : 1);
+}
+
+/** Two puzzles, the more impressive miss first: a mate, then the one that threw the most away. */
+export function byImpact(a: OwnPuzzle, b: OwnPuzzle): number {
+  return b.gain - a.gain || (a.mateIn ?? 9) - (b.mateIn ?? 9) || byNewest(a, b);
+}
+
+/** The store within its limits and in order: the newest puzzles and games stay. */
+function tidy(store: OwnGamesStore): OwnGamesStore {
+  const puzzles = [...store.puzzles].sort(byNewest).slice(0, PUZZLES_KEPT);
+  const keys = Object.keys(store.games).sort((a, b) => store.games[b].at - store.games[a].at || (a < b ? -1 : 1));
+  const have = new Set(puzzles.map((p) => p.puzzleId));
+  return {
+    players: store.players,
+    games: Object.fromEntries(keys.slice(0, GAMES_KEPT).map((k) => [k, store.games[k]])),
+    puzzles,
+    free: [...new Set(store.free)].filter((id) => have.has(id)).sort(),
+  };
+}
+
+/** The first `count` puzzles a free account may solve: those already picked, then the best of the rest. */
+export function pickFree(store: OwnGamesStore, count: number): OwnGamesStore {
+  if (!Number.isFinite(count) || store.free.length >= count) return store;
+  const more = store.puzzles.filter((p) => !store.free.includes(p.puzzleId)).sort(byImpact).slice(0, count - store.free.length);
+  return more.length === 0 ? store : tidy({ ...store, free: [...store.free, ...more.map((p) => p.puzzleId)] });
+}
+
+/** The store ready for the games of this player: another name on the same site starts afresh there. */
+export function withPlayer(store: OwnGamesStore, site: GameSite, user: string): OwnGamesStore {
+  const known = store.players[site];
+  if (known && known.user.toLowerCase() === user.toLowerCase()) return store;
+  const rest = withoutSite(store, site);
+  return { ...rest, players: { ...rest.players, [site]: { user, checkedAt: 0 } } };
+}
+
+function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
+  const players = { ...store.players };
+  delete players[site];
+  return tidy({
+    players,
+    games: Object.fromEntries(Object.entries(store.games).filter(([k]) => !k.startsWith(`${site}-`))),
+    puzzles: store.puzzles.filter((p) => p.site !== site),
+    free: store.free,
+  });
+}
+
+/** A game was searched: it is remembered with what was missed in it. */
+export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[]): OwnGamesStore {
+  const ids = new Set(puzzles.map((p) => p.puzzleId));
+  return tidy({
+    ...store,
+    games: { ...store.games, [gameKey(game.site, game.id)]: { at: game.playedAt, missed: puzzles.length } },
+    puzzles: [...puzzles, ...store.puzzles.filter((p) => !ids.has(p.puzzleId))],
+  });
+}
+
+/** When the newest game searched on a site was played (0: none yet). */
+export function newestGame(store: OwnGamesStore, site: GameSite): number {
+  return Object.entries(store.games).reduce((max, [k, g]) => (k.startsWith(`${site}-`) ? Math.max(max, g.at) : max), 0);
+}
+
+/**
+ * Two copies put together (this browser's and the account's, or a guest's and the account's): the games and puzzles of
+ * both. When they are of different players on the same site, the one looked at last stays. Merging twice changes nothing.
+ */
+export function mergeOwnGames(a: unknown, b: unknown, freeCount = 3): OwnGamesStore {
+  let x = parseOwnGames(a) ?? EMPTY_STORE;
+  let y = parseOwnGames(b) ?? EMPTY_STORE;
+  const players: OwnGamesStore['players'] = {};
+  for (const site of ['lichess', 'chesscom'] as const) {
+    const p = x.players[site];
+    const q = y.players[site];
+    if (!p || !q) {
+      const only = p ?? q;
+      if (only) players[site] = only;
+      continue;
+    }
+    if (p.user.toLowerCase() !== q.user.toLowerCase()) {
+      const keepsX = p.checkedAt > q.checkedAt || (p.checkedAt === q.checkedAt && p.user.toLowerCase() < q.user.toLowerCase());
+      if (keepsX) y = withoutSite(y, site);
+      else x = withoutSite(x, site);
+      players[site] = keepsX ? p : q;
+      continue;
+    }
+    players[site] = p.checkedAt > q.checkedAt || (p.checkedAt === q.checkedAt && p.user < q.user) ? p : q;
+  }
+  const puzzles = new Map<string, OwnPuzzle>();
+  for (const p of [...x.puzzles, ...y.puzzles]) {
+    const before = puzzles.get(p.puzzleId);
+    if (!before) puzzles.set(p.puzzleId, p);
+    else if (p.solved && !before.solved) puzzles.set(p.puzzleId, { ...before, solved: true });
+  }
+  const games: OwnGamesStore['games'] = { ...x.games };
+  for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
+  // Both copies may have picked their own free puzzles: still only `freeCount` in all.
+  const free = [...new Set([...x.free, ...y.free])].sort().slice(0, freeCount);
+  return tidy({ players, games, puzzles: [...puzzles.values()], free });
+}
+
+// A puzzle as it is stored: short, because the account has room for 200 kB. What follows from the id (the site, the game,
+// whose move it was, the address of the game) is not written down.
+interface StoredPuzzle {
+  id: string;
+  fen: string;
+  moves: string;
+  line?: string;
+  played: string;
+  gain: number;
+  mate?: number;
+  at: number;
+  vs: string;
+  url?: string;
+  done?: 1;
+}
+
+const PUZZLE_ID = /^(lichess|chesscom)-([A-Za-z0-9_-]{1,40})-(\d{1,3})$/;
+const UCI_LIST = /^[a-h][1-8][a-h][1-8][qrbn]?(?: [a-h][1-8][a-h][1-8][qrbn]?)*$/;
+
+/** The usual address of a game, from the player's side. */
+function usualUrl(site: GameSite, gameId: string, ply: number): string {
+  return site === 'lichess' ? `https://lichess.org/${gameId}${ply % 2 === 1 ? '/black' : ''}` : `https://www.chess.com/game/live/${gameId}`;
+}
+
+function toStored(p: OwnPuzzle): StoredPuzzle {
+  const ply = Number(PUZZLE_ID.exec(p.puzzleId)?.[3] ?? 0);
+  return {
+    id: p.puzzleId,
+    fen: p.fen,
+    moves: p.moves.join(' '),
+    // The line of a mate is the puzzle itself.
+    ...(p.kind === 'tactic' && p.line.length > 1 ? { line: p.line.join(' ') } : {}),
+    played: p.played,
+    gain: p.gain,
+    ...(p.mateIn ? { mate: p.mateIn } : {}),
+    at: p.playedAt,
+    vs: p.opponent,
+    ...(p.gameUrl !== usualUrl(p.site, p.gameId, ply) ? { url: p.gameUrl } : {}),
+    ...(p.solved ? { done: 1 as const } : {}),
+  };
+}
+
+function fromStored(raw: unknown): OwnPuzzle | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const s = raw as Partial<StoredPuzzle>;
+  const id = PUZZLE_ID.exec(String(s.id ?? ''));
+  if (!id || typeof s.fen !== 'string' || typeof s.moves !== 'string' || !UCI_LIST.test(s.moves) || typeof s.played !== 'string') return null;
+  const moves = s.moves.split(' ');
+  if (moves.length < 2) return null;
+  const site = id[1] as GameSite;
+  const ply = Number(id[3]);
+  const mateIn = typeof s.mate === 'number' && s.mate >= 1 && s.mate <= MAX_MATE ? s.mate : undefined;
+  const url = typeof s.url === 'string' && /^https:\/\/(?:www\.chess\.com|lichess\.org)\//.test(s.url) ? s.url : usualUrl(site, id[2], ply);
+  return {
+    puzzleId: id[0],
+    fen: s.fen,
+    moves,
+    rating: 0,
+    ratingDeviation: 0,
+    popularity: 0,
+    themes: mateIn ? ['mate', `mateIn${mateIn}`] : [],
+    numMoves: mateIn ?? 1,
+    gameId: id[2],
+    gameUrl: url,
+    site,
+    opponent: typeof s.vs === 'string' ? s.vs.slice(0, 40) : '',
+    playedAt: typeof s.at === 'number' && Number.isFinite(s.at) ? s.at : 0,
+    moveNumber: Math.floor(ply / 2) + 1,
+    played: s.played.slice(0, 12),
+    kind: mateIn ? 'mate' : 'tactic',
+    ...(mateIn ? { mateIn } : {}),
+    gain: typeof s.gain === 'number' && Number.isFinite(s.gain) ? Math.min(1000, Math.max(0, s.gain)) : 0,
+    line: typeof s.line === 'string' && UCI_LIST.test(s.line) ? s.line.split(' ') : moves.slice(1),
+    ...(s.done ? { solved: true } : {}),
+  };
+}
+
+/** The store as it is written down. */
+export function storedOwnGames(store: OwnGamesStore): unknown {
+  return { players: store.players, games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, [g.at, g.missed]])), puzzles: store.puzzles.map(toStored), free: store.free };
+}
+
+/** Reads what storedOwnGames wrote (or a store itself); null for anything else, and for a store without a player. */
+export function parseOwnGames(value: unknown): OwnGamesStore | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const v = value as { players?: unknown; games?: unknown; puzzles?: unknown; free?: unknown };
+  const players: OwnGamesStore['players'] = {};
+  for (const site of ['lichess', 'chesscom'] as const) {
+    const p = (v.players as Record<string, unknown> | null | undefined)?.[site] as Partial<OwnPlayer> | undefined;
+    if (p && isUsername(p.user)) players[site] = { user: p.user, checkedAt: typeof p.checkedAt === 'number' && p.checkedAt > 0 ? p.checkedAt : 0 };
+  }
+  if (Object.keys(players).length === 0) return null;
+  const games: OwnGamesStore['games'] = {};
+  for (const [key, g] of Object.entries((v.games ?? {}) as Record<string, unknown>)) {
+    if (!/^(?:lichess|chesscom)-[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
+    const [at, missed] = Array.isArray(g) ? g : [(g as SearchedGame | null)?.at, (g as SearchedGame | null)?.missed];
+    if (typeof at === 'number' && typeof missed === 'number') games[key] = { at, missed };
+  }
+  const puzzles = (Array.isArray(v.puzzles) ? v.puzzles : [])
+    .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))
+    .filter((p): p is OwnPuzzle => p !== null);
+  const free = Array.isArray(v.free) ? v.free.filter((x): x is string => typeof x === 'string') : [];
+  return tidy({ players, games, puzzles, free });
 }
 
 export function loadOwnGames(): OwnGamesStore | null {
   try {
-    let raw = JSON.parse(localStorage.getItem(OWN_GAMES_KEY) ?? 'null') as OwnGamesStore | null;
-    if (!raw) {
-      for (const key of OLD_OWN_GAMES_KEYS) {
-        const old = JSON.parse(localStorage.getItem(key) ?? 'null') as OwnGamesStore | null;
-        localStorage.removeItem(key);
-        if (old && !raw) raw = { site: old.site, user: old.user, analysed: [], puzzles: [] };
+    const now = parseOwnGames(JSON.parse(localStorage.getItem(OWN_GAMES_KEY) ?? 'null'));
+    if (now) return now;
+    let found: OwnGamesStore | null = null;
+    for (const key of OLD_OWN_GAMES_KEYS) {
+      const old = JSON.parse(localStorage.getItem(key) ?? 'null') as { site?: unknown; user?: unknown } | null;
+      localStorage.removeItem(key);
+      if (!found && old && (old.site === 'lichess' || old.site === 'chesscom') && isUsername(old.user)) {
+        found = { ...EMPTY_STORE, players: { [old.site]: { user: old.user, checkedAt: 0 } } };
       }
     }
-    if (!raw || (raw.site !== 'lichess' && raw.site !== 'chesscom') || !isUsername(raw.user)) return null;
-    return {
-      site: raw.site,
-      user: raw.user,
-      analysed: Array.isArray(raw.analysed) ? raw.analysed.filter((x) => typeof x === 'string').slice(-200) : [],
-      puzzles: Array.isArray(raw.puzzles) ? raw.puzzles.filter((p) => p && (p.kind === 'mate' || p.kind === 'tactic')).slice(0, 300) : [],
-    };
+    return found;
   } catch {
     return null;
   }
@@ -304,8 +568,87 @@ export function loadOwnGames(): OwnGamesStore | null {
 
 export function saveOwnGames(store: OwnGamesStore): void {
   try {
-    localStorage.setItem(OWN_GAMES_KEY, JSON.stringify(store));
+    localStorage.setItem(OWN_GAMES_KEY, JSON.stringify(storedOwnGames(store)));
+    window.dispatchEvent(new Event(OWN_GAMES_EVENT));
   } catch {
     // storage full: the puzzles stay on screen for this visit
   }
+}
+
+// ---- The weekly report ----
+
+export interface ReportWeek {
+  /** The Monday the week starts on, local time (ms). */
+  start: number;
+  games: number;
+  missed: number;
+}
+
+/** The Monday 0:00 of the week of a moment, local time. */
+export function weekStart(at: number): number {
+  const d = new Date(at);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+}
+
+/** The last `count` weeks up to now, the oldest first: games played and chances missed in each (weeks without games too). */
+export function weeklyReport(store: OwnGamesStore, now: number, count = 8): ReportWeek[] {
+  const weeks: ReportWeek[] = [];
+  const d = new Date(weekStart(now));
+  for (let i = count - 1; i >= 0; i--) weeks.push({ start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7 * i).getTime(), games: 0, missed: 0 });
+  for (const g of Object.values(store.games)) {
+    const week = weeks.find((w) => w.start === weekStart(g.at));
+    if (!week) continue;
+    week.games += 1;
+    week.missed += g.missed;
+  }
+  return weeks;
+}
+
+/**
+ * How the last week with games compares with the one with games before it, in chances missed per game: -40 is 40% fewer.
+ * Null when one of them has too few games to say anything.
+ */
+export function reportTrend(weeks: ReportWeek[], least = 3): number | null {
+  const played = weeks.filter((w) => w.games > 0);
+  const last = played.at(-1);
+  const before = played.at(-2);
+  if (!last || !before || last.games < least || before.games < least || before.missed === 0) return null;
+  return Math.round((last.missed / last.games / (before.missed / before.games) - 1) * 100);
+}
+
+/** Chances missed per game, measured on about 130 real games, and how many games of the player's own that weighs as much as. */
+const TYPICAL_MISSED = 0.6;
+const TYPICAL_WEIGHT = 30;
+
+/**
+ * About how many chances `games` games hold, going by those already searched (null: too few to say). Ten games in a row can
+ * hold 1 chance or 12 for the same player, so a few games are weighed against the usual number, and it is rounded down: it
+ * is said next to a price and must not promise too much.
+ */
+export function expectedChances(store: OwnGamesStore, games: number): number | null {
+  const searched = Object.values(store.games);
+  if (searched.length < 5) return null;
+  const missed = searched.reduce((sum, g) => sum + g.missed, 0);
+  if (missed === 0) return null;
+  return Math.floor(((missed + TYPICAL_MISSED * TYPICAL_WEIGHT) * games) / (searched.length + TYPICAL_WEIGHT) / 10) * 10;
+}
+
+/** The right move and what follows, in the usual notation: "38... Re3+ 39. Kh2 Rf4+". */
+export function lineText(p: OwnPuzzle): string {
+  const chess = new Chess(p.fen);
+  const out: string[] = [];
+  try {
+    const play = (m: string) => chess.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || undefined }).san;
+    play(p.moves[0]);
+    let number = p.moveNumber;
+    p.line.forEach((m, i) => {
+      const white = chess.turn() === 'w';
+      const san = play(m);
+      out.push(white ? `${number}. ${san}` : i === 0 ? `${number}... ${san}` : san);
+      if (!white) number += 1;
+    });
+  } catch {
+    // a line that cannot be played ends where it can
+  }
+  return out.join(' ');
 }

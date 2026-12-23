@@ -1,6 +1,7 @@
 // What each training page is, in plain words: shown under the trainer to visitors without an account (and so to
 // search engines, which read the page after it has run), and written into the HTML by the server (server/prerender.ts)
 // for the moment before the app starts. One text for both, so the two can not drift apart.
+import { ACCESS } from './access.ts';
 import { DAILY_RULES } from './dailyRules.ts';
 
 export interface PageText {
@@ -108,6 +109,32 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       },
     ],
     start: { href: '/mate-in-2', label: 'Start solving' },
+  },
+  '/games': {
+    h1: 'Chess Puzzles From Your Own Games',
+    paragraphs: [
+      'Type your username on Lichess or Chess.com. The engine goes through your newest games and finds the moves where you had a mate in 1, 2 or 3, or a clearly winning move, and played something else. Each one becomes a puzzle.',
+      'Most players miss the same kind of chance again and again, so your own games are the best puzzles you can get: they come from your openings and your opponents.',
+    ],
+    sections: [
+      {
+        heading: 'What counts as a missed chance',
+        bullets: [
+          'A mate in 1, 2 or 3 that you did not play.',
+          'A move that would have left you clearly better, when it was the only good one and the move you played gave a big part of that away.',
+          'Small mistakes, positions with several good moves and defending a lost game are left out, and one game gives at most 3 puzzles.',
+        ],
+      },
+      {
+        heading: 'What is free',
+        bullets: [
+          `Without an account you see what you missed in your last ${ACCESS.guest.games.counts[0]} games.`,
+          `With a free account you solve the ${ACCESS.free.games.puzzles} best of them.`,
+          `Premium searches up to ${Math.max(...ACCESS.premium.games.counts)} games, opens every puzzle, trains them in Woodpecker cycles and counts your missed chances week by week.`,
+        ],
+      },
+    ],
+    start: { href: '/games', label: 'See what you missed' },
   },
   '/sprint': {
     h1: 'Puzzle Sprint',

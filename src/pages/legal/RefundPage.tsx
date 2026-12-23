@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL, REFUND_DAYS, REFUND_UPDATED } from '../../site';
+import { PREMIUM_TRIAL_DAYS } from '../../utils/premium';
 import LegalLayout from './LegalLayout';
 
 export default function RefundPage() {
@@ -17,6 +18,9 @@ export default function RefundPage() {
           (when you are signed in), in Dodo&apos;s customer portal (the link is in your receipt e-mail), or by writing to us.
         </li>
         <li>Cancelling stops the next payment. You keep Premium until the end of the period you have already paid for.</li>
+        <li>
+          {`A first subscription starts with ${PREMIUM_TRIAL_DAYS} free days. If you cancel before they end, nothing is charged at all, and you keep Premium until they are over.`}
+        </li>
         <li>Nothing is charged after you cancel, and you do not need to give a reason.</li>
         <li>Cancel before the renewal date to avoid the next charge. Your receipt shows when it is.</li>
       </ul>

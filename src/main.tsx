@@ -3,7 +3,6 @@ import { startFitText } from './utils/fitText';
 import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
-import { membersOnly } from './components/MembersOnly.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { initConsent } from './utils/consent';
@@ -28,7 +27,7 @@ const PAGES: Record<string, ComponentType> = {
   '/mate-in-2': lazy(() => import('./pages/MateInTwoPage.tsx')),
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/review': lazy(() => import('./pages/ReviewPage.tsx')),
-  '/games': membersOnly('Puzzles from your games', lazy(() => import('./pages/OwnGamesPage.tsx'))),
+  '/games': lazy(() => import('./pages/OwnGamesPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/sprint': lazy(() => import('./pages/SprintPage.tsx')),
   '/opening-trainer': lazy(() => import('./pages/OpeningTrainerPage.tsx')),

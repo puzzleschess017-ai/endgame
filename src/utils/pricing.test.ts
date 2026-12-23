@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ACCESS } from './access.ts';
-import { pricingGroups, type PricingRow } from './pricing.ts';
+import { OPENING_LINES_COUNT, OPENINGS_COUNT, pricingGroups, type PricingRow } from './pricing.ts';
+import { TRAINER_OPENINGS } from './trainerOpenings.ts';
 
 function find(label: RegExp): PricingRow {
   for (const group of pricingGroups()) {
@@ -29,6 +30,17 @@ describe('pricing table', () => {
     assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard');
     assert.equal(find(/Puzzle types/).free, 'Classic');
     assert.equal(find(/Puzzle types/).premium, 'Classic, Endgame');
+  });
+  it('own games: what a guest sees, what a free account solves and what Premium adds', () => {
+    const cells = (label: RegExp) => [find(label).guest, find(label).free, find(label).premium];
+    assert.deepEqual(cells(/Games searched/), ['Last 10', 'Last 10', 'Up to 100']);
+    assert.deepEqual(cells(/Missed chances/), [false, 'The 3 best', 'All of them']);
+    for (const label of [/New games/, /Woodpecker cycles with/, /Weekly report/]) assert.deepEqual(cells(label), [false, false, true], String(label));
+  });
+  it('the Opening Trainer: the numbers are those of the trainer', () => {
+    assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);
+    assert.equal(TRAINER_OPENINGS.reduce((n, o) => n + o.lines.length, 0), OPENING_LINES_COUNT);
+    assert.deepEqual([find(/^Lines/).free, find(/^Lines/).premium], ['The first line of all 24 openings', 'All 83']);
   });
   it('a guest gets one short Blindfold trial round of mates, and no drills', () => {
     assert.equal(find(/^Rounds/).guest, '1 trial round of 5 puzzles');

@@ -3,7 +3,8 @@
 //   free    - signed in, no premium
 //   premium - signed in and paid (until payment exists, the tier is set by hand in the database)
 // Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Survival, Coordinate Training
-// and Statistics are for everybody. The limits below are for Woodpecker and Blindfold. The same rules are used in the browser (to
+// and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, the puzzles from your own games and the
+// lines of the Opening Trainer. The same rules are used in the browser (to
 // grey out choices) and on the server (to refuse a request that asks for more than the visitor may have).
 import type { CycleCountOption, Difficulty, PuzzleCountOption, PuzzleMode, TrainingConfig } from '../types';
 import type { BlindfoldLevel, MateIn, MemorizeSeconds } from './blindfold';
@@ -39,9 +40,24 @@ export interface BlindfoldAccess {
   drillLimits: DrillLimit[];
 }
 
+/** How many of a player's newest games one search goes through ("From Your Games"). */
+export type GamesCount = 10 | 50 | 100;
+export const ALL_GAMES_COUNTS: GamesCount[] = [10, 50, 100];
+
+export interface OwnGamesAccess {
+  counts: GamesCount[];
+  /** How many of the chances found may be solved. A guest only sees what was missed; Infinity: all of them. */
+  puzzles: number;
+  /** New games are searched by themselves, the puzzles can be trained in Woodpecker cycles, and there is a weekly report. */
+  training: boolean;
+}
+
 export interface Access {
   woodpecker: WoodpeckerAccess;
   blindfold: BlindfoldAccess;
+  games: OwnGamesAccess;
+  /** The lines of every opening in the Opening Trainer: the first one only, or all. */
+  openingLines: 'first' | 'all';
 }
 
 export const ACCESS: Record<Tier, Access> = {
@@ -49,14 +65,20 @@ export const ACCESS: Record<Tier, Access> = {
   guest: {
     woodpecker: { cycles: [2], counts: [10], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
+    games: { counts: [10], puzzles: 0, training: false },
+    openingLines: 'first',
   },
   free: {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
+    games: { counts: [10], puzzles: 3, training: false },
+    openingLines: 'first',
   },
   premium: {
     woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
+    games: { counts: ALL_GAMES_COUNTS, puzzles: Infinity, training: true },
+    openingLines: 'all',
   },
 };
 
@@ -112,6 +134,12 @@ export function checkWoodpecker(
   }
   for (const [ok, name, needs] of checks) if (!ok) return refuse(name, needs);
   return { ok: true };
+}
+
+/** Checks how many of the newest games one search may go through (the server checks this one too). */
+export function checkGamesCount(tier: Tier, count: number): Check {
+  if (Math.max(...ACCESS[tier].games.counts) >= count) return { ok: true };
+  return refuse(`A search of ${count} games`, TIERS.find((t) => Math.max(...ACCESS[t].games.counts) >= count) ?? null);
 }
 
 /** Checks how many pieces a Blindfold mate round may have (the server can check this one). */

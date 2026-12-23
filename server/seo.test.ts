@@ -55,6 +55,15 @@ describe('cleanSiteUrl', () => {
   });
 });
 
+describe('the puzzles from your own games', () => {
+  it('are a page for everybody: in the search results, in every language', () => {
+    assert.equal(pageFor('/games')?.indexable, true);
+    assert.ok(isLocalized(pageFor('/games')!));
+    assert.ok(sitemapXml(SITE).includes(`${SITE}/games<`));
+    assert.ok(sitemapXml(SITE).includes(`${SITE}/sr/games`));
+  });
+});
+
 describe('share pictures', () => {
   it('each training mode has its own picture, and the file is there', () => {
     for (const path of ['/woodpecker', '/streak', '/survival', '/blindfold', '/daily', '/coordinates', '/mate-in-2']) {

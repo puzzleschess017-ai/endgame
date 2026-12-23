@@ -14,6 +14,7 @@ import {
   NO_SUBSCRIPTION,
   subscriptionOf,
   subscriptionView,
+  trialDaysFor,
   verifyWebhook,
   type CheckoutConfig,
   type DodoApi,
@@ -335,7 +336,7 @@ describe('subscriptions', () => {
   it('fetchSubscription reads the status, the next payment and whether the cancel is scheduled', async () => {
     const { calls, fetchImpl } = dodo(record({ cancel_at_next_billing_date: true }));
     const state = await fetchSubscription(api, 'sub_1', fetchImpl);
-    assert.deepEqual(state, { id: 'sub_1', userId: USER, status: 'active', active: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: true });
+    assert.deepEqual(state, { id: 'sub_1', userId: USER, status: 'active', active: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: true, inTrial: false });
     assert.equal(calls[0].url, 'https://test.dodopayments.com/subscriptions/sub_1');
     assert.equal(calls[0].headers.Authorization, 'Bearer dodo_test_x');
   });
@@ -347,7 +348,25 @@ describe('subscriptions', () => {
     assert.equal(await fetchSubscription(api, '../customers', fetchImpl), null);
     assert.equal(calls.length, 0);
     const odd = dodo(record({ status: 'cancelled', metadata: {}, next_billing_date: 'soon' }));
-    assert.deepEqual(await fetchSubscription(api, 'sub_1', odd.fetchImpl), { id: 'sub_1', userId: null, status: 'cancelled', active: false, nextBillingDate: null, cancelScheduled: false });
+    assert.deepEqual(await fetchSubscription(api, 'sub_1', odd.fetchImpl), { id: 'sub_1', userId: null, status: 'cancelled', active: false, nextBillingDate: null, cancelScheduled: false, inTrial: false });
+  });
+  it('the free days run from the day the subscription was made; without a trial (0 days) there are none', async () => {
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    const inTrial = async (extra: Record<string, unknown>) => (await fetchSubscription(api, 'sub_1', dodo(record(extra)).fetchImpl))?.inTrial;
+    assert.equal(await inTrial({ trial_period_days: 7, created_at: daysAgo(2) }), true);
+    assert.equal(await inTrial({ trial_period_days: 7, created_at: daysAgo(8) }), false);
+    assert.equal(await inTrial({ trial_period_days: 0, created_at: daysAgo(2) }), false);
+    assert.equal(await inTrial({ trial_period_days: 7 }), false);
+  });
+  it('an account has its free days once: whoever has had a subscription gets none', async () => {
+    assert.equal(await trialDaysFor(saved(null), USER), 7);
+    assert.equal(await trialDaysFor(saved('sub_1'), USER), 0);
+    const down: PaymentStore = { apply: async () => {}, subscriptionIdOf: async () => { throw new Error('down'); } };
+    await assert.rejects(() => trialDaysFor(down, USER), /down/);
+  });
+  it('a subscription in its free days is active, so the webhook turns Premium on at once', () => {
+    const event = { type: 'subscription.active', data: { subscription_id: 'sub_1', product_id: YEARLY_ID, status: 'active', trial_period_days: 7, metadata: { user_id: USER } } };
+    assert.deepEqual(actionFor(event, PRODUCTS), { kind: 'set-tier', userId: USER, tier: 'premium', subscriptionId: 'sub_1' });
   });
   it('cancelSubscription asks Dodo to stop at the end of the paid period, not now', async () => {
     const { calls, fetchImpl } = dodo(record());
@@ -369,7 +388,7 @@ describe('subscriptions', () => {
   it('cancelling the subscription of a person stops the renewal and keeps Premium until the period ends', async () => {
     const { calls, fetchImpl } = dodo(record());
     const result = await cancelUserSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl });
-    assert.deepEqual(result, { ok: true, view: { managed: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: true } });
+    assert.deepEqual(result, { ok: true, view: { managed: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: true, inTrial: false } });
     assert.deepEqual(calls.map((c) => c.method), ['GET', 'PATCH'], 'the owner is checked first, then the cancel is sent');
     assert.deepEqual(calls[1].body, { cancel_at_next_billing_date: true });
   });
@@ -405,10 +424,11 @@ describe('subscriptions', () => {
   });
   it('the view for the page', () => {
     assert.deepEqual(subscriptionView(null), NO_SUBSCRIPTION);
-    assert.deepEqual(subscriptionView({ id: 'sub_1', userId: USER, status: 'active', active: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: false }), {
+    assert.deepEqual(subscriptionView({ id: 'sub_1', userId: USER, status: 'active', active: true, nextBillingDate: '2026-12-27T10:00:00.000Z', cancelScheduled: false, inTrial: true }), {
       managed: true,
       nextBillingDate: '2026-12-27T10:00:00.000Z',
       cancelScheduled: false,
+      inTrial: true,
     });
   });
   it('premiumHasEnded: only when Dodo says that this person\'s saved subscription has ended', async () => {
@@ -475,6 +495,17 @@ describe('createCheckout', () => {
       return_url: 'https://s.example/pricing?purchase=premium',
       cancel_url: 'https://s.example/pricing',
     });
+  });
+  it('asks for the free days when there are any, and does not mention them otherwise', async () => {
+    const bodies: Array<Record<string, unknown>> = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return Response.json({ checkout_url: 'https://checkout.dodopayments.com/session/cks_3' });
+    }) as unknown as typeof fetch;
+    await createCheckout({ ...request, trialDays: 7, fetchImpl });
+    await createCheckout({ ...request, trialDays: 0, fetchImpl });
+    assert.deepEqual(bodies[0].subscription_data, { trial_period_days: 7 });
+    assert.equal('subscription_data' in bodies[1], false);
   });
   it('without an email the customer is left out (Dodo asks for it on its page)', async () => {
     let body: Record<string, unknown> = {};

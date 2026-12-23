@@ -3,7 +3,7 @@
 // from this one list, so what a search engine reads is what a visitor sees.
 import { ACCESS } from './access.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
-import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from './premium.ts';
+import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL } from './premium.ts';
 
 export interface FaqItem {
   q: string;
@@ -29,7 +29,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets Woodpecker sets of up to ${most(ACCESS.free.woodpecker.counts)} puzzles and up to ${most(ACCESS.free.woodpecker.cycles)} cycles. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year) opens sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, up to ${most(ACCESS.premium.woodpecker.cycles)} cycles, Expert and endgame puzzles, and every blindfold level and drill.`,
+        a: `Training is free. A free account gets Woodpecker sets of up to ${most(ACCESS.free.woodpecker.counts)} puzzles and up to ${most(ACCESS.free.woodpecker.cycles)} cycles. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, up to ${most(ACCESS.premium.woodpecker.cycles)} cycles, Expert and endgame puzzles, every blindfold level and drill, and every line of the Opening Trainer.`,
       },
       {
         q: 'Is it right for my level?',
@@ -45,7 +45,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Can I cancel, or get my money back?',
-        a: 'You can cancel at any time and keep Premium until the end of the period you paid for. Your first payment can be refunded in full within 7 days, with no reason needed; renewals are not refunded.',
+        a: `The first ${PREMIUM_TRIAL_DAYS} days are free: cancel before they end and you pay nothing. After that you can cancel at any time and keep Premium until the end of the period you paid for. Your first payment can be refunded in full within 7 days, with no reason needed; renewals are not refunded.`,
       },
     ],
   },
@@ -151,6 +151,23 @@ export const FAQ: Record<string, PageFaqData> = {
       {
         q: 'Is my progress saved?',
         a: 'Yes, the solved puzzles are marked in this browser. The XP you earn is added to your level.',
+      },
+    ],
+  },
+  '/games': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'Do I have to sign in to Lichess or Chess.com?',
+        a: 'No. Your games there are public, so your username is enough. We never ask for your password.',
+      },
+      {
+        q: 'How long does the search take?',
+        a: 'About half a minute for 10 games on a computer, longer on a phone. It runs in your browser, and you can stop it at any time: what was found stays.',
+      },
+      {
+        q: 'Why does a computer analysis show more mistakes?',
+        a: 'An analysis marks every mistake. Here only the moves with one clear answer are kept, because only those make a fair puzzle.',
       },
     ],
   },

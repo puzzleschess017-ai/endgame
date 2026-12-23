@@ -10,6 +10,7 @@ import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/liche
 import { useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
+import { loadOwnGames } from '../utils/ownGames';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -244,6 +245,8 @@ export default function LoginPage() {
   };
 
   const signedIn = state.session !== null;
+  // Someone who searched their own games as a guest and wants to solve what was found.
+  const [waiting] = useState(() => (nextPath(window.location.search) === '/games' ? (loadOwnGames()?.puzzles.length ?? 0) : 0));
 
   return (
     <AppShell username={state.name || readSavedUsername()}>
@@ -316,6 +319,11 @@ export default function LoginPage() {
           <div className={FORM_CARD_CLASS}>
             <div>
               <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h1>
+              {waiting > 0 && (
+                <p data-testid="auth-waiting" className="mt-2 text-sm font-bold text-[#39ff88] leading-snug">
+                  {waiting === 1 ? 'The chance you missed is waiting for you.' : `The ${waiting} chances you missed are waiting for you.`}
+                </p>
+              )}
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
                 {mode === 'signup'
                   ? 'Only an email and a password. Your puzzles, streak and XP are saved on every device.'
@@ -410,8 +418,7 @@ export default function LoginPage() {
             )}
 
             <p className="text-xs font-medium text-white/60 leading-snug">
-              You can try every mode without an account. A free account keeps your results and opens more options in
-              Woodpecker and Blindfold Training.
+              You can try most of the training without an account. A free account keeps your results and opens the rest.
             </p>
           </div>
         )}

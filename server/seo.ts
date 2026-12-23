@@ -105,6 +105,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
+    path: '/games',
+    title: 'Chess Puzzles From Your Own Games | Chess Tactics Guide',
+    description:
+      'Type your Lichess or Chess.com username and see the mates and winning moves you missed in your last games, as puzzles. No account needed to look.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
     path: '/survival',
     title: 'Chess Puzzle Survival: 3 Lives, No Clock | Chess Tactics Guide',
     description:
@@ -710,7 +719,7 @@ export const PAGES: PageMeta[] = [
     path: '/pricing',
     title: 'Pricing: Free and Premium | Chess Tactics Guide',
     description:
-      'Chess Tactics Guide is free to train with. Premium is $3.99 a month or $24.99 a year and opens every Woodpecker and Blindfold option and every drill.',
+      'Chess Tactics Guide is free to train with. Premium is $3.99 a month or $24.99 a year, the first 7 days are free: every puzzle from your own games and every option.',
     indexable: true,
     kind: 'info',
     priority: 0.6,
@@ -768,14 +777,6 @@ export const PAGES: PageMeta[] = [
     path: '/review',
     title: 'Review Your Mistakes | Chess Tactics Guide',
     description: 'The chess puzzles you missed come back tomorrow, after 3 days and after 7, until you solve them every time.',
-    indexable: false,
-    kind: 'app',
-    priority: 0.1,
-  },
-  {
-    path: '/games',
-    title: 'Chess Puzzles From Your Own Games | Chess Tactics Guide',
-    description: 'Enter your Lichess or Chess.com username: the engine finds the moves you missed in your recent games and turns them into puzzles.',
     indexable: false,
     kind: 'app',
     priority: 0.1,

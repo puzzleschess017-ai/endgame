@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { authHeaders } from '../auth';
-import { formatLongDate, parseSubscription, subscriptionSentence, type SubscriptionInfo } from '../utils/subscription';
+import { cancelQuestion, parseSubscription, subscriptionSentence, type SubscriptionInfo } from '../utils/subscription';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 const DANGER_BUTTON_CLASS =
@@ -57,7 +57,6 @@ export default function SubscriptionCard() {
   };
 
   const info = load.state === 'ready' ? load.info : null;
-  const endDate = info?.nextBillingDate ? formatLongDate(info.nextBillingDate) : 'the end of the period you have paid for';
   return (
     <section data-testid="subscription-card" aria-labelledby="subscription-title" className={`${CARD} p-5 sm:p-6 flex flex-col gap-3`}>
       <h2 id="subscription-title" className="text-lg font-bold text-white flex items-center gap-2">
@@ -99,8 +98,7 @@ export default function SubscriptionCard() {
           {!info.cancelScheduled && confirming && (
             <div data-testid="subscription-confirm" className="flex flex-col gap-3 rounded-xl border border-white/15 bg-[#101b2f] p-4">
               <p className="text-sm font-medium text-white/85 leading-relaxed">
-                Cancel your subscription? You will not be charged again, and you keep Premium until {endDate}. After that your account goes back to
-                Free; your results and settings stay.
+                {cancelQuestion(info)}
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <button type="button" data-testid="subscription-confirm-yes" disabled={busy} onClick={() => void cancel()} className={DANGER_BUTTON_CLASS}>

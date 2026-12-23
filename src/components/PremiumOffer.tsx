@@ -1,0 +1,29 @@
+// What Premium adds, said at the moment it helps: under a result, to a signed-in person without Premium. A guest is asked for a
+// free account first (GuestTrialEnd), and somebody with Premium sees nothing. `from` names the place in the address of the
+// Pricing page, so the statistics of the site show which place brings people there.
+import { Crown } from 'lucide-react';
+import { useAuth } from '../auth';
+import { usePremiumOpen } from './PremiumBuy';
+
+export type OfferPlace = 'games' | 'woodpecker' | 'blindfold' | 'drills' | 'openings';
+
+const BUTTON_CLASS =
+  'btn-shine [--glow:252,211,77] w-full min-h-[44px] rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-2 text-[#101b2f] text-[15px] font-bold text-center flex items-center justify-center gap-2 no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
+
+function Offer({ text, from }: { text: string; from: OfferPlace }) {
+  const trialDays = usePremiumOpen()?.trialDays ?? 0;
+  return (
+    <div className="flex flex-col gap-2.5 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3.5" data-testid="premium-offer">
+      <p className="text-sm font-semibold text-white leading-snug">{text}</p>
+      <a href={`/pricing?from=${from}`} data-testid="premium-offer-link" className={BUTTON_CLASS}>
+        <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
+        {trialDays > 0 ? `Try Premium free for ${trialDays} days` : 'Get Premium'}
+      </a>
+    </div>
+  );
+}
+
+export default function PremiumOffer(props: { text: string; from: OfferPlace }) {
+  const { tier } = useAuth();
+  return tier === 'free' ? <Offer {...props} /> : null;
+}

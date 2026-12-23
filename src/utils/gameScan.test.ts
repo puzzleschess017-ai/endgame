@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { EngineLine } from '../engine/uci.ts';
+import { scanGame, SCAN, worthALook, type Evaluate } from './gameScan.ts';
+import { gamePositions, type OwnGame } from './ownGames.ts';
+
+const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3', 'g6'];
+const game = (moves: string[], color: 'white' | 'black' = 'white'): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'Ana', moves, playedAt: 5 });
+const line = (multipv: number, pv: string[], cp: number | null, mate: number | null = null): EngineLine => ({ multipv, depth: 1, cp, mate, pv });
+
+/** An engine that knows one position (Qxf7# is on) and calls everything else level. Counts what it is asked. */
+function engine(mateFen: string, answer: EngineLine[]) {
+  const asked: Array<{ fen: string; depth: number; lines: number }> = [];
+  const evaluate: Evaluate = async (fen, depth, lines) => {
+    asked.push({ fen, depth, lines });
+    return fen === mateFen ? answer.slice(0, lines) : [line(1, ['a7a6'], 0)];
+  };
+  return { asked, evaluate };
+}
+
+describe('scanGame', () => {
+  const positions = gamePositions(MISSED);
+  const mate = [line(1, ['h5f7'], null, 1), line(2, ['h5e5'], 100)];
+
+  it('finds a missed mate, and searches only that move properly', async () => {
+    const { asked, evaluate } = engine(positions[6].fen, mate);
+    const found = await scanGame(game(MISSED), evaluate);
+    assert.equal(found?.length, 1);
+    assert.deepEqual([found![0].kind, found![0].mateIn, found![0].played, found![0].moveNumber, found![0].opponent], ['mate', 1, 'Nc3', 4, 'Ana']);
+    const long = asked.filter((a) => a.depth === SCAN.fullDepth);
+    assert.deepEqual(long.map((a) => a.fen), [positions[6].fen]);
+    assert.equal(asked.filter((a) => a.depth === SCAN.quickDepth).length, MISSED.length + 1, 'every position, and the last one on the board');
+  });
+  it('the mistakes of the opponent are not the player\'s', async () => {
+    const { evaluate } = engine(positions[6].fen, mate);
+    assert.deepEqual(await scanGame(game(MISSED, 'black'), evaluate), []);
+  });
+  it('a mate that was played is nothing to find', async () => {
+    const played = [...MISSED.slice(0, 6), 'Qxf7#'];
+    const { evaluate } = engine(positions[6].fen, mate);
+    assert.deepEqual(await scanGame(game(played), evaluate), []);
+  });
+  it('the last move is judged by the position it leads to: a win that the opponent resigned to is not a mistake', async () => {
+    const moves = MISSED.slice(0, 7);
+    const winning = [line(1, ['c4f7'], 900), line(2, ['a2a3'], 100)];
+    const before = gamePositions(moves)[6].fen;
+    // Level afterwards: the win was thrown away.
+    const lost = await scanGame(game(moves), engine(before, winning).evaluate);
+    assert.equal(lost?.length, 1);
+    // Still lost for the side to move afterwards: nothing was missed.
+    const kept: Evaluate = async (fen, _depth, lines) => (fen === before ? winning.slice(0, lines) : [line(1, ['a7a6'], fen.includes(' b ') ? -900 : 0)]);
+    assert.deepEqual(await scanGame(game(moves), kept), []);
+  });
+  it('stops when asked to, and a game without moves has nothing in it', async () => {
+    const { evaluate } = engine('', []);
+    assert.equal(await scanGame(game(MISSED), evaluate, undefined, () => true), null);
+    assert.deepEqual(await scanGame(game([]), evaluate), []);
+  });
+  it('reports how far it is', async () => {
+    const { evaluate } = engine('', []);
+    const seen: number[] = [];
+    await scanGame(game(MISSED), evaluate, (done, of) => seen.push(done / of));
+    assert.equal(seen.length, MISSED.length + 1);
+    assert.equal(seen.at(-1), 1);
+  });
+});
+
+describe('worthALook', () => {
+  it('a mate that is gone, or a clear win that is gone, within a margin', () => {
+    assert.equal(worthALook(9980, 500, 0), true);
+    assert.equal(worthALook(9980, 9950, 0), false, 'still mating');
+    assert.equal(worthALook(400, 0, 0), true);
+    assert.equal(worthALook(400, 350, 0), false);
+    assert.equal(worthALook(0, -400, 0), false, 'a level position that got worse is no missed chance');
+    assert.equal(worthALook(130, 0, 0), false);
+    assert.equal(worthALook(130, 0, 0.08), true, 'close to the limit: look again');
+  });
+});

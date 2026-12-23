@@ -20,6 +20,8 @@ import { formatDuration } from '../utils/chessHelpers';
 import { cycleGoalMs } from '../utils/cycleGoal';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
+import PremiumOffer from './PremiumOffer';
+import { ACCESS } from '../utils/access';
 import SessionXp from './SessionXp';
 import ShareButton from './ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
@@ -310,7 +312,17 @@ export default function TrainingSidebar({
           >
             New Settings
           </button>
+          {session.own && (
+            <a href="/games" data-testid="back-to-games" className="self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
+              Back to your games
+            </a>
+          )}
         </div>
+
+        <PremiumOffer
+          from="woodpecker"
+          text={`Premium has sets of up to ${Math.max(...ACCESS.premium.woodpecker.counts)} puzzles, up to ${Math.max(...ACCESS.premium.woodpecker.cycles)} cycles, and sets made from the chances you missed in your own games.`}
+        />
 
         <ReviewBox result={last} onStart={onStartReview} />
 
@@ -339,6 +351,7 @@ export default function TrainingSidebar({
           <span className="font-bold text-white tabular-nums">
             {`Cycle ${session.currentCycle} of ${session.config.totalCycles}`}
             {session.review && <span className="ml-2 text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review</span>}
+            {session.own && <span className="ml-2 text-xs font-bold text-violet-300 uppercase tracking-wider">From Your Games</span>}
           </span>
           <span className="font-semibold text-white/80 tabular-nums">
             Puzzle {session.currentPuzzleIndex + 1} / {totalPuzzles}

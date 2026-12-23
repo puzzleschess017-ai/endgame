@@ -6,6 +6,10 @@ import { levelDescription } from './blindfold.ts';
 import { drillLabel, drillLimitLabel, DRILL_KINDS } from './drills.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
 
+/** The Opening Trainer has this many openings and lines (utils/trainerOpenings.ts is too big to load for two numbers; the test compares them). */
+export const OPENINGS_COUNT = 24;
+export const OPENING_LINES_COUNT = 83;
+
 /** One cell: text, a tick (true) or "not included" (false). */
 export type Cell = string | boolean;
 
@@ -17,7 +21,7 @@ export interface PricingRow {
 }
 
 export interface PricingGroup {
-  id: 'account' | 'woodpecker' | 'blindfold';
+  id: 'account' | 'games' | 'woodpecker' | 'blindfold' | 'openings';
   title: string;
   rows: PricingRow[];
 }
@@ -49,6 +53,20 @@ export function pricingGroups(): PricingGroup[] {
       title: 'Your account',
       rows: [
         row('Results saved to your account on every device', (tier) => tier !== 'guest'),
+      ],
+    },
+    {
+      id: 'games',
+      title: 'Your own games',
+      rows: [
+        row('Games searched for missed chances', (tier) => (ACCESS[tier].games.training ? `Up to ${Math.max(...ACCESS[tier].games.counts)}` : `Last ${Math.max(...ACCESS[tier].games.counts)}`)),
+        row('Missed chances to solve', (tier) => {
+          const { puzzles } = ACCESS[tier].games;
+          return puzzles === 0 ? false : puzzles === Infinity ? 'All of them' : `The ${puzzles} best`;
+        }),
+        row('New games searched by themselves', (tier) => ACCESS[tier].games.training),
+        row('Woodpecker cycles with them', (tier) => ACCESS[tier].games.training),
+        row('Weekly report', (tier) => ACCESS[tier].games.training),
       ],
     },
     {
@@ -88,6 +106,13 @@ export function pricingGroups(): PricingGroup[] {
           const limits = ACCESS[tier].blindfold.drillLimits;
           return limits.length === 0 ? false : limits.map(drillLimitLabel).join(' or ');
         }),
+      ],
+    },
+    {
+      id: 'openings',
+      title: 'Opening Trainer',
+      rows: [
+        row('Lines', (tier) => (ACCESS[tier].openingLines === 'all' ? `All ${OPENING_LINES_COUNT}` : `The first line of all ${OPENINGS_COUNT} openings`)),
       ],
     },
   ];

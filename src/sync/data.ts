@@ -1,5 +1,6 @@
 // What is saved on the account, and how two copies of it are put together (pure code, no browser).
-// Only results are synced: the daily activity, the finished Woodpecker cycles and the personal bests.
+// Only results are synced: the daily activity, the finished Woodpecker cycles, the personal bests, the puzzles found in the
+// player's own games.
 // Settings (board colours, sound, the last chosen options) stay on the device.
 import { ACTIVITY_DAYS_KEPT, ACTIVITY_STORAGE_KEY } from '../utils/activity.ts';
 import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../utils/woodpeckerHistory.ts';
@@ -9,9 +10,11 @@ import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts'
 import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/motifStats.ts';
 import { mergeReview, parseReview, REVIEW_KEY } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
+import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
+import { ACCESS } from '../utils/access.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -29,6 +32,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: MOTIF_STATS_KEY, kind: 'motifs' },
   { key: REVIEW_KEY, kind: 'review' },
   { key: OPENING_PROGRESS_KEY, kind: 'openings' },
+  { key: OWN_GAMES_KEY, kind: 'games' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -133,6 +137,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeReview(a, b);
     case 'openings':
       return mergeOpeningProgress(a, b) as unknown as Json;
+    case 'games':
+      return storedOwnGames(mergeOwnGames(a, b, ACCESS.free.games.puzzles));
   }
 }
 
@@ -153,6 +159,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return Object.keys(parseReview(value)).length === 0;
     case 'openings':
       return Object.keys(parseOpeningProgress(value)).length === 0;
+    case 'games':
+      return parseOwnGames(value) === null;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

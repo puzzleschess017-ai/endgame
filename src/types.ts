@@ -67,6 +67,8 @@ export interface TrainingSession {
   cycleAttempts?: PuzzleAttempt[];
   /** A run made of puzzles picked by "Practise these". */
   review?: boolean;
+  /** A set made of the chances missed in the player's own games (From Your Games). */
+  own?: boolean;
   /**
    * For a review: the run it was started from. That run waits here, untouched, and comes back when the review
    * ends, so a review is never part of its cycles.

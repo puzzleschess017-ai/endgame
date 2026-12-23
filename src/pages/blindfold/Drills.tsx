@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import PremiumOffer from '../../components/PremiumOffer';
 import SessionXp from '../../components/SessionXp';
 import { awardAnswer } from '../../utils/xp';
 import {
@@ -495,6 +496,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                   Change drill
                 </button>
               </div>
+              <PremiumOffer from="drills" text="Premium has all 10 drills, with or without a clock." />
             </div>
           )}
         </>

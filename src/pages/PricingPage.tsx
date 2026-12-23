@@ -10,12 +10,17 @@ import { SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import SubscriptionCard from '../components/SubscriptionCard';
 import { auth, useAuth } from '../auth';
 import { pricingGroups, type Cell } from '../utils/pricing';
+import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 const FAQ: Array<{ q: string; a: string }> = [
+  {
+    q: 'How do the free days work?',
+    a: `You choose a plan and enter your card on the page of Dodo Payments. Nothing is charged for ${PREMIUM_TRIAL_DAYS} days. Then the plan goes on by itself and you pay its price. Cancel before the ${PREMIUM_TRIAL_DAYS} days are over, with the Cancel button on this page, and you pay nothing. Every account gets the free days once.`,
+  },
   {
     q: 'Which account gets Premium?',
     a: 'The one you are signed in with when you pay. Sign in first, pay, and Premium shows up on every device where you use that account, usually within seconds.',
@@ -76,7 +81,7 @@ export default function PricingPage() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-white">Pricing</h1>
             <p className="mt-1 text-[15px] font-medium text-white/75 leading-relaxed">
-              Training is free. Premium opens every Woodpecker and Blindfold option and every drill.
+              Training is free. Premium finds the chances you miss in your own games, trains them with you until you see them, and opens every option.
             </p>
           </div>
         </header>
