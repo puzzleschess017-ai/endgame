@@ -71,10 +71,10 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
 
       {/* The middle one is the biggest: it stands out of the panel above and below. */}
       <section
-        className="relative rounded-3xl bg-[#000000] border border-[#ffffff]/50 ring-1 ring-[#ffffff]/25 shadow-[0_24px_70px_rgba(255,255,255,0.2),0_16px_44px_rgba(0,0,0,0.6)] p-6 sm:p-8 flex flex-col gap-4 order-first md:order-2 md:-my-10 md:py-12"
+        className="relative rounded-3xl bg-[#000000] border border-red-500/70 ring-1 ring-red-500/30 shadow-[0_24px_70px_rgba(231,0,11,0.25),0_16px_44px_rgba(0,0,0,0.6)] p-6 sm:p-8 flex flex-col gap-4 order-first md:order-2 md:-my-10 md:py-12"
         data-testid="plan-yearly"
       >
-        <span className="self-end rounded-full bg-[#ffffff] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#000000]">
+        <span className="self-end rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
           Best value · save {yearlySavingPercent()}%
         </span>
         <div>
@@ -87,11 +87,11 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         </div>
         <div>
           <h2 className="flex items-center gap-2 text-2xl font-bold text-white tracking-tight">
-            <Crown className="w-5 h-5 text-white" aria-hidden="true" /> Yearly
+            <Crown className="w-5 h-5 text-red-500" aria-hidden="true" /> Yearly
           </h2>
           <p className="mt-1 text-sm font-semibold text-white/70 leading-snug">One payment a year. Cancel any time.</p>
         </div>
-        <Points items={yearlyPoints(PREMIUM_POINTS)} tick="bg-[#ffffff]/20 text-[#ffffff]" />
+        <Points items={yearlyPoints(PREMIUM_POINTS)} tick="bg-red-500/20 text-red-400" />
         <div className="mt-auto pt-2">{action('yearly')}</div>
       </section>
 
@@ -101,7 +101,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         </p>
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
-            <Crown className="w-5 h-5 text-white" aria-hidden="true" /> Monthly
+            <Crown className="w-5 h-5 text-red-500" aria-hidden="true" /> Monthly
           </h2>
           <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Billed every month. Cancel any time.</p>
         </div>

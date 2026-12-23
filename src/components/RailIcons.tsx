@@ -54,7 +54,7 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
       </>
     ),
   },
-  premium: { top: '#ffffff', bottom: '#a3a3a3', body: <path d="M2.5 8.5 7.5 12l4.5-7 4.5 7 5-3.5-2 11h-15z" /> },
+  premium: { top: '#fb2c36', bottom: '#c10007', body: <path d="M2.5 8.5 7.5 12l4.5-7 4.5 7 5-3.5-2 11h-15z" /> },
 };
 
 /**
@@ -64,7 +64,7 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
 export function RailIcon({ name, size = 32, active = false }: { name: RailIconName; size?: number; active?: boolean }) {
   // Premium keeps its gold crown, the colour of Premium everywhere on the site.
   const premium = name === 'premium';
-  const colour = premium ? '#ffffff' : active ? '#ffffff' : 'currentColor';
+  const colour = premium ? '#fb2c36' : active ? '#ffffff' : 'currentColor';
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined} data-premium={premium || undefined}>
       <g fill={colour}>{ICONS[name].body}</g>

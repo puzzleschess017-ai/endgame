@@ -16,12 +16,20 @@ export const SETUP_CARD_CLASS =
 /** Description under the title of a setup panel: small, so the whole setup fits on one screen. */
 export const SETUP_TEXT_CLASS = 'mt-1 text-[13px] font-medium text-white/75 leading-snug';
 
-/** Start button of a setup panel (a little lower than the usual one). */
+/** Start button: green, so it stands out on the black page. In a setup panel it is a little lower than the usual one. */
 export const START_BUTTON_CLASS =
-  'btn-shine w-full py-3 px-5 rounded-xl bg-[#ffffff] hover:bg-[#d9d9d9] disabled:opacity-60 disabled:cursor-not-allowed text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(255,255,255,0.22)] cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
+  'btn-shine [--glow:57,255,136] w-full py-3 px-5 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] disabled:opacity-60 disabled:cursor-not-allowed text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(57,255,136,0.22)] cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
 
 export const PRIMARY_BUTTON_CLASS =
   'btn-shine w-full py-3.5 px-5 rounded-xl bg-[#ffffff] hover:bg-[#d9d9d9] disabled:opacity-60 disabled:cursor-not-allowed text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(255,255,255,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
+
+/** Sign up and Create account: green like the T of the logo, so a new visitor finds it at once. */
+export const SIGNUP_BUTTON_CLASS =
+  'btn-shine [--glow:57,255,136] w-full py-3.5 px-5 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] disabled:opacity-60 disabled:cursor-not-allowed text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(57,255,136,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
+
+/** Everything that sells Premium is red. */
+export const PREMIUM_BUTTON_CLASS =
+  'btn-shine [--glow:231,0,11] w-full py-3.5 px-5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(231,0,11,0.3)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
 
 /** The Login button: the same shape and colour as the primary button. */
 export const LOGIN_BUTTON_CLASS =

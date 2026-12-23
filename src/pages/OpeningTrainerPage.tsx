@@ -438,10 +438,10 @@ export default function OpeningTrainerPage() {
                   className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#000000] border border-white/40 rounded-xl px-3.5 py-2.5"
                   data-testid="lines-locked"
                 >
-                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-white" />
+                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-red-500" />
                   <span>
                     The first line of every opening is free. The other lines are part of Premium.{' '}
-                    <a href="/pricing" className="font-bold text-white underline underline-offset-2">
+                    <a href="/pricing" className="font-bold text-red-500 underline underline-offset-2">
                       Get Premium
                     </a>
                   </span>

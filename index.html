@@ -43,7 +43,7 @@
          The app takes it away once a page has drawn (src/main.tsx). It fades in only after 0.35 s, so a quick load
          (a cached page, a fast computer) shows no flash of the logo at all. -->
     <div id="boot" aria-hidden="true" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;opacity:0;animation:boot-in .2s ease-out .35s forwards">
-      <img src="/assets/aistudio/chess-tactics-guide-logo-white.png" alt="" width="72" height="72" style="width:72px;height:72px;object-fit:contain;animation:boot-pulse 1.2s ease-in-out infinite" />
+      <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="" width="72" height="72" style="width:72px;height:72px;object-fit:contain;animation:boot-pulse 1.2s ease-in-out infinite" />
       <style>@keyframes boot-in{to{opacity:1}}@keyframes boot-pulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){#boot img{animation:none}#boot{animation:boot-in 0s linear .35s forwards}}</style>
     </div>
     <div id="root"></div>

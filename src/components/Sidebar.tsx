@@ -267,12 +267,12 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       {/* One style for every entry: a grey icon, green when pointed at (index.css) and for the page you are on. */}
       <span
         className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-          item.href === '/pricing' ? 'bg-white/12' : active ? 'bg-[#ffffff]/15' : 'bg-white/[0.06]'
+          item.href === '/pricing' ? 'bg-red-500/15' : active ? 'bg-[#ffffff]/15' : 'bg-white/[0.06]'
         }`}
         data-premium={item.href === '/pricing' || undefined}
       >
         <Icon
-          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-white' : active ? 'text-[#ffffff]' : 'text-white/70'}`}
+          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-red-500' : active ? 'text-[#ffffff]' : 'text-white/70'}`}
           aria-hidden="true"
         />
       </span>
@@ -428,7 +428,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
       <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
         <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl">
-          <img src="/assets/aistudio/chess-tactics-guide-logo-white.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
+          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
@@ -511,7 +511,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
 export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 'tight'; next?: string }) {
   if (!compact) {
     const back = encodeURIComponent(next || '/');
-    // The top bar of big screens: Log in outlined and Sign up in white, side by side.
+    // The top bar of big screens: Log in outlined and Sign up in green, side by side.
     return (
       <span className="flex items-center gap-2 shrink-0">
         <a
@@ -524,14 +524,14 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
         <a
           href={`/login?tab=signup&next=${back}`}
           data-testid="top-signup"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#000000] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
         >
           Sign up
         </a>
       </span>
     );
   }
-  // Phones: the same pair as on big screens (Log in outlined, Sign up white), only smaller.
+  // Phones: the same pair as on big screens (Log in outlined, Sign up green), only smaller.
   const back = encodeURIComponent(next || '/');
   const pad = compact === 'tight' ? 'px-2' : 'px-2.5';
   return (
@@ -546,7 +546,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
       <a
         href={`/login?tab=signup&next=${back}`}
         data-testid="top-signup"
-        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]`}
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#000000] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]`}
       >
         Sign up
       </a>
@@ -705,7 +705,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           aria-label="Chess Tactics Guide home"
         >
           <img
-            src="/assets/aistudio/chess-tactics-guide-logo-white.png"
+            src="/assets/aistudio/chess-tactics-guide-logo.png"
             alt="Chess Tactics Guide logo"
             className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
             draggable={false}

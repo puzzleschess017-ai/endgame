@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ComponentType } from 'react';
 import { Lock, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { SIGNUP_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 
 function nextParam(): string {
   return typeof window === 'undefined' ? '%2F' : encodeURIComponent(window.location.pathname || '/');
@@ -33,7 +33,7 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
         <a
           href={`/login?tab=signup&next=${next}`}
           data-testid="members-create"
-          className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+          className={`${SIGNUP_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
         >
           <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
         </a>

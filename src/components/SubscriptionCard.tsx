@@ -61,7 +61,7 @@ export default function SubscriptionCard() {
   return (
     <section data-testid="subscription-card" aria-labelledby="subscription-title" className={`${CARD} p-5 sm:p-6 flex flex-col gap-3`}>
       <h2 id="subscription-title" className="text-lg font-bold text-white flex items-center gap-2">
-        <CalendarClock className="w-5 h-5 text-white" aria-hidden="true" /> Your subscription
+        <CalendarClock className="w-5 h-5 text-red-500" aria-hidden="true" /> Your subscription
       </h2>
 
       {load.state === 'loading' && <p className="text-sm font-medium text-white/70">Checking your subscription…</p>}

@@ -35,7 +35,7 @@ const FAQ: Array<{ q: string; a: string }> = [
 ];
 
 function CellView({ value, premium }: { value: Cell; premium?: boolean }) {
-  if (value === true) return <Check className={`mx-auto w-4 h-4 ${premium ? 'text-white' : 'text-[#ffffff]'}`} aria-label="Included" />;
+  if (value === true) return <Check className={`mx-auto w-4 h-4 ${premium ? 'text-red-500' : 'text-[#ffffff]'}`} aria-label="Included" />;
   if (value === false) return <Minus className="mx-auto w-4 h-4 text-white/35" aria-label="Not included" />;
   return <span className={premium ? 'font-bold text-white' : 'text-white/85'}>{value}</span>;
 }
@@ -70,8 +70,8 @@ export default function PricingPage() {
     <AppShell username={name || readSavedUsername()}>
       <div className="mx-auto w-full max-w-[1000px] flex flex-col gap-5" data-testid="pricing">
         <header className="flex items-start gap-3">
-          <span className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <Crown className="w-6 h-6 text-white" aria-hidden="true" />
+          <span className="w-12 h-12 rounded-xl bg-red-500/15 flex items-center justify-center shrink-0">
+            <Crown className="w-6 h-6 text-red-500" aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-white">Pricing</h1>
@@ -119,7 +119,7 @@ export default function PricingPage() {
                   </th>
                   <th scope="col" className="px-2 py-2 font-bold">Guest</th>
                   <th scope="col" className="px-2 py-2 font-bold">Free account</th>
-                  <th scope="col" className="px-2 py-2 font-bold text-white">Premium</th>
+                  <th scope="col" className="px-2 py-2 font-bold text-red-500">Premium</th>
                 </tr>
               </thead>
               {pricingGroups().map((group) => (

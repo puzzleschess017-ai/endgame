@@ -80,7 +80,7 @@ export default function LevelsPage() {
                   <span className="text-sm font-medium text-white/60">{row.how}</span>
                   <span className="text-xs font-medium text-white/60">{row.note}</span>
                 </span>
-                <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-white tabular-nums">
+                <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-amber-300/10 px-3 py-1 text-sm font-bold text-amber-300 tabular-nums">
                   <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                   {row.xp}
                 </span>
@@ -102,13 +102,13 @@ export default function LevelsPage() {
                 <li
                   key={rank.title}
                   data-testid={`rank-${rank.title}`}
-                  className={`${CARD_BASE} p-4 flex items-center gap-4 ${current ? 'border-white/60 shadow-[0_0_0_1px_rgba(255,255,255,0.35),0_16px_44px_rgba(0,0,0,0.45)]' : ''}`}
+                  className={`${CARD_BASE} p-4 flex items-center gap-4 ${current ? 'border-amber-300/60 shadow-[0_0_0_1px_rgba(251,191,36,0.35),0_16px_44px_rgba(0,0,0,0.45)]' : ''}`}
                 >
                   <span
                     className="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl shrink-0"
                     style={{
-                      background: reached ? 'radial-gradient(circle at 30% 25%, #ffffff55, #ffffff1a 70%)' : 'rgba(255,255,255,0.04)',
-                      boxShadow: reached ? 'inset 0 0 0 2px #ffffff' : 'inset 0 0 0 2px rgba(255,255,255,0.1)',
+                      background: reached ? 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)' : 'rgba(255,255,255,0.04)',
+                      boxShadow: reached ? 'inset 0 0 0 2px #fbbf24' : 'inset 0 0 0 2px rgba(255,255,255,0.1)',
                     }}
                   >
                     <img
@@ -127,7 +127,7 @@ export default function LevelsPage() {
                   </span>
                   <span className="shrink-0">
                     {current ? (
-                      <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#000000]">You are here</span>
+                      <span className="rounded-full bg-amber-300 px-2.5 py-1 text-xs font-bold text-[#000000]">You are here</span>
                     ) : reached ? (
                       <Check className="w-5 h-5 text-[#ffffff]" aria-label="Reached" />
                     ) : (
@@ -151,10 +151,10 @@ export default function LevelsPage() {
                 <li
                   key={level}
                   className={`rounded-xl px-2.5 py-2 flex flex-col items-center gap-0.5 border ${
-                    here ? 'bg-white/15 border-white' : done ? 'bg-white/[0.04] border-white/10' : 'bg-transparent border-white/5'
+                    here ? 'bg-amber-300/15 border-amber-300' : done ? 'bg-white/[0.04] border-white/10' : 'bg-transparent border-white/5'
                   }`}
                 >
-                  <span className={`text-base font-extrabold tabular-nums ${here ? 'text-white' : done ? 'text-white' : 'text-white/60'}`}>{level}</span>
+                  <span className={`text-base font-extrabold tabular-nums ${here ? 'text-amber-300' : done ? 'text-white' : 'text-white/60'}`}>{level}</span>
                   <span className={`text-[11px] font-semibold tabular-nums ${done || here ? 'text-white/80' : 'text-white/60'}`}>{`${xpAtLevel(level)} XP`}</span>
                 </li>
               );

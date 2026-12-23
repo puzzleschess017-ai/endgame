@@ -1,4 +1,4 @@
-import { START_BUTTON_CLASS } from './panelUi';
+import { SIGNUP_BUTTON_CLASS } from './panelUi';
 import { signUpLink } from '../utils/guestTrial';
 import { afterSignIn } from '../utils/signup';
 
@@ -10,7 +10,7 @@ export default function GuestTrialEnd({ path, text, cta = 'Create a free account
       <a
         href={signUpLink(path)}
         data-testid="guest-trial-signup"
-        className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+        className={`${SIGNUP_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
       >
         {cta}
       </a>

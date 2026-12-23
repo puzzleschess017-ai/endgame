@@ -34,7 +34,7 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
       <a
         href={item ? item.href : '/woodpecker'}
         data-testid="continue-link"
-        className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#ffffff] hover:bg-[#d9d9d9] px-4 py-2.5 text-sm font-bold text-[#000000] no-underline"
+        className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-4 py-2.5 text-sm font-bold text-[#000000] no-underline"
       >
         {item ? 'Continue' : 'Start a set'} <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </a>

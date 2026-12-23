@@ -35,12 +35,12 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
     return (
       <a
         href="/levels"
-        className="inline-flex items-center shrink-0 no-underline transition-colors rounded-full border border-white/12 bg-white/[0.04] hover:border-white/50 h-9 px-1.5"
+        className="inline-flex items-center shrink-0 no-underline transition-colors rounded-full border border-white/12 bg-white/[0.04] hover:border-amber-300/50 h-9 px-1.5"
         data-testid="level-badge-compact"
         title={`${info.title} · ${info.into} / ${info.needed} XP`}
         aria-label={`Level ${info.level}`}
       >
-        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-white text-[#000000] text-xs font-extrabold tabular-nums" aria-hidden="true">
+        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#000000] text-xs font-extrabold tabular-nums" aria-hidden="true">
           {info.level}
         </span>
       </a>
@@ -48,8 +48,8 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
   }
   const square = (
     <span
-      className={`inline-flex items-center justify-center rounded-xl shrink-0 font-extrabold text-white tabular-nums ${compact ? 'w-9 h-9 text-base' : 'w-10 h-10 text-lg'}`}
-      style={{ background: 'radial-gradient(circle at 30% 25%, #ffffff55, #ffffff1a 70%)', boxShadow: 'inset 0 0 0 2px #ffffff, 0 0 14px #ffffff40' }}
+      className={`inline-flex items-center justify-center rounded-xl shrink-0 font-extrabold text-amber-300 tabular-nums ${compact ? 'w-9 h-9 text-base' : 'w-10 h-10 text-lg'}`}
+      style={{ background: 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)', boxShadow: 'inset 0 0 0 2px #fbbf24, 0 0 14px #fbbf2440' }}
       aria-hidden="true"
     >
       {info.level}
@@ -60,7 +60,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
     <a
       href="/levels"
       className={`inline-flex items-center no-underline transition-colors ${
-        compact ? '' : 'gap-3 rounded-2xl bg-[#111111] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-white/50'
+        compact ? '' : 'gap-3 rounded-2xl bg-[#111111] border border-white/10 pl-1.5 pr-4 py-1.5 hover:border-amber-300/50'
       }`}
       data-testid={compact ? 'level-badge-compact' : 'level-badge'}
       title={`${info.title} · ${info.into} / ${info.needed} XP`}
@@ -75,7 +75,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
           </span>
           <span className="block h-1.5 rounded-full bg-[#0c0c0c] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
             <span
-              className="block h-full rounded-full bg-gradient-to-r from-white to-white transition-[width] duration-500 ease-out"
+              className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300 transition-[width] duration-500 ease-out"
               style={{ width: `${Math.round(info.progress * 100)}%` }}
             />
           </span>

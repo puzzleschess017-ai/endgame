@@ -7,7 +7,7 @@ import type { Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowRight, Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
@@ -394,7 +394,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         </div>
       </div>
 
-      <button type="button" data-testid="play-start" onClick={start} className={PRIMARY_BUTTON_CLASS}>
+      <button type="button" data-testid="play-start" onClick={start} className={START_BUTTON_CLASS}>
         Start game
       </button>
 
@@ -512,7 +512,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
 
       {over ? (
         <div className="flex flex-col gap-2">
-          <button type="button" data-testid="play-again" onClick={start} className={PRIMARY_BUTTON_CLASS}>
+          <button type="button" data-testid="play-again" onClick={start} className={START_BUTTON_CLASS}>
             Play again
           </button>
           <div className="grid grid-cols-2 gap-2">
