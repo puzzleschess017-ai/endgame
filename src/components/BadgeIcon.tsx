@@ -13,13 +13,13 @@ const ICONS = {
 
 /** Each group of badges has its own colour; a badge not earned yet is grey with a small lock. */
 export const BADGE_COLORS: Record<BadgeGroup, string> = {
-  puzzles: '#ffffff',
-  woodpecker: '#ffffff',
-  streak: '#ffffff',
-  daily: '#ffffff',
+  puzzles: '#39ff88',
+  woodpecker: '#a3e635',
+  streak: '#fb7185',
+  daily: '#38bdf8',
   level: '#fbbf24',
-  training: '#ffffff',
-  blindfold: '#ffffff',
+  training: '#2dd4bf',
+  blindfold: '#f472b6',
 };
 
 export default function BadgeIcon({ group, earned, size = 56 }: { group: BadgeGroup; earned: boolean; size?: number }) {
@@ -38,7 +38,7 @@ export default function BadgeIcon({ group, earned, size = 56 }: { group: BadgeGr
     >
       <Icon style={{ width: size * 0.46, height: size * 0.46, color: earned ? color : 'rgba(255,255,255,0.3)' }} />
       {!earned && (
-        <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-[#000000] border border-white/15 p-[3px]">
+        <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-[#101b2f] border border-white/15 p-[3px]">
           <Lock className="w-3 h-3 text-white/50" />
         </span>
       )}

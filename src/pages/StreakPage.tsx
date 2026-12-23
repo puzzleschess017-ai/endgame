@@ -1,7 +1,7 @@
 import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
-import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import SessionXp from '../components/SessionXp';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import { useAuth } from '../auth';
@@ -338,7 +338,7 @@ export default function StreakPage() {
                 type="button"
                 onClick={() => void startRun()}
                 disabled={phase === 'loading'}
-                className={START_BUTTON_CLASS}
+                className={PRIMARY_BUTTON_CLASS}
               >
                 {phase === 'loading' ? 'Loading puzzles…' : 'Start'}
               </button>
@@ -351,7 +351,7 @@ export default function StreakPage() {
               <div className="text-center">
                 <div className="text-xs font-semibold text-white/65">Current streak</div>
                 <div
-                  className="text-7xl font-bold tracking-tight text-[#ffffff] leading-none mt-2 tabular-nums"
+                  className="text-7xl font-bold tracking-tight text-[#39ff88] leading-none mt-2 tabular-nums"
                   data-testid="streak"
                 >
                   {streak}
@@ -418,7 +418,7 @@ export default function StreakPage() {
                       : 'Run ended'}
                 </h2>
                 <div
-                  className="text-7xl font-bold text-[#ffffff] leading-none mt-4 tabular-nums"
+                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
                   data-testid="final-streak"
                 >
                   {result.streak}
@@ -427,7 +427,7 @@ export default function StreakPage() {
                   {result.streak === 1 ? 'puzzle in a row' : 'puzzles in a row'}
                 </div>
                 {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#ffffff]/15 border border-[#ffffff] text-[#ffffff] text-xs font-bold">
+                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
                     New best!
                   </div>
                 )}
@@ -435,7 +435,7 @@ export default function StreakPage() {
 
               {result.expectedSan && (
                 <p className="text-sm font-semibold text-white/80 text-center" data-testid="expected-move">
-                  The best move was <span className="text-[#ffffff]">{result.expectedSan}</span> (shown on the board).
+                  The best move was <span className="text-[#39ff88]">{result.expectedSan}</span> (shown on the board).
                 </p>
               )}
 
@@ -465,7 +465,7 @@ export default function StreakPage() {
               )}
 
               <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={() => void startRun()} className={START_BUTTON_CLASS}>
+                <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
                   Play again
                 </button>
                 <button type="button" onClick={backToStart} className={SECONDARY_BUTTON_CLASS}>

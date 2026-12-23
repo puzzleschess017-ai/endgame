@@ -31,7 +31,7 @@ export const DAILY_BLINDFOLD_MEMORIZE = 10;
 type Phase = 'loading' | 'error' | 'ready' | 'memorize' | 'answer' | 'solved' | 'failed' | 'done';
 
 const INPUT_CLASS =
-  'flex-1 min-w-0 rounded-xl bg-[#000000] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#ffffff]';
+  'flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
 export default function BlindfoldDailyPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -163,7 +163,7 @@ export default function BlindfoldDailyPage() {
       panel={
         <section aria-label="Daily blindfold puzzle" data-testid="daily-blindfold" className={CARD_CLASS}>
           <div className="flex flex-col gap-1.5">
-            <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#ffffff]/10 border border-[#ffffff]/30 px-3 py-1 text-xs font-bold text-[#ffffff]">
+            <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
               <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily blindfold puzzle{dateLabel && ` · ${dateLabel}`}
             </span>
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -240,7 +240,7 @@ export default function BlindfoldDailyPage() {
           )}
 
           {phase === 'solved' && (
-            <p className="flex items-center gap-2 text-lg font-bold text-[#ffffff]" data-testid="daily-blindfold-solved">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]" data-testid="daily-blindfold-solved">
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Checkmate! Well done.
             </p>
           )}
@@ -259,7 +259,7 @@ export default function BlindfoldDailyPage() {
 
           {phase === 'done' && (
             <p className="flex items-center gap-2 text-base font-bold text-white" data-testid="daily-blindfold-done">
-              <CheckCircle2 className="w-5 h-5 text-[#ffffff]" aria-hidden="true" /> You played today&apos;s puzzle.
+              <CheckCircle2 className="w-5 h-5 text-[#39ff88]" aria-hidden="true" /> You played today&apos;s puzzle.
             </p>
           )}
 

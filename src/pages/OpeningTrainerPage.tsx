@@ -72,10 +72,10 @@ const STATE_LABEL: Record<LineState, string> = {
 };
 
 const STATE_CLASS: Record<LineState, string> = {
-  new: 'text-white border-white/40 bg-white/10',
-  due: 'text-white border-white/40 bg-white/10',
+  new: 'text-sky-300 border-sky-300/40 bg-sky-300/10',
+  due: 'text-amber-300 border-amber-300/40 bg-amber-300/10',
   later: 'text-white/70 border-white/20 bg-white/5',
-  learned: 'text-[#ffffff] border-[#ffffff]/40 bg-[#ffffff]/10',
+  learned: 'text-[#39ff88] border-[#39ff88]/40 bg-[#39ff88]/10',
 };
 
 /** "Italian Game" for "The Italian Game: Quick Development and Attack": the start screen lists twelve of them. */
@@ -336,19 +336,19 @@ export default function OpeningTrainerPage() {
                             type="button"
                             onClick={() => chooseOpening(opening.slug)}
                             title={opening.title}
-                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#000000] px-2.5 py-2 text-left hover:border-[#ffffff] cursor-pointer"
+                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
                             data-testid={`opening-${opening.slug}`}
                           >
                             <span className="text-[13px] font-semibold leading-tight text-white">{shortName(opening.title)}</span>
                             <span className="flex items-center gap-1.5">
                               <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
-                                <span className="block h-full bg-[#ffffff]" style={{ width: `${(started / lines.length) * 100}%` }} />
+                                <span className="block h-full bg-[#39ff88]" style={{ width: `${(started / lines.length) * 100}%` }} />
                               </span>
                               <span className="text-[11px] font-semibold tabular-nums text-white/50">{`${started}/${lines.length}`}</span>
                             </span>
                             {due > 0 && (
                               <span
-                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold text-[#000000]"
+                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-[#101b2f]"
                                 aria-label={`${due} due`}
                               >
                                 {due}
@@ -376,7 +376,7 @@ export default function OpeningTrainerPage() {
                 <button
                   type="button"
                   onClick={() => chooseOpening(null)}
-                  className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#ffffff] cursor-pointer"
+                  className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#39ff88] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   All openings
@@ -385,7 +385,7 @@ export default function OpeningTrainerPage() {
                 <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
                   {entry.side === 'black' ? 'You play Black.' : 'You play White.'}{' '}
                   {entry.lessonPath && (
-                    <a href={entry.lessonPath} className="font-semibold text-white underline underline-offset-2">
+                    <a href={entry.lessonPath} className="font-semibold text-sky-300 underline underline-offset-2">
                       Read the lesson
                     </a>
                   )}
@@ -405,7 +405,7 @@ export default function OpeningTrainerPage() {
                       key={line.id}
                       type="button"
                       onClick={() => (open ? startLine(line) : setLockedNote(true))}
-                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#000000] px-3.5 py-3 text-left cursor-pointer hover:border-[#ffffff] ${open ? '' : 'opacity-60'}`}
+                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 text-left cursor-pointer hover:border-[#39ff88] ${open ? '' : 'opacity-60'}`}
                       data-testid="opening-line"
                     >
                       <span className="flex items-center justify-between gap-2">
@@ -415,7 +415,7 @@ export default function OpeningTrainerPage() {
                             {STATE_LABEL[state]}
                           </span>
                         ) : (
-                          <span className="flex shrink-0 items-center gap-1 rounded-full border border-white/40 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white">
+                          <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">
                             <Lock className="h-3 w-3" aria-hidden="true" />
                             Premium
                           </span>
@@ -435,13 +435,13 @@ export default function OpeningTrainerPage() {
               {lockedNote && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#000000] border border-white/40 rounded-xl px-3.5 py-2.5"
+                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-amber-300/40 rounded-xl px-3.5 py-2.5"
                   data-testid="lines-locked"
                 >
-                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-red-500" />
+                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-300" />
                   <span>
                     The first line of every opening is free. The other lines are part of Premium.{' '}
-                    <a href="/pricing" className="font-bold text-red-500 underline underline-offset-2">
+                    <a href="/pricing" className="font-bold text-amber-300 underline underline-offset-2">
                       Get Premium
                     </a>
                   </span>
@@ -460,8 +460,8 @@ export default function OpeningTrainerPage() {
                 <p className="mt-1 text-sm font-medium text-white/60">{trainerOpening(run.line.slug)?.title}</p>
               </div>
 
-              <div className="h-2 rounded-full bg-[#000000] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
-                <div className="h-full bg-[#ffffff] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
+              <div className="h-2 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
+                <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
               </div>
 
               <p className="text-xs font-medium text-white/60 leading-relaxed" translate="no" data-testid="run-moves">
@@ -494,7 +494,7 @@ export default function OpeningTrainerPage() {
           {run && run.done && (
             <div className={CARD_CLASS} role="status" aria-live="polite" data-testid="opening-done">
               <div className="text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ffffff]/15 text-[#ffffff]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#39ff88]/15 text-[#39ff88]">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h2 className="mt-3 text-xl font-bold text-white tracking-tight">
@@ -508,7 +508,7 @@ export default function OpeningTrainerPage() {
                       : `${run.mistakes} mistakes: the line comes back tomorrow.`}
                 </p>
                 {run.nextDue && run.mistakes === 0 && (
-                  <p className="mt-1 text-sm font-semibold text-[#ffffff]" data-testid="next-review">
+                  <p className="mt-1 text-sm font-semibold text-[#39ff88]" data-testid="next-review">
                     {`Next review: ${whenText(daysUntil(run.nextDue, new Date()))}`}
                   </p>
                 )}

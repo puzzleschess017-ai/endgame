@@ -3,7 +3,7 @@ import { LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
 import { chooseGuest, useGuestChoice } from '../auth/guest';
 import { isInfoPath, WELCOME_WINDOW } from '../site';
-import { SIGNUP_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { appPathname } from '../i18n/paths.ts';
 
 /** True while the welcome window is covering the page (never, while `WELCOME_WINDOW` in src/site.ts is off). The login page and the About/Privacy/Contact pages are never covered. */
@@ -33,9 +33,9 @@ export default function AccessGate() {
       aria-modal="true"
       aria-labelledby="gate-title"
       data-testid="gate"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#000000]/70 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0b1424]/70 backdrop-blur-md overflow-y-auto"
     >
-      <div className="w-full max-w-[440px] bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-[0_16px_44px_rgba(0,0,0,0.6)]">
+      <div className="w-full max-w-[440px] bg-[#16233b] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.6)]">
         <div>
           <h2 id="gate-title" className="text-2xl font-bold text-white tracking-tight">
             Welcome to Chess Tactics Guide
@@ -50,7 +50,7 @@ export default function AccessGate() {
             ref={firstButton}
             href="/login?tab=signup"
             data-testid="gate-create"
-            className={`${SIGNUP_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+            className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
           </a>
@@ -65,7 +65,7 @@ export default function AccessGate() {
             type="button"
             data-testid="gate-guest"
             onClick={chooseGuest}
-            className="mt-1 py-2 text-sm font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ffffff]"
+            className="mt-1 py-2 text-sm font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
           >
             Play as a guest
           </button>

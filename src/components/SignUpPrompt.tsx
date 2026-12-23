@@ -1,4 +1,4 @@
-// The "Create account" button at the top of a page, for a guest only (see src/utils/signup.ts for the pages). It is a green pill, like every other Sign up button. It shines like the other main buttons, takes the person to the sign-up tab; after that they land on the Dashboard.
+// The "Create account" button at the top of a page, for a guest only (see src/utils/signup.ts for the pages). It is a yellow pill, so it is not mistaken for the square green Start button. It shines like the other main buttons, takes the person to the sign-up tab; after that they land on the Dashboard.
 import { UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
 import { showsSignupPrompt } from '../utils/signup';
@@ -16,7 +16,7 @@ export default function SignUpPrompt({ path, className = '', compact = false }: 
       href="/login?tab=signup"
       data-testid="topbar-signup"
       title="Free: your results and settings follow you to every device"
-      className={`btn-shine [--glow:57,255,136] flex items-center justify-center gap-1.5 shrink-0 ${compact ? 'min-h-[38px] px-3 rounded-xl' : 'min-h-[34px] px-3.5 rounded-full'} bg-[#39ff88] hover:bg-[#5cff9d] text-[#000000] text-[13px] font-bold whitespace-nowrap no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 shadow-[0_6px_20px_rgba(255,255,255,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff] ${className}`}
+      className={`btn-shine [--glow:255,210,63] flex items-center justify-center gap-1.5 shrink-0 ${compact ? 'min-h-[38px] px-3 rounded-xl' : 'min-h-[34px] px-3.5 rounded-full'} bg-[#ffd23f] hover:bg-[#ffdf6b] text-[#101b2f] text-[13px] font-bold whitespace-nowrap no-underline transition-all duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 shadow-[0_6px_20px_rgba(255,210,63,0.25)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd23f] ${className}`}
     >
       {!compact && <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />}
       Create account

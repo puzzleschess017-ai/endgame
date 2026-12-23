@@ -68,13 +68,13 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
     <div
       role="status"
       data-testid="unlock-notice"
-      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#000000] border border-[#ffffff]/40 rounded-xl px-3.5 py-2.5"
+      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5"
     >
-      <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#ffffff]" />
+      <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#39ff88]" />
       {signIn ? (
         <span>
           {what} is free once you have an account.{' '}
-          <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-white underline underline-offset-2">
+          <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-sky-300 underline underline-offset-2">
             Log in or sign up
           </a>
           .
@@ -82,7 +82,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
       ) : (
         <span>
           {what} is part of Premium.{' '}
-          <a href="/pricing" data-testid="unlock-get-premium" className="font-bold text-red-500 underline underline-offset-2">
+          <a href="/pricing" data-testid="unlock-get-premium" className="font-bold text-amber-300 underline underline-offset-2">
             Get Premium
           </a>
         </span>
@@ -100,14 +100,14 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
  */
 export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountLink?: boolean }) {
   if (tier === 'premium') return null;
-  const focus = 'focus-visible:outline-2 focus-visible:outline-[#ffffff]';
+  const focus = 'focus-visible:outline-2 focus-visible:outline-[#39ff88]';
   if (tier === 'guest' && accountLink) {
     return (
       <div className="grid grid-cols-2 gap-1.5">
         <a
           href={signUpHref()}
           data-testid="create-account-link"
-          className={`flex items-center justify-center gap-2 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 px-2 py-1.5 text-[#39ff88] no-underline hover:bg-[#39ff88]/15 ${focus}`}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-sky-300/30 bg-sky-300/10 px-2 py-1.5 text-sky-300 no-underline hover:bg-sky-300/15 ${focus}`}
         >
           <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">
@@ -118,7 +118,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
         <a
           href="/pricing"
           data-testid="get-premium-link"
-          className={`flex items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-2 py-1.5 text-red-400 no-underline hover:bg-red-500/25 ${focus}`}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2 py-1.5 text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
         >
           <Crown aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">
@@ -133,7 +133,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
     <a
       href="/pricing"
       data-testid="get-premium-link"
-      className={`flex items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-3 py-1.5 text-[13px] font-bold text-red-400 no-underline hover:bg-red-500/25 ${focus}`}
+      className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[13px] font-bold text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
     >
       <Crown aria-hidden="true" className="h-4 w-4" /> Get Premium: unlock every option
     </a>

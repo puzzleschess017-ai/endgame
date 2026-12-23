@@ -12,7 +12,7 @@ export default function SigningOutCover() {
   }, []);
   if (!on) return null;
   return (
-    <div className="fixed inset-0 z-[200] bg-[#000000] flex items-center justify-center" data-testid="signing-out">
+    <div className="fixed inset-0 z-[200] bg-[#101b2f] flex items-center justify-center" data-testid="signing-out">
       <LogoLoader text="Signing you out…" />
     </div>
   );

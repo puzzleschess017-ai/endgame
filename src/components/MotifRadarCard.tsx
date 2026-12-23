@@ -57,7 +57,7 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
     <section
       aria-label="Tactical profile"
       data-testid="motif-radar"
-      className="bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)]"
+      className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(4,9,20,0.45)]"
     >
       <div>
         <h3 className="text-lg font-bold text-white tracking-tight">Tactical profile</h3>
@@ -87,14 +87,14 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
               })}
               <polygon
                 points={polygon(count, (i) => rows[i].accuracy / 100)}
-                fill="rgba(255,255,255,0.18)"
-                stroke="#ffffff"
+                fill="rgba(57,255,136,0.18)"
+                stroke="#39ff88"
                 strokeWidth="2"
                 strokeLinejoin="round"
               />
               {rows.map((r, i) => {
                 const [x, y] = point(i, count, r.accuracy / 100);
-                return <circle key={r.motif} cx={x} cy={y} r="3.5" fill="#ffffff" />;
+                return <circle key={r.motif} cx={x} cy={y} r="3.5" fill="#39ff88" />;
               })}
             </svg>
             {rows.map((r, i) => {
@@ -118,28 +118,28 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
                   }}
                 >
                   <span className="block">{r.label}</span>
-                  <span className="block font-bold text-[#ffffff]">{`${r.accuracy}%`}</span>
+                  <span className="block font-bold text-[#39ff88]">{`${r.accuracy}%`}</span>
                 </div>
               );
             })}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-[#000000] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-strongest">
+            <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-strongest">
               <span className="text-xs font-semibold text-white/60">Strongest</span>
               <span className="text-sm font-bold text-white leading-snug">{strongest!.label}</span>
-              <span className="text-sm font-bold text-[#ffffff] tabular-nums">{`${strongest!.accuracy}%`}</span>
+              <span className="text-sm font-bold text-[#39ff88] tabular-nums">{`${strongest!.accuracy}%`}</span>
             </div>
-            <div className="rounded-xl bg-[#000000] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-weakest">
+            <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-weakest">
               <span className="text-xs font-semibold text-white/60">Work on</span>
               <span className="text-sm font-bold text-white leading-snug">{weakest!.label}</span>
-              <span className="text-sm font-bold text-white tabular-nums">{`${weakest!.accuracy}%`}</span>
+              <span className="text-sm font-bold text-amber-300 tabular-nums">{`${weakest!.accuracy}%`}</span>
             </div>
           </div>
 
           <a
             href={`/woodpecker?motif=${weakest!.motif}`}
-            className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#ffffff] hover:bg-[#ffffff] px-4 py-2.5 text-sm font-bold text-[#000000] no-underline"
+            className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] hover:bg-[#6dffa8] px-4 py-2.5 text-sm font-bold text-[#06130b] no-underline"
             data-testid="motif-train"
           >
             Train this motif <ArrowRight className="w-4 h-4" aria-hidden="true" />

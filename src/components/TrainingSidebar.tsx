@@ -121,11 +121,11 @@ export default function TrainingSidebar({
 
     // One look: what the cycle gave, then the next step; the details come after.
     return (
-      <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(0,0,0,0.45)]" data-testid="cycle-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="cycle-complete">
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="w-8 h-8 text-[#ffffff] shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="w-8 h-8 text-[#39ff88] shrink-0" aria-hidden="true" />
           <div className="flex-1">
-            <div className="text-xs font-bold text-[#ffffff] uppercase tracking-wider">Cycle Complete</div>
+            <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Cycle Complete</div>
             <h2 className="text-xl font-bold text-white">
               {`Cycle ${latestResult?.cycleNumber ?? session.currentCycle} of ${session.config.totalCycles}`}
             </h2>
@@ -134,9 +134,9 @@ export default function TrainingSidebar({
           <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
 
-        <div className="grid grid-cols-3 rounded-xl bg-[#000000] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
+        <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
           <div className="px-3 py-2 text-center">
-            <div className="text-xl font-bold text-[#ffffff] tabular-nums">{`${correct}/${totalPuzzles}`}</div>
+            <div className="text-xl font-bold text-[#39ff88] tabular-nums">{`${correct}/${totalPuzzles}`}</div>
             <div className="text-xs font-semibold text-white/60 mt-0.5">Solved</div>
           </div>
           <div className="px-3 py-2 text-center">
@@ -149,15 +149,15 @@ export default function TrainingSidebar({
           </div>
         </div>
         {faster > 0 && (
-          <p className="-mt-1.5 text-sm font-semibold text-[#ffffff] text-center tabular-nums" data-testid="faster">
+          <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
             {`${formatDuration(faster)} faster than the last cycle`}
           </p>
         )}
 
         {!guest && nextGoal !== null && (
-          <div className="-mt-1 rounded-xl border border-white/10 bg-[#000000] px-3 py-2 flex items-center justify-between gap-3" data-testid="next-goal">
+          <div className="-mt-1 rounded-xl border border-white/10 bg-[#101b2f] px-3 py-2 flex items-center justify-between gap-3" data-testid="next-goal">
             <span className="text-xs font-semibold text-white/75">
-              {goal !== null && latestResult && latestResult.totalTimeMs <= goal && <span className="block text-[#ffffff]">Goal reached</span>}
+              {goal !== null && latestResult && latestResult.totalTimeMs <= goal && <span className="block text-[#39ff88]">Goal reached</span>}
               <span className="block">Time goal for the next cycle</span>
             </span>
             <span className="text-lg font-bold text-white tabular-nums">{formatDuration(nextGoal)}</span>
@@ -176,7 +176,7 @@ export default function TrainingSidebar({
               type="button"
               onClick={onStartNextCycleNow}
               data-testid="start-next-cycle"
-              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(255,255,255,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
+              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
             >
               <span>{`Start Cycle ${nextCycleNum}`}</span>
               <ArrowRight className="w-4 h-4" />
@@ -200,9 +200,9 @@ export default function TrainingSidebar({
     const goOn = parent?.status === 'cycle_complete';
 
     return (
-      <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(0,0,0,0.45)]" data-testid="review-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="review-complete">
         <div>
-          <div className="text-xs font-bold text-[#ffffff] uppercase tracking-wider">Review Complete</div>
+          <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review Complete</div>
           <h2 className="text-xl font-bold text-white mt-1">
             {result ? `${result.correct} of ${result.correct + result.incorrect} solved` : 'Review finished'}
           </h2>
@@ -217,11 +217,11 @@ export default function TrainingSidebar({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-[#000000] border border-white/10 rounded-xl p-3.5">
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
             <div className="text-xs font-semibold text-white/70">Accuracy</div>
             <div className="text-xl font-bold text-white tabular-nums mt-0.5">{(result?.accuracy ?? 0).toFixed(1)}%</div>
           </div>
-          <div className="bg-[#000000] border border-white/10 rounded-xl p-3.5">
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl p-3.5">
             <div className="text-xs font-semibold text-white/70">Total Time</div>
             <div className="text-xl font-bold text-white tabular-nums mt-0.5">{formatDuration(result?.totalTimeMs ?? 0)}</div>
           </div>
@@ -235,7 +235,7 @@ export default function TrainingSidebar({
               type="button"
               data-testid="review-resume"
               onClick={() => onResumeAfterReview(true)}
-              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(255,255,255,0.2)] cursor-pointer min-h-[44px]"
+              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
             >
               <span>
                 {goOn
@@ -248,7 +248,7 @@ export default function TrainingSidebar({
           <button
             type="button"
             onClick={onResetSession}
-            className="w-full py-3 px-4 rounded-xl bg-[#000000] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
+            className="w-full py-3 px-4 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
           >
             {parent ? 'End Training & New Settings' : 'New Settings'}
           </button>
@@ -265,24 +265,24 @@ export default function TrainingSidebar({
 
     // The result in one look, then straight to what comes next; the details after.
     return (
-      <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(0,0,0,0.45)]" data-testid="all-complete">
+      <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]" data-testid="all-complete">
         <div className="flex items-center gap-3">
-          <Trophy className="w-8 h-8 text-white shrink-0" aria-hidden="true" />
+          <Trophy className="w-8 h-8 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="flex-1">
-            <div className="text-xs font-bold text-[#ffffff] uppercase tracking-wider">Training Complete</div>
+            <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Training Complete</div>
             <h2 className="text-xl font-bold text-white">All {session.config.totalCycles} Cycles Finished</h2>
           </div>
           <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
 
         {first && last && (
-          <div className="grid grid-cols-3 rounded-xl bg-[#000000] border border-white/10 divide-x divide-white/10" data-testid="set-stats">
+          <div className="grid grid-cols-3 rounded-xl bg-[#101b2f] border border-white/10 divide-x divide-white/10" data-testid="set-stats">
             <div className="px-3 py-2 text-center">
               <div className="text-xl font-bold text-white/70 tabular-nums">{formatDuration(first.totalTimeMs)}</div>
               <div className="text-xs font-semibold text-white/60 mt-0.5">Cycle 1</div>
             </div>
             <div className="px-3 py-2 text-center">
-              <div className="text-xl font-bold text-[#ffffff] tabular-nums">{formatDuration(last.totalTimeMs)}</div>
+              <div className="text-xl font-bold text-[#39ff88] tabular-nums">{formatDuration(last.totalTimeMs)}</div>
               <div className="text-xs font-semibold text-white/60 mt-0.5">{`Cycle ${last.cycleNumber}`}</div>
             </div>
             <div className="px-3 py-2 text-center">
@@ -292,21 +292,21 @@ export default function TrainingSidebar({
           </div>
         )}
         {faster > 0 && (
-          <p className="-mt-1.5 text-sm font-semibold text-[#ffffff] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
+          <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
         )}
 
         <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={onRepeatSameSet}
-            className="w-full py-2.5 px-3 rounded-xl btn-shine bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(255,255,255,0.2)] cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 px-3 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
           >
             Repeat Same Puzzle Set
           </button>
           <button
             type="button"
             onClick={onResetSession}
-            className="w-full py-2.5 px-3 rounded-xl bg-[#000000] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
+            className="w-full py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
           >
             New Settings
           </button>
@@ -328,17 +328,17 @@ export default function TrainingSidebar({
   const overGoal = goalMs !== null && session.cycleElapsedMs > goalMs;
   const lineLength = currentPuzzle.moves.length;
   const secondary =
-    'flex-1 py-2.5 px-3 rounded-xl bg-[#000000] border border-white/20 hover:border-white disabled:opacity-40 disabled:hover:border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer min-h-[42px] whitespace-nowrap';
+    'flex-1 py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white disabled:opacity-40 disabled:hover:border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer min-h-[42px] whitespace-nowrap';
 
   return (
-    <div className="bg-[#111111] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(0,0,0,0.45)]">
+    <div className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(4,9,20,0.45)]">
       <SessionXp sessionKey={`woodpecker-${session.id}`} />
       {/* Cycle Progress Strip */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="font-bold text-white tabular-nums">
             {`Cycle ${session.currentCycle} of ${session.config.totalCycles}`}
-            {session.review && <span className="ml-2 text-xs font-bold text-[#ffffff] uppercase tracking-wider">Review</span>}
+            {session.review && <span className="ml-2 text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review</span>}
           </span>
           <span className="font-semibold text-white/80 tabular-nums">
             Puzzle {session.currentPuzzleIndex + 1} / {totalPuzzles}
@@ -361,12 +361,12 @@ export default function TrainingSidebar({
             return (
               <div
                 key={c}
-                className="h-2 rounded-full bg-[#000000] overflow-hidden"
+                className="h-2 rounded-full bg-[#101b2f] overflow-hidden"
                 title={`Cycle ${c}`}
               >
                 <div
                   className={`h-full rounded-full transition-all duration-200 ${
-                    isCompleted || isCurrent ? 'bg-[#ffffff]' : 'bg-transparent'
+                    isCompleted || isCurrent ? 'bg-[#39ff88]' : 'bg-transparent'
                   }`}
                   style={{ width: `${pct}%` }}
                 />
@@ -384,18 +384,18 @@ export default function TrainingSidebar({
           feedback.type === 'error'
             ? 'bg-[#401a22] border-[#8f3848] text-[#ffd2cc]'
             : feedback.type === 'hint'
-              ? 'bg-white/10 border-white/50 text-white'
+              ? 'bg-amber-400/10 border-amber-300/50 text-amber-100'
               : feedback.type === 'solved' || feedback.type === 'continue'
-              ? 'bg-[#ffffff]/12 border-[#ffffff]/60 text-white'
-              : 'bg-[#000000] border-white/10 text-white'
+              ? 'bg-[#39ff88]/12 border-[#39ff88]/60 text-white'
+              : 'bg-[#101b2f] border-white/10 text-white'
         }`}
       >
         {feedback.type === 'error' ? (
           <AlertCircle className="w-4 h-4 shrink-0 text-[#ff7b7b]" />
         ) : feedback.type === 'hint' ? (
-          <Lightbulb className="w-4 h-4 shrink-0 text-white" aria-hidden="true" />
+          <Lightbulb className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" />
         ) : feedback.type === 'solved' || feedback.type === 'continue' ? (
-          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#ffffff]" />
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#39ff88]" />
         ) : (
           <SideDisc side={playerColor === 'white' ? 'white' : 'black'} />
         )}
@@ -450,7 +450,7 @@ export default function TrainingSidebar({
               <button
                 type="button"
                 onClick={onNextPuzzle}
-                className="flex-1 py-2.5 px-3.5 rounded-xl btn-still bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-150 shadow-[0_4px_14px_rgba(255,255,255,0.2)] cursor-pointer min-h-[42px] whitespace-nowrap"
+                className="flex-1 py-2.5 px-3.5 rounded-xl btn-still bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-150 shadow-[0_4px_14px_rgba(57,255,136,0.2)] cursor-pointer min-h-[42px] whitespace-nowrap"
               >
                 <span>Next Puzzle</span>
                 <ArrowRight className="w-4 h-4" />
@@ -462,19 +462,19 @@ export default function TrainingSidebar({
 
       {/* Live Statistics */}
       <div className="grid grid-cols-3 gap-2.5">
-        <div className="bg-[#000000] border border-white/10 rounded-xl px-3 py-2.5">
+        <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
           <div className="text-[11px] font-semibold text-white/70">Correct</div>
           <div className="text-lg font-bold text-[#39ff88] tabular-nums mt-0.5">
             {session.cycleCorrect}
           </div>
         </div>
-        <div className="bg-[#000000] border border-white/10 rounded-xl px-3 py-2.5">
+        <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
           <div className="text-[11px] font-semibold text-white/70">Incorrect</div>
           <div className="text-lg font-bold text-[#ff7b7b] tabular-nums mt-0.5">
             {session.cycleIncorrect}
           </div>
         </div>
-        <div className="bg-[#000000] border border-white/10 rounded-xl px-3 py-2.5">
+        <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
           <div className="text-[11px] font-semibold text-white/70">Accuracy</div>
           <div className="text-lg font-bold text-white tabular-nums mt-0.5">
             {accuracyPct}%
@@ -484,11 +484,11 @@ export default function TrainingSidebar({
 
       <div className="flex items-stretch gap-2.5">
         <div className="flex-1 grid grid-cols-2 gap-2.5">
-          <div className="bg-[#000000] border border-white/10 rounded-xl px-3 py-2">
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2">
             <div className="text-[11px] font-semibold text-white/70">Puzzle Time</div>
             <div className="text-sm font-bold text-white tabular-nums">{formatDuration(session.puzzleElapsedMs)}</div>
           </div>
-          <div className="bg-[#000000] border border-white/10 rounded-xl px-3 py-2">
+          <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2">
             <div className="text-[11px] font-semibold text-white/70">Cycle Time</div>
             <div className={`text-sm font-bold tabular-nums ${overGoal ? 'text-[#ff7b7b]' : 'text-white'}`}>
               {formatDuration(session.cycleElapsedMs)}
@@ -506,7 +506,7 @@ export default function TrainingSidebar({
           aria-label={paused ? 'Resume' : 'Pause'}
           title={paused ? 'Resume' : 'Pause'}
           data-testid="pause"
-          className="shrink-0 w-12 rounded-xl bg-[#000000] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer"
+          className="shrink-0 w-12 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer"
         >
           {paused ? <Play className="w-5 h-5" aria-hidden="true" /> : <Pause className="w-5 h-5" aria-hidden="true" />}
         </button>
@@ -519,7 +519,7 @@ export default function TrainingSidebar({
           type="button"
           data-testid="review-leave"
           onClick={() => onResumeAfterReview(false)}
-          className="w-full py-2.5 px-3.5 rounded-xl bg-[#000000] border border-white/20 hover:border-white text-white text-sm font-semibold cursor-pointer min-h-[42px]"
+          className="w-full py-2.5 px-3.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold cursor-pointer min-h-[42px]"
         >
           Leave review and go back to your cycles
         </button>
@@ -534,13 +534,13 @@ export default function TrainingSidebar({
 function CycleHistoryTable({ results }: { results: CycleResult[] }) {
   if (results.length === 0) return null;
   return (
-    <details className="group border border-white/10 rounded-xl overflow-hidden bg-[#000000]" data-testid="cycle-history">
+    <details className="group border border-white/10 rounded-xl overflow-hidden bg-[#101b2f]" data-testid="cycle-history">
       <summary className="list-none cursor-pointer select-none px-3 py-2 text-xs font-semibold text-white/75 hover:text-white flex items-center justify-between">
         <span>{`All cycles (${results.length})`}</span>
         <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
       </summary>
       <table className="w-full text-xs text-left">
-        <thead className="bg-[#161616] text-white/70 border-y border-white/10">
+        <thead className="bg-[#132038] text-white/70 border-y border-white/10">
           <tr>
             <th className="py-2.5 px-3 font-semibold">Cycle</th>
             <th className="py-2.5 px-3 font-semibold">Score</th>
@@ -575,7 +575,7 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
     review.slow > 0 ? `${review.slow} slowest (up to ${formatDuration(slowest)})` : '',
   ].filter(Boolean);
   return (
-    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#000000] p-3 flex items-center gap-3">
+    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="text-sm font-bold text-white">Review</div>
         <p className="text-xs font-medium text-white/75 leading-snug tabular-nums">{parts.join(' · ')}</p>
@@ -585,7 +585,7 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
         type="button"
         data-testid="review-start"
         onClick={() => onStart(review.items)}
-        className="shrink-0 py-2 px-3 rounded-xl bg-[#111111] border border-[#ffffff]/60 hover:border-[#ffffff] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
+        className="shrink-0 py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
       >
         Practise these {review.items.length}
         {midRun ? ' now' : ''}
@@ -624,7 +624,7 @@ function EndSession({ confirm: confirmReset, setConfirm: setConfirmReset, onRese
             <button
               type="button"
               onClick={() => setConfirmReset(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#000000] border border-white/20 text-white cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#101b2f] border border-white/20 text-white cursor-pointer"
             >
               Cancel
             </button>

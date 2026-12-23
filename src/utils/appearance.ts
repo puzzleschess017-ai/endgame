@@ -14,7 +14,7 @@ export const DEFAULT_BOARD_SIZE = 560;
  * as big as the board so all modes look and measure the same.
  */
 export const BOARD_FRAME_CLASS =
-  'rounded-xl overflow-hidden shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_16px_44px_rgba(0,0,0,0.45)]';
+  'rounded-xl overflow-hidden shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_16px_44px_rgba(4,9,20,0.45)]';
 
 /**
  * Board edge length in px for a container of `raw` px: a whole number of 8 px squares, so the

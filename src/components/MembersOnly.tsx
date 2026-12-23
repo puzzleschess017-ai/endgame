@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ComponentType } from 'react';
 import { Lock, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
-import { SIGNUP_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 
 function nextParam(): string {
   return typeof window === 'undefined' ? '%2F' : encodeURIComponent(window.location.pathname || '/');
@@ -15,10 +15,10 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
   return (
     <div
       data-testid="sign-in-required"
-      className={`w-full ${compact ? '' : 'max-w-[520px] mx-auto mt-6 sm:mt-12'} bg-[#111111] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5`}
+      className={`w-full ${compact ? '' : 'max-w-[520px] mx-auto mt-6 sm:mt-12'} bg-[#16233b] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5`}
     >
       <div className="flex items-start gap-3">
-        <Lock aria-hidden="true" className="h-6 w-6 mt-1 shrink-0 text-[#ffffff]" />
+        <Lock aria-hidden="true" className="h-6 w-6 mt-1 shrink-0 text-[#39ff88]" />
         <div>
           <h2 className="text-2xl font-bold text-white tracking-tight">
             {title ? `${title} needs an account` : 'Create a free account to play'}
@@ -33,7 +33,7 @@ export function SignInRequired({ title, compact = false }: { title?: string; com
         <a
           href={`/login?tab=signup&next=${next}`}
           data-testid="members-create"
-          className={`${SIGNUP_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+          className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
         >
           <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
         </a>
@@ -84,9 +84,9 @@ export function membersOnly(title: string, Page: ComponentType): ComponentType {
           aria-modal="false"
           aria-label={`${title} needs an account`}
           data-testid="members-gate"
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 xl:pl-[120px] bg-[#000000]/60 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 xl:pl-[120px] bg-[#0b1424]/60 backdrop-blur-md overflow-y-auto"
         >
-          <div ref={card} className="w-full max-w-[520px] shadow-[0_16px_44px_rgba(0,0,0,0.6)] rounded-2xl">
+          <div ref={card} className="w-full max-w-[520px] shadow-[0_16px_44px_rgba(4,9,20,0.6)] rounded-2xl">
             <SignInRequired title={title} compact />
           </div>
         </div>

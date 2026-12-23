@@ -151,7 +151,7 @@ export default function ReviewPage() {
                 </button>
               ) : (
                 <p className="flex items-start gap-2 text-sm font-medium text-white/75" data-testid="review-empty">
-                  <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#ffffff]" aria-hidden="true" />
+                  <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#39ff88]" aria-hidden="true" />
                   {total === 0
                     ? 'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
                     : `Nothing due today. Next review: ${niceDay(next ?? '')}.`}
@@ -178,7 +178,7 @@ export default function ReviewPage() {
               {phase === 'result' && (
                 <div className="flex flex-col gap-2.5" role="status" data-testid="review-result">
                   {lastSolved ? (
-                    <p className="flex items-center gap-2 font-bold text-[#ffffff]">
+                    <p className="flex items-center gap-2 font-bold text-[#39ff88]">
                       <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                       {current.box + 1 >= 3 ? 'Solved. This one is learned!' : 'Solved. It comes back later.'}
                     </p>
@@ -200,7 +200,7 @@ export default function ReviewPage() {
 
           {phase === 'done' && (
             <div className="flex flex-col gap-2.5" role="status" data-testid="review-done">
-              <p className="flex items-center gap-2 text-lg font-bold text-[#ffffff]">
+              <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]">
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Review done for today
               </p>
               <div className="grid grid-cols-2 gap-2.5">

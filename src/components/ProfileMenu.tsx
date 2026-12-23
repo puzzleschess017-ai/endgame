@@ -7,13 +7,13 @@ import { auth, useAuth } from '../auth';
 import { signOutToHome } from '../utils/signOut';
 import { tr } from '../i18n';
 
-/** A small red crown, for the names of Premium accounts. */
+/** A small amber crown, for the names of Premium accounts. */
 export function PremiumCrown({ className = 'w-4 h-4' }: { className?: string }) {
-  return <Crown data-testid="premium-crown" className={`${className} text-red-500 shrink-0`} aria-label="Premium" role="img" />;
+  return <Crown data-testid="premium-crown" className={`${className} text-amber-300 shrink-0`} aria-label="Premium" role="img" />;
 }
 
 const ITEM =
-  'flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white hover:bg-white/5 cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-[#ffffff]';
+  'flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white hover:bg-white/5 cursor-pointer no-underline text-left focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 interface ProfileMenuProps {
   /** The name to show when nobody is signed in (the name saved in this browser). */
@@ -58,7 +58,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
 
   // Only the person icon, like the sign-out and volume buttons next to it.
   const buttonClass =
-    (showName ? 'h-10 min-w-0 max-w-full px-2 gap-2 justify-start ' : 'w-10 h-10 justify-center shrink-0 ') + 'rounded-xl flex items-center text-white/85 hover:text-[#ffffff] hover:bg-[#111111] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ffffff]';
+    (showName ? 'h-10 min-w-0 max-w-full px-2 gap-2 justify-start ' : 'w-10 h-10 justify-center shrink-0 ') + 'rounded-xl flex items-center text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
   const label = showName ? (session ? name : guestName) || tr('Guest') : '';
   const icon = <UserRound className="w-4 h-4" aria-hidden="true" />;
 
@@ -74,7 +74,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           className={`${buttonClass} no-underline`}
         >
           {icon}
-          {showName && <span className="truncate text-sm font-semibold text-[#ffffff]">{label}</span>}
+          {showName && <span className="truncate text-sm font-semibold text-[#39ff88]">{label}</span>}
         </a>
       </div>
     );
@@ -114,18 +114,18 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
         className={buttonClass}
       >
         {icon}
-        {showName && <span className="truncate text-sm font-semibold text-[#ffffff]">{label}</span>}
+        {showName && <span className="truncate text-sm font-semibold text-[#39ff88]">{label}</span>}
       </button>
 
       {open && (
         <div
           role="menu"
           data-testid="profile-menu"
-          className={`absolute z-50 w-[250px] ${showName ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'left' ? 'left-0' : 'right-0'} bg-[#111111] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.6)] p-2 flex flex-col gap-0.5`}
+          className={`absolute z-50 w-[250px] ${showName ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'left' ? 'left-0' : 'right-0'} bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.6)] p-2 flex flex-col gap-0.5`}
         >
           <div className="flex items-center gap-3 px-3 py-2.5">
-            <span className="w-10 h-10 rounded-full bg-[#ffffff]/15 flex items-center justify-center shrink-0">
-              <UserRound className="w-5 h-5 text-[#ffffff]" aria-hidden="true" />
+            <span className="w-10 h-10 rounded-full bg-[#39ff88]/15 flex items-center justify-center shrink-0">
+              <UserRound className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm font-bold text-white">
@@ -133,7 +133,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 {premium && <PremiumCrown />}
               </p>
               <p className="text-xs font-medium text-white/60 truncate" data-testid="profile-email">{session.email}</p>
-              <p className={`text-xs font-bold ${premium ? 'text-red-500' : 'text-white/60'}`} data-testid="profile-plan">
+              <p className={`text-xs font-bold ${premium ? 'text-amber-300' : 'text-white/60'}`} data-testid="profile-plan">
                 {premium ? 'Premium' : tr('Free plan')}
               </p>
             </div>
@@ -153,7 +153,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 maxLength={32}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                className="w-full rounded-lg bg-[#000000] border border-white/20 focus:border-[#ffffff] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
+                className="w-full rounded-lg bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
               />
               {error && (
                 <p role="alert" data-testid="profile-error" className="text-xs font-semibold text-[#ffd2cc]">
@@ -165,7 +165,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                   type="submit"
                   disabled={busy}
                   data-testid="profile-save"
-                  className="flex-1 rounded-lg btn-shine bg-[#ffffff] text-[#000000] text-sm font-bold py-2 min-h-[40px] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-lg btn-shine bg-[#39ff88] text-[#06210f] text-sm font-bold py-2 min-h-[40px] cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
                 >
                   <Check className="w-4 h-4" aria-hidden="true" /> {tr('Save')}
                 </button>
@@ -198,10 +198,10 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           )}
 
           <a role="menuitem" href="/pricing" data-testid="profile-plan-link" className={ITEM}>
-            <Crown className="w-4 h-4 text-red-500" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
+            <Crown className="w-4 h-4 text-amber-300" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
           </a>
           <a role="menuitem" href="/statistics" className={ITEM}>
-            <ChartColumn className="w-4 h-4 text-white" aria-hidden="true" /> {tr('My statistics')}
+            <ChartColumn className="w-4 h-4 text-emerald-400" aria-hidden="true" /> {tr('My statistics')}
           </a>
           <div className="h-px bg-white/10 my-1" />
           <button

@@ -83,7 +83,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
   return (
     <div className="min-h-screen text-white xl:flex">
       {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900">
         Skip to content
       </a>
       <MemoSidebar username={username} />
@@ -91,7 +91,7 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
         <CookieBanner hidden={gateOpen} />
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
-          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#000000] border-b border-white/10"
+          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322] border-b border-white/10"
           data-testid="topright"
         >
           <BarGreeting username={username} />
