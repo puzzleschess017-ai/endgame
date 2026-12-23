@@ -4117,7 +4117,6 @@
  "Their best games": "بهترین بازی‌هایشان",
  "The two main trainings": "دو تمرین اصلی",
  "The puzzles from our reels": "معماهای ریلزهای ما",
- "Mate in 2 Chess Puzzles: Hard Problems": "معماهای شطرنج مات در ۲: مسئله‌های دشوار",
  "Find White's first move, then the mate against Black's best defence. The first move is almost never a check.": "نخستین حرکت سفید را پیدا کنید، سپس مات را در برابر بهترین دفاع سیاه. حرکت اول تقریباً هیچ‌وقت کیش نیست.",
  "{n}K views on Instagram": "{n}K بازدید در اینستاگرام",
  "Puzzle {n} / {n}": "معمای {n} / {n}",
@@ -4149,8 +4148,16 @@
  "No. Every puzzle here was checked by computer: exactly one first move mates in two against every defence. If you think you found another one, play it and the board shows the move that saves Black.": "نه. همه معماهای اینجا با رایانه بررسی شده‌اند: دقیقاً یک حرکت اول در برابر هر دفاعی در دو حرکت مات می‌کند. اگر فکر می‌کنید حرکت دیگری پیدا کرده‌اید، آن را بازی کنید تا صفحه حرکتی را که سیاه را نجات می‌دهد نشان دهد.",
  "Is my progress saved?": "آیا پیشرفت من ذخیره می‌شود؟",
  "Yes, the solved puzzles are marked in this browser. The XP you earn is added to your level.": "بله، معماهای حل‌شده در این مرورگر علامت می‌خورند. XP به‌دست‌آمده به سطح شما اضافه می‌شود.",
- "Hard mate in 2 chess puzzles, free and without an account: find the quiet first move, then the mate against every defence. The board shows how Black escapes.": "معماهای دشوار مات در ۲، رایگان و بدون حساب: حرکت اول آرام را پیدا کنید و سپس مات را در برابر هر دفاع. صفحه نشان می‌دهد سیاه چگونه فرار می‌کند.",
  "Your statistics and charts appear here after your first puzzles.": "آمار و نمودارهای شما پس از نخستین معماها اینجا نمایش داده می‌شوند.",
  "By signing up you accept:": "با ثبت‌نام می‌پذیرید:",
- "Mate in 2 - Extreme": "مات در ۲ - فوق‌العاده دشوار"
+ "Mate in 2 - Extreme": "مات در ۲ - فوق‌العاده دشوار",
+ "Mate in 2 Chess Puzzles with Solutions": "معماهای شطرنج مات در ۲ با پاسخ",
+ "Hard mate in 2 chess puzzles with solutions, free and without an account: find the quiet first move, then the mate against every defence of Black.": "معماهای دشوار مات در ۲ با پاسخ، رایگان و بدون حساب: حرکت اول آرام را پیدا کنید و سپس مات را در برابر هر دفاع سیاه.",
+ "How to solve a hard mate in 2": "چگونه یک مات در ۲ دشوار را حل کنیم",
+ "Count the squares the black king can go to.": "خانه‌هایی را که شاه سیاه می‌تواند برود بشمارید.",
+ "Do not start with a check. Look for a quiet move that takes away the last free square.": "با کیش شروع نکنید. دنبال حرکتی آرام باشید که آخرین خانه آزاد را بگیرد.",
+ "See which mates White already has if Black could pass, then find a move that keeps them.": "ببینید اگر سیاه می‌توانست نوبتش را رد کند سفید چه مات‌هایی دارد، سپس حرکتی پیدا کنید که آن‌ها را حفظ کند.",
+ "Before you move, go through every answer of Black, captures and checks included.": "پیش از حرکت، همه پاسخ‌های سیاه را بررسی کنید، از جمله زدن‌ها و کیش‌ها.",
+ "Every solution is checked": "همه پاسخ‌ها بررسی شده‌اند",
+ "Show solution gives the first move and the mate after every defence of Black. A computer checked every position, so there is exactly one right first move.": "«نمایش پاسخ» حرکت اول و مات پس از هر دفاع سیاه را نشان می‌دهد. رایانه همه وضعیت‌ها را بررسی کرده است، پس دقیقاً یک حرکت اول درست وجود دارد."
 }

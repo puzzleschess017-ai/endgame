@@ -22,6 +22,7 @@ const MODE_IMAGES: Record<string, string> = {
   '/blindfold': '/assets/og/blindfold.jpg',
   '/daily': '/assets/og/daily.jpg',
   '/coordinates': '/assets/og/coordinates.jpg',
+  '/mate-in-2': '/assets/og/mate.jpg',
 };
 
 /** The picture shown when a page is shared (WhatsApp, Instagram, Viber...). */
@@ -96,9 +97,9 @@ export const PAGES: PageMeta[] = [
   },
   {
     path: '/mate-in-2',
-    title: 'Mate in 2 Chess Puzzles: Hard Problems | Chess Tactics Guide',
+    title: 'Mate in 2 Chess Puzzles with Solutions | Chess Tactics Guide',
     description:
-      'Hard mate in 2 chess puzzles, free and without an account: find the quiet first move, then the mate against every defence. The board shows how Black escapes.',
+      'Hard mate in 2 chess puzzles with solutions, free and without an account: find the quiet first move, then the mate against every defence of Black.',
     indexable: true,
     kind: 'app',
     priority: 0.9,

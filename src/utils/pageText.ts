@@ -85,10 +85,27 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     start: { href: '/survival', label: 'Start a survival run' },
   },
   '/mate-in-2': {
-    h1: 'Mate in 2 Chess Puzzles: Hard Problems',
+    h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
       'Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. They are free and need no account.',
       'These are composed problems, not positions from games, so the first move is almost never a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
+    ],
+    sections: [
+      {
+        heading: 'How to solve a hard mate in 2',
+        bullets: [
+          'Count the squares the black king can go to.',
+          'Do not start with a check. Look for a quiet move that takes away the last free square.',
+          'See which mates White already has if Black could pass, then find a move that keeps them.',
+          'Before you move, go through every answer of Black, captures and checks included.',
+        ],
+      },
+      {
+        heading: 'Every solution is checked',
+        paragraphs: [
+          'Show solution gives the first move and the mate after every defence of Black. A computer checked every position, so there is exactly one right first move.',
+        ],
+      },
     ],
     start: { href: '/mate-in-2', label: 'Start solving' },
   },

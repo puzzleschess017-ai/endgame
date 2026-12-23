@@ -57,7 +57,7 @@ describe('cleanSiteUrl', () => {
 
 describe('share pictures', () => {
   it('each training mode has its own picture, and the file is there', () => {
-    for (const path of ['/woodpecker', '/streak', '/survival', '/blindfold', '/daily', '/coordinates']) {
+    for (const path of ['/woodpecker', '/streak', '/survival', '/blindfold', '/daily', '/coordinates', '/mate-in-2']) {
       const image = shareImagePath(path);
       assert.match(image, /^\/assets\/og\/[a-z]+\.jpg$/, path);
       assert.ok(fs.existsSync(new URL(`../public${image}`, import.meta.url)), image);
