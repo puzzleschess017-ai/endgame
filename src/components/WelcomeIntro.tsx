@@ -168,7 +168,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
       </section>
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
-        <article className="rounded-3xl border border-amber-300/25 bg-gradient-to-b from-amber-300/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
+        <article className="rounded-3xl border border-red-400/25 bg-gradient-to-b from-red-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Woodpecker Method</h2>
             <p className="text-base font-medium text-white/70 leading-relaxed">Solve one set, then solve it again, faster. Every cycle is timed.</p>
@@ -181,7 +181,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                 <div key={cycle.label} className="grid grid-cols-[72px_minmax(0,1fr)_62px] items-center gap-3 text-sm font-bold">
                   <span className="text-white/75">{cycle.label}</span>
                   <span className="h-7 rounded-lg bg-white/[0.05] overflow-hidden" aria-hidden="true">
-                    <span className={`block h-full rounded-lg ${last ? 'bg-[#39ff88]' : 'bg-amber-300'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
+                    <span className={`block h-full rounded-lg ${last ? 'bg-[#39ff88]' : 'bg-red-400'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
                   </span>
                   <span className={`text-end tabular-nums whitespace-nowrap ${last ? 'text-[#39ff88]' : 'text-white'}`}>{cycle.time}</span>
                 </div>
