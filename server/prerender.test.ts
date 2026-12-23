@@ -4,7 +4,6 @@ import { LESSONS, lessonPath } from '../src/theory/endgames.ts';
 import { OPENING_LESSONS, openingPath } from '../src/theory/openings.ts';
 import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
 import { contentFor } from './prerender.ts';
-import { EBOOKS } from '../src/utils/ebooks.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../src/utils/premium.ts';
 import fs from 'node:fs';
 import { escapeHtml, pageFor, renderPage } from './seo.ts';
@@ -71,7 +70,7 @@ describe('theory pages written into the HTML', () => {
 });
 
 describe('training pages written into the HTML', () => {
-  const PATHS = ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/ebooks', '/pricing'];
+  const PATHS = ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/pricing'];
   it('every training page has its own heading and text, not the text of the home page', () => {
     const seen = new Set<string>();
     for (const path of PATHS) {
@@ -95,9 +94,7 @@ describe('training pages written into the HTML', () => {
   it('the home page has a link to start', () => {
     assert.ok(contentFor('/')!.includes('href="/woodpecker">Start training'));
   });
-  it('the e-books page lists every e-book and the Pricing page the prices and the table', () => {
-    const books = contentFor('/ebooks')!;
-    for (const book of EBOOKS) assert.ok(books.includes(escapeHtml(book.title)), book.slug);
+  it('the Pricing page has the prices and the table', () => {
     const pricing = contentFor('/pricing')!;
     assert.ok(pricing.includes(PREMIUM_MONTHLY_LABEL) && pricing.includes(PREMIUM_YEARLY_LABEL));
     assert.ok(pricing.includes('Premium Up to 9') || pricing.includes('Premium 9'), 'the table has the Premium limits');

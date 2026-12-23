@@ -165,7 +165,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   const board = (
     <span
       className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
-        hero ? 'max-w-[380px]' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
+        hero ? '' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
       {!state && (
@@ -232,7 +232,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   if (hero) {
     // Upright, beside the welcome text: the badge, the board, who is to play and the button, one under the other.
     return (
-      <section aria-label="Puzzle of the day" className="w-full max-w-[420px] bg-[#101b2f] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
+      <section aria-label="Puzzle of the day" className="w-full bg-[#16233b] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
         <a
           href="/daily"
           className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"

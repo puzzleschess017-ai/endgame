@@ -42,7 +42,6 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/tactics': 'src/pages/theory/TacticsTheoryPage.tsx',
   '/guides': 'src/pages/theory/GuidesPage.tsx',
   '/world-champions': 'src/pages/LegendsPage.tsx',
-  '/ebooks': 'src/pages/EbooksPage.tsx',
   '/pricing': 'src/pages/PricingPage.tsx',
   '/about': 'src/pages/legal/AboutPage.tsx',
   '/privacy': 'src/pages/legal/PrivacyPage.tsx',

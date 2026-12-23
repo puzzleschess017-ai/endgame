@@ -18,9 +18,7 @@ import {
   clampBlindfold,
   clampDrill,
   clampDrillLimit,
-  EBOOK_TIER,
   ENGINE_TIER,
-  getsEbooksFree,
   checkBlindfoldMate,
   checkWoodpecker,
   defaultWoodpecker,
@@ -100,10 +98,6 @@ describe('the three tiers', () => {
       assert.equal(canUseEngine(tier), true, tier);
       assert.equal(unlockHint(tier, ENGINE_TIER), '', tier);
     }
-  });
-  it('every e-book is free with Premium; everybody else must have bought it', () => {
-    assert.equal(EBOOK_TIER, 'premium');
-    assert.deepEqual((['guest', 'free', 'premium'] as const).map(getsEbooksFree), [false, false, true]);
   });
   it('signed in: the 1 minute drill only; no time limit is Premium', () => {
     assert.ok(ok(checkBlindfoldDrillLimit('free', 'minute')));

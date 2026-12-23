@@ -33,7 +33,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Is it right for my level?',
-        a: 'Yes, if you know how the pieces move. Woodpecker sets go from Easy to Expert, and blindfold training starts with a mate in one move and only a few pieces on the board.',
+        a: 'Yes, if you know how the pieces move. Woodpecker sets go from Easy to Hard, with Expert puzzles in Premium, and blindfold training starts with a mate in one move and only a few pieces on the board.',
       },
       {
         q: 'How do I enter a move in blindfold training?',

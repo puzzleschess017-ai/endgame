@@ -32,7 +32,7 @@ describe('page table', () => {
     }
   });
   it('knows every page of the app', () => {
-    for (const path of ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/ebooks', '/pricing', '/login']) {
+    for (const path of ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/pricing', '/login']) {
       assert.ok(pageFor(path), path);
     }
   });
@@ -78,6 +78,14 @@ describe('renderPage', () => {
     assert.equal(html.match(/<h1>/g)?.length ?? 0, 1);
     if (TEMPLATE.includes('<noscript>')) assert.ok(renderPage(TEMPLATE, pageFor('/streak')!, SITE).includes('<noscript>'));
   });
+  it('gives no two pages the same title', () => {
+    const seen = new Map<string, string>();
+    for (const p of PAGES) {
+      assert.equal(seen.get(p.title), undefined, `${p.path} has the title of ${seen.get(p.title)}: ${p.title}`);
+      seen.set(p.title, p.path);
+    }
+  });
+
   it('puts the title, description and canonical address of the page in the head', () => {
     const page = pageFor('/streak')!;
     const html = renderPage(TEMPLATE, page, SITE);

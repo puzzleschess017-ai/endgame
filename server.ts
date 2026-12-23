@@ -5,7 +5,6 @@ import Database from 'better-sqlite3';
 import { parseBlindfoldParams, pickBlindfoldPuzzles, pickDailyBlindfoldPuzzle } from './server/blindfold.ts';
 import { dayHash, dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
 import { parseLadderParams, pickLadderPuzzles } from './server/ladder.ts';
-import { EBOOKS, ebookPath, findEbook } from './server/ebooks.ts';
 import {
   actionFor,
   cancelUserSubscription,
@@ -21,7 +20,7 @@ import {
 import { createTablebase } from './server/tablebase.ts';
 import { createTierLookup } from './server/tier.ts';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from './src/auth/project.ts';
-import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker, getsEbooksFree } from './src/utils/access.ts';
+import { checkBlindfoldLevel, checkBlindfoldMateIn, checkWoodpecker } from './src/utils/access.ts';
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
 import type { PuzzleCountOption } from './src/types.ts';
@@ -654,24 +653,12 @@ async function startServer() {
     res.json({ url: authorizeUrl(lichess, pkce) });
   });
 
-  // The e-books are free to download for Premium. The files are not in public/ or dist/, so these routes are the only
-  // way to get one: the browser sends the sign-in token and the plan is checked here, on the server.
-
-  // What the eBooks and Pricing pages need: which books this visitor may download, and which Get Premium buttons work.
-  app.get('/api/ebooks', async (req, res) => {
-    res.set('Cache-Control', 'private, no-store');
-    const visitor = await tierOf(req.headers.authorization);
-    if (!visitor.ok) {
-      res.status(visitor.status).json({ error: visitor.error });
-      return;
-    }
+  // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up).
+  app.get('/api/premium', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     res.json({
-      books: EBOOKS.map((book) => ({ slug: book.slug, owned: getsEbooksFree(visitor.tier) })),
-      // Whether the Get Premium buttons work: the monthly and the yearly product are set up.
-      premium: {
-        monthly: Boolean(payments.checkout?.offers['premium:monthly']),
-        yearly: Boolean(payments.checkout?.offers['premium:yearly']),
-      },
+      monthly: Boolean(payments.checkout?.offers['premium:monthly']),
+      yearly: Boolean(payments.checkout?.offers['premium:yearly']),
     });
   });
 
@@ -777,32 +764,6 @@ async function startServer() {
     }
     console.log('[payments] subscription cancelled for the end of the period');
     res.json(result.view);
-  });
-
-  app.get('/api/ebooks/:slug', async (req, res) => {
-    res.set('Cache-Control', 'private, no-store');
-    const book = findEbook(req.params.slug);
-    if (!book) {
-      res.status(404).json({ error: 'There is no such e-book.' });
-      return;
-    }
-    const visitor = await tierOf(req.headers.authorization);
-    if (!visitor.ok) {
-      res.status(visitor.status).json({ error: visitor.error });
-      return;
-    }
-    if (!getsEbooksFree(visitor.tier)) {
-      res.status(403).json({
-        error: visitor.tier === 'guest' ? 'Sign in and get Premium to download the e-books.' : 'The e-books are free to download with Premium.',
-      });
-      return;
-    }
-    const file = ebookPath(book);
-    if (!file) {
-      res.status(404).json({ error: 'The e-book is not on the server yet.' });
-      return;
-    }
-    res.download(file, book.downloadName);
   });
 
   app.get('/api/puzzles/sample', async (req, res) => {
@@ -1020,6 +981,11 @@ async function startServer() {
     res.redirect(301, `${m[1] ?? ''}/world-champions${m[2] ?? ''}` + req.originalUrl.slice(req.path.length));
   });
 
+  // The e-books are gone from the site: old links and search results go to Home, in every language.
+  app.get(/^(\/[a-z]{2})?\/ebooks\/?$/, (req, res) => {
+    res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
+  });
+
   // Puzzle Race was replaced by Puzzle Survival: old links and bookmarks go to the new page.
   app.get(['/race', '/race/'], (_req, res) => {
     res.redirect(301, '/survival');
@@ -1141,8 +1107,8 @@ async function startServer() {
         index: false,
         setHeaders(res, filePath) {
           const hashed = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(filePath);
-          // Pieces, fonts, sounds, book covers and the screenshots of Home almost never change: a month.
-          const stable = /[\\/](pieces|fonts|sounds|covers|welcome)[\\/]/.test(filePath);
+          // Pieces, fonts, sounds, and the screenshots of Home almost never change: a month.
+          const stable = /[\\/](pieces|fonts|sounds|welcome)[\\/]/.test(filePath);
           res.setHeader(
             'Cache-Control',
             hashed ? 'public, max-age=31536000, immutable' : stable ? 'public, max-age=2592000' : 'public, max-age=86400',

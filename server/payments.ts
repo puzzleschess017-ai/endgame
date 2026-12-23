@@ -1,6 +1,6 @@
 // Payments through Dodo Payments (https://dodopayments.com), a merchant of record: Dodo is the seller, collects the card
 // payment, handles VAT and sales tax, and pays the money out. The site sells one thing, Premium, as a monthly or a yearly
-// subscription (the e-books come with it): the webhook sets the plan in profiles.tier.
+// subscription: the webhook sets the plan in profiles.tier.
 // The flow: the page asks POST /api/checkout, the server asks Dodo for a checkout session with the signed-in person's id in
 // the metadata, the person pays on Dodo's page, and Dodo calls POST /api/webhooks/dodo. The person can cancel from the
 // account page: the webhook saves the id of the subscription, and the cancel stops the renewal at the end of the paid period.

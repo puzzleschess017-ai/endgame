@@ -109,7 +109,7 @@ export default function HomePage() {
       <div className="w-full max-w-[1080px] mx-auto flex flex-col gap-8" data-testid="home">
 
         {!hasTrained ? (
-          <WelcomeIntro signedIn={session !== null} premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
+          <WelcomeIntro premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
         ) : (
           <>
             <DailyPuzzleMini />

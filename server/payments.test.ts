@@ -33,7 +33,7 @@ describe('loadPaymentSettings', () => {
     assert.deepEqual(settings({}), { checkout: null, webhook: null });
     assert.deepEqual(settings({ DODO_PAYMENTS_API_KEY: 'k' }), { checkout: null, webhook: null });
     assert.deepEqual(settings({ DODO_PAYMENTS_PRODUCT_PREMIUM_MONTHLY: MONTHLY_ID }), { checkout: null, webhook: null });
-    // the e-books are not for sale any more: a leftover product id of one is not read
+    // a leftover product id of something no longer sold is not read
     assert.deepEqual(settings({ DODO_PAYMENTS_API_KEY: 'k', DODO_PAYMENTS_PRODUCT_EBOOK_QUEENS_GAMBIT: OTHER_ID }), { checkout: null, webhook: null });
   });
   it('checkout needs a key and a product; the webhook needs the secret, the service key and a product', () => {

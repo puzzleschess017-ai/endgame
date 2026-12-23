@@ -23,6 +23,18 @@ export function localizedPath(lang: SiteLang, path: string): string {
   return path === '/' ? `/${lang}` : `/${lang}${path}`;
 }
 
+// Pages that exist in English only: their text is mostly not translated (prices, the legal pages), new
+// every day (the archive) or private to a visitor (sign-in, statistics). The server sends /ru/pricing to /pricing.
+const ENGLISH_ONLY = new Set([
+  '/pricing', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
+  '/login', '/statistics', '/badges', '/levels', '/review', '/games',
+]);
+
+/** True for a page that has an address in every language: not the daily archive nor an annotated champion's game. */
+export function isTranslatedPath(path: string): boolean {
+  return !ENGLISH_ONLY.has(path) && !/^\/daily\/\d{4}-\d{2}-\d{2}$/.test(path) && !/^\/world-champions\/[^/]+\/./.test(path);
+}
+
 /** The page's own path, without the language: what the app uses to pick the page. */
 export function appPathname(): string {
   if (typeof window === 'undefined') return '/';
@@ -38,7 +50,7 @@ export function urlLang(): SiteLang | null {
 
 // Addresses that are not pages: they are never given a language. /auth/... is the Lichess sign-in, which the server
 // answers itself; with a language in front it would reach the app instead and land on Home.
-const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|^\/auth(?:\/|$)|\.[a-z0-9]+$/i;
+const NOT_PAGES = /^\/(?:api|assets|pieces|sounds|welcome|fonts)\/|^\/auth(?:\/|$)|\.[a-z0-9]+$/i;
 
 /** A link of the site in a language: "/woodpecker?x=1" in ru is "/ru/woodpecker?x=1"; files, the API and sign-in stay. */
 export function localizedHref(lang: SiteLang, href: string): string {

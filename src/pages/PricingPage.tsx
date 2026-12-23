@@ -30,7 +30,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'What happens to my results if Premium ends?',
-    a: 'Nothing is deleted. Your results, statistics and settings stay on your account; only the Premium options lock again, and the e-books can no longer be downloaded.',
+    a: 'Nothing is deleted. Your results, statistics and settings stay on your account; only the Premium options lock again.',
   },
 ];
 
@@ -76,7 +76,7 @@ export default function PricingPage() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-white">Pricing</h1>
             <p className="mt-1 text-[15px] font-medium text-white/75 leading-relaxed">
-              Training is free. Premium opens every Woodpecker and Blindfold option and every drill, and the e-books are free to download with it.
+              Training is free. Premium opens every Woodpecker and Blindfold option and every drill.
             </p>
           </div>
         </header>

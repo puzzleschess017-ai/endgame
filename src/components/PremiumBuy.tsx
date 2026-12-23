@@ -1,5 +1,5 @@
 // The buy button of one Premium plan (monthly or yearly), bought from Dodo's payment page. What can be bought comes from
-// the server (GET /api/ebooks), which says which of the two products are set up; the Pricing page asks once and hands
+// the server (GET /api/premium), which says which of the two products are set up; the Pricing page asks once and hands
 // the answer to both cards.
 import { useEffect, useState } from 'react';
 import { LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
@@ -13,10 +13,10 @@ export function usePremiumOpen(): PremiumOpen | null {
   const [open, setOpen] = useState<PremiumOpen | null>(null);
   useEffect(() => {
     let current = true;
-    fetch('/api/ebooks', { headers: authHeaders() })
+    fetch('/api/premium')
       .then((res) => (res.ok ? res.json() : null))
-      .then((body: { premium?: { monthly?: unknown; yearly?: unknown } } | null) => {
-        if (current) setOpen({ monthly: body?.premium?.monthly === true, yearly: body?.premium?.yearly === true });
+      .then((body: { monthly?: unknown; yearly?: unknown } | null) => {
+        if (current) setOpen({ monthly: body?.monthly === true, yearly: body?.yearly === true });
       })
       .catch(() => current && setOpen({ monthly: false, yearly: false }));
     return () => {

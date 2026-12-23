@@ -401,7 +401,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
       <a
         href={blindfold ? '/play' : '/blindfold/play'}
         data-testid="play-other-mode"
-        className="inline-flex items-center gap-1.5 self-start py-2.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2"
+        // A phone has no link to the game with the pieces (Sidebar leaves it out there too).
+        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-2.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2`}
       >
         {blindfold ? 'Play with the pieces on the board' : 'Play blindfold: the pieces stay hidden'}
         <ArrowRight className="w-4 h-4" aria-hidden="true" />

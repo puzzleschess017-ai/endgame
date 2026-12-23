@@ -4,7 +4,7 @@ import { afterSignIn, nameFromEmail, showsSignupPrompt, signUpHref } from './sig
 
 describe('showsSignupPrompt', () => {
   it('the training pages, the tools and the whole library', () => {
-    for (const path of ['/woodpecker', '/streak', '/blindfold', '/blindfold/daily', '/daily', '/survival', '/coordinates', '/editor', '/analysis', '/endgames', '/openings', '/tactics', '/ebooks']) {
+    for (const path of ['/woodpecker', '/streak', '/blindfold', '/blindfold/daily', '/daily', '/survival', '/coordinates', '/editor', '/analysis', '/endgames', '/openings', '/tactics']) {
       assert.equal(showsSignupPrompt(path), true, path);
     }
   });

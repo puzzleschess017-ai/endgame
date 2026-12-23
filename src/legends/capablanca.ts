@@ -95,6 +95,7 @@ const GAMES: LegendGame[] = [
     result: "0-1",
     opening: "Caro-Kann Defence, Advance Variation",
     headline: "Slow pressure on the light squares",
+    titleNote: "Caro-Kann",
     description: "Nimzowitsch vs Capablanca, New York 1927: slow pressure on the light squares until the black queen breaks into h1. With notes.",
     intro: [
       "Aron Nimzowitsch was one of the deepest thinkers in chess history. In this game Capablanca outplayed him slowly.",
@@ -122,6 +123,7 @@ const GAMES: LegendGame[] = [
     result: "0-1",
     opening: "Queen's Gambit Declined",
     headline: "Two rooks on the second rank",
+    titleNote: "Queen's Gambit",
     description: "Nimzowitsch vs Capablanca, New York 1927: after ...e5, two black rooks on the second rank sweep up the white kingside. With notes.",
     intro: [
       "A second win against Nimzowitsch from the same tournament, where Capablanca finished first, ahead of Alekhine.",
