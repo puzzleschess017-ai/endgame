@@ -144,7 +144,7 @@ export default function BadgeToaster() {
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">
-        <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-white' : 'text-[#ffffff]'}`}>{current.kicker ?? 'New badge!'}</p>
+        <p className={`text-xs font-bold uppercase tracking-wider ${current.kicker ? 'text-amber-300' : 'text-[#ffffff]'}`}>{current.kicker ?? 'New badge!'}</p>
         <p className="text-base font-bold text-white leading-tight">{current.name}</p>
         <p className="text-xs font-medium text-white/65 leading-snug">{current.description}</p>
       </div>

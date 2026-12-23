@@ -17,7 +17,7 @@ export const BADGE_COLORS: Record<BadgeGroup, string> = {
   woodpecker: '#ffffff',
   streak: '#ffffff',
   daily: '#ffffff',
-  level: '#ffffff',
+  level: '#fbbf24',
   training: '#ffffff',
   blindfold: '#ffffff',
 };
