@@ -41,7 +41,7 @@ interface Guide {
   text: string;
   points: string[];
   links: Array<{ href: string; label: string }>;
-  /** Something extra under the text: an example, the steps, the covers. */
+  /** Something extra under the text: an example, the steps. */
   extra: ReactNode;
 }
 
@@ -426,7 +426,6 @@ export default function WelcomeIntro({
           />
           <div data-testid="welcome-premium">
             <PricingPlans
-              books={false}
               action={(plan) =>
                 plan === 'free' ? (
                   <a href="/login?tab=signup&next=%2F" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>

@@ -697,19 +697,10 @@ export const PAGES: PageMeta[] = [
     priority: 0.7,
   },
   {
-    path: '/ebooks',
-    title: 'Chess eBooks: The Queen’s Gambit and more | Chess Tactics Guide',
-    description:
-      'Chess e-books with diagrams, plans, traps and exercises, every line checked by computer. Free to download with Premium.',
-    indexable: true,
-    kind: 'info',
-    priority: 0.6,
-  },
-  {
     path: '/pricing',
     title: 'Pricing: Free and Premium | Chess Tactics Guide',
     description:
-      'Chess Tactics Guide is free to train with. Premium is $3.99 a month or $24.99 a year and opens every Woodpecker and Blindfold option and the e-books.',
+      'Chess Tactics Guide is free to train with. Premium is $3.99 a month or $24.99 a year and opens every Woodpecker and Blindfold option and every drill.',
     indexable: true,
     kind: 'info',
     priority: 0.6,

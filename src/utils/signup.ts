@@ -16,11 +16,10 @@ const PREFIXES = [
   '/coordinates',
   '/editor',
   '/analysis',
-  // the library: the theory lessons and the e-books
+  // the library: the theory lessons
   '/endgames',
   '/openings',
   '/tactics',
-  '/ebooks',
 ];
 
 /** True for these pages and the pages under them (a lesson is /endgames/<name>). */

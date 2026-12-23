@@ -581,7 +581,7 @@ export function AccountControls() {
 
 /**
  * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
- * and so does Tools (with Play vs Computer first); Premium opens its page.
+ * and so does Tools (with Play vs Computer first, except on a phone); Premium opens its page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
@@ -669,7 +669,10 @@ function MobileTabs({ path }: { path: string }) {
           className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
         >
           {openTab.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+            // The game against the computer is not offered on a phone; tablets and small laptops have it here.
+            <div key={item.id} className={item.id === PLAY_ITEM.id ? 'max-sm:hidden' : 'contents'}>
+              <NavLink item={item} active={isActive(item, path)} />
+            </div>
           ))}
         </div>
       )}

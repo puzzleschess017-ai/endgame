@@ -32,7 +32,7 @@ describe('page table', () => {
     }
   });
   it('knows every page of the app', () => {
-    for (const path of ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/ebooks', '/pricing', '/login']) {
+    for (const path of ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/pricing', '/login']) {
       assert.ok(pageFor(path), path);
     }
   });

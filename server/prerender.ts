@@ -1,7 +1,7 @@
 // The text of the pages, written into the HTML the server sends. The app builds its pages in the
 // browser, and a search engine that has not run the JavaScript yet (or does not run it) would only see the
 // short intro of index.html. So for /endgames, /openings, /tactics and every lesson the server writes the
-// headings and paragraphs of the lesson into the page, and every training page, the eBooks and the Pricing
+// headings and paragraphs of the lesson into the page, and every training page and the Pricing
 // page get a short description of what they are, with links to the rest of the site. It is built from the same data as the real page
 // (src/theory), so the two can not drift apart, and the app replaces it as soon as it starts.
 
@@ -10,7 +10,6 @@ import { OPENINGS } from '../src/theory/openings.ts';
 import { TACTICS } from '../src/theory/tactics.ts';
 import { GUIDES } from '../src/theory/guides.ts';
 import type { Lesson, Section, TheoryCollection } from '../src/theory/types.ts';
-import { EBOOKS } from '../src/utils/ebooks.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
@@ -133,15 +132,10 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
         'The puzzles come from the open Lichess puzzle database, which is released under the CC0 licence.',
       ],
     },
-    '/ebooks': {
-      h1: 'eBooks',
-      paragraphs: ['Chess books with diagrams, plans, traps and exercises. They are free to download with Premium.'],
-      bullets: EBOOKS.map((book) => `${book.title}: ${book.subtitle} (PDF, ${book.pages} pages, English).`),
-    },
     '/pricing': {
       h1: 'Free and Premium',
       paragraphs: [
-        `Training is free. Premium opens every Woodpecker and Blindfold option and every drill, and the e-books are free to download with it. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). Payment is handled by Dodo Payments, and you can cancel at any time.`,
+        `Training is free. Premium opens every Woodpecker and Blindfold option and every drill. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). Payment is handled by Dodo Payments, and you can cancel at any time.`,
         'What each kind of visitor gets:',
       ],
       bullets: pricingBullets(),

@@ -65,7 +65,7 @@ export default function AboutPage() {
       <p>
         Every mode works without an account, and you can try Woodpecker and Blindfold Training once as a guest;
         creating an account is free. A free account keeps your results on every device and unlocks more training options. Some of the more advanced options are reserved
-        for Premium, a monthly or yearly subscription that also includes every e-book.
+        for Premium, a monthly or yearly subscription.
       </p>
       <p>
         Questions, ideas or a bug to report? See the <a href="/contact">Contact</a> page. How your data is handled

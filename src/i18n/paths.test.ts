@@ -26,7 +26,7 @@ test('localizedHref gives pages the language but leaves sign-in, the API and fil
   assert.equal(localizedHref('sr', '/auth/lichess'), '/auth/lichess');
   assert.equal(localizedHref('zh', '/auth/lichess?next=%2Fwoodpecker'), '/auth/lichess?next=%2Fwoodpecker');
   assert.equal(localizedHref('ru', '/api/puzzles/daily'), '/api/puzzles/daily');
-  assert.equal(localizedHref('ru', '/ebooks/book.pdf'), '/ebooks/book.pdf');
+  assert.equal(localizedHref('ru', '/welcome/phone.webp'), '/welcome/phone.webp');
   assert.equal(localizedHref('ru', '/ru/woodpecker'), '/ru/woodpecker');
   assert.equal(localizedHref('ru', 'https://lichess.org/'), 'https://lichess.org/');
   assert.equal(localizedHref('en', '/woodpecker'), '/woodpecker');

@@ -37,7 +37,7 @@ const decode = (s: string) =>
 const encode = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Links that are not pages (files, the API) keep their address.
-const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|\.[a-z0-9]+$/i;
+const NOT_PAGES = /^\/(?:api|assets|pieces|sounds|welcome|fonts)\/|\.[a-z0-9]+$/i;
 
 /**
  * The page text in a language: every text between tags that the dictionary knows is replaced (the rest stays

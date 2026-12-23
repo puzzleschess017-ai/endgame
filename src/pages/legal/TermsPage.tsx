@@ -28,8 +28,7 @@ export default function TermsPage() {
       <ul>
         <li>Premium is a subscription, billed every month ($3.99) or every year ($24.99), in US dollars.</li>
         <li>
-          It opens every Woodpecker and Blindfold option and lets you download the e-books for as long as the
-          subscription is active.
+          It opens every Woodpecker and Blindfold option for as long as the subscription is active.
         </li>
         <li>
           The subscription renews by itself at the end of each period until you cancel it. You can cancel at any
@@ -55,11 +54,9 @@ export default function TermsPage() {
         <a href="/refunds">Refund and Cancellation Policy</a> page.
       </p>
 
-      <h2>Content and e-books</h2>
+      <h2>Content</h2>
       <p>
-        The site, the lessons and the e-books are ours or are used with permission. Puzzles come from the open
-        Lichess database. With Premium you get a personal licence to read and use the e-books for your own training.
-        Please do not share, resell or publish them.
+        The site and the lessons are ours or are used with permission. Puzzles come from the open Lichess database.
       </p>
 
       <h2>No guarantee</h2>

@@ -32,7 +32,7 @@ test('other sites, files, the API and the redirected address are left to the bro
   assert.equal(go('https://lichess.org/streak'), null);
   assert.equal(go('mailto:someone@example.org'), null);
   assert.equal(go('/sitemap.xml'), null);
-  assert.equal(go('/api/ebooks/essential-endgames/download'), null);
+  assert.equal(go('/api/puzzles/daily'), null);
   assert.equal(go('/tablebase?fen=x'), null, 'the server redirects it');
   assert.equal(go('/nope'), null);
   assert.equal(go('/lessons/fork'), null);

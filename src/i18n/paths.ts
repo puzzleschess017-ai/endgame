@@ -23,10 +23,10 @@ export function localizedPath(lang: SiteLang, path: string): string {
   return path === '/' ? `/${lang}` : `/${lang}${path}`;
 }
 
-// Pages that exist in English only: their text is mostly not translated (prices, the e-books, the legal pages), new
+// Pages that exist in English only: their text is mostly not translated (prices, the legal pages), new
 // every day (the archive) or private to a visitor (sign-in, statistics). The server sends /ru/pricing to /pricing.
 const ENGLISH_ONLY = new Set([
-  '/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
+  '/pricing', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
   '/login', '/statistics', '/badges', '/levels', '/review', '/games',
 ]);
 
@@ -50,7 +50,7 @@ export function urlLang(): SiteLang | null {
 
 // Addresses that are not pages: they are never given a language. /auth/... is the Lichess sign-in, which the server
 // answers itself; with a language in front it would reach the app instead and land on Home.
-const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/|^\/auth(?:\/|$)|\.[a-z0-9]+$/i;
+const NOT_PAGES = /^\/(?:api|assets|pieces|sounds|welcome|fonts)\/|^\/auth(?:\/|$)|\.[a-z0-9]+$/i;
 
 /** A link of the site in a language: "/woodpecker?x=1" in ru is "/ru/woodpecker?x=1"; files, the API and sign-in stay. */
 export function localizedHref(lang: SiteLang, href: string): string {
