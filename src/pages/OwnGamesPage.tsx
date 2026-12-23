@@ -420,7 +420,7 @@ export default function OwnGamesPage() {
           {phase === 'form' && !search && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-relaxed">
-                Type your username. The engine goes through your newest games and shows every mate and winning move you missed.
+                Type your username. The engine goes through your newest games and shows the mates and winning moves you missed.
               </p>
               <SettingRow label="Site">
                 <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>

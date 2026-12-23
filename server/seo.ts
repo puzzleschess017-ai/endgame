@@ -108,7 +108,7 @@ export const PAGES: PageMeta[] = [
     path: '/games',
     title: 'Chess Puzzles From Your Own Games | Chess Tactics Guide',
     description:
-      'Type your Lichess or Chess.com username and see every mate and winning move you missed in your last games, as puzzles. No account needed to look.',
+      'Type your Lichess or Chess.com username and see the mates and winning moves you missed in your last games, as puzzles. No account needed to look.',
     indexable: true,
     kind: 'app',
     priority: 0.9,

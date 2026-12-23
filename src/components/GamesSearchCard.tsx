@@ -40,7 +40,7 @@ export default function GamesSearchCard() {
           What do you miss in your own games?
         </h2>
         <p className="text-base font-medium text-white/70 leading-relaxed">
-          {`Type your username. The engine goes through your last ${ACCESS.guest.games.counts[0]} games and shows every mate and winning move you missed.`}
+          {`Type your username. The engine goes through your last ${ACCESS.guest.games.counts[0]} games and shows the mates and winning moves you missed.`}
         </p>
       </div>
       <form className="flex flex-col gap-2.5" onSubmit={submit}>

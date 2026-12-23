@@ -616,12 +616,21 @@ export function reportTrend(weeks: ReportWeek[], least = 3): number | null {
   return Math.round((last.missed / last.games / (before.missed / before.games) - 1) * 100);
 }
 
-/** About how many chances `games` games hold, going by those already searched (null: too few to say). */
+/** Chances missed per game, measured on about 130 real games, and how many games of the player's own that weighs as much as. */
+const TYPICAL_MISSED = 0.6;
+const TYPICAL_WEIGHT = 30;
+
+/**
+ * About how many chances `games` games hold, going by those already searched (null: too few to say). Ten games in a row can
+ * hold 1 chance or 12 for the same player, so a few games are weighed against the usual number, and it is rounded down: it
+ * is said next to a price and must not promise too much.
+ */
 export function expectedChances(store: OwnGamesStore, games: number): number | null {
   const searched = Object.values(store.games);
   if (searched.length < 5) return null;
   const missed = searched.reduce((sum, g) => sum + g.missed, 0);
-  return missed === 0 ? null : Math.round((missed / searched.length) * games);
+  if (missed === 0) return null;
+  return Math.floor(((missed + TYPICAL_MISSED * TYPICAL_WEIGHT) * games) / (searched.length + TYPICAL_WEIGHT) / 10) * 10;
 }
 
 /** The right move and what follows, in the usual notation: "38... Re3+ 39. Kh2 Rf4+". */

@@ -13,6 +13,7 @@ import {
   parseChessComGames,
   parseLichessGames,
   parseOwnGames,
+  PER_GAME,
   pickFree,
   PUZZLES_KEPT,
   reportTrend,
@@ -28,6 +29,7 @@ import {
   type OwnPuzzle,
   type Verdict,
 } from './ownGames.ts';
+import { TRAINING_TEXTS } from './pageText.ts';
 
 const SCHOLAR = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
 const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3'];
@@ -93,6 +95,10 @@ describe('own games', () => {
     const two: Verdict = { cp: null, mate: 2, best: 'h5f7', pv: ['h5f7', 'e8f7', 'c4f7'], second: 9980 };
     assert.equal(run(two).length, 0);
     assert.equal(run({ ...mate1, second: 9990 }).length, 1);
+  });
+  it('the page says how many puzzles one game gives at most', () => {
+    const said = TRAINING_TEXTS['/games'].sections!.flatMap((section) => section.bullets ?? []).join(' ');
+    assert.ok(said.includes(`at most ${PER_GAME} puzzles`), said);
   });
   it('a mate too long for a puzzle counts as a winning move, and its line is kept to show why', () => {
     const p = gamePositions(MISSED);
@@ -274,5 +280,8 @@ describe('the weekly report', () => {
     assert.equal(expectedChances(store([0, 1], [0, 1], [1, 0], [2, 1], [3, 0]), 100), 60);
     assert.equal(expectedChances(store([0, 1]), 100), null);
     assert.equal(expectedChances(store([0, 0], [0, 0], [1, 0], [2, 0], [3, 0]), 100), null);
+    // The same player missed 12 chances in ten games and 63 in a hundred: a bad day must not promise 120.
+    const badDay = Array.from({ length: 10 }, (_, i): [number, number] => [i % 5, i < 2 ? 2 : 1]);
+    assert.equal(expectedChances(store(...badDay), 100), 70);
   });
 });

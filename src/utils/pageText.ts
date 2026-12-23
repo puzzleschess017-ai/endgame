@@ -122,7 +122,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         bullets: [
           'A mate in 1, 2 or 3 that you did not play.',
           'A move that would have left you clearly better, when it was the only good one and the move you played gave a big part of that away.',
-          'Small mistakes, positions with several good moves and defending a lost game are left out.',
+          'Small mistakes, positions with several good moves and defending a lost game are left out, and one game gives at most 3 puzzles.',
         ],
       },
       {

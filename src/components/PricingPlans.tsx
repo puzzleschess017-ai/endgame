@@ -30,7 +30,7 @@ const FREE_POINTS = [
 
 /** What it does for the player comes first, the bigger sets and levels after it. */
 const PREMIUM_POINTS = [
-  `Your own games: every chance you missed in up to ${most(ACCESS.premium.games.counts)} games, trained in cycles until you see it at once`,
+  `Your own games: the chances you missed in up to ${most(ACCESS.premium.games.counts)} games, trained in cycles until you see them at once`,
   'A weekly report: do you miss less than last week?',
   'Woodpecker: sets of up to 500 puzzles, up to 9 cycles, Expert and Endgame puzzles',
   'Blindfold: mate in 1, 2 and 3, up to all 32 pieces, all 10 drills',
