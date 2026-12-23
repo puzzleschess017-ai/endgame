@@ -82,7 +82,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
       ) : (
         <span>
           {what} is part of Premium.{' '}
-          <a href="/pricing" data-testid="unlock-get-premium" className="font-bold text-white underline underline-offset-2">
+          <a href="/pricing" data-testid="unlock-get-premium" className="font-bold text-red-500 underline underline-offset-2">
             Get Premium
           </a>
         </span>
@@ -107,7 +107,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
         <a
           href={signUpHref()}
           data-testid="create-account-link"
-          className={`flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-2 py-1.5 text-white no-underline hover:bg-white/15 ${focus}`}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 px-2 py-1.5 text-[#39ff88] no-underline hover:bg-[#39ff88]/15 ${focus}`}
         >
           <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">
@@ -118,7 +118,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
         <a
           href="/pricing"
           data-testid="get-premium-link"
-          className={`flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-2 py-1.5 text-white no-underline hover:bg-white/15 ${focus}`}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-2 py-1.5 text-red-400 no-underline hover:bg-red-500/25 ${focus}`}
         >
           <Crown aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">
@@ -133,7 +133,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
     <a
       href="/pricing"
       data-testid="get-premium-link"
-      className={`flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-1.5 text-[13px] font-bold text-white no-underline hover:bg-white/15 ${focus}`}
+      className={`flex items-center justify-center gap-2 rounded-xl border border-red-500/50 bg-red-500/15 px-3 py-1.5 text-[13px] font-bold text-red-400 no-underline hover:bg-red-500/25 ${focus}`}
     >
       <Crown aria-hidden="true" className="h-4 w-4" /> Get Premium: unlock every option
     </a>

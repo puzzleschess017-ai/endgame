@@ -3,7 +3,7 @@ import { LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../auth';
 import { chooseGuest, useGuestChoice } from '../auth/guest';
 import { isInfoPath, WELCOME_WINDOW } from '../site';
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { SIGNUP_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { appPathname } from '../i18n/paths.ts';
 
 /** True while the welcome window is covering the page (never, while `WELCOME_WINDOW` in src/site.ts is off). The login page and the About/Privacy/Contact pages are never covered. */
@@ -50,7 +50,7 @@ export default function AccessGate() {
             ref={firstButton}
             href="/login?tab=signup"
             data-testid="gate-create"
-            className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+            className={`${SIGNUP_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
           </a>

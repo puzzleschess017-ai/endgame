@@ -7,9 +7,9 @@ import { auth, useAuth } from '../auth';
 import { signOutToHome } from '../utils/signOut';
 import { tr } from '../i18n';
 
-/** A small amber crown, for the names of Premium accounts. */
+/** A small red crown, for the names of Premium accounts. */
 export function PremiumCrown({ className = 'w-4 h-4' }: { className?: string }) {
-  return <Crown data-testid="premium-crown" className={`${className} text-white shrink-0`} aria-label="Premium" role="img" />;
+  return <Crown data-testid="premium-crown" className={`${className} text-red-500 shrink-0`} aria-label="Premium" role="img" />;
 }
 
 const ITEM =
@@ -133,7 +133,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 {premium && <PremiumCrown />}
               </p>
               <p className="text-xs font-medium text-white/60 truncate" data-testid="profile-email">{session.email}</p>
-              <p className={`text-xs font-bold ${premium ? 'text-white' : 'text-white/60'}`} data-testid="profile-plan">
+              <p className={`text-xs font-bold ${premium ? 'text-red-500' : 'text-white/60'}`} data-testid="profile-plan">
                 {premium ? 'Premium' : tr('Free plan')}
               </p>
             </div>
@@ -198,7 +198,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
           )}
 
           <a role="menuitem" href="/pricing" data-testid="profile-plan-link" className={ITEM}>
-            <Crown className="w-4 h-4 text-white" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
+            <Crown className="w-4 h-4 text-red-500" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
           </a>
           <a role="menuitem" href="/statistics" className={ITEM}>
             <ChartColumn className="w-4 h-4 text-white" aria-hidden="true" /> {tr('My statistics')}

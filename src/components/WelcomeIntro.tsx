@@ -16,7 +16,7 @@ import {
   Check,
   EyeOff,
 } from 'lucide-react';
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PREMIUM_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
@@ -148,7 +148,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 pt-1">
-            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
+            <a href="/woodpecker" data-testid="welcome-start" className={`${START_BUTTON_CLASS} !py-3.5 min-h-[48px] sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
               Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a href="/blindfold" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
@@ -251,7 +251,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                     Sign up free
                   </a>
                 ) : (
-                  <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
+                  <a href="/pricing" className={`${plan === 'yearly' ? PREMIUM_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
                     {`Choose ${plan} plan`}
                   </a>
                 )

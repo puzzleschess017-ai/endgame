@@ -288,7 +288,7 @@ export default function CoordinatesPage() {
           <button
             type="button"
             onClick={startRun}
-            className="w-full py-3.5 px-5 rounded-xl btn-shine bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(255,255,255,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
+            className="w-full py-3.5 px-5 rounded-xl btn-shine [--glow:57,255,136] bg-[#39ff88] hover:bg-[#5cff9d] text-[#000000] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(57,255,136,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
           >
             Start
           </button>

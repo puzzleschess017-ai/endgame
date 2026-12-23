@@ -1,7 +1,7 @@
 import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
-import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
+import { CARD_CLASS, START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import SessionXp from '../components/SessionXp';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import { useAuth } from '../auth';
@@ -338,7 +338,7 @@ export default function StreakPage() {
                 type="button"
                 onClick={() => void startRun()}
                 disabled={phase === 'loading'}
-                className={PRIMARY_BUTTON_CLASS}
+                className={START_BUTTON_CLASS}
               >
                 {phase === 'loading' ? 'Loading puzzles…' : 'Start'}
               </button>
@@ -465,7 +465,7 @@ export default function StreakPage() {
               )}
 
               <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
+                <button type="button" onClick={() => void startRun()} className={START_BUTTON_CLASS}>
                   Play again
                 </button>
                 <button type="button" onClick={backToStart} className={SECONDARY_BUTTON_CLASS}>

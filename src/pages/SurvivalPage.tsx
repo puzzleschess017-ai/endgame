@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import {
   CARD_CLASS,
-  PRIMARY_BUTTON_CLASS,
+  START_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   StatTile,
 } from '../components/panelUi';
@@ -298,7 +298,7 @@ export default function SurvivalPage() {
                 type="button"
                 onClick={() => void startRun()}
                 disabled={phase === 'loading'}
-                className={PRIMARY_BUTTON_CLASS}
+                className={START_BUTTON_CLASS}
               >
                 {phase === 'loading' ? 'Loading puzzles…' : 'Start'}
               </button>
@@ -406,7 +406,7 @@ export default function SurvivalPage() {
                 />
               )}
 
-              <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
+              <button type="button" onClick={() => void startRun()} className={START_BUTTON_CLASS}>
                 Play again
               </button>
             </div>

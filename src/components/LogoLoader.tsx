@@ -9,7 +9,7 @@ export default function LogoLoader({ text }: { text: string }) {
           aria-hidden="true"
         />
         <img
-          src="/assets/aistudio/chess-tactics-guide-logo-white.png"
+          src="/assets/aistudio/chess-tactics-guide-logo.png"
           alt=""
           className="absolute inset-[18px] w-[60px] h-[60px] object-contain select-none motion-safe:animate-pulse"
           draggable={false}

@@ -2,7 +2,7 @@
 // the server (GET /api/premium), which says which of the two products are set up; the Pricing page asks once and hands
 // the answer to both cards.
 import { useEffect, useState } from 'react';
-import { LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PREMIUM_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { auth, authHeaders } from '../auth';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, type PremiumPlan } from '../utils/premium';
 
@@ -70,7 +70,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
   };
 
   const price = plan === 'monthly' ? PREMIUM_MONTHLY_LABEL : PREMIUM_YEARLY_LABEL;
-  const buttonClass = plan === 'yearly' ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS;
+  const buttonClass = plan === 'yearly' ? PREMIUM_BUTTON_CLASS : SECONDARY_BUTTON_CLASS;
   return (
     <div data-testid={`premium-buy-${plan}`} className="flex flex-col gap-2 mt-auto">
       {unlocking ? (
@@ -81,7 +81,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
         <a
           href={`/login?next=${encodeURIComponent(returnTo)}`}
           data-testid={`premium-signin-${plan}`}
-          className={`${LOGIN_BUTTON_CLASS} flex items-center justify-center no-underline`}
+          className={`${PREMIUM_BUTTON_CLASS} flex items-center justify-center no-underline`}
         >
           Log in to get Premium
         </a>
