@@ -3,7 +3,6 @@
 import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
 import type { Puzzle } from '../types';
-import { isVeil, type Veil } from './veil.ts';
 
 /** Piece limits. 32 means "any number of pieces". */
 export type BlindfoldLevel = 6 | 7 | 8 | 10 | 32;
@@ -42,8 +41,6 @@ export interface BlindfoldSettings {
   mateIn: MateIn;
   /** Missing in settings saved before it existed: the board. */
   show?: ShowAs;
-  /** How the pieces look once hidden; missing = the empty board. */
-  veil?: Veil;
 }
 
 export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 10, mateIn: 1, show: 'board' };
@@ -85,7 +82,6 @@ export function loadBlindfoldSettings(): BlindfoldSettings {
     memorize: isMemorizeSeconds(saved?.memorize) ? saved.memorize : DEFAULT_BLINDFOLD_SETTINGS.memorize,
     mateIn: isMateIn(saved?.mateIn) ? saved.mateIn : DEFAULT_BLINDFOLD_SETTINGS.mateIn,
     show: isShowAs(saved?.show) ? saved.show : 'board',
-    ...(isVeil(saved?.veil) ? { veil: saved.veil } : {}),
   };
 }
 

@@ -23,17 +23,19 @@ const FREE_POINTS = [
   'Your results on every device with a free account',
 ];
 
+const BOOKS_POINT = `All ${EBOOKS.length} e-books to download`;
+
 const PREMIUM_POINTS = [
   'Woodpecker: sets of up to 500 puzzles, up to 9 cycles, Expert and Endgame puzzles',
   'Blindfold: mate in 1, 2 and 3, up to all 32 pieces, all 10 drills',
-  `All ${EBOOKS.length} e-books to download`,
+  BOOKS_POINT,
 ];
 
 /** What Yearly says: everything Monthly has, and why paying once a year is better. */
-function yearlyPoints(): string[] {
+function yearlyPoints(points: string[]): string[] {
   const months = Math.round((PREMIUM_MONTHLY_CENTS * 12 - PREMIUM_YEARLY_CENTS) / PREMIUM_MONTHLY_CENTS);
   return [
-    ...PREMIUM_POINTS,
+    ...points,
     `Save ${priceLabel(PREMIUM_MONTHLY_CENTS * 12 - PREMIUM_YEARLY_CENTS)} a year, about ${months} months free`,
   ];
 }
@@ -53,7 +55,9 @@ function Points({ items, tick }: { items: string[]; tick: string }) {
   );
 }
 
-export default function PricingPlans({ action }: { action: (plan: PlanId) => ReactNode }) {
+/** `books={false}` leaves the e-books out (the home page does not mention them). */
+export default function PricingPlans({ action, books = true }: { action: (plan: PlanId) => ReactNode; books?: boolean }) {
+  const premiumPoints = books ? PREMIUM_POINTS : PREMIUM_POINTS.filter((point) => point !== BOOKS_POINT);
   return (
     <div
       className="grid gap-3 md:grid-cols-3 items-stretch md:my-7 rounded-3xl bg-[#1a2a47]/80 border border-white/10 shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-3 sm:p-4"
@@ -93,7 +97,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           </h2>
           <p className="mt-1 text-sm font-semibold text-white/70 leading-snug">One payment a year. Cancel any time.</p>
         </div>
-        <Points items={yearlyPoints()} tick="bg-[#39ff88]/20 text-[#39ff88]" />
+        <Points items={yearlyPoints(premiumPoints)} tick="bg-[#39ff88]/20 text-[#39ff88]" />
         <div className="mt-auto pt-2">{action('yearly')}</div>
       </section>
 
@@ -107,7 +111,7 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
           </h2>
           <p className="mt-1 text-sm font-medium text-white/60 leading-snug">Billed every month. Cancel any time.</p>
         </div>
-        <Points items={PREMIUM_POINTS} tick="bg-white/10 text-white/70" />
+        <Points items={premiumPoints} tick="bg-white/10 text-white/70" />
         <div className="mt-auto pt-2">{action('monthly')}</div>
       </section>
     </div>

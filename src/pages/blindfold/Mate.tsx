@@ -75,8 +75,6 @@ import { playMoveSound } from '../../utils/sound';
 import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 import TapBoard from '../../components/TapBoard';
-import VeilRow from '../../components/VeilRow';
-import type { Veil } from '../../utils/veil';
 import SpeakToggle from '../../components/SpeakToggle';
 import { speakMove } from '../../utils/speech';
 import { currentLang } from '../../i18n';
@@ -260,10 +258,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     const total = itemsRef.current.length;
     // A guest's trial round is shorter than a real one, so it sets no record.
     const guest = isGuestRef.current;
-    // The easier steps (faded pieces, discs) set no record.
-    const easier = (settingsRef.current.show ?? 'board') === 'board' && (settingsRef.current.veil ?? 'hidden') !== 'hidden';
-    const { best, isNewBest } = guest || easier
-      ? { best: guest ? 0 : loadBlindfoldBest(settingsRef.current.level, settingsRef.current.mateIn), isNewBest: false }
+    const { best, isNewBest } = guest
+      ? { best: 0, isNewBest: false }
       : saveBlindfoldBest(settingsRef.current.level, correctRef.current, settingsRef.current.mateIn);
     if (guest) {
       markTrialUsed('blindfold');
@@ -370,16 +366,12 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   let lastMove: [Key, Key] | undefined;
   let arrow: [Key, Key] | null = null;
   const show: ShowAs = settings.show ?? 'board';
-  const veilSetting: Veil = settings.veil ?? 'hidden';
-  let veil: 'faded' | 'discs' | undefined;
   if (current && running) {
     orientation = current.position.playerColor;
-    // The easier steps: the position stays on the board, faded or as discs.
-    if (phase === 'answer' && show === 'board' && veilSetting !== 'hidden' && !peeking) veil = veilSetting;
     if (phase === 'answer' && show === 'ahead') {
       // The position before the opponent's move stays; everything after it is text.
       boardFen = current.puzzle.fen;
-    } else if ((phase === 'answer' && !veil && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
+    } else if ((phase === 'answer' && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
       boardFen = EMPTY_FEN;
     } else {
       // While memorizing (step 0) and at the end: the position the player faced, with the wanted move.
@@ -409,7 +401,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
           syncToken={syncToken}
           boardTheme={appearance.boardTheme}
           pieceSet={appearance.pieceSet}
-          veil={veil}
           overlay={
             phase === 'answer' && current ? (
               <TapBoard fen={stepView(current.position, step).fen} orientation={orientation} onMove={submit} />
@@ -460,10 +451,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
               <p className="-mt-2 text-xs font-semibold text-white/65">{SHOW_AS_HINT[show]}</p>
-
-              {show === 'board' && (
-                <VeilRow value={veilSetting} disabled={phase === 'loading'} onChange={(next) => setSettings({ ...settings, veil: next })} />
-              )}
 
               <SpeakToggle />
 
