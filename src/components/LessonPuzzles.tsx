@@ -97,7 +97,7 @@ export default function LessonPuzzles({ motif }: { motif: Motif }) {
               <p className="text-sm font-bold text-white">{`Puzzle ${Math.min(index + 1, puzzles.length)} of ${puzzles.length}`}</p>
               {result === null && <p className="text-sm font-medium text-white/75">{`${side} to play. Find the ${name}.`}</p>}
               {result === 'solved' && (
-                <p className="flex items-center gap-2 text-base font-bold text-[#39ff88]" role="status">
+                <p className="flex items-center gap-2 text-base font-bold text-[#ffffff]" role="status">
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Solved!
                 </p>
               )}

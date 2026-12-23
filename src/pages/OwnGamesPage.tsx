@@ -33,7 +33,7 @@ import {
 } from '../utils/ownGames';
 
 const INPUT_CLASS =
-  'flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
+  'flex-1 min-w-0 rounded-xl bg-[#000000] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#ffffff]';
 
 /** How deep the engine looks at each position: enough to see short mates and tactics, fast enough for 20 games. */
 const DEPTH = 12;
@@ -277,9 +277,9 @@ export default function OwnGamesPage() {
           {phase === 'analysing' && (
             <div className="flex flex-col gap-3" role="status" data-testid="own-progress">
               <p className="text-sm font-semibold text-white">{`Game ${progress.game} of ${progress.games}, move ${progress.ply} of ${progress.plies}`}</p>
-              <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+              <div className="h-2 rounded-full bg-[#000000] overflow-hidden" aria-hidden="true">
                 <div
-                  className="h-full bg-[#39ff88] transition-[width] duration-200"
+                  className="h-full bg-[#ffffff] transition-[width] duration-200"
                   style={{ width: `${progress.games ? Math.round((((progress.game - 1) + progress.ply / Math.max(1, progress.plies)) / progress.games) * 100) : 0}%` }}
                 />
               </div>
@@ -305,11 +305,11 @@ export default function OwnGamesPage() {
               )}
               <ul className="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto">
                 {store.puzzles.slice(0, 30).map((p) => (
-                  <li key={p.puzzleId} className="flex items-center justify-between gap-3 rounded-lg bg-[#101b2f] border border-white/10 px-3 py-2 text-sm">
+                  <li key={p.puzzleId} className="flex items-center justify-between gap-3 rounded-lg bg-[#000000] border border-white/10 px-3 py-2 text-sm">
                     <span className="text-white/85">
-                      {p.solved ? <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5 text-[#39ff88]" aria-hidden="true" /> : null}
+                      {p.solved ? <CheckCircle2 className="inline w-4 h-4 mr-1.5 -mt-0.5 text-[#ffffff]" aria-hidden="true" /> : null}
                       {missedLabel(p)}
-                      {p.kind === 'tactic' && <span className="ml-2 font-bold tabular-nums text-[#39ff88]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
+                      {p.kind === 'tactic' && <span className="ml-2 font-bold tabular-nums text-[#ffffff]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
                     </span>
                     <a href={p.gameUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 inline-flex items-center gap-1 text-white/60 hover:text-white">
                       Game <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -338,7 +338,7 @@ export default function OwnGamesPage() {
               {phase === 'result' && outcome && (
                 <div className="flex flex-col gap-2.5" role="status" data-testid="own-result">
                   {outcome.solved ? (
-                    <p className="flex items-center gap-2 font-bold text-[#39ff88]">
+                    <p className="flex items-center gap-2 font-bold text-[#ffffff]">
                       <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> That is the move.
                     </p>
                   ) : (

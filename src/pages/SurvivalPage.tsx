@@ -365,7 +365,7 @@ export default function SurvivalPage() {
               <div className="text-center">
                 <h2 className="text-xl font-bold text-white tracking-tight">Run over</h2>
                 <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
+                  className="text-7xl font-bold text-[#ffffff] leading-none mt-4 tabular-nums"
                   data-testid="final-solved"
                 >
                   {result.solved}
@@ -374,7 +374,7 @@ export default function SurvivalPage() {
                   {result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
                 </div>
                 {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
+                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#ffffff]/15 border border-[#ffffff] text-[#ffffff] text-xs font-bold">
                     New best!
                   </div>
                 )}

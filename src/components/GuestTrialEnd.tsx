@@ -5,7 +5,7 @@ import { afterSignIn } from '../utils/signup';
 /** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
 export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-4" data-testid="guest-trial-end">
+    <div className="flex flex-col gap-3 rounded-xl border border-[#ffffff]/40 bg-[#ffffff]/10 p-4" data-testid="guest-trial-end">
       <p className="text-sm font-semibold text-white leading-relaxed">{text}</p>
       <a
         href={signUpLink(path)}
@@ -18,7 +18,7 @@ export default function GuestTrialEnd({ path, text, cta = 'Create a free account
         Free, no card needed.{' '}
         <a
           href={`/login?next=${encodeURIComponent(afterSignIn(path))}`}
-          className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#ffffff]"
         >
           I already have an account
         </a>

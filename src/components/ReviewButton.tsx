@@ -43,25 +43,25 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
   return (
     <a
       href="/review"
-      className={`relative inline-flex items-center shrink-0 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+      className={`relative inline-flex items-center shrink-0 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-[#ffffff] ${
         compact
-          ? 'w-9 h-9 justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-sky-300/50'
+          ? 'w-9 h-9 justify-center rounded-full border border-white/12 bg-white/[0.04] hover:border-white/50'
           : // Beside the level on big screens, in the same box as the level badge.
-            'w-[54px] h-[54px] justify-center rounded-2xl border border-white/10 bg-[#16233b] hover:border-sky-300/50'
+            'w-[54px] h-[54px] justify-center rounded-2xl border border-white/10 bg-[#111111] hover:border-white/50'
       }`}
       data-testid={compact ? 'review-button-compact' : 'review-button'}
       title={label}
       aria-label={label}
     >
       {/* The same bookmark icon on phones and big screens; the word is in the tooltip. */}
-      <BookmarkCheck className={`${compact ? 'w-[18px] h-[18px]' : 'w-6 h-6'} text-sky-300`} strokeWidth={1.8} aria-hidden="true" />
+      <BookmarkCheck className={`${compact ? 'w-[18px] h-[18px]' : 'w-6 h-6'} text-white`} strokeWidth={1.8} aria-hidden="true" />
       {count > 0 && (
         <span
           // On the corner, like a notification on Instagram.
           className={`absolute inline-flex items-center justify-center rounded-full bg-[#ff3040] text-white font-extrabold tabular-nums leading-none ${
             compact
-              ? '-top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 text-[10px] shadow-[0_0_0_2px_#0a111d]'
-              : '-top-2 -right-2 min-w-[22px] h-[22px] px-1.5 text-[11px] shadow-[0_0_0_2px_#0b1322]'
+              ? '-top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 text-[10px] shadow-[0_0_0_2px_#000000]'
+              : '-top-2 -right-2 min-w-[22px] h-[22px] px-1.5 text-[11px] shadow-[0_0_0_2px_#000000]'
           }`}
           data-testid="review-count"
           aria-hidden="true"

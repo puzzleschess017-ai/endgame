@@ -64,11 +64,11 @@ function DailySidePanel({ state }: { state: MiniState }) {
       data-testid="daily-side"
     >
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2 flex flex-col">
+        <div className="rounded-xl bg-[#000000] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Rating</span>
           <span className="text-base font-bold text-white tabular-nums" data-testid="daily-rating">{state.rating}</span>
         </div>
-        <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2 flex flex-col">
+        <div className="rounded-xl bg-[#000000] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Next puzzle in</span>
           <NextPuzzleClock />
         </div>
@@ -76,11 +76,11 @@ function DailySidePanel({ state }: { state: MiniState }) {
       {/* The same puzzle without seeing the pieces. */}
       <a
         href="/daily?blindfold=1"
-        className="group rounded-xl bg-[#101b2f] border border-white/10 hover:border-[#39ff88]/60 px-3 py-2.5 flex items-center gap-3 no-underline transition-colors"
+        className="group rounded-xl bg-[#000000] border border-white/10 hover:border-[#ffffff]/60 px-3 py-2.5 flex items-center gap-3 no-underline transition-colors"
         data-testid="daily-blindfold-link"
       >
-        <span className="w-9 h-9 shrink-0 rounded-lg bg-[#39ff88]/10 flex items-center justify-center">
-          <EyeOff className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
+        <span className="w-9 h-9 shrink-0 rounded-lg bg-[#ffffff]/10 flex items-center justify-center">
+          <EyeOff className="w-5 h-5 text-[#ffffff]" aria-hidden="true" />
         </span>
         <span className="flex flex-col min-w-0">
           <span className="text-sm font-bold text-white">Blindfold daily puzzle</span>
@@ -89,15 +89,15 @@ function DailySidePanel({ state }: { state: MiniState }) {
           </span>
         </span>
         {blindDone ? (
-          <CheckCircle2 className="ml-auto w-4 h-4 text-[#39ff88] shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="ml-auto w-4 h-4 text-[#ffffff] shrink-0" aria-hidden="true" />
         ) : (
-          <ArrowRight className="ml-auto w-4 h-4 text-white/50 group-hover:text-[#39ff88] shrink-0" aria-hidden="true" />
+          <ArrowRight className="ml-auto w-4 h-4 text-white/50 group-hover:text-[#ffffff] shrink-0" aria-hidden="true" />
         )}
       </a>
       {isArchiveDay(yesterday) && (
         <a
           href={archivePath(yesterday)}
-          className="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#39ff88] hover:text-[#8dffbd] no-underline"
+          className="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#ffffff] hover:text-[#ffffff] no-underline"
           data-testid="daily-yesterday"
         >
           <History className="w-4 h-4" aria-hidden="true" /> Yesterday's puzzle
@@ -164,7 +164,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
 
   const board = (
     <span
-      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
+      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#000000] shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:shadow-[0_0_0_2px_#ffffff] ${
         hero ? '' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
@@ -209,7 +209,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   );
 
   const badge = (
-    <span className="self-start rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
+    <span className="self-start rounded-full bg-[#ffffff]/10 border border-[#ffffff]/30 px-3 py-1 text-xs font-bold text-[#ffffff]">
       Puzzle of the day
     </span>
   );
@@ -220,11 +220,11 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       ? 'A new puzzle every day.'
       : 'A new puzzle every day. No account needed.';
   const action = state?.solved ? (
-    <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
+    <span className="flex items-center gap-1.5 text-sm font-bold text-[#ffffff]">
       <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
     </span>
   ) : (
-    <span className="self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
+    <span className="self-start inline-flex items-center gap-2 rounded-xl bg-[#ffffff] px-4 py-2.5 text-sm font-bold text-[#000000] group-hover:bg-[#d9d9d9]">
       Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
     </span>
   );
@@ -232,10 +232,10 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   if (hero) {
     // Upright, beside the welcome text: the badge, the board, who is to play and the button, one under the other.
     return (
-      <section aria-label="Puzzle of the day" className="w-full bg-[#16233b] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
+      <section aria-label="Puzzle of the day" className="w-full bg-[#111111] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
         <a
           href="/daily"
-          className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
+          className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#ffffff] rounded-xl"
           data-testid="daily-mini-link"
         >
           {badge}
@@ -263,13 +263,13 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   return (
     <section
       aria-label="Puzzle of the day"
-      className="w-full bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-5"
+      className="w-full bg-[#111111] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] p-4 sm:p-5"
       data-testid="daily-mini"
     >
       <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
       <a
         href="/daily"
-        className="group flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
+        className="group flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 no-underline focus-visible:outline-2 focus-visible:outline-[#ffffff] rounded-xl"
         data-testid="daily-mini-link"
       >
         {board}

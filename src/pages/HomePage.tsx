@@ -26,7 +26,7 @@ const RANGES = [7, 30, 90] as const;
 type Range = (typeof RANGES)[number];
 
 const CARD_BASE =
-  'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#111111] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 /** "2026-11-24" -> a local Date at noon. */
 function parseDay(day: string): Date {
@@ -116,7 +116,7 @@ export default function HomePage() {
 
             {loadingResults && (
               <p className="-mb-4 inline-flex items-center gap-2 text-sm font-semibold text-white/70" role="status" data-testid="results-loading">
-                <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#39ff88] animate-spin" aria-hidden="true" />
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-[#ffffff] animate-spin" aria-hidden="true" />
                 Updating your results…
               </p>
             )}
@@ -149,7 +149,7 @@ export default function HomePage() {
                   >
                     <span className="text-sm font-semibold text-white leading-snug">{tile.label}</span>
                     <span
-                      className={`text-3xl font-bold tracking-tight tabular-nums ${tile.tone === 'good' ? 'text-[#39ff88]' : 'text-white'}`}
+                      className={`text-3xl font-bold tracking-tight tabular-nums ${tile.tone === 'good' ? 'text-[#ffffff]' : 'text-white'}`}
                       data-testid={`value-${tile.id}`}
                     >
                       {tile.value}
@@ -166,7 +166,7 @@ export default function HomePage() {
                   <h3 className="text-xl font-bold text-white tracking-tight">Training Analytics</h3>
                   <p className="text-sm font-medium text-white/60">{`Performance trends across ${rangeLabel}`}</p>
                 </div>
-                <div className="flex gap-1 bg-[#16233b] p-1 rounded-xl border border-white/10" role="group" aria-label="Time range">
+                <div className="flex gap-1 bg-[#111111] p-1 rounded-xl border border-white/10" role="group" aria-label="Time range">
                   {RANGES.map((r) => (
                     <button
                       key={r}
@@ -188,7 +188,7 @@ export default function HomePage() {
                   title="Daily Training Activity"
                   subtitle={`Sessions per day, ${rangeLabel}`}
                   data={toData((p) => p.sessions)}
-                  color="#39ff88"
+                  color="#ffffff"
                   unit="sessions"
                   emptyText="No training in this period yet"
                   compact
@@ -198,7 +198,7 @@ export default function HomePage() {
                   title="Training Time"
                   subtitle={`Minutes per day, ${rangeLabel}`}
                   data={toData((p) => p.minutes)}
-                  color="#38bdf8"
+                  color="#ffffff"
                   unit="min"
                   emptyText="No training in this period yet"
                   compact
@@ -208,7 +208,7 @@ export default function HomePage() {
                   title="Puzzles Solved"
                   subtitle={`Puzzles per day, ${rangeLabel}`}
                   data={toData((p) => p.puzzles)}
-                  color="#fbbf24"
+                  color="#ffffff"
                   unit="puzzles"
                   emptyText="No puzzles solved in this period yet"
                   compact
@@ -218,7 +218,7 @@ export default function HomePage() {
                   title="Accuracy"
                   subtitle={`Correct answers per day, ${rangeLabel}`}
                   data={toData((p) => p.accuracy)}
-                  color="#a78bfa"
+                  color="#ffffff"
                   unit="%"
                   fixedMax={100}
                   formatValue={(v) => String(Math.round(v))}

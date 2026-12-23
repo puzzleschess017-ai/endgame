@@ -49,16 +49,15 @@
   body {
     font-family: var(--font-sans);
     font-weight: 500;
-    background-color: #101b2f;
+    background-color: #000000;
     color: #ffffff;
   }
 
-  /* The page background: a deep blue that shifts from lighter at the top left to darker at the bottom right,
-     with a faint green glow at the top right and a blue one at the bottom left. */
-  /* The gradient sits on its own fixed layer behind the page, painted once. It looks the
+  /* The page background is plain black. */
+  /* It sits on its own fixed layer behind the page, painted once. It looks the
      same as a fixed background but that made the browser paint the whole screen again on every scroll and hover, so the mouse and the pieces
      felt laggy (about 14 times more painting, measured). Only <body> carries this class. */
-  /* The colour itself is on <html> (index.html): a background on <body> would paint over the gradient layer. */
+  /* The colour itself is on <html> (index.html): a background on <body> would paint over that layer. */
   .app-bg {
     background-color: transparent;
   }
@@ -68,10 +67,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image:
-      radial-gradient(900px 560px at 88% -8%, rgba(57,255,136,0.07), transparent 62%),
-      radial-gradient(1000px 680px at -5% 105%, rgba(70, 120, 255, 0.16), transparent 62%),
-      linear-gradient(155deg, #16264a 0%, #101b2f 48%, #0a1322 100%);
+    background-color: #000000;
   }
 
   h1,
@@ -454,7 +450,7 @@
   .side-nav::-webkit-scrollbar { height: 4px; }
   .side-nav::-webkit-scrollbar-track { background: transparent; }
   .side-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 9999px; }
-  .side-nav::-webkit-scrollbar-thumb:hover { background: rgba(57, 255, 136, 0.55); }
+  .side-nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255, 0.55); }
   .side-nav::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
   /* Browsers without the -webkit- scrollbar (Firefox): the standard thin bar in the same colours. */
   @supports not selector(::-webkit-scrollbar) {
@@ -462,12 +458,12 @@
   }
 }
 
-/* A card that "lights up": shakes a little and its border glows green, once (daily goal, best puzzle streak).
+/* A card that "lights up": shakes a little and its border glows white, once (daily goal, best puzzle streak).
    Without 0% and 100% the animation starts and ends at the card's own border and shadow. */
 @keyframes goal-celebrate {
   12%  { transform: translateX(-4px); }
   24%  { transform: translateX(4px); }
-  36%  { transform: translateX(-3px); border-color: rgba(57,255,136,0.9); box-shadow: 0 0 0 1px rgba(57,255,136,0.55), 0 0 28px rgba(57,255,136,0.35), 0 16px 44px rgba(4,9,20,0.45); }
+  36%  { transform: translateX(-3px); border-color: rgba(255,255,255,0.9); box-shadow: 0 0 0 1px rgba(255,255,255,0.55), 0 0 28px rgba(255,255,255,0.35), 0 16px 44px rgba(0,0,0,0.45); }
   48%  { transform: translateX(2px); }
   60%  { transform: translateX(0); }
 }
@@ -478,9 +474,9 @@
 
 /* Legends, "Guess the move": the board glows green once after a right answer. */
 @keyframes guess-glow {
-  0%   { box-shadow: 0 0 0 0 rgba(57,255,136,0); }
-  30%  { box-shadow: 0 0 0 3px rgba(57,255,136,0.85), 0 0 36px rgba(57,255,136,0.45); }
-  100% { box-shadow: 0 0 0 0 rgba(57,255,136,0); }
+  0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  30%  { box-shadow: 0 0 0 3px rgba(255,255,255,0.85), 0 0 36px rgba(255,255,255,0.45); }
+  100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
 }
 .guess-glow { animation: guess-glow 1.4s ease-out 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -489,7 +485,7 @@
 
 /* A soft shine on a main (filled) button: a light sweeps across it now and then and it has a soft glow. (The glow used to breathe, but animating a shadow repaints the page on every frame, which made the pages lag; the sweep only moves a layer, which is cheap.) The
    shared button classes in src/components/panelUi.tsx carry it, and the few filled buttons written by hand have
-   .btn-shine too. --glow is the button's colour as "r,g,b" (green unless a class like [--glow:125,211,252] says
+   .btn-shine too. --glow is the button's colour as "r,g,b" (white unless a class like [--glow:255,255,255] says
    otherwise). .btn-shine-late delays it (so two buttons side by side do not flash together) and .btn-still turns it
    off for a button that is pressed again and again while someone plays. It also stops on a disabled button and
    for people who ask for less motion. In the components layer, so a utility such as "absolute" or "overflow-visible"
@@ -591,7 +587,7 @@
   position: absolute;
   inset: -10px;
   border-radius: 9999px;
-  border: 5px solid rgba(57, 255, 136, 0.18);
+  border: 5px solid rgba(255,255,255, 0.18);
   pointer-events: none;
   will-change: opacity;
   animation: station-pulse 2.2s ease-in-out infinite;
@@ -602,13 +598,13 @@
 
 /* The menu: an icon turns green when pointed at, the same for every entry (links and groups alike). */
 @media (hover: hover) {
-  .rail-item:hover svg:not([data-premium]) g { fill: #39ff88; }
-  .nav-item:hover .nav-chip:not([data-premium]) { background-color: rgba(57, 255, 136, 0.15); }
-  .nav-item:hover .nav-chip:not([data-premium]) svg { color: #39ff88; }
+  .rail-item:hover svg:not([data-premium]) g { fill: #ffffff; }
+  .nav-item:hover .nav-chip:not([data-premium]) { background-color: rgba(255,255,255, 0.15); }
+  .nav-item:hover .nav-chip:not([data-premium]) svg { color: #ffffff; }
 }
 /* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
 @media (hover: hover) {
-  .nav-item:hover { background-color: rgba(57, 255, 136, 0.12); border-color: rgba(57, 255, 136, 0.4); color: #fff; }
+  .nav-item:hover { background-color: rgba(255,255,255, 0.12); border-color: rgba(255,255,255, 0.4); color: #fff; }
 }
 
 /* On a phone, iOS zooms the whole page in when a field with text under 16px is tapped (the email and password on
@@ -664,7 +660,7 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
 }
 .logo-hop:hover img,
 .logo-hop:focus-visible img { animation: logo-hop 0.3s ease-out; }
-.logo-hop:focus-visible .logo-frame { outline: 2px solid #39ff88; }
+.logo-hop:focus-visible .logo-frame { outline: 2px solid #ffffff; }
 @media (prefers-reduced-motion: reduce) {
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }

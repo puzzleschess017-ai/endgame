@@ -88,9 +88,9 @@ function sideToMove(fen: string): Side {
 }
 
 const LEVEL_BUTTON_CLASS =
-  'flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer transition-colors min-h-[52px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'flex flex-col items-center justify-center rounded-xl border py-2 cursor-pointer transition-colors min-h-[52px] focus-visible:outline-2 focus-visible:outline-[#ffffff]';
 const CHOICE_BUTTON_CLASS =
-  'flex-1 rounded-xl border py-2.5 text-sm font-bold cursor-pointer transition-colors min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'flex-1 rounded-xl border py-2.5 text-sm font-bold cursor-pointer transition-colors min-h-[44px] focus-visible:outline-2 focus-visible:outline-[#ffffff]';
 
 /** The board with every piece taken off: what a blindfold player sees. */
 function hidePieces(fen: string): string {
@@ -98,7 +98,7 @@ function hidePieces(fen: string): string {
 }
 
 const INPUT_CLASS =
-  'flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
+  'flex-1 min-w-0 rounded-xl bg-[#000000] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#ffffff]';
 
 export default function PlayPage({ blindfold = false }: { blindfold?: boolean }) {
   const gameKey = blindfold ? `${STORAGE_KEY}:blindfold` : STORAGE_KEY;
@@ -323,8 +323,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   const setupPanel = (
     <div className={COMPACT_CARD_CLASS} data-testid="play-setup">
       <div className="flex items-center gap-2.5">
-        <span className="h-10 w-10 rounded-xl bg-[#39ff88]/15 flex items-center justify-center shrink-0">
-          <Bot className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
+        <span className="h-10 w-10 rounded-xl bg-[#ffffff]/15 flex items-center justify-center shrink-0">
+          <Bot className="w-5 h-5 text-[#ffffff]" aria-hidden="true" />
         </span>
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">{blindfold ? 'Blindfold Chess vs Computer' : 'Play vs Computer'}</h2>
@@ -354,10 +354,10 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
                 aria-checked={on}
                 data-testid={`level-${l.level}`}
                 onClick={() => setLevel(l.level)}
-                className={`${LEVEL_BUTTON_CLASS} ${on ? 'bg-[#39ff88] border-[#39ff88] text-[#101b2f]' : 'bg-[#101b2f] border-white/20 text-white hover:border-white'}`}
+                className={`${LEVEL_BUTTON_CLASS} ${on ? 'bg-[#ffffff] border-[#ffffff] text-[#000000]' : 'bg-[#000000] border-white/20 text-white hover:border-white'}`}
               >
                 <span className="text-lg font-extrabold leading-none">{l.level}</span>
-                <span className={`text-[11px] font-semibold mt-1 ${on ? 'text-[#101b2f]/75' : 'text-white/55'}`}>~{l.rating}</span>
+                <span className={`text-[11px] font-semibold mt-1 ${on ? 'text-[#000000]/75' : 'text-white/55'}`}>~{l.rating}</span>
               </button>
             );
           })}
@@ -385,7 +385,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
                 aria-checked={on}
                 data-testid={`color-${value}`}
                 onClick={() => setColor(value)}
-                className={`${CHOICE_BUTTON_CLASS} ${on ? 'bg-[#39ff88] border-[#39ff88] text-[#101b2f]' : 'bg-[#101b2f] border-white/20 text-white hover:border-white'}`}
+                className={`${CHOICE_BUTTON_CLASS} ${on ? 'bg-[#ffffff] border-[#ffffff] text-[#000000]' : 'bg-[#000000] border-white/20 text-white hover:border-white'}`}
               >
                 {label}
               </button>
@@ -402,7 +402,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         href={blindfold ? '/play' : '/blindfold/play'}
         data-testid="play-other-mode"
         // A phone has no link to the game with the pieces (Sidebar leaves it out there too).
-        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-2.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2`}
+        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-2.5 text-sm font-semibold text-[#ffffff] hover:underline underline-offset-2`}
       >
         {blindfold ? 'Play with the pieces on the board' : 'Play blindfold: the pieces stay hidden'}
         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -414,8 +414,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     <div className={COMPACT_CARD_CLASS} data-testid="play-panel">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="h-10 w-10 rounded-xl bg-cyan-400/15 flex items-center justify-center shrink-0">
-            <Cpu className="w-5 h-5 text-cyan-300" aria-hidden="true" />
+          <span className="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <Cpu className="w-5 h-5 text-white" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-white tracking-tight leading-tight">Computer · Level {levelInfo.level}</h2>
@@ -426,9 +426,9 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
 
       <div aria-live="polite">
         {computerSan && !engineError && (
-          <p data-testid="play-computer-move" className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-sm font-semibold text-white/80">
+          <p data-testid="play-computer-move" className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-semibold text-white/80">
             <span>Computer played</span>
-            <span className="text-xl font-extrabold text-cyan-200" translate="no">{computerSan}</span>
+            <span className="text-xl font-extrabold text-white" translate="no">{computerSan}</span>
           </p>
         )}
         {engineError ? (
@@ -444,9 +444,9 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
             {thinking || turn !== game.player ? (
               <>
                 <span className="inline-flex gap-1" aria-hidden="true">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-bounce [animation-delay:-0.3s]" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-bounce [animation-delay:-0.15s]" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-bounce" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce" />
                 </span>
                 The computer is thinking…
               </>
@@ -457,7 +457,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         )}
       </div>
 
-      <div ref={listRef} data-testid="move-list" className={`${blindfold ? 'max-h-[220px]' : 'max-h-[120px]'} min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5`}>
+      <div ref={listRef} data-testid="move-list" className={`${blindfold ? 'max-h-[220px]' : 'max-h-[120px]'} min-h-[44px] overflow-y-auto rounded-xl bg-[#000000] border border-white/10 p-1.5`}>
         {rows.length === 0 ? (
           <p className="px-2 py-1 text-sm font-medium text-white/60">{game.player === 'white' ? 'You start: make your first move.' : 'The computer starts.'}</p>
         ) : (

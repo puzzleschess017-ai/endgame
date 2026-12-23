@@ -25,7 +25,7 @@ export interface ShareCardSpec {
 export const SHARE_CARD_WIDTH = 1080;
 export const SHARE_CARD_HEIGHT = 1350;
 const SITE = 'chesstacticsguide.com';
-const GREEN = '#39ff88';
+const GREEN = '#ffffff';
 const FONT = '"Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 /** The big number is made smaller when it is long, so it always fits. */
@@ -81,15 +81,15 @@ export async function drawShareCard(canvas: HTMLCanvasElement, spec: ShareCardSp
     // the system font is fine
   }
 
-  // Background: the site's navy, a soft green glow, and a faint chessboard in the corner.
+  // Background: the site's black, a soft white glow, and a faint chessboard in the corner.
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0d1a2e');
-  bg.addColorStop(1, '#070d18');
+  bg.addColorStop(0, '#111111');
+  bg.addColorStop(1, '#000000');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, 620);
-  glow.addColorStop(0, 'rgba(57,255,136,0.16)');
-  glow.addColorStop(1, 'rgba(57,255,136,0)');
+  glow.addColorStop(0, 'rgba(255,255,255,0.16)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
   const sq = 70;
@@ -130,7 +130,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, spec: ShareCardSp
   // The big number.
   ctx.textAlign = 'center';
   ctx.fillStyle = GREEN;
-  ctx.shadowColor = 'rgba(57,255,136,0.45)';
+  ctx.shadowColor = 'rgba(255,255,255,0.45)';
   ctx.shadowBlur = 60;
   fitText(ctx, spec.big, W - 2 * pad, bigFontSize(spec.big), 800);
   ctx.fillText(spec.big, W / 2, 700);
@@ -175,7 +175,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, spec: ShareCardSp
   roundRect(ctx, W / 2 - 300, 1205, 600, 78, 39);
   ctx.fillStyle = GREEN;
   ctx.fill();
-  ctx.fillStyle = '#0b1424';
+  ctx.fillStyle = '#000000';
   fitText(ctx, SITE, 540, 38, 800);
   ctx.fillText(SITE, W / 2, 1257);
   ctx.textAlign = 'left';
