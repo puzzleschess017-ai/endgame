@@ -1,12 +1,11 @@
 import { goTo } from '../utils/goTo';
 import { useEffect, useState, type FormEvent } from 'react';
-import { Crown, KeyRound, LogOut, UserRound } from 'lucide-react';
+import { Crown, LogOut, UserRound } from 'lucide-react';
 import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
 import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { auth, supabaseConfig, useAuth } from '../auth';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
-import { parseRecoveryHash } from '../auth/recovery';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
@@ -14,14 +13,10 @@ import { readSavedUsername } from '../utils/profile';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 
-type Mode = 'signin' | 'signup' | 'forgot';
+type Mode = 'signin' | 'signup';
 
 const INPUT_CLASS =
   'w-full rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
-
-/** A quiet link under the main button of the form. */
-const TEXT_BUTTON_CLASS =
-  'self-center py-1.5 px-2 text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
@@ -123,52 +118,6 @@ function GoogleMark() {
   );
 }
 
-/** The form for a new password: after the link in the "forgot password" email, or from the account page. */
-function NewPassword({ onDone }: { onDone: () => void }) {
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    const result = await auth.updatePassword(password);
-    setBusy(false);
-    if (result.ok) onDone();
-    else setError(result.error);
-  };
-
-  return (
-    <form onSubmit={save} noValidate className={FORM_CARD_CLASS} data-testid="new-password">
-      <h1 className="text-xl font-bold text-white tracking-tight">Choose a new password</h1>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="new-password" className="text-[13px] font-bold text-white">
-          New password
-        </label>
-        <input
-          id="new-password"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="At least 6 characters"
-          className={INPUT_CLASS}
-        />
-      </div>
-      {error && (
-        <p role="alert" data-testid="auth-error" className="text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
-          {error}
-        </p>
-      )}
-      <button type="submit" disabled={busy} className={PRIMARY_BUTTON_CLASS} data-testid="new-password-save">
-        {busy ? 'Saving…' : 'Save password'}
-      </button>
-    </form>
-  );
-}
-
 export default function LoginPage() {
   const state = useAuth();
   const syncState = useSyncState();
@@ -182,30 +131,9 @@ export default function LoginPage() {
   const [askName, setAskName] = useState<string | null>(null);
   // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
   const [leaving, setLeaving] = useState(false);
-  const [newPassword, setNewPassword] = useState(false);
 
   useEffect(() => {
     setPageTitle('Sign in | Chess Tactics Guide');
-  }, []);
-
-  // Back from the "forgot password" email: signed in with the link, then a new password is chosen. The other ways back
-  // (Google, Lichess) read the same place after the #, so this one is first and empties it.
-  useEffect(() => {
-    const recovery = parseRecoveryHash(window.location.hash);
-    if (!recovery) return;
-    window.history.replaceState(null, '', window.location.pathname);
-    if ('error' in recovery) {
-      setError(recovery.error);
-      return;
-    }
-    setBusy(true);
-    setLeaving(true);
-    void auth.signInWithRefreshToken(recovery.refreshToken).then((result) => {
-      setBusy(false);
-      setLeaving(false);
-      if (result.ok) setNewPassword(true);
-      else setError('This link has expired or was already used. Please ask for a new one.');
-    });
   }, []);
 
   // Google refuses to sign in inside the Instagram (and other app) browsers, so the button shows only in a real browser,
@@ -291,11 +219,7 @@ export default function LoginPage() {
     setNotice(null);
     setBusy(true);
     try {
-      if (mode === 'forgot') {
-        const result = await auth.requestPasswordReset(email, `${window.location.origin}/login`);
-        if (result.ok) setNotice('If this email has an account, a link for a new password is on its way. Look in the spam folder too.');
-        else setError(result.error);
-      } else if (mode === 'signin') {
+      if (mode === 'signin') {
         // The loader from the start: the account card would otherwise show for a moment once the session arrives.
         setLeaving(true);
         const result = await auth.signIn(email, password);
@@ -328,13 +252,6 @@ export default function LoginPage() {
           <LogoLoader text="Signing you in…" />
         ) : askName !== null && signedIn ? (
           <AskName suggestion={askName} onDone={goNext} />
-        ) : newPassword && signedIn ? (
-          <NewPassword
-            onDone={() => {
-              setNewPassword(false);
-              setNotice('Your new password is saved.');
-            }}
-          />
         ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
@@ -386,9 +303,6 @@ export default function LoginPage() {
             <button type="button" data-testid="lichess-link" disabled={busy} onClick={() => void linkLichess()} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
               <span aria-hidden="true">♞</span> Link my Lichess account
             </button>
-            <button type="button" data-testid="change-password" onClick={() => { setNotice(null); setError(null); setNewPassword(true); }} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-              <KeyRound className="w-4 h-4" aria-hidden="true" /> Change password
-            </button>
             <button
               type="button"
               data-testid="sign-out"
@@ -401,18 +315,16 @@ export default function LoginPage() {
         ) : (
           <div className={FORM_CARD_CLASS}>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : mode === 'forgot' ? 'Forgot your password?' : 'Welcome'}</h1>
+              <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h1>
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
                 {mode === 'signup'
                   ? 'Only an email and a password. Your puzzles, streak and XP are saved on every device.'
-                  : mode === 'forgot'
-                    ? 'Type the email of your account. We send you a link to choose a new password.'
-                    : 'Log in to keep your results on every device and unlock more training options.'}
+                  : 'Log in to keep your results on every device and unlock more training options.'}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
-              <button type="button" data-testid="tab-signin" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null); setNotice(null); }} className={tabClass(mode === 'signin', 'blue')}>
+              <button type="button" data-testid="tab-signin" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null); }} className={tabClass(mode === 'signin', 'blue')}>
                 Log in
               </button>
               <button type="button" data-testid="tab-signup" aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setError(null); setNotice(null); }} className={tabClass(mode === 'signup', 'green')}>
@@ -436,7 +348,6 @@ export default function LoginPage() {
                   className={INPUT_CLASS}
                 />
               </div>
-              {mode !== 'forgot' && (
               <div className="flex flex-col gap-1">
                 <label htmlFor="auth-password" className="text-[13px] font-bold text-white">
                   Password
@@ -452,7 +363,6 @@ export default function LoginPage() {
                   className={INPUT_CLASS}
                 />
               </div>
-              )}
 
               {error && (
                 <p role="alert" data-testid="auth-error" className="text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
@@ -466,18 +376,8 @@ export default function LoginPage() {
               )}
 
               <button type="submit" data-testid="auth-submit" disabled={busy} className={`${mode === 'signin' ? LOGIN_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
-                {busy ? 'Please wait…' : mode === 'signin' ? 'Log in' : mode === 'forgot' ? 'Send the link' : 'Create account'}
+                {busy ? 'Please wait…' : mode === 'signin' ? 'Log in' : 'Create account'}
               </button>
-              {mode === 'signin' && (
-                <button type="button" data-testid="forgot-password" onClick={() => { setMode('forgot'); setError(null); setNotice(null); }} className={TEXT_BUTTON_CLASS}>
-                  Forgot password?
-                </button>
-              )}
-              {mode === 'forgot' && (
-                <button type="button" data-testid="back-to-login" onClick={() => { setMode('signin'); setError(null); setNotice(null); }} className={TEXT_BUTTON_CLASS}>
-                  Back to log in
-                </button>
-              )}
               {mode === 'signup' && (
                 <p className="text-center text-xs font-medium text-white/60" data-testid="signup-terms">
                   <span>By signing up you accept:</span>{' '}

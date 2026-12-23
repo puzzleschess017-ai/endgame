@@ -248,17 +248,6 @@ export function createAuthStore(parts: AuthStoreParts) {
       return result;
     },
 
-    async requestPasswordReset(email: string, redirectTo: string): Promise<AuthResult<true>> {
-      return client.requestPasswordReset(email, redirectTo);
-    },
-
-    /** Sets a new password for the account that is signed in (also right after the link from the reset email). */
-    async updatePassword(password: string): Promise<AuthResult<true>> {
-      const session = state.session;
-      if (!session) return { ok: false, error: 'You are not signed in.' };
-      return client.updatePassword(session, password);
-    },
-
     /** Asks again which plan the account has (after a payment, when the plan may just have changed). */
     async refreshPlan(): Promise<void> {
       await loadProfile();

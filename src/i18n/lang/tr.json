@@ -4152,18 +4152,5 @@
  "Yes, the solved puzzles are marked in this browser. The XP you earn is added to your level.": "Evet, çözülen bulmacalar bu tarayıcıda işaretlenir. Kazandığınız XP seviyenize eklenir.",
  "Hard mate in 2 chess puzzles, free and without an account: find the quiet first move, then the mate against every defence. The board shows how Black escapes.": "Zor 2 hamlede mat bulmacaları, ücretsiz ve hesapsız: sessiz ilk hamleyi, sonra her savunmaya karşı matı bulun. Tahta siyahın nasıl kurtulduğunu gösterir.",
  "Your statistics and charts appear here after your first puzzles.": "İstatistikleriniz ve grafikleriniz ilk bulmacalarınızdan sonra burada görünür.",
- "Forgot password?": "Şifrenizi mi unuttunuz?",
- "Forgot your password?": "Şifrenizi unuttunuz mu?",
- "Type the email of your account. We send you a link to choose a new password.": "Hesabınızın e-postasını yazın. Yeni bir şifre seçmeniz için bir bağlantı göndeririz.",
- "Send the link": "Bağlantıyı gönder",
- "Back to log in": "Girişe dön",
- "If this email has an account, a link for a new password is on its way. Look in the spam folder too.": "Bu e-postaya ait bir hesap varsa yeni şifre bağlantısı yolda. Spam klasörüne de bakın.",
- "This link has expired or was already used. Please ask for a new one.": "Bu bağlantının süresi doldu veya daha önce kullanıldı. Lütfen yenisini isteyin.",
- "Choose a new password": "Yeni bir şifre seçin",
- "New password": "Yeni şifre",
- "Save password": "Şifreyi kaydet",
- "Your new password is saved.": "Yeni şifreniz kaydedildi.",
- "Change password": "Şifreyi değiştir",
- "The new password must be different from the old one.": "Yeni şifre eskisinden farklı olmalıdır.",
  "By signing up you accept:": "Kaydolarak şunları kabul edersiniz:"
 }
