@@ -4117,7 +4117,6 @@
  "Their best games": "En iyi oyunları",
  "The two main trainings": "İki ana antrenman",
  "The puzzles from our reels": "Reels videolarımızdaki bulmacalar",
- "Find White's first move, then the mate against Black's best defence. The first move is almost never a check.": "Beyazın ilk hamlesini, sonra siyahın en iyi savunmasına karşı matı bulun. İlk hamle neredeyse hiçbir zaman şah değildir.",
  "{n}K views on Instagram": "Instagram'da {n}K görüntülenme",
  "Puzzle {n} / {n}": "Bulmaca {n} / {n}",
  "Checkmate!": "Şah mat!",
@@ -4139,7 +4138,6 @@
  "Follow on Instagram": "Instagram'da takip et",
  "All puzzles": "Tüm bulmacalar",
  "{n} of {n} solved": "{n} / {n} çözüldü",
- "Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. They are free and need no account.": "Instagram reels videolarımızdaki zor 2 hamlede mat bulmacaları: beyaz başlar ve siyah ne oynarsa oynasın ikinci hamlede mat eder. Ücretsizdir ve hesap gerekmez.",
  "These are composed problems, not positions from games, so the first move is almost never a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.": "Bunlar oyunlardan alınmış konumlar değil, kurgulanmış problemlerdir; bu yüzden ilk hamle neredeyse hiçbir zaman şah değildir. Hamleniz işe yaramazsa tahta siyahın nasıl kurtulduğunu gösterir; işe yararsa siyah savunur ve matı yine sizin bulmanız gerekir.",
  "Start solving": "Çözmeye başla",
  "How do I solve a mate in 2?": "2 hamlede mat nasıl çözülür?",
@@ -4152,12 +4150,14 @@
  "By signing up you accept:": "Kaydolarak şunları kabul edersiniz:",
  "Mate in 2 - Extreme": "2 hamlede mat - Ekstrem",
  "Mate in 2 Chess Puzzles with Solutions": "Çözümlü 2 hamlede mat satranç bulmacaları",
- "Hard mate in 2 chess puzzles with solutions, free and without an account: find the quiet first move, then the mate against every defence of Black.": "Çözümlü zor 2 hamlede mat bulmacaları, ücretsiz ve hesapsız: sessiz ilk hamleyi, sonra siyahın her savunmasına karşı matı bulun.",
  "How to solve a hard mate in 2": "Zor bir 2 hamlede mat nasıl çözülür",
  "Count the squares the black king can go to.": "Siyah şahın gidebileceği kareleri sayın.",
  "Do not start with a check. Look for a quiet move that takes away the last free square.": "Şahla başlamayın. Son boş kareyi alan sessiz bir hamle arayın.",
  "See which mates White already has if Black could pass, then find a move that keeps them.": "Siyah pas geçebilseydi beyazın hangi matları olduğuna bakın, sonra onları koruyan bir hamle bulun.",
  "Before you move, go through every answer of Black, captures and checks included.": "Oynamadan önce alışlar ve şahlar dahil siyahın her cevabını gözden geçirin.",
  "Every solution is checked": "Her çözüm kontrol edildi",
- "Show solution gives the first move and the mate after every defence of Black. A computer checked every position, so there is exactly one right first move.": "“Çözümü göster” ilk hamleyi ve siyahın her savunmasından sonraki matı verir. Bilgisayar her konumu kontrol etti, bu yüzden tam olarak bir doğru ilk hamle vardır."
+ "Show solution gives the first move and the mate after every defence of Black. A computer checked every position, so there is exactly one right first move.": "“Çözümü göster” ilk hamleyi ve siyahın her savunmasından sonraki matı verir. Bilgisayar her konumu kontrol etti, bu yüzden tam olarak bir doğru ilk hamle vardır.",
+ "Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. All of them are free: the first 40 need no account, the rest open with a free one.": "Instagram reels videolarımızdaki zor 2 hamlede mat bulmacaları: beyaz başlar ve siyah ne oynarsa oynasın ikinci hamlede mat eder. Hepsi ücretsizdir: ilk 40 için hesap gerekmez, kalanı ücretsiz bir hesapla açılır.",
+ "Hard mate in 2 chess puzzles with solutions, free to play online: find the quiet first move, then the mate against every defence of Black.": "Çözümlü zor 2 hamlede mat bulmacaları, çevrimiçi ücretsiz: sessiz ilk hamleyi, sonra siyahın her savunmasına karşı matı bulun.",
+ "Puzzles {n} to {n} are for registered players. An account is free and takes a minute.": "{n} ile {n} arasındaki bulmacalar kayıtlı oyuncular içindir. Hesap ücretsizdir ve bir dakika sürer."
 }
