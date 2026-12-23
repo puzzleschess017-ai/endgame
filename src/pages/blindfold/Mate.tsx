@@ -58,7 +58,7 @@ const SHOW_AS_HINT: Record<ShowAs, string> = {
 function PieceListView({ fen }: { fen: string }) {
   const list = pieceList(fen);
   return (
-    <div className="rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 flex flex-col gap-1.5 font-mono text-[15px] leading-relaxed" data-testid="piece-list">
+    <div className="rounded-xl border border-white/10 bg-[#000000] px-3.5 py-3 flex flex-col gap-1.5 font-mono text-[15px] leading-relaxed" data-testid="piece-list">
       <p>
         <span className="font-sans font-bold text-white/70 mr-2">White</span>
         <span className="text-white">{list.white}</span>
@@ -589,9 +589,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                         {Math.ceil(msLeft / 1000)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+                    <div className="h-2 rounded-full bg-[#000000] overflow-hidden" aria-hidden="true">
                       <div
-                        className="h-full bg-[#39ff88]"
+                        className="h-full bg-[#ffffff]"
                         style={{ width: `${Math.max(0, Math.min(100, (msLeft / (settings.memorize * 1000)) * 100))}%` }}
                       />
                     </div>
@@ -627,7 +627,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       : `${sideName} to move. Type the checkmate.`}
                   </p>
                   {show === 'ahead' && (
-                    <p className="text-sm font-medium text-white/80 rounded-xl border border-sky-300/30 bg-sky-300/[0.07] px-3.5 py-2.5" data-testid="ahead-note">
+                    <p className="text-sm font-medium text-white/80 rounded-xl border border-white/30 bg-white/[0.07] px-3.5 py-2.5" data-testid="ahead-note">
                       {`The board shows the position before the opponent’s move. The opponent plays ${opponentMoveSan(current.puzzle)}: see it in your head and find the mate from there.`}
                     </p>
                   )}
@@ -657,7 +657,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={longMate && step < current.position.mateIn - 1 ? 'Your move, e.g. Qh7+' : 'Your move, e.g. Qh7#'}
-                    className="w-full px-4 py-3 rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#000000] border border-white/20 focus:border-[#ffffff] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
                   />
                   {hint && (
                     <p role="alert" className="text-sm font-medium text-[#ffd2cc]" data-testid="hint">
@@ -726,7 +726,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               <div className="text-center">
                 <h2 className="text-xl font-bold text-white tracking-tight">Round complete</h2>
                 <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
+                  className="text-7xl font-bold text-[#ffffff] leading-none mt-4 tabular-nums"
                   data-testid="final-score"
                 >
                   {result.correct}/{result.total}
@@ -735,7 +735,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   {longMate ? `mates in ${settings.mateIn} found` : 'checkmates found'} ({levelDescription(settings.level)})
                 </div>
                 {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
+                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#ffffff]/15 border border-[#ffffff] text-[#ffffff] text-xs font-bold">
                     New best!
                   </div>
                 )}

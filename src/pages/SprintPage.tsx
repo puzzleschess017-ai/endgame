@@ -350,7 +350,7 @@ export default function SprintPage() {
                       data-testid={`sprint-${m}`}
                       className={`rounded-xl border px-3 py-3 text-base font-bold cursor-pointer ${
                         minutes === m
-                          ? 'border-[#39ff88] bg-[#39ff88]/10 text-[#39ff88]'
+                          ? 'border-[#ffffff] bg-[#ffffff]/10 text-[#ffffff]'
                           : 'border-white/15 text-white/85 hover:border-white/40'
                       }`}
                     >
@@ -409,10 +409,10 @@ export default function SprintPage() {
               <div className="flex flex-col gap-1.5" data-testid="sprint-combo">
                 <div className="flex items-center justify-between text-sm font-semibold">
                   <span className="text-white">{`Combo ${combo}`}</span>
-                  <span className="text-[#39ff88] tabular-nums">{`+${nextComboStep(combo).bonusMs / 1000} s`}</span>
+                  <span className="text-[#ffffff] tabular-nums">{`+${nextComboStep(combo).bonusMs / 1000} s`}</span>
                 </div>
                 <div
-                  className="h-2.5 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden"
+                  className="h-2.5 rounded-full bg-[#000000] border border-white/10 overflow-hidden"
                   role="progressbar"
                   aria-label="Combo"
                   aria-valuemin={previousComboStep(combo)}
@@ -420,7 +420,7 @@ export default function SprintPage() {
                   aria-valuenow={combo}
                 >
                   <div
-                    className="h-full bg-[#39ff88] transition-[width] duration-200"
+                    className="h-full bg-[#ffffff] transition-[width] duration-200"
                     style={{
                       width: `${((combo - previousComboStep(combo)) / (nextComboStep(combo).at - previousComboStep(combo))) * 100}%`,
                     }}
@@ -469,7 +469,7 @@ export default function SprintPage() {
                 <h2 className="text-xl font-bold text-white tracking-tight">Time!</h2>
                 <p className="text-sm font-semibold text-white/60 mt-1">{`Puzzle Sprint · ${result.minutes} min`}</p>
                 <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
+                  className="text-7xl font-bold text-[#ffffff] leading-none mt-4 tabular-nums"
                   data-testid="final-solved"
                 >
                   {result.solved}
@@ -478,7 +478,7 @@ export default function SprintPage() {
                   {result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
                 </div>
                 {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
+                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#ffffff]/15 border border-[#ffffff] text-[#ffffff] text-xs font-bold">
                     New best!
                   </div>
                 )}

@@ -18,7 +18,7 @@ export default function SpeakToggle() {
         setOn(!on);
       }}
       className={`inline-flex items-center justify-center gap-2 min-h-[38px] rounded-xl border px-3 text-sm font-bold transition-colors ${
-        on ? 'border-[#39ff88]/50 bg-[#39ff88]/10 text-[#39ff88]' : 'border-white/15 bg-white/[0.04] text-white/80 hover:text-white'
+        on ? 'border-[#ffffff]/50 bg-[#ffffff]/10 text-[#ffffff]' : 'border-white/15 bg-white/[0.04] text-white/80 hover:text-white'
       }`}
     >
       {on ? <Volume2 className="w-4 h-4" aria-hidden="true" /> : <VolumeX className="w-4 h-4" aria-hidden="true" />}

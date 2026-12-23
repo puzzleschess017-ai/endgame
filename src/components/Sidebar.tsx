@@ -58,7 +58,7 @@ export const HOME_ITEM: NavItem = {
   href: '/',
   label: 'Home',
   icon: House,
-  iconClass: 'text-[#39ff88]',
+  iconClass: 'text-[#ffffff]',
 };
 
 /** A game against the computer: first in the menu, outside the groups. */
@@ -67,14 +67,14 @@ export const PLAY_ITEM: NavItem = {
   href: '/play',
   label: 'Play vs Computer',
   icon: Bot,
-  iconClass: 'text-[#39ff88]',
+  iconClass: 'text-[#ffffff]',
 };
 
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
-export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-white' };
 
 /** Puzzles made from your own games: under Tools, with the board editor and analysis. */
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-white' };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -86,28 +86,28 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/woodpecker',
         label: 'Woodpecker Method',
         icon: Repeat,
-        iconClass: 'text-amber-300',
+        iconClass: 'text-white',
       },
       {
         id: 'streak',
         href: '/streak',
         label: 'Puzzle Streak',
         icon: Flame,
-        iconClass: 'text-orange-400',
+        iconClass: 'text-white',
       },
       {
         id: 'survival',
         href: '/survival',
         label: 'Puzzle Survival',
         icon: Heart,
-        iconClass: 'text-rose-400',
+        iconClass: 'text-white',
       },
       {
         id: 'sprint',
         href: '/sprint',
         label: 'Puzzle Sprint',
         icon: Timer,
-        iconClass: 'text-yellow-300',
+        iconClass: 'text-white',
       },
     ],
   },
@@ -120,28 +120,28 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/coordinates',
         label: 'Coordinate Training',
         icon: Crosshair,
-        iconClass: 'text-violet-400',
+        iconClass: 'text-white',
       },
       {
         id: 'blindfold',
         href: '/blindfold',
         label: 'Blindfold Training',
         icon: EyeOff,
-        iconClass: 'text-pink-400',
+        iconClass: 'text-white',
       },
       {
         id: 'blindfold-play',
         href: '/blindfold/play',
         label: 'Blindfold vs Computer',
         icon: Bot,
-        iconClass: 'text-pink-300',
+        iconClass: 'text-white',
       },
       {
         id: 'blindfold-daily',
         href: '/blindfold/daily',
         label: 'Daily Blindfold Puzzle',
         icon: CalendarDays,
-        iconClass: 'text-pink-300',
+        iconClass: 'text-white',
       },
     ],
   },
@@ -154,21 +154,21 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/editor',
         label: 'Board Editor',
         icon: PencilLine,
-        iconClass: 'text-lime-300',
+        iconClass: 'text-white',
       },
       {
         id: 'analysis',
         href: '/analysis',
         label: 'Board Analysis',
         icon: Cpu,
-        iconClass: 'text-cyan-300',
+        iconClass: 'text-white',
       },
       {
         id: 'opening-trainer',
         href: '/opening-trainer',
         label: 'Opening Trainer',
         icon: Brain,
-        iconClass: 'text-orange-200',
+        iconClass: 'text-white',
       },
       GAMES_ITEM,
     ],
@@ -182,35 +182,35 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/endgames',
         label: 'Endgame Theory',
         icon: BookOpen,
-        iconClass: 'text-yellow-300',
+        iconClass: 'text-white',
       },
       {
         id: 'openings',
         href: '/openings',
         label: 'Opening Theory',
         icon: Library,
-        iconClass: 'text-orange-300',
+        iconClass: 'text-white',
       },
       {
         id: 'tactics',
         href: '/tactics',
         label: 'Tactics Theory',
         icon: Swords,
-        iconClass: 'text-emerald-300',
+        iconClass: 'text-white',
       },
       {
         id: 'guides',
         href: '/guides',
         label: 'Training Guides',
         icon: GraduationCap,
-        iconClass: 'text-sky-300',
+        iconClass: 'text-white',
       },
       {
         id: 'legends',
         href: '/world-champions',
         label: 'World Champions',
         icon: Crown,
-        iconClass: 'text-amber-300',
+        iconClass: 'text-white',
       },
     ],
   },
@@ -223,7 +223,7 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/pricing',
         label: 'Pricing',
         icon: Crown,
-        iconClass: 'text-amber-300',
+        iconClass: 'text-white',
       },
     ],
   },
@@ -258,21 +258,21 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
     <a
       href={item.href}
       aria-current={active ? 'page' : undefined}
-      className={`nav-item flex items-center gap-3 px-3 py-1.5 xl:py-1 rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+      className={`nav-item flex items-center gap-3 px-3 py-1.5 xl:py-1 rounded-xl text-sm font-semibold whitespace-nowrap border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#ffffff] ${
         active
-          ? 'bg-[#39ff88]/12 border-[#39ff88]/40 text-white'
+          ? 'bg-[#ffffff]/12 border-[#ffffff]/40 text-white'
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
       }`}
     >
       {/* One style for every entry: a grey icon, green when pointed at (index.css) and for the page you are on. */}
       <span
         className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-          item.href === '/pricing' ? 'bg-amber-400/12' : active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'
+          item.href === '/pricing' ? 'bg-white/12' : active ? 'bg-[#ffffff]/15' : 'bg-white/[0.06]'
         }`}
         data-premium={item.href === '/pricing' || undefined}
       >
         <Icon
-          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-amber-300' : active ? 'text-[#39ff88]' : 'text-white/70'}`}
+          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-white' : active ? 'text-[#ffffff]' : 'text-white/70'}`}
           aria-hidden="true"
         />
       </span>
@@ -290,7 +290,7 @@ const RAIL_ICONS: Record<string, RailIconName> = {
 };
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ffffff]';
 
 /** Shorter words for the narrow rail where the usual translation is too long for one line. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
@@ -310,9 +310,9 @@ function railItemState(active: boolean, open = false, frame = false): string {
   // and only its icon turns green, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
   // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
-  if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
+  if (active) return frame ? 'bg-[#111111] border-[#ffffff] text-white' : 'bg-[#111111] border-transparent text-white';
   if (open) return 'border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white';
+  return 'border-transparent text-[#bdbdbd] hover:text-white';
 }
 
 /**
@@ -423,12 +423,12 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       aria-label="Menu"
       ref={railRef}
       onMouseMove={track}
-      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
+      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#000000] border-r border-white/10"
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
       <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
         <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl">
-          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
+          <img src="/assets/aistudio/chess-tactics-guide-logo-white.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
@@ -492,7 +492,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
           }}
           onMouseLeave={scheduleClose}
           style={{ top: Math.max(8, open.top - 6) }}
-          className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
+          className="fixed left-[112px] z-[300] w-[290px] bg-[#111111] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           {openGroup.items.map((item) => (
             <NavLink key={item.id} item={item} active={isActive(item, path)} />
@@ -507,31 +507,31 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
  * The sign-out button of someone signed in. A guest gets nothing here: the person icon next to it already goes
  * to the sign-in page, so a second Login button beside it only repeated it.
  */
-/** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
+/** The Login button: white like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
 export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 'tight'; next?: string }) {
   if (!compact) {
     const back = encodeURIComponent(next || '/');
-    // The top bar of big screens: Log in outlined and Sign up in green, side by side.
+    // The top bar of big screens: Log in outlined and Sign up in white, side by side.
     return (
       <span className="flex items-center gap-2 shrink-0">
         <a
           href={`/login?next=${back}`}
           data-testid="top-login"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
         >
           Log in
         </a>
         <a
           href={`/login?tab=signup&next=${back}`}
           data-testid="top-signup"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]"
         >
           Sign up
         </a>
       </span>
     );
   }
-  // Phones: the same pair as on big screens (Log in outlined, Sign up green), only smaller.
+  // Phones: the same pair as on big screens (Log in outlined, Sign up white), only smaller.
   const back = encodeURIComponent(next || '/');
   const pad = compact === 'tight' ? 'px-2' : 'px-2.5';
   return (
@@ -539,14 +539,14 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
       <a
         href={`/login?next=${back}`}
         data-testid="top-login"
-        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg border border-white/20 hover:border-white text-white text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg border border-white/20 hover:border-white text-white text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]`}
       >
         Log in
       </a>
       <a
         href={`/login?tab=signup&next=${back}`}
         data-testid="top-signup"
-        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]`}
       >
         Sign up
       </a>
@@ -570,7 +570,7 @@ export function AccountControls() {
       type="button"
       data-testid="sign-out-button"
       onClick={() => void signOutToHome()}
-      className="rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#39ff88] min-h-[40px] min-w-[40px]"
+      className="rounded-xl text-white/85 hover:text-[#ffffff] hover:bg-[#111111] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#ffffff] min-h-[40px] min-w-[40px]"
       aria-label="Sign out"
       title="Sign out"
     >
@@ -605,7 +605,7 @@ function groupItems(id: string): NavItem[] {
 }
 
 const TAB_CLASS =
-  'flex-1 min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'flex-1 min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#ffffff]';
 
 function MobileTabs({ path }: { path: string }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -666,7 +666,7 @@ function MobileTabs({ path }: { path: string }) {
           role="group"
           aria-label={tr(openTab.label)}
           data-testid="mobile-panel"
-          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#111111] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
         >
           {openTab.items.map((item) => (
             // The game against the computer is not offered on a phone; tablets and small laptops have it here.
@@ -696,7 +696,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} />
-    <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
+    <aside data-site-menu aria-label="Menu" className="xl:hidden bg-black border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
         <a
@@ -705,7 +705,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           aria-label="Chess Tactics Guide home"
         >
           <img
-            src="/assets/aistudio/chess-tactics-guide-logo.png"
+            src="/assets/aistudio/chess-tactics-guide-logo-white.png"
             alt="Chess Tactics Guide logo"
             className="w-10 h-10 sm:w-14 sm:h-14 object-contain select-none shrink-0"
             draggable={false}

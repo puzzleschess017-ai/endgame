@@ -29,12 +29,12 @@ export default function SessionXp({ sessionKey }: { sessionKey: string }) {
   return (
     <span
       key={bump}
-      className={`self-start inline-flex items-baseline gap-1 rounded-xl border border-amber-300/40 bg-amber-300/10 px-3 py-1.5 tabular-nums ${bump ? 'xp-bump' : ''}`}
+      className={`self-start inline-flex items-baseline gap-1 rounded-xl border border-white/40 bg-white/10 px-3 py-1.5 tabular-nums ${bump ? 'xp-bump' : ''}`}
       data-testid="session-xp"
       title="XP earned in this session"
     >
-      <span className="text-lg font-extrabold text-amber-300 leading-none">{earned}</span>
-      <span className="text-xs font-bold text-amber-300/80 leading-none">XP</span>
+      <span className="text-lg font-extrabold text-white leading-none">{earned}</span>
+      <span className="text-xs font-bold text-white/80 leading-none">XP</span>
     </span>
   );
 }

@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { PageText } from '../utils/pageText';
 import { appPathname } from '../i18n/paths';
 
-const BOX_CLASS = 'mx-auto mt-10 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7';
+const BOX_CLASS = 'mx-auto mt-10 w-full max-w-[960px] rounded-2xl bg-[#000000] border border-white/10 p-5 sm:p-7';
 
 export default function PageAbout({ text }: { text: PageText }) {
   // The trainer is right above, so a link to the page itself ("Start the coordinates trainer") is left out.
@@ -33,7 +33,7 @@ export default function PageAbout({ text }: { text: PageText }) {
                 </p>
               ))}
               {section.bullets && (
-                <ul className="mt-2 flex flex-col gap-1.5 list-disc pl-5 marker:text-[#39ff88]">
+                <ul className="mt-2 flex flex-col gap-1.5 list-disc pl-5 marker:text-[#ffffff]">
                   {section.bullets.map((item) => (
                     <li key={item} className="text-sm font-medium leading-relaxed text-white/70">
                       {item}
@@ -48,7 +48,7 @@ export default function PageAbout({ text }: { text: PageText }) {
       {start && (
         <a
           href={start.href}
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#ffffff] no-underline hover:underline underline-offset-2"
         >
           {start.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </a>

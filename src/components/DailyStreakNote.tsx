@@ -11,7 +11,7 @@ export default function DailyStreakNote({ streak, compact = false }: { streak: D
   const days = streak.current === 1 ? 'Daily puzzle: 1 day in a row' : `Daily puzzle: ${streak.current} days in a row`;
   if (streak.current > 0 && !streak.playedToday) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300" data-testid="daily-streak">
+      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white" data-testid="daily-streak">
         <Flame className="w-4 h-4" aria-hidden="true" />
         {streak.current === 1 ? "Play today's puzzle to keep your streak going" : `Play today's puzzle to keep your ${streak.current}-day streak`}
       </span>
@@ -26,7 +26,7 @@ export default function DailyStreakNote({ streak, compact = false }: { streak: D
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#fb923c]" data-testid="daily-streak">
+    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ffffff]" data-testid="daily-streak">
       <Flame className="w-4 h-4" aria-hidden="true" />
       {days}
       {!compact && streak.best > streak.current && (

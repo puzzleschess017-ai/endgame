@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { FAQ } from '../utils/faq';
 
-const BOX_CLASS = 'mx-auto mt-10 mb-6 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10';
+const BOX_CLASS = 'mx-auto mt-10 mb-6 w-full max-w-[960px] rounded-2xl bg-[#000000] border border-white/10';
 
 /**
  * The common questions of a page (see utils/faq.ts). `collapsible`: only the heading shows, and a click on it opens
@@ -24,7 +24,7 @@ export default function PageFaq({ path, collapsible = false }: { path: string; c
   if (collapsible) {
     return (
       <details className={`group ${BOX_CLASS}`} data-testid="page-faq">
-        <summary className="flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden p-5 sm:px-7 rounded-2xl hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-[#39ff88]">
+        <summary className="flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden p-5 sm:px-7 rounded-2xl hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:outline-[#ffffff]">
           <h2 className="text-xl font-bold text-white tracking-tight">{faq.heading}</h2>
           <ChevronDown className="w-5 h-5 shrink-0 text-white/70 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>

@@ -27,9 +27,9 @@ import ShareButton from '../components/ShareButton';
 import type { ShareCardSpec } from '../utils/shareCard';
 
 const PROSE = 'text-[16px] font-medium leading-[1.75] text-white/80';
-const CARD = 'rounded-2xl border border-white/10 bg-[#16233b]';
+const CARD = 'rounded-2xl border border-white/10 bg-[#111111]';
 const ICON_BUTTON =
-  'flex h-11 flex-1 items-center justify-center rounded-xl border border-white/15 bg-[#101b2f] text-white hover:border-[#39ff88]/60 hover:text-[#39ff88] disabled:opacity-35 disabled:hover:border-white/15 disabled:hover:text-white';
+  'flex h-11 flex-1 items-center justify-center rounded-xl border border-white/15 bg-[#000000] text-white hover:border-[#ffffff]/60 hover:text-[#ffffff] disabled:opacity-35 disabled:hover:border-white/15 disabled:hover:text-white';
 
 /** How long autoplay waits on a move, and longer on a move with a note (time to read it). */
 const AUTOPLAY_MS = 1100;
@@ -38,7 +38,7 @@ const AUTOPLAY_NOTE_MS = 3200;
 function Breadcrumb({ href, label }: { href: string; label: string }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm font-semibold">
-      <a href={href} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#39ff88]">
+      <a href={href} className="inline-flex items-center gap-1.5 text-white/60 no-underline hover:text-[#ffffff]">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {label}
       </a>
@@ -67,10 +67,10 @@ function Portrait({ legend, className, priority = false }: { legend: Legend; cla
     .join('');
   return (
     <span
-      className={`${className} flex flex-col items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[radial-gradient(circle_at_50%_30%,#2a3a5c,#101b2f)]`}
+      className={`${className} flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/30 bg-[radial-gradient(circle_at_50%_30%,#2b2b2b,#000000)]`}
       aria-hidden="true"
     >
-      <Crown className="h-7 w-7 text-amber-300" />
+      <Crown className="h-7 w-7 text-white" />
       <span className="text-4xl font-extrabold tracking-tight text-white">{initials}</span>
     </span>
   );
@@ -88,9 +88,9 @@ const RIBBON_TICKS = [1900, 1925, 1950, 1975, 2000, 2025];
 /** The eras under the ribbon: [label, from, to]. */
 const ERAS: Array<[string, number, number, string]> = [
   ['The first champions', 1886, 1946, 'bg-white/[0.06]'],
-  ['The Soviet school', 1948, 1972, 'bg-rose-400/[0.12]'],
-  ['The great rivalries', 1972, 2000, 'bg-sky-400/[0.12]'],
-  ['A new era', 2000, 9999, 'bg-[#39ff88]/[0.10]'],
+  ['The Soviet school', 1948, 1972, 'bg-white/[0.08]'],
+  ['The great rivalries', 1972, 2000, 'bg-white/[0.12]'],
+  ['A new era', 2000, 9999, 'bg-[#ffffff]/[0.10]'],
 ];
 /** Three rows of portraits above the ribbon, so that champions of close years never cover each other. */
 const PIN_ROWS = 3;
@@ -105,7 +105,7 @@ const RIBBON_TOP = PIN_ROWS * ROW_HEIGHT + 16;
 function Timeline() {
   const end = new Date().getFullYear() + 4; // room for the last portrait
   const pos = (year: number) => ((Math.min(year, end) - RIBBON_START) / (end - RIBBON_START)) * 100;
-  const colour = (i: number) => `hsl(${(i * 47) % 360} 70% 60%)`;
+  const colour = (i: number) => `hsl(0 0% ${[92, 58, 76, 42][i % 4]}%)`;
   const reigns = CHAMPIONS.flatMap((legend, i) =>
     (legend.reign ?? []).map(([from, to]) => ({ legend, i, from, to: Math.max(to, from + 1) })),
   ).sort((x, y) => x.from - y.from);
@@ -125,7 +125,7 @@ function Timeline() {
         <h2 id="legends-timeline-heading" className="text-xl font-bold tracking-tight text-white">
           Every world champion, in order
         </h2>
-        <p className="inline-flex items-center gap-1.5 rounded-full border border-[#39ff88]/40 bg-[#39ff88]/10 px-3 py-1 text-xs font-bold text-[#39ff88]">
+        <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ffffff]/40 bg-[#ffffff]/10 px-3 py-1 text-xs font-bold text-[#ffffff]">
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           Choose a champion: his life story and best games
         </p>
@@ -141,7 +141,7 @@ function Timeline() {
             >
               <a
                 href={legendPath(legend)}
-                className="group pointer-events-auto flex flex-col items-center rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="group pointer-events-auto flex flex-col items-center rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-[#ffffff]"
                 title={`${legend.name}: ${(legend.reign ?? []).map(([f, t]) => (f === t ? `${f}` : `${f}–${t}`)).join(', ')}`}
                 data-testid="timeline-row"
               >
@@ -157,11 +157,11 @@ function Timeline() {
                     loading="lazy"
                   />
                 ) : (
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] bg-[#16233b] text-xs font-bold" style={{ borderColor: colour(i) }}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] bg-[#111111] text-xs font-bold" style={{ borderColor: colour(i) }}>
                     {legend.name.split(' ').map((w) => w[0]).join('')}
                   </span>
                 )}
-                <span className="mt-0.5 whitespace-nowrap text-[11px] font-bold text-white group-hover:text-[#39ff88]">{shortName(legend.name)}</span>
+                <span className="mt-0.5 whitespace-nowrap text-[11px] font-bold text-white group-hover:text-[#ffffff]">{shortName(legend.name)}</span>
                 <span className="sr-only">{`${legend.name}. World champion ${(legend.reign ?? []).map(([f, t]) => `${f}–${t}`).join(', ')}`}</span>
               </a>
               <span className="w-0.5 flex-1 opacity-50" style={{ background: colour(i) }} aria-hidden="true" />
@@ -180,7 +180,7 @@ function Timeline() {
                 style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%` }}
                 title={`${legend.name}: ${from}–${to}`}
               >
-                <span className="block h-3.5 w-full border-r-2 border-[#132036]" style={{ background: colour(i) }} />
+                <span className="block h-3.5 w-full border-r-2 border-[#111111]" style={{ background: colour(i) }} />
               </a>
             ))}
           </div>
@@ -208,7 +208,7 @@ function IndexView() {
   return (
     <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
       <header className="flex flex-col gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Library</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">Library</span>
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess World Champions</h1>
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>
@@ -227,7 +227,7 @@ function PlayerView({ legend }: { legend: Legend }) {
           {legend.photo && <figcaption className="max-w-[190px] text-center text-[11px] font-medium text-white/60">{legend.photo.credit}</figcaption>}
         </figure>
         <div className="flex flex-col gap-3">
-          {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{legend.nickname}</span>}
+          {legend.nickname && <span className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">{legend.nickname}</span>}
           <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">{legend.name}</h1>
           <p className="text-lg font-medium leading-relaxed text-white/75">{legend.summary}</p>
         </div>
@@ -268,14 +268,14 @@ function PlayerView({ legend }: { legend: Legend }) {
             <li key={game.slug}>
               <a
                 href={gamePath(legend, game)}
-                className={`${CARD} group flex h-full items-center gap-4 p-3 no-underline hover:border-[#39ff88]/60`}
+                className={`${CARD} group flex h-full items-center gap-4 p-3 no-underline hover:border-[#ffffff]/60`}
                 data-testid="game-card"
               >
                 <span className="shrink-0" aria-hidden="true">
                   <DiagramBoard fen={featuredFen(game)} orientation={sideOf(legend, game)} label="" className="w-[104px]" />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-xs font-bold tabular-nums text-[#39ff88]">{`${i + 1}. ${game.place}`}</span>
+                  <span className="text-xs font-bold tabular-nums text-[#ffffff]">{`${i + 1}. ${game.place}`}</span>
                   <span className="text-base font-bold leading-snug text-white">{gameTitle(game)}</span>
                   <span className="text-sm font-medium leading-snug text-white/60">{game.headline}</span>
                 </span>
@@ -423,7 +423,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           aria-label={i === hiddenFrom ? 'Hidden move: open the question' : 'Hidden move'}
           title="Answer the question first"
           className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
-            current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : i === hiddenFrom ? 'font-extrabold text-amber-300 hover:bg-white/10' : 'font-semibold text-white/25 hover:bg-white/10'
+            current ? 'bg-[#ffffff] font-bold text-[#000000]' : i === hiddenFrom ? 'font-extrabold text-white hover:bg-white/10' : 'font-semibold text-white/25 hover:bg-white/10'
           }`}
           data-testid="hidden-move"
         >
@@ -440,11 +440,11 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         }}
         aria-current={current ? 'true' : undefined}
         className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
-          current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
+          current ? 'bg-[#ffffff] font-bold text-[#000000]' : n?.key ? 'font-extrabold text-[#ffffff] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
         }`}
       >
         {game.moves[i]}
-        {n && !current && <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-label="note" />}
+        {n && !current && <span className="h-1.5 w-1.5 rounded-full bg-white" aria-label="note" />}
       </button>
     );
   };
@@ -457,7 +457,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
       </div>
 
       <header className="flex max-w-[760px] flex-col gap-2.5">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">{`${game.event} · ${game.result}`}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">{`${game.event} · ${game.result}`}</span>
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[38px]">{`${gameTitle(game)}, ${game.place}`}</h1>
         <p className="text-lg font-semibold leading-snug text-white/80">{game.headline}</p>
         <p className="text-sm font-medium text-white/50">{`${game.white} – ${game.black} · ${game.opening}`}</p>
@@ -491,7 +491,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
             </button>
             <button
               type="button"
-              className={`${ICON_BUTTON} !flex-[1.4] !border-[#39ff88]/50 !text-[#39ff88]`}
+              className={`${ICON_BUTTON} !flex-[1.4] !border-[#ffffff]/50 !text-[#ffffff]`}
               onClick={() => (ply >= last ? (go(-1), setPlaying(true)) : setPlaying((p) => !p))}
               aria-label={playing ? 'Pause' : 'Play'}
               data-testid="autoplay"
@@ -515,7 +515,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           <div className={`${CARD} min-h-[132px] p-4 ${celebrate ? 'goal-celebrate' : ''}`} aria-live="polite" data-testid="game-note">
             {quiz ? (
               <div data-testid="guess-quiz">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-amber-300">
+                <p className="flex items-center gap-1.5 text-sm font-bold text-white">
                   <HelpCircle className="h-4 w-4" aria-hidden="true" />
                   Guess the move
                 </p>
@@ -529,7 +529,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                         setAnswers((a) => new Map(a).set(ply, san));
                         setJustAnswered(ply);
                       }}
-                      className="rounded-xl border border-white/15 bg-[#101b2f] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#39ff88] hover:text-[#39ff88]"
+                      className="rounded-xl border border-white/15 bg-[#000000] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#ffffff] hover:text-[#ffffff]"
                       data-testid="guess-option"
                     >
                       {moveLabel(ply, san)}
@@ -542,14 +542,14 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
               </div>
             ) : ply < 0 ? (
               <>
-                <p className="text-sm font-bold text-[#39ff88]">Start position</p>
+                <p className="text-sm font-bold text-[#ffffff]">Start position</p>
                 <p className="mt-1.5 text-[15px] font-medium leading-relaxed text-white/75">Press play, or step through the moves. At the key moments the game stops: guess the move that was played.</p>
               </>
             ) : (
               <>
                 {/* A note that starts with its own move ("19.Qxf7!! ...") needs no separate label. */}
                 {!note?.text.startsWith(moveLabel(ply, game.moves[ply])) && (
-                  <p className="mb-1.5 text-sm font-bold tabular-nums text-[#39ff88]">{`${moveLabel(ply, game.moves[ply])}${ply === last ? `  ${game.result}` : ''}`}</p>
+                  <p className="mb-1.5 text-sm font-bold tabular-nums text-[#ffffff]">{`${moveLabel(ply, game.moves[ply])}${ply === last ? `  ${game.result}` : ''}`}</p>
                 )}
                 {guessing && answers.has(ply) && answers.get(ply) !== '' && (
                   <p className={`mb-1.5 flex items-center gap-1.5 text-sm font-bold ${answers.get(ply) === game.moves[ply] ? 'text-[#39ff88]' : 'text-rose-300'}`} data-testid="guess-verdict">
@@ -569,11 +569,11 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           {options.size > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
               <label className="flex cursor-pointer items-center gap-2 text-white/80">
-                <input type="checkbox" checked={guessing} onChange={(e) => setGuessing(e.target.checked)} className="h-4 w-4 accent-[#39ff88]" data-testid="guess-toggle" />
+                <input type="checkbox" checked={guessing} onChange={(e) => setGuessing(e.target.checked)} className="h-4 w-4 accent-[#ffffff]" data-testid="guess-toggle" />
                 Guess the key moves
               </label>
               {guessing && answers.size > 0 && (
-                <span className="tabular-nums text-[#39ff88]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
+                <span className="tabular-nums text-[#ffffff]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
               )}
               {allAnswered && (
                 <div className="w-full" data-testid="guess-share">
@@ -595,7 +595,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                   key={n.ply}
                   type="button"
                   onClick={() => { setPlaying(false); go(n.ply); }}
-                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0b1424]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
+                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#ffffff] bg-[#ffffff] text-[#000000]' : 'border-[#ffffff]/40 text-[#ffffff] hover:border-[#ffffff]'}`}
                 >
                   {guessing && options.has(n.ply) && !answers.has(n.ply) ? moveLabel(n.ply, '?') : moveLabel(n.ply, n.san)}
                 </button>
@@ -635,8 +635,8 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
 
       <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="More games">
         {previous ? (
-          <a href={gamePath(legend, previous)} className={`${CARD} flex items-center gap-3 p-4 no-underline hover:border-[#39ff88]/60`}>
-            <ArrowLeft className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+          <a href={gamePath(legend, previous)} className={`${CARD} flex items-center gap-3 p-4 no-underline hover:border-[#ffffff]/60`}>
+            <ArrowLeft className="h-5 w-5 shrink-0 text-[#ffffff]" aria-hidden="true" />
             <span className="min-w-0">
               <span className="block text-xs font-bold uppercase tracking-wider text-white/60">Previous game</span>
               <span className="block truncate text-base font-bold text-white">{`${gameTitle(previous)}, ${previous.place}`}</span>
@@ -646,20 +646,20 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           <span className="hidden sm:block" />
         )}
         {next ? (
-          <a href={gamePath(legend, next)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
+          <a href={gamePath(legend, next)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#ffffff]/60`} data-testid="next-game">
             <span className="min-w-0">
               <span className="block text-xs font-bold uppercase tracking-wider text-white/60">Next game</span>
               <span className="block truncate text-base font-bold text-white">{`${gameTitle(next)}, ${next.place}`}</span>
             </span>
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#ffffff]" aria-hidden="true" />
           </a>
         ) : (
-          <a href={legendPath(legend)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#39ff88]/60`} data-testid="next-game">
+          <a href={legendPath(legend)} className={`${CARD} flex items-center justify-end gap-3 p-4 text-right no-underline hover:border-[#ffffff]/60`} data-testid="next-game">
             <span className="min-w-0">
               <span className="block text-xs font-bold uppercase tracking-wider text-white/60">All games</span>
               <span className="block truncate text-base font-bold text-white">{legend.name}</span>
             </span>
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#39ff88]" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#ffffff]" aria-hidden="true" />
           </a>
         )}
       </nav>

@@ -3,7 +3,7 @@ import { useConsent, setConsent } from '../utils/consent';
 // On a phone it is a row of the page under the menu, so it never covers a Start button (most visitors arrive on a phone
 // from social media); from a tablet on it is a small bar at the bottom of the screen.
 const BUTTON_BASE =
-  'shrink-0 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-sm font-bold cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
+  'shrink-0 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-sm font-bold cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffffff]';
 
 /** Asks once whether Google Analytics may be used. Hidden while the welcome window is open. */
 export default function CookieBanner({ hidden }: { hidden: boolean }) {
@@ -14,7 +14,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
       role="region"
       aria-label="Cookies"
       data-testid="cookie-banner"
-      className="max-sm:mx-4 max-sm:mt-2 sm:fixed sm:inset-x-2 sm:bottom-2 sm:z-[90] sm:mx-auto sm:max-w-[620px] rounded-xl border border-white/15 bg-[#16233b] px-3 py-1.5 sm:py-2 sm:shadow-[0_8px_24px_rgba(4,9,20,0.55)] flex items-center gap-2 sm:gap-2.5"
+      className="max-sm:mx-4 max-sm:mt-2 sm:fixed sm:inset-x-2 sm:bottom-2 sm:z-[90] sm:mx-auto sm:max-w-[620px] rounded-xl border border-white/15 bg-[#111111] px-3 py-1.5 sm:py-2 sm:shadow-[0_8px_24px_rgba(0,0,0,0.55)] flex items-center gap-2 sm:gap-2.5"
     >
       {/* On a phone one short row, so the Start button under it stays on the screen; the question leads to the details. */}
       <a href="/privacy" className="sm:hidden flex-1 min-w-0 text-xs leading-snug text-white underline underline-offset-2">
@@ -22,7 +22,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
       </a>
       <p className="max-sm:hidden flex-1 text-xs leading-snug text-white/80">
         We use Google Analytics cookies only if you accept.{' '}
-        <a href="/privacy" className="underline underline-offset-2 text-white hover:text-[#39ff88]">
+        <a href="/privacy" className="underline underline-offset-2 text-white hover:text-[#ffffff]">
           Privacy
         </a>
       </p>
@@ -38,7 +38,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
         type="button"
         data-testid="cookie-accept"
         onClick={() => setConsent('granted')}
-        className={`${BUTTON_BASE} bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f]`}
+        className={`${BUTTON_BASE} bg-[#ffffff] hover:bg-[#d9d9d9] text-[#000000]`}
       >
         Accept
       </button>
