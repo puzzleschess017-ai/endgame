@@ -258,7 +258,7 @@ export default function MateInTwoPage() {
         <section aria-label="Mate in 2" data-testid="mate2" className={CARD_CLASS}>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-bold text-white tracking-tight">Mate in 2 - Extreme</h2>
+              <h2 className="text-xl font-bold text-white tracking-tight">Mate in 2</h2>
               <span className="hidden lg:inline">{counter}</span>
             </div>
             <div className="hidden lg:block">
