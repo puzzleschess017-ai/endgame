@@ -54,7 +54,6 @@ export function ViewBoard({
   boardTheme,
   pieceSet,
   overlay,
-  veil,
 }: {
   fen: string;
   orientation: 'white' | 'black';
@@ -64,11 +63,8 @@ export function ViewBoard({
   boardTheme: BoardTheme;
   pieceSet: PieceSet;
   overlay?: ReactNode;
-  /** Faded pieces or discs instead of the pieces themselves. */
-  veil?: 'faded' | 'discs';
 }) {
   return (
-    <div className={veil ? `veil-${veil}` : undefined}>
     <ChessboardPanel
       fen={fen}
       orientation={orientation}
@@ -87,7 +83,6 @@ export function ViewBoard({
       onCancelPromotion={NOOP}
       overlay={overlay}
     />
-    </div>
   );
 }
 

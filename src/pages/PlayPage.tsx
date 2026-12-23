@@ -16,8 +16,6 @@ import { EngineMissingError } from '../engine/client';
 import { createAnalysis, currentFen, exportPgn, lastMoveAt, moveRows, playMove, statusAt, type Analysis } from '../utils/analysis';
 import { playTyped } from '../utils/blindfold';
 import TapBoard from '../components/TapBoard';
-import VeilRow from '../components/VeilRow';
-import { isVeil, type Veil } from '../utils/veil';
 import SpeakToggle from '../components/SpeakToggle';
 import { speakMove } from '../utils/speech';
 import { currentLang } from '../i18n';
@@ -107,10 +105,9 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   const settingsKey = blindfold ? `${SETTINGS_KEY}:blindfold` : SETTINGS_KEY;
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
-  const settings = useMemo(() => load<{ level: number; color: ColorChoice; veil?: Veil }>(settingsKey), [settingsKey]);
+  const settings = useMemo(() => load<{ level: number; color: ColorChoice }>(settingsKey), [settingsKey]);
   const [level, setLevel] = useState(() => botLevel(settings?.level ?? 3).level);
   const [color, setColor] = useState<ColorChoice>(() => settings?.color ?? 'white');
-  const [veil, setVeil] = useState<Veil>(() => (isVeil(settings?.veil) ? settings.veil : 'hidden'));
   const [game, setGame] = useState<Game | null>(() => savedGame(gameKey));
   const [orientation, setOrientation] = useState<Side>(() => game?.player ?? 'white');
   const [pending, setPending] = useState<PendingPromotion | null>(null);
@@ -138,7 +135,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
       );
   }, [blindfold]);
 
-  useEffect(() => store(settingsKey, { level, color, veil }), [settingsKey, level, color, veil]);
+  useEffect(() => store(settingsKey, { level, color }), [settingsKey, level, color]);
   useEffect(() => {
     store(gameKey, game ? ({ sans: game.analysis.moves.map((m) => m.san), player: game.player, level: game.level, resigned: game.resigned } satisfies Saved) : null);
   }, [gameKey, game]);
@@ -340,7 +337,6 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
           The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board.
         </p>
       )}
-      {blindfold && <VeilRow value={veil} onChange={setVeil} />}
       {blindfold && <SpeakToggle />}
 
       <div className="flex flex-col gap-2">
@@ -580,9 +576,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
       appearance={appearance}
       onAppearanceChange={setAppearance}
       board={
-        <div className={hidden && veil !== 'hidden' ? `veil-${veil}` : undefined}>
         <ChessboardPanel
-          fen={hidden && veil === 'hidden' ? hidePieces(fen) : fen}
+          fen={hidden ? hidePieces(fen) : fen}
           overlay={
             blindfold && playerToMove ? (
               <TapBoard
@@ -617,7 +612,6 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
             sync();
           }}
         />
-        </div>
       }
       panel={game ? gamePanel : setupPanel}
     />

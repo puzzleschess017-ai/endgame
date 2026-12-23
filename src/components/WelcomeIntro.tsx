@@ -18,7 +18,6 @@ import {
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
-import { EBOOKS } from '../utils/ebooks';
 import { loadPieceSprites } from '../utils/forceDark';
 import { DEFAULT_APPEARANCE } from '../utils/appearance';
 
@@ -171,38 +170,6 @@ const GUIDES: Guide[] = [
           </li>
         ))}
       </ol>
-    ),
-  },
-  {
-    id: 'books',
-    title: 'Chess eBooks with Premium',
-    icon: BookOpen,
-    tint: 'bg-fuchsia-300/15 text-fuchsia-300',
-    text: 'Seven chess books as PDF files, with diagrams, plans, traps and exercises. Every book is included with Premium, with nothing more to buy.',
-    points: ['Openings, endgames, tactics and checkmate patterns', 'Exercises with solutions', 'Yours to keep'],
-    links: [
-      { href: '/ebooks', label: 'See the books' },
-      { href: '/pricing', label: 'See Premium' },
-    ],
-    extra: (
-      <ul className="grid grid-cols-4 sm:grid-cols-7 gap-3" data-testid="book-covers">
-        {EBOOKS.map((book) => (
-          <li key={book.slug}>
-            <a href="/ebooks" title={book.title} className="block">
-              <img
-                src={`/covers/${book.slug}-sm.webp`}
-                srcSet={`/covers/${book.slug}-sm.webp 240w, /covers/${book.slug}.webp 480w`}
-                sizes="(min-width: 640px) 120px, 25vw"
-                alt={book.title}
-                width={480}
-                height={720}
-                loading="lazy"
-                className="w-full h-auto rounded-lg border border-white/10 shadow-[0_8px_20px_rgba(4,9,20,0.5)] transition-transform duration-150 hover:-translate-y-1"
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
     ),
   },
 ];
@@ -465,19 +432,6 @@ export default function WelcomeIntro({
         </a>
       </section>
 
-      <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="Chess eBooks" data-testid="welcome-books">
-        <SectionHead
-          eyebrow="With Premium"
-          title="Seven chess eBooks included"
-          tone="text-fuchsia-300"
-          text="Openings, endgames, tactics and checkmate patterns as PDF files, with exercises and solutions. Yours to keep."
-        />
-        {GUIDES.find((guide) => guide.id === 'books')!.extra}
-        <a href="/ebooks" className="self-center inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-fuchsia-300 no-underline hover:underline underline-offset-2">
-          See the books <ArrowRight className="w-4 h-4" aria-hidden={true} />
-        </a>
-      </section>
-
       {/* The closing call: start for free, and what the account keeps. A guest only. */}
       {!signedIn && (
         <section
@@ -515,10 +469,11 @@ export default function WelcomeIntro({
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
             tone="text-sky-300"
-            text="Everything is free to start. Premium opens every Woodpecker and Blindfold option and the e-books."
+            text="Everything is free to start. Premium opens every Woodpecker and Blindfold option."
           />
           <div data-testid="welcome-premium">
             <PricingPlans
+              books={false}
               action={(plan) =>
                 plan === 'free' ? (
                   <a href="/login?tab=signup&next=%2F" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
