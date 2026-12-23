@@ -24,6 +24,9 @@ import { addXp } from '../utils/xp';
 const SETUPS = MATE_POSITIONS.map((position) => position.setup);
 /** XP for a problem solved without its solution: they are harder than the usual puzzles, which give 5 to 30. */
 const SOLVED_XP = 25;
+/** How many numbers the list shows at once. */
+const GROUP = 40;
+const GROUPS = Array.from({ length: Math.ceil(MATE_POSITIONS.length / GROUP) }, (_, i) => i);
 const REPLY_MS = 450;
 const ESCAPE_MS = 2400;
 const MISS_MS = 900;
@@ -96,7 +99,7 @@ export default function MateInTwoPage() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
-    setPageTitle('Mate in 2 Chess Puzzles: Hard Problems | Chess Tactics Guide');
+    setPageTitle('Mate in 2 Chess Puzzles with Solutions | Chess Tactics Guide');
   }, []);
 
   /** Puts a position on the board; the token makes the board drop a move that was taken back. */
@@ -209,13 +212,10 @@ export default function MateInTwoPage() {
   );
   const solvedCount = SETUPS.filter((setup) => progress[setup] === 'solved').length;
 
-  // The chosen number is kept in view in the list, which scrolls on its own (never the page).
-  const listRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const list = listRef.current;
-    const item = list?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (list && item) list.scrollTop = item.offsetTop - list.clientHeight / 2 + item.clientHeight / 2;
-  }, [index]);
+  // The numbers come 40 at a time, so all of them are on the screen and the list never scrolls. The group with the open
+  // puzzle is shown until another one is picked.
+  const [group, setGroup] = useState(Math.floor(index / GROUP));
+  useEffect(() => setGroup(Math.floor(index / GROUP)), [index]);
 
   const counter = (
     <span className="text-sm font-semibold text-white/60 tabular-nums whitespace-nowrap" data-testid="mate2-counter">{`Puzzle ${index + 1} / ${MATE_POSITIONS.length}`}</span>
@@ -305,19 +305,17 @@ export default function MateInTwoPage() {
           <div className="flex flex-col gap-2">
             {finished && <div className="hidden lg:block">{nextButton}</div>}
             {!finished && (
-              <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-                <Eye className="w-4 h-4" aria-hidden="true" /> Show solution
-              </button>
-            )}
-            {!finished && (
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => open(index - 1)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="mate2-prev">
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Previous
-              </button>
-              <button type="button" onClick={() => open(index + 1)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="mate2-skip">
-                Next <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+              <div className="grid grid-cols-[44px_1fr_44px] gap-2">
+                <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-prev">
+                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
+                  <Eye className="w-4 h-4" aria-hidden="true" /> Show solution
+                </button>
+                <button type="button" onClick={() => open(index + 1)} aria-label="Next" title="Next" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-skip">
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             )}
             <FollowInstagram />
           </div>
@@ -329,8 +327,24 @@ export default function MateInTwoPage() {
               </span>
               <span className="font-semibold text-white/60 tabular-nums" data-testid="mate2-count">{`${solvedCount} of ${MATE_POSITIONS.length} solved`}</span>
             </p>
-            <div ref={listRef} className="relative grid grid-cols-8 lg:grid-cols-7 gap-1.5 max-h-[212px] overflow-y-auto overscroll-contain pr-1" role="group" aria-label="All puzzles">
-              {MATE_POSITIONS.map((item, i) => {
+            <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="All puzzles" data-testid="mate2-groups">
+              {GROUPS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={g === group}
+                  onClick={() => setGroup(g)}
+                  className={`min-h-[30px] rounded-lg text-xs font-bold tabular-nums whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    g === group ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  {`${g * GROUP + 1}–${Math.min((g + 1) * GROUP, MATE_POSITIONS.length)}`}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-8 gap-1.5" data-testid="mate2-list">
+              {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).map((item, at) => {
+                const i = group * GROUP + at;
                 const result = progress[item.setup];
                 return (
                   <button
@@ -339,7 +353,7 @@ export default function MateInTwoPage() {
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
                     onClick={() => open(i)}
-                    className={`min-h-[36px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
                         ? 'bg-[#39ff88] border-[#39ff88] text-[#0b1424]'
                         : result === 'solved'

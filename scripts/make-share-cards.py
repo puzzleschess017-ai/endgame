@@ -79,6 +79,7 @@ WOOD_FEN = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'
 BLIND_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1'
 SURV_FEN = '2kr3r/ppp2ppp/2n5/2b1q3/4P3/2N2Q2/PPP2PPP/R1B2RK1 w - - 0 1'
 DAILY_FEN = 'r1b2rk1/pp3ppp/2n5/3q4/3P4/2PB1N2/P4PPP/R2Q1RK1 w - - 0 1'
+MATE2_FEN = '3K2kr/5RPN/8/8/8/8/8/3Q4 w - - 0 1'
 COORD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1'
 
 CARDS = {
@@ -97,6 +98,9 @@ CARDS = {
     'daily': dict(kicker='Daily Puzzle', title='One new puzzle<br><em>every day.</em>',
         sub='The same puzzle for everybody. Keep your streak going.', board=board(DAILY_FEN, last=('d3', 'h7')),
         extra='<div class="badge green" style="right:-28px;top:-26px">Mate in 2</div><div class="badge orange" style="left:-48px;bottom:-24px;font-size:26px">5 days in a row</div>'),
+    'mate': dict(kicker='Mate in 2 - Extreme', title='Two moves.<br><em>One solution.</em>',
+        sub='Hard mate in 2 puzzles. The board shows how Black escapes.', board=board(MATE2_FEN),
+        extra='<div class="badge green" style="right:-28px;bottom:-26px">White to play</div>'),
     'coordinates': dict(kicker='Coordinates', title='Know every<br><em>square by heart.</em>',
         sub='Click the square you are asked for, as fast as you can.', board=board(COORD_FEN, marks=('e4',)),
         extra='<div class="badge gold" style="right:-28px;top:-26px;font-size:44px">e4</div>'),
