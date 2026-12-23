@@ -1,6 +1,13 @@
 // Which "mate in 2" problems were solved in this browser. "shown": the solution was opened first, so a solve does not count.
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
+/** The puzzles a visitor may play without an account: the first ones of the list. The rest need a free account. */
+export const FREE_PUZZLES = 40;
+
+export function needsAccount(index: number, guest: boolean): boolean {
+  return guest && index >= FREE_PUZZLES;
+}
+
 export type MateResult = 'solved' | 'shown';
 export type MateProgress = Record<string, MateResult>;
 

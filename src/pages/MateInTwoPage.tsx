@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Swords, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lock, Swords, XCircle } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import FollowInstagram from '../components/FollowInstagram';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
@@ -12,7 +12,9 @@ import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { MATE_POSITIONS } from '../matein2/positions';
-import { loadMateProgress, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import GuestTrialEnd from '../components/GuestTrialEnd';
+import { useAuth } from '../auth';
+import { FREE_PUZZLES, loadMateProgress, needsAccount, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
 import { recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
@@ -83,6 +85,9 @@ export default function MateInTwoPage() {
   const [progress, setProgress] = useState(loadMateProgress);
   const [index, setIndex] = useState(() => startIndex(window.location.search, SETUPS, progress));
   const position = MATE_POSITIONS[index];
+  const guest = useAuth().tier === 'guest';
+  // The position is shown, but it can not be played or solved without an account.
+  const locked = needsAccount(index, guest);
   const start = useMemo(() => startFen(position), [position]);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
@@ -180,7 +185,7 @@ export default function MateInTwoPage() {
 
   const chess = useMemo(() => new Chess(board.fen), [board.fen]);
   const turn = chess.turn() === 'w' ? 'white' : 'black';
-  const playable = phase === 'first' || phase === 'second';
+  const playable = !locked && (phase === 'first' || phase === 'second');
   const dests = useMemo(() => (playable ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playable]);
   const keyMove = useMemo(() => {
     const move = new Chess(start).move(position.key);
@@ -261,15 +266,14 @@ export default function MateInTwoPage() {
               <h2 className="text-xl font-bold text-white tracking-tight">Mate in 2</h2>
               <span className="hidden lg:inline">{counter}</span>
             </div>
-            <div className="hidden lg:block">
-              <StateChip phase={phase} note={note} />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="hidden lg:inline-flex">
+                <StateChip phase={phase} note={note} />
+              </span>
+              {position.views && (
+                <span className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</span>
+              )}
             </div>
-            <p className="text-sm font-medium text-white/70 leading-relaxed">
-              Find White&apos;s first move, then the mate against Black&apos;s best defence. The first move is almost never a check.
-            </p>
-            {position.views && (
-              <p className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</p>
-            )}
           </div>
 
           {!done && note && (
@@ -292,7 +296,7 @@ export default function MateInTwoPage() {
               <p className="font-bold text-white">
                 <span>Solution</span>: <span translate="no">1. {position.key}</span>
               </p>
-              <ul className="mt-1.5 flex flex-col gap-1 tabular-nums" translate="no">
+              <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] tabular-nums" translate="no">
                 {lines.map((line) => (
                   <li key={line.mate}>
                     <span className="text-white/60">1... {line.replies.join(' / ')}</span> <strong className="text-white">2. {line.mate}</strong>
@@ -304,7 +308,13 @@ export default function MateInTwoPage() {
 
           <div className="flex flex-col gap-2">
             {finished && <div className="hidden lg:block">{nextButton}</div>}
-            {!finished && (
+            {locked && (
+              <GuestTrialEnd
+                path="/mate-in-2"
+                text={`Puzzles ${FREE_PUZZLES + 1} to ${MATE_POSITIONS.length} are for registered players. An account is free and takes a minute.`}
+              />
+            )}
+            {!finished && !locked && (
               <div className="grid grid-cols-[44px_1fr_44px] gap-2">
                 <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-prev">
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -317,10 +327,11 @@ export default function MateInTwoPage() {
                 </button>
               </div>
             )}
-            <FollowInstagram />
+            {finished && <FollowInstagram />}
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-white/10 pt-4">
+          {/* On a big screen the solution takes the place of the numbers, so the panel always fits without scrolling. */}
+          <div className={`flex flex-col gap-2 border-t border-white/10 pt-4 ${finished ? 'lg:hidden' : ''}`}>
             <p className="flex items-center justify-between gap-3 text-sm font-bold text-white">
               <span className="flex items-center gap-2">
                 <Swords className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
@@ -338,11 +349,13 @@ export default function MateInTwoPage() {
                     g === group ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white hover:bg-white/5'
                   }`}
                 >
+                  {needsAccount(g * GROUP, guest) && <Lock className="max-sm:hidden inline w-2.5 h-2.5 mr-px -mt-0.5" aria-hidden="true" />}
                   {`${g * GROUP + 1}–${Math.min((g + 1) * GROUP, MATE_POSITIONS.length)}`}
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-8 gap-1.5" data-testid="mate2-list">
+            {/* With a locked puzzle open, its numbers are left out: the way to an account is what counts there. */}
+            <div className={`grid grid-cols-8 gap-1.5 ${locked && needsAccount(group * GROUP, guest) ? 'hidden' : ''}`} data-testid="mate2-list">
               {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).map((item, at) => {
                 const i = group * GROUP + at;
                 const result = progress[item.setup];
@@ -352,6 +365,7 @@ export default function MateInTwoPage() {
                     type="button"
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
+                    data-locked={needsAccount(i, guest) || undefined}
                     onClick={() => open(i)}
                     className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
@@ -360,7 +374,9 @@ export default function MateInTwoPage() {
                           ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
                           : result === 'shown'
                             ? 'bg-white/[0.08] border-white/20 text-white/60'
-                            : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
+                            : needsAccount(i, guest)
+                              ? 'bg-[#101b2f] border-white/5 text-white/35 hover:border-white/30'
+                              : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
                     }`}
                   >
                     {i + 1}

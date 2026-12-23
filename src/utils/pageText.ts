@@ -87,7 +87,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/mate-in-2': {
     h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
-      'Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. They are free and need no account.',
+      'Hard mate in 2 puzzles, the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. All of them are free: the first 40 need no account, the rest open with a free one.',
       'These are composed problems, not positions from games, so the first move is almost never a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
     ],
     sections: [

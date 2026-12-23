@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { MATE_POSITIONS } from './positions.ts';
 import { answerFirstMove, defences, matesInOne, solutionLines, startFen } from './solve.ts';
-import { parseMateProgress, startIndex, withMateResult } from './progress.ts';
+import { FREE_PUZZLES, needsAccount, parseMateProgress, startIndex, withMateResult } from './progress.ts';
 
 test('every position is a mate in 2 with exactly one right first move', () => {
   assert.equal(new Set(MATE_POSITIONS.map((p) => p.setup)).size, MATE_POSITIONS.length, 'a position is in the list twice');
@@ -48,6 +48,13 @@ test('the solution has a mate for every defence', () => {
     assert.equal(lines.reduce((n, line) => n + line.replies.length, 0), defences(chess.fen()).length);
     for (const line of lines) assert.match(line.mate, /#$/);
   }
+});
+
+test('a guest plays the first 40 puzzles, an account opens the rest', () => {
+  assert.equal(FREE_PUZZLES, 40);
+  assert.equal(needsAccount(39, true), false);
+  assert.equal(needsAccount(40, true), true);
+  assert.equal(needsAccount(165, false), false);
 });
 
 test('the first result of a puzzle stays, and broken saves are ignored', () => {

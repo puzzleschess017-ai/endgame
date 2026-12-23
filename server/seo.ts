@@ -99,7 +99,7 @@ export const PAGES: PageMeta[] = [
     path: '/mate-in-2',
     title: 'Mate in 2 Chess Puzzles with Solutions | Chess Tactics Guide',
     description:
-      'Hard mate in 2 chess puzzles with solutions, free and without an account: find the quiet first move, then the mate against every defence of Black.',
+      'Hard mate in 2 chess puzzles with solutions, free to play online: find the quiet first move, then the mate against every defence of Black.',
     indexable: true,
     kind: 'app',
     priority: 0.9,
