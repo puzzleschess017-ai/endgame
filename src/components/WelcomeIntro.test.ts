@@ -58,9 +58,9 @@ test('beside the introduction: the given aside (the daily puzzle), else two phon
   assert.doesNotMatch(heroWithAside, /<img [^>]*\/welcome\/phone-/);
 });
 
-test('the sections come in order: numbers, features, screenshots, the method, blindfold, account, prices', () => {
+test('the sections come in order: numbers, screenshots, the method, blindfold, account, prices', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { signedIn: false, premium: false }));
-  const order = ['welcome-start', 'welcome-stats', 'welcome-features', 'welcome-screens', 'welcome-method', 'welcome-blindfold', 'why-account', 'welcome-premium'];
+  const order = ['welcome-start', 'welcome-stats', 'welcome-screens', 'welcome-method', 'welcome-blindfold', 'why-account', 'welcome-premium'];
   const at = order.map((id) => html.indexOf(`data-testid="${id}"`));
   at.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is on the page`));
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], `${order[i - 1]} comes before ${order[i]}`);
@@ -68,6 +68,8 @@ test('the sections come in order: numbers, features, screenshots, the method, bl
   assert.equal((html.match(/<img [^>]*src="\/welcome\/phone-[a-z]+\.webp"/g) ?? []).length, 4);
   assert.match(html, /data-testid="blindfold-steps"/);
   assert.doesNotMatch(html, /\/covers\/|\/ebooks|\be-?books\b/i);
+  // Expert puzzles are in Premium only: the free start does not promise them.
+  assert.doesNotMatch(html, /Easy to Expert/);
 });
 
 test('the closing "free account" section is for a guest only', () => {

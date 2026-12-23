@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { DICTIONARY } from '../src/i18n/dictionary.ts';
 import { lookup, type Dict } from '../src/i18n/lookup.ts';
-import { localizedPath, splitLangPath, type SiteLang } from '../src/i18n/paths.ts';
+import { isTranslatedPath, localizedPath, splitLangPath, type SiteLang } from '../src/i18n/paths.ts';
 
 const dicts = new Map<string, Dict>();
 
@@ -41,7 +41,7 @@ const NOT_PAGES = /^\/(?:api|assets|pieces|covers|sounds|welcome|fonts|ebooks)\/
 
 /**
  * The page text in a language: every text between tags that the dictionary knows is replaced (the rest stays
- * English), and every link to a page of the site gets the language's address.
+ * English), and every link to a page that exists in the language gets the language's address.
  */
 export function translateHtml(html: string, lang: SiteLang): string {
   if (lang === 'en') return html;
@@ -57,7 +57,7 @@ export function translateHtml(html: string, lang: SiteLang): string {
     })
     .replace(/href="(\/[^"]*)"/g, (whole, href: string) => {
       const path = href.split(/[?#]/, 1)[0];
-      if (href.startsWith('//') || NOT_PAGES.test(path) || splitLangPath(path).lang !== 'en') return whole;
+      if (href.startsWith('//') || NOT_PAGES.test(path) || splitLangPath(path).lang !== 'en' || !isTranslatedPath(path)) return whole;
       return `href="${localizedPath(lang, path)}${href.slice(path.length)}"`;
     });
 }

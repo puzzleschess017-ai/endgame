@@ -4,7 +4,7 @@
 import { DICTIONARY } from './dictionary';
 import { currentLang } from './index';
 import { lookup as lookupText, type Dict } from './lookup.ts';
-import { localizedHref, splitLangPath } from './paths.ts';
+import { isTranslatedPath, localizedHref, splitLangPath } from './paths.ts';
 
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
@@ -49,11 +49,13 @@ function translateText(node: Text): void {
 
 const attrWritten = new WeakMap<Element, Record<string, string>>();
 
-// A link to a page of the site keeps the language: /woodpecker becomes /ru/woodpecker (not /api/..., not files).
+// A link to a page of the site keeps the language: /woodpecker becomes /ru/woodpecker (not /api/..., not files). A page that is
+// only in English keeps its address: /ru/pricing would only redirect there. A click still keeps the visitor's language
+// (utils/navigation.ts).
 function localizeLink(el: Element): void {
   if (el.tagName !== 'A') return;
   const href = el.getAttribute('href');
-  if (!href) return;
+  if (!href || !isTranslatedPath(href.split(/[?#]/, 1)[0])) return;
   const next = localizedHref(currentLang, href);
   if (next !== href) el.setAttribute('href', next);
 }

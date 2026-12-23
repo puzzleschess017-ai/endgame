@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { localizedHref, localizedPath, splitLangPath } from './paths.ts';
+import { isTranslatedPath, localizedHref, localizedPath, splitLangPath } from './paths.ts';
 import { lookup } from './lookup.ts';
 
 test('a language address splits into the language and the page, and back', () => {
@@ -30,4 +30,13 @@ test('localizedHref gives pages the language but leaves sign-in, the API and fil
   assert.equal(localizedHref('ru', '/ru/woodpecker'), '/ru/woodpecker');
   assert.equal(localizedHref('ru', 'https://lichess.org/'), 'https://lichess.org/');
   assert.equal(localizedHref('en', '/woodpecker'), '/woodpecker');
+});
+
+test('pages that exist in English only are known by their address', () => {
+  for (const path of ['/pricing', '/terms', '/login', '/daily/archive', '/daily/2026-12-07', '/world-champions/anatoly-karpov/karpov-vs-sax-1983']) {
+    assert.equal(isTranslatedPath(path), false, path);
+  }
+  for (const path of ['/', '/woodpecker', '/daily', '/world-champions', '/world-champions/anatoly-karpov', '/endgames/lucena-position']) {
+    assert.equal(isTranslatedPath(path), true, path);
+  }
 });

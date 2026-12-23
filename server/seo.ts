@@ -5,7 +5,7 @@
 import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { PREMIUM_MONTHLY_CENTS, PREMIUM_YEARLY_CENTS } from '../src/utils/premium.ts';
-import { LOCALIZED_LANGS, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
+import { LOCALIZED_LANGS, isTranslatedPath, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, archiveTitle, formatDay, isArchiveDay } from '../src/utils/dailyArchive.ts';
 import { LEGENDS, LEGENDS_BASE, LEGENDS_INDEX_DESCRIPTION, gamePath, legendPath, legendsTitle } from '../src/legends/index.ts';
 
@@ -996,24 +996,12 @@ export function searchTitle(title: string): string {
 }
 
 /**
- * Pages that are only in English: their text is mostly not translated (prices, the e-books, the legal pages) or new
- * every day (the archive). Their addresses in another language still work for visitors, but ask search engines not to
- * list them, so no half-English page is indexed as Russian or Japanese.
+ * True for a page that has an address in every language (/ru/woodpecker...). Pages that are only in English (the list
+ * is in src/i18n/paths.ts, shared with the links) redirect to their English address, so no half-English page is
+ * indexed as Russian or Japanese.
  */
-/** Sections written in English only for now (the training guides): every page under them is English-only. */
-const ENGLISH_ONLY_SECTIONS = [LEGENDS_BASE];
-/** In the legends section the index and the player pages (the biographies) are translated; the annotated games stay English. */
-const LOCALIZED_IN_SECTIONS = new RegExp(`^${LEGENDS_BASE}(?:/[a-z0-9-]+)?$`);
-const ENGLISH_ONLY = ['/pricing', '/ebooks', '/about', '/privacy', '/terms', '/refunds', '/contact', ARCHIVE_INDEX_PATH];
-
-/** True for a page that has an address in every language (/ru/woodpecker...). */
 export function isLocalized(page: PageMeta): boolean {
-  return (
-    page.indexable &&
-    !ENGLISH_ONLY.includes(page.path) &&
-    (LOCALIZED_IN_SECTIONS.test(page.path) || !ENGLISH_ONLY_SECTIONS.some((base) => page.path === base || page.path.startsWith(`${base}/`))) &&
-    archiveDayOf(page.path) === null
-  );
+  return page.indexable && isTranslatedPath(page.path);
 }
 
 function absolute(siteUrl: string, lang: SiteLang, path: string): string {

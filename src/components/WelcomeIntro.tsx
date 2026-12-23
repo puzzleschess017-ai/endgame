@@ -9,11 +9,9 @@ import {
   ChartColumn,
   Check,
   EyeOff,
-  RotateCcw,
   Repeat,
   Save,
   Smartphone,
-  TrendingUp,
 } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import PricingPlans from './PricingPlans';
@@ -198,33 +196,6 @@ const STATS = [
   { icon: EyeOff, value: 'Blindfold training', label: 'Calculate without the board', tint: 'bg-pink-400/15 text-pink-300' },
 ];
 
-const FEATURES = [
-  {
-    icon: Repeat,
-    title: 'Repetition cycles',
-    text: 'Solve the same set of puzzles several times. Patterns move from slow calculation to instant recognition.',
-    tint: 'bg-amber-300/15 text-amber-300',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Time and accuracy per cycle',
-    text: 'Every cycle is timed, so you see yourself get faster on the same positions without more mistakes.',
-    tint: 'bg-[#39ff88]/15 text-[#39ff88]',
-  },
-  {
-    icon: EyeOff,
-    title: 'Blindfold training',
-    text: 'Memorize the position, the pieces vanish, find the mate. Drills for colours, checks and knight moves too.',
-    tint: 'bg-pink-400/15 text-pink-300',
-  },
-  {
-    icon: RotateCcw,
-    title: 'Mistake review',
-    text: 'After each cycle, go over the puzzles you missed and fix the patterns you got wrong.',
-    tint: 'bg-sky-300/15 text-sky-300',
-  },
-];
-
 const SCREENS = [
   { shot: SHOTS.woodpecker, caption: 'Time and accuracy for every cycle' },
   { shot: SHOTS.survival, caption: 'Puzzle Survival: three lives, how far can you go?' },
@@ -233,7 +204,7 @@ const SCREENS = [
 /** How to start a Woodpecker set, under the method: the choices of the settings, in order. */
 const START_STEPS = [
   'Pick a set of puzzles. 50 to 100 is a good first set.',
-  'Choose how many cycles and how hard the puzzles are, from Easy to Expert.',
+  'Choose how many cycles and how hard the puzzles are, from Easy to Hard.',
   'Solve the set, then solve it again, faster. After each cycle, review the puzzles you missed.',
 ];
 
@@ -348,24 +319,6 @@ export default function WelcomeIntro({
           );
         })}
       </ul>
-
-      <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="Features" data-testid="welcome-features">
-        <SectionHead eyebrow="Core features" title="Everything you need to improve" tone="text-[#39ff88]" />
-        <ul className="grid gap-3 sm:gap-4 sm:grid-cols-2">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <li key={feature.title} className={`${CARD} p-4 sm:p-6 grid grid-cols-[auto_minmax(0,1fr)] sm:flex sm:flex-col items-center sm:items-start gap-x-3.5 gap-y-2 sm:gap-3`}>
-                <span className={`w-11 h-11 rounded-xl flex items-center justify-center ${feature.tint}`}>
-                  <Icon className="w-5 h-5" aria-hidden={true} />
-                </span>
-                <h3 className="text-lg font-bold text-white tracking-tight">{feature.title}</h3>
-                <p className="max-sm:col-span-2 text-[15px] font-medium text-white/70 leading-relaxed">{feature.text}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
 
       <section className="flex flex-col gap-5 sm:gap-8 pt-2 sm:pt-6" aria-label="The site on a phone" data-testid="welcome-screens">
         <SectionHead eyebrow="Platform overview" title="Built for focused training" tone="text-sky-300" />

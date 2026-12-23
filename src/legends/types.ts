@@ -30,6 +30,8 @@ export interface LegendGame {
   opening: string;
   /** One line for cards and the page title: what the game is famous for. */
   headline: string;
+  /** What tells this game apart in the page title, when the same two players have two games of one year without a number. */
+  titleNote?: string;
   /** Search-result description (about 150 characters). */
   description: string;
   intro: string[];
