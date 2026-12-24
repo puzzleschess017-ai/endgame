@@ -11,7 +11,7 @@ export function startSessionXp(sessionKey: string): void {
 
 /**
  * "124 XP": the XP earned in this training session, at the top of the panel, in the gold of the level bar at the top. It grows with a small bump as puzzles
- * are solved. `sessionKey` names the session (a Woodpecker set, one Streak or Survival run): a new key starts at 0.
+ * are solved. `sessionKey` names the session (a Woodpecker set, one Streak or Sprint run): a new key starts at 0.
  */
 export default function SessionXp({ sessionKey }: { sessionKey: string }) {
   if (!startOf.has(sessionKey)) startOf.set(sessionKey, loadXp().total);

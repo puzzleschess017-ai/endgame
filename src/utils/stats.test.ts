@@ -13,10 +13,10 @@ beforeEach(() => store.clear());
 
 test('fresh browser: no results anywhere', () => {
   const stats = collectHomeStats();
-  for (const id of ['woodpecker', 'coordinates', 'streak', 'survival', 'blindfold']) {
+  for (const id of ['woodpecker', 'coordinates', 'streak', 'blindfold']) {
     assert.deepEqual(stats.modes[id], [], id);
   }
-  assert.deepEqual(stats.summary, { records: 0, woodpeckerCycles: 0, bestStreak: 0, bestSurvival: 0 });
+  assert.deepEqual(stats.summary, { records: 0, woodpeckerCycles: 0, bestStreak: 0 });
 });
 
 test('results of every mode show up', () => {
@@ -31,7 +31,6 @@ test('results of every mode show up', () => {
   );
   const { modes, summary } = collectHomeStats();
   assert.deepEqual(modes.streak, [{ label: 'Best streak', value: '14' }]);
-  assert.deepEqual(modes.survival, [{ label: 'Best run', value: '17 solved' }]);
   assert.deepEqual(modes.coordinates.map((l) => l.value), ['22', '41']);
   assert.deepEqual(
     modes.blindfold.map((l) => `${l.label}=${l.value}`),
@@ -39,7 +38,7 @@ test('results of every mode show up', () => {
   );
   assert.deepEqual(modes.woodpecker.map((l) => l.label), ['Cycles finished', 'Puzzles solved', 'Best accuracy', 'Fastest perfect cycle']);
   assert.equal(modes.woodpecker[3].value, '08:00');
-  assert.deepEqual(summary, { records: 9, woodpeckerCycles: 1, bestStreak: 14, bestSurvival: 17 });
+  assert.deepEqual(summary, { records: 8, woodpeckerCycles: 1, bestStreak: 14 });
 });
 
 test('an unfinished Woodpecker session is shown as in progress', () => {
@@ -68,7 +67,7 @@ test('junk in storage does not break Home', () => {
   store.set('ctg_blindfold_best_v1', '"x"');
   store.set('endgame_woodpecker_session_v1', '{{{');
   const { summary } = collectHomeStats();
-  assert.deepEqual(summary, { records: 0, woodpeckerCycles: 0, bestStreak: 0, bestSurvival: 0 });
+  assert.deepEqual(summary, { records: 0, woodpeckerCycles: 0, bestStreak: 0 });
 });
 
 test('recent Woodpecker cycles: newest first, at most five', () => {

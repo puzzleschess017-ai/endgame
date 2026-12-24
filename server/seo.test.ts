@@ -33,7 +33,7 @@ describe('page table', () => {
     }
   });
   it('knows every page of the app', () => {
-    for (const path of ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/pricing', '/login']) {
+    for (const path of ['/', '/woodpecker', '/streak', '/sprint', '/coordinates', '/blindfold', '/statistics', '/editor', '/analysis', '/pricing', '/login']) {
       assert.ok(pageFor(path), path);
     }
   });
@@ -67,7 +67,7 @@ describe('the puzzles from your own games', () => {
 
 describe('share pictures', () => {
   it('each training mode has its own picture, and the file is there', () => {
-    for (const path of ['/woodpecker', '/streak', '/survival', '/blindfold', '/daily', '/coordinates', '/mate-in-2']) {
+    for (const path of ['/woodpecker', '/streak', '/blindfold', '/daily', '/coordinates', '/mate-in-2']) {
       const image = shareImagePath(path);
       assert.match(image, /^\/assets\/og\/[a-z]+\.jpg$/, path);
       assert.ok(fs.existsSync(new URL(`../public${image}`, import.meta.url)), image);

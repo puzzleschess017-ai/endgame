@@ -63,28 +63,6 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/streak', label: 'Start a streak' },
   },
-  '/survival': {
-    h1: 'Puzzle Survival',
-    paragraphs: ['Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.'],
-    sections: [
-      {
-        heading: 'How Puzzle Survival works',
-        bullets: [
-          'The first puzzle is easy, rated about 500.',
-          'Every puzzle you solve makes the next one about 25 rating points harder.',
-          'A wrong move costs one of your 3 lives; the run ends when all 3 are gone.',
-          'Your best run is saved, so you can try to beat it.',
-        ],
-      },
-      {
-        heading: 'Survival or Streak?',
-        paragraphs: [
-          'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.',
-        ],
-      },
-    ],
-    start: { href: '/survival', label: 'Start a survival run' },
-  },
   '/mate-in-2': {
     h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
@@ -195,14 +173,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/blindfold/daily', label: "Solve today's blindfold puzzle" },
   },
-  '/play': {
-    h1: 'Play Chess vs Computer',
-    paragraphs: [
-      'Play a full game of chess against the computer (the Stockfish engine) in your browser, for free and without an account. Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength, and play White, Black or a random colour.',
-      'You can take back a move, resign, and open the finished game in Board Analysis to see where it was won or lost.',
-    ],
-    start: { href: '/play', label: 'Play against the computer' },
-  },
+
   '/analysis': {
     h1: 'Board Analysis',
     paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. The engine is free for everybody, no account needed.'],

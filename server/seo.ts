@@ -18,7 +18,6 @@ const SHARE_IMAGE_PATH = '/assets/social-card.png';
 const MODE_IMAGES: Record<string, string> = {
   '/woodpecker': '/assets/og/woodpecker.jpg',
   '/streak': '/assets/og/streak.jpg',
-  '/survival': '/assets/og/survival.jpg',
   '/blindfold': '/assets/og/blindfold.jpg',
   '/daily': '/assets/og/daily.jpg',
   '/coordinates': '/assets/og/coordinates.jpg',
@@ -114,15 +113,6 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
-    path: '/survival',
-    title: 'Chess Puzzle Survival: 3 Lives, No Clock | Chess Tactics Guide',
-    description:
-      'Chess puzzle survival: solve tactics puzzles that get harder one by one, with 3 lives and no clock. Every wrong move costs a life. How far can you get?',
-    indexable: true,
-    kind: 'app',
-    priority: 0.8,
-  },
-  {
     path: '/sprint',
     title: 'Chess Puzzle Sprint: 3 or 5 Minutes on the Clock | Chess Tactics Guide',
     description:
@@ -184,15 +174,6 @@ export const PAGES: PageMeta[] = [
     indexable: true,
     kind: 'article',
     priority: 0.7,
-  },
-  {
-    path: '/play',
-    title: 'Play Chess vs Computer | Chess Tactics Guide',
-    description:
-      'Play chess against the computer (Stockfish) online for free: 8 levels from beginner to master, play White, Black or a random colour.',
-    indexable: true,
-    kind: 'app',
-    priority: 0.8,
   },
   {
     path: '/analysis',

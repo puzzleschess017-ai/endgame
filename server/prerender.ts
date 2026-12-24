@@ -80,7 +80,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/play', '/daily', '/mate-in-2', '/games', '/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/pricing'];
+const SITE_LINKS = ['/daily', '/mate-in-2', '/games', '/woodpecker', '/streak', '/sprint', '/opening-trainer', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -110,7 +110,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       h1: 'Spot tactics faster. See the board in your head.',
       paragraphs: [
         'Train chess tactics online for free: repeat Woodpecker puzzle sets until the patterns are automatic, and solve blindfold mates without seeing the pieces.',
-        'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Survival, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
+        'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Sprint, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
         'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. You can try a set of 10 puzzles without an account; a free account keeps your results and statistics on every device.',
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },

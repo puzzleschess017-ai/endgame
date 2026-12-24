@@ -97,6 +97,28 @@ export function recordActivity(input: ActivityInput): void {
   }
 }
 
+/** A stretch longer than this on one puzzle counts as this much: the page was most likely left open. */
+export const MAX_TRAINING_STRETCH_MS = 5 * 60_000;
+
+let trainingMark = 0;
+
+/** Starts timing the training on this page now: a run or a session begins, a new puzzle is shown. */
+export function markTrainingStart(now: number = Date.now()): void {
+  trainingMark = now;
+}
+
+/**
+ * The time trained since the last mark (at most MAX_TRAINING_STRETCH_MS), and the mark moves to now. A solved puzzle
+ * takes its time at once (recordSolvedPuzzle) and the end of a run takes the rest, so a run left in the middle still
+ * has the time of its puzzles, and no minute is counted twice.
+ */
+export function takeTrainingTime(now: number = Date.now()): number {
+  if (trainingMark === 0) return 0;
+  const ms = Math.min(Math.max(0, now - trainingMark), MAX_TRAINING_STRETCH_MS);
+  trainingMark = now;
+  return ms;
+}
+
 /**
  * Counts one solved puzzle on today's totals at once, without adding a session. Modes that count each puzzle
  * this way (the streak, the daily puzzle) add their session at the end with puzzles and correct at 0, so a run
@@ -107,6 +129,7 @@ export function recordSolvedPuzzle(now: number = Date.now()): void {
     const log = loadActivity();
     const key = dayKey(now);
     const day = log[key] ?? emptyDay();
+    day.ms += takeTrainingTime(now);
     day.puzzles += 1;
     day.correct += 1;
     log[key] = day;

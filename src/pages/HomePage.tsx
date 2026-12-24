@@ -118,7 +118,11 @@ export default function HomePage() {
           <>
             <h1 className="sr-only">Dashboard</h1>
             <div className="flex flex-col gap-4 sm:gap-5">
-              <DailyPuzzleMini />
+              {loadingResults ? (
+                <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />
+              ) : (
+                <DailyPuzzleMini />
+              )}
               <GamesCard loading={loadingResults} />
             </div>
 
@@ -129,11 +133,16 @@ export default function HomePage() {
               </p>
             )}
 
-            <div
-              className={`flex flex-col gap-8 transition-opacity duration-300 ${loadingResults ? 'opacity-50' : ''}`}
-              aria-busy={loadingResults}
-              data-testid="home-results"
-            >
+            {/* Until the account's results are read, nothing of this browser's (maybe old) numbers is shown: grey cards
+                hold the place, so no number jumps from an old value to the real one. */}
+            {loadingResults ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-busy="true" data-testid="home-results-loading">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className={`${CARD_BASE} h-[180px] animate-pulse`} aria-hidden="true" />
+                ))}
+              </div>
+            ) : (
+            <div className="flex flex-col gap-8" data-testid="home-results">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
@@ -247,6 +256,7 @@ export default function HomePage() {
             </>
             )}
             </div>
+            )}
 
           </>
         )}

@@ -14,9 +14,10 @@ import { useAppearance } from '../hooks/useAppearance';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import { useAuth } from '../auth';
-import { FREE_PUZZLES, loadMateProgress, needsAccount, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import { FREE_PUZZLES, MATE2_XP, loadMateProgress, needsAccount, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
-import { recordSolvedPuzzle } from '../utils/activity';
+import { useSyncVersion } from '../sync';
+import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { setPageTitle } from '../utils/pageTitle';
 import { readSavedUsername } from '../utils/profile';
@@ -25,7 +26,6 @@ import { addXp } from '../utils/xp';
 
 const SETUPS = MATE_POSITIONS.map((position) => position.setup);
 /** XP for a problem solved without its solution: they are harder than the usual puzzles, which give 5 to 30. */
-const SOLVED_XP = 25;
 /** How many numbers the list shows at once. */
 const GROUP = 40;
 const PAGES = Math.ceil(MATE_POSITIONS.length / GROUP);
@@ -84,7 +84,14 @@ export default function MateInTwoPage() {
   const [username] = useState(() => readSavedUsername());
   const [progress, setProgress] = useState(loadMateProgress);
   const [index, setIndex] = useState(() => startIndex(window.location.search, SETUPS, progress));
+  // The marks are kept on the account too: when a sync brings marks from another device, they are read again.
+  const syncVersion = useSyncVersion();
+  useEffect(() => {
+    if (syncVersion > 0) setProgress(loadMateProgress());
+  }, [syncVersion]);
   const position = MATE_POSITIONS[index];
+  // The time on a puzzle counts from when it is shown (src/utils/activity.ts).
+  useEffect(() => markTrainingStart(), [index]);
   const guest = useAuth().tier === 'guest';
   // The position is shown, but it can not be played or solved without an account.
   const locked = needsAccount(index, guest);
@@ -138,7 +145,7 @@ export default function MateInTwoPage() {
     setPhase('solved');
     if (!progress[position.setup]) {
       recordSolvedPuzzle();
-      addXp(SOLVED_XP);
+      addXp(MATE2_XP);
     }
     remember('solved');
   };

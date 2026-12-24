@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Brain,
   Flame,
-  Heart,
   Skull,
   Timer,
   Crosshair,
@@ -125,7 +124,6 @@ const MORE = [
   { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200' },
   { href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: Skull, tint: 'text-[#39ff88]' },
   { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-orange-400' },
-  { href: '/survival', label: 'Puzzle Survival', text: 'Three lives', icon: Heart, tint: 'text-rose-400' },
   { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-yellow-300' },
   { href: '/coordinates', label: 'Coordinates', text: 'Know every square', icon: Crosshair, tint: 'text-violet-400' },
   { href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', icon: Cpu, tint: 'text-cyan-300' },
@@ -251,6 +249,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           />
           <div data-testid="welcome-premium">
             <PricingPlans
+              trialDays={PREMIUM_TRIAL_DAYS}
               action={(plan) =>
                 plan === 'free' ? (
                   <a href="/login?tab=signup&next=%2F" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>

@@ -6,6 +6,7 @@ import ChessboardPanel from '../components/ChessboardPanel';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import PageFaq from '../components/PageFaq';
 import { PhoneTask } from '../components/PhoneBar';
+import { MISSED_LABEL, missedKind } from '../utils/missedKind';
 import PremiumOffer from '../components/PremiumOffer';
 import { LockMark, LOCKED_CLASS, UnlockNotice, useLocks } from '../components/locks';
 import {
@@ -25,7 +26,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { useSyncVersion } from '../sync';
 import type { CycleCountOption, Puzzle } from '../types';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
-import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
+import { markTrainingStart, recordActivity, recordSolvedPuzzle, takeTrainingTime } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
 import { scanGame, type Evaluate } from '../utils/gameScan';
 import { takeGamesStart } from '../utils/gamesStart';
@@ -80,7 +81,9 @@ interface SearchState {
 }
 
 function missedLabel(p: OwnPuzzle): string {
-  return p.kind === 'mate' ? `Missed mate in ${p.mateIn}` : 'Missed tactic';
+  if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
+  // What kind of winning move it was (a fork, a capture…), so the list says more than "a tactic".
+  return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
 }
 
 /** The task while solving. */
@@ -341,6 +344,7 @@ export default function OwnGamesPage() {
   const start = (puzzles: OwnPuzzle[]) => {
     if (puzzles.length === 0) return;
     startedAt.current = Date.now();
+    markTrainingStart();
     setScore({ solved: 0, missed: 0 });
     setQueue(puzzles);
     setIndex(0);
@@ -349,7 +353,7 @@ export default function OwnGamesPage() {
     solver.loadPuzzle(puzzles[0]);
   };
   const finish = () => {
-    if (score.solved + score.missed > 0) recordActivity({ mode: 'streak', ms: Date.now() - startedAt.current, correct: score.solved, wrong: score.missed, puzzles: 0 });
+    if (score.solved + score.missed > 0) recordActivity({ mode: 'streak', ms: takeTrainingTime(), correct: score.solved, wrong: score.missed, puzzles: 0 });
     setSelectedId(null);
     setPhase('list');
   };
@@ -666,7 +670,7 @@ function Progress({ search, found, onStop }: { search: SearchState; found: numbe
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-bold text-white">{search.games === 0 ? 'Loading your games…' : `Game ${search.game} of ${search.games}`}</span>
+        <span className="text-sm font-bold text-white">{search.games === 0 ? 'Looking for your latest games…' : `Game ${search.game} of ${search.games}`}</span>
         <button type="button" onClick={onStop} className="text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
           Stop here
         </button>

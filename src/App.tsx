@@ -29,6 +29,7 @@ import { markTrialUsed, trialUsed } from './utils/guestTrial';
 import { nextCycle, resumeAfterReview, reviewSession, trimOldAttempts, type ReviewItem } from './utils/review';
 import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
+import { PhoneTask } from './components/PhoneBar';
 import { setPageTitle } from './utils/pageTitle';
 import { recordMotifResult } from './utils/motifStats';
 import { recordMistake } from './utils/mistakeReview';
@@ -758,6 +759,16 @@ export default function App() {
       appearance={appearance}
       onAppearanceChange={setAppearance}
       footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" collapsible /> : undefined}
+      // On a phone the panel is under the board: who is to move is said above it too.
+      phoneBar={
+        session?.status === 'training' && currentPuzzle ? (
+          <PhoneTask
+            side={boardState.playerColor}
+            text={feedback.message || `Find the best move for ${boardState.playerColor === 'white' ? 'White' : 'Black'}`}
+            right={`${session.currentPuzzleIndex + 1}/${session.puzzles.length}`}
+          />
+        ) : undefined
+      }
       board={
         <div className="relative">
           <ChessboardPanel

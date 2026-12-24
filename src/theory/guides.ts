@@ -180,7 +180,7 @@ export const GUIDES_LESSONS: Lesson[] = [
         bullets: [
           'Every day, 20 to 30 minutes: untimed puzzles, or one cycle of a Woodpecker set split into sessions.',
           'Two or three times a week: one tactics lesson, then puzzles on that pattern.',
-          'Once a week: a puzzle streak or a survival run, to measure how far you get.',
+          'Once a week: a puzzle streak or a sprint, to measure how far you get.',
           'Every week: play a few longer games and review the tactics in them.',
           'Keep it up for at least a few weeks before judging the result: pattern recognition grows slowly, then suddenly shows in your games.',
         ],

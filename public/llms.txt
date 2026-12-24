@@ -1,6 +1,6 @@
 # Chess Tactics Guide
 
-> Free chess training in the browser, no download and no account needed: the Woodpecker method online with puzzles from the open Lichess database, blindfold chess training, Puzzle Streak, Survival and Sprint, a daily mate-in-2 puzzle, a coordinates trainer, an opening trainer with spaced repetition, play and analysis with Stockfish, and free lessons on tactics, endgames and openings. Available in 12 languages. A free account keeps results on every device; Premium ($3.99 a month or $24.99 a year) opens the bigger options.
+> Free chess training in the browser, no download and no account needed: the Woodpecker method online with puzzles from the open Lichess database, blindfold chess training, Puzzle Streak and Sprint, a daily mate-in-2 puzzle, a coordinates trainer, an opening trainer with spaced repetition, analysis with Stockfish, and free lessons on tactics, endgames and openings. Available in 12 languages. A free account keeps results on every device; Premium ($3.99 a month or $24.99 a year) opens the bigger options.
 
 Site: https://www.chesstacticsguide.com
 Contact: igor@chesstacticsguide.com
@@ -21,7 +21,6 @@ Contact: igor@chesstacticsguide.com
 - [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): mates without seeing the pieces and visualization drills
 - [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run
-- [Puzzle Survival](https://www.chesstacticsguide.com/survival): three lives, no clock
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes
 - [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 166 composed mate in 2 problems, checked by computer, with every defence
 - [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
@@ -30,7 +29,6 @@ Contact: igor@chesstacticsguide.com
 
 ## Tools
 
-- [Play Chess vs Computer](https://www.chesstacticsguide.com/play): Stockfish, 8 levels
 - [Board Analysis](https://www.chesstacticsguide.com/analysis): load a FEN or PGN and check it with Stockfish
 - [Board Editor](https://www.chesstacticsguide.com/editor): set up any position and copy the FEN
 

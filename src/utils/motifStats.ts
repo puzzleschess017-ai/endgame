@@ -1,5 +1,5 @@
 // How each tactical motif goes for this player: puzzles solved right and wrong per motif (src/utils/motifs.ts), from
-// every mode that plays Lichess puzzles (Woodpecker, Streak, Survival, the daily puzzle). Saved in the browser and on
+// every mode that plays Lichess puzzles (Woodpecker, Streak, Sprint, the daily puzzle). Saved in the browser and on
 // the account (src/sync/data.ts), shown on the Dashboard with a button to train the weakest motif.
 
 import { MOTIFS, type Motif } from './motifs.ts';

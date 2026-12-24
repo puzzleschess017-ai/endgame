@@ -50,7 +50,23 @@ function Points({ items, tick }: { items: string[]; tick: string }) {
   );
 }
 
-export default function PricingPlans({ action }: { action: (plan: PlanId) => ReactNode }) {
+/** The free days on top of a paid card, big enough to be seen before the price. */
+function TrialBadge({ days }: { days: number }) {
+  return (
+    <span
+      className="self-start inline-flex items-center rounded-full bg-[#39ff88]/15 border border-[#39ff88]/50 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#39ff88]"
+      data-testid="plan-trial"
+    >
+      {`${days} days free`}
+    </span>
+  );
+}
+
+/**
+ * `trialDays`: the free days a new subscription of this visitor starts with (0 when the account has had them, or for a
+ * Premium player): shown on both paid cards.
+ */
+export default function PricingPlans({ action, trialDays = 0 }: { action: (plan: PlanId) => ReactNode; trialDays?: number }) {
   return (
     <div
       className="grid gap-3 md:grid-cols-3 items-stretch mt-3 md:my-3 rounded-3xl bg-[#1a2a47]/80 border border-white/10 shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-3"
@@ -80,12 +96,14 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
           <Crown className="w-5 h-5 text-amber-300" aria-hidden="true" /> Yearly
         </h2>
+        {trialDays > 0 && <TrialBadge days={trialDays} />}
         <div>
           <p className="text-5xl leading-none font-bold text-white tracking-tight tabular-nums" data-testid="plan-yearly-monthly">
             {priceLabel(Math.round(PREMIUM_YEARLY_CENTS / 12))} <span className="text-sm font-semibold text-white/60">/ month</span>
           </p>
           <p className="mt-1.5 text-sm font-semibold text-white/70">
-            Billed yearly at {PREMIUM_YEARLY_LABEL} <span className="text-white/60 line-through">{priceLabel(PREMIUM_MONTHLY_CENTS * 12)}</span>
+            {trialDays > 0 ? `Free for ${trialDays} days, then billed yearly at ${PREMIUM_YEARLY_LABEL} ` : `Billed yearly at ${PREMIUM_YEARLY_LABEL} `}
+            <span className="text-white/60 line-through">{priceLabel(PREMIUM_MONTHLY_CENTS * 12)}</span>
           </p>
         </div>
         {action('yearly')}
@@ -96,11 +114,14 @@ export default function PricingPlans({ action }: { action: (plan: PlanId) => Rea
         <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
           <Crown className="w-5 h-5 text-amber-300" aria-hidden="true" /> Monthly
         </h2>
+        {trialDays > 0 && <TrialBadge days={trialDays} />}
         <div>
           <p className="text-4xl font-bold text-white tracking-tight tabular-nums">
             {PREMIUM_MONTHLY_LABEL} <span className="text-sm font-semibold text-white/60">/ month</span>
           </p>
-          <p className="mt-1.5 text-sm font-semibold text-white/70">Billed every month.</p>
+          <p className="mt-1.5 text-sm font-semibold text-white/70">
+            {trialDays > 0 ? `Free for ${trialDays} days, then billed every month.` : 'Billed every month.'}
+          </p>
         </div>
         {action('monthly')}
         <Points items={PREMIUM_POINTS} tick="bg-white/10 text-white/70" />

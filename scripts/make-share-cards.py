@@ -77,7 +77,6 @@ h1 em{font-style:normal;color:#3ee07f}
 MATE_FEN = 'r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1'
 WOOD_FEN = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'
 BLIND_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1'
-SURV_FEN = '2kr3r/ppp2ppp/2n5/2b1q3/4P3/2N2Q2/PPP2PPP/R1B2RK1 w - - 0 1'
 DAILY_FEN = 'r1b2rk1/pp3ppp/2n5/3q4/3P4/2PB1N2/P4PPP/R2Q1RK1 w - - 0 1'
 MATE2_FEN = '3K2kr/5RPN/8/8/8/8/8/3Q4 w - - 0 1'
 COORD_FEN = '8/8/8/8/8/8/8/8 w - - 0 1'
@@ -89,9 +88,6 @@ CARDS = {
     'streak': dict(kicker='Puzzle Streak', title='How far<br><em>can you go?</em>',
         sub='Puzzles get harder one by one. One wrong move ends the run.', board=board(MATE_FEN, last=('f6', 'h6')),
         extra='<div class="badge orange" style="right:-28px;top:-26px">STREAK 12</div>'),
-    'survival': dict(kicker='Puzzle Survival', title='Three lives.<br><em>No clock.</em>',
-        sub='Every wrong move costs a life. Solve as many as you can.', board=board(SURV_FEN),
-        extra='<div class="badge dark" style="right:-28px;top:-26px;color:#ff5c6c">&#9829; &#9829; &#9825;</div>'),
     'blindfold': dict(kicker='Blindfold Training', title='See the board<br><em>in your head.</em>',
         sub='Memorize the position, then answer with the pieces gone.', board=board(BLIND_FEN, faded=True),
         extra='<div class="badge dark" style="right:-28px;top:-26px">Where is the queen?</div>'),

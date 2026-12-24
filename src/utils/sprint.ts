@@ -1,5 +1,5 @@
 // Pure helpers for Puzzle Sprint (no React): as many puzzles as possible against the clock (3 or 5 minutes). The
-// puzzles start easy and get harder one by one; a wrong move costs 10 seconds (no lives, unlike Puzzle Survival). The
+// puzzles start easy and get harder one by one; a wrong move costs 10 seconds (no lives). The
 // best score of each length is saved (and synced to the account, see src/sync/data.ts).
 
 export const SPRINT_DURATIONS = [3, 5] as const;
@@ -85,4 +85,10 @@ export function saveSprintBest(minutes: SprintMinutes, solved: number): { best: 
     // storage unavailable: the run still counts for this visit
   }
   return { best: Math.floor(solved), isNewBest: true };
+}
+
+/** The share of right answers in a run, in percent (0 with no answers). */
+export function runAccuracy(solved: number, wrong: number): number {
+  const total = solved + wrong;
+  return total === 0 ? 0 : Math.round((solved / total) * 100);
 }

@@ -37,7 +37,7 @@ test('the next badge is the one most of the way there', () => {
   assert.equal(nextBadge([daily, puzzles])?.id, 'daily-7');
   assert.equal(nextBadge([daily, puzzles], { daily: true, trained: false })?.id, 'puzzles-500', 'today\'s daily puzzle is done');
   assert.equal(nextBadge([b('days-7', 0.9, 7), puzzles], { daily: false, trained: true })?.id, 'puzzles-500');
-  assert.equal(badgeHref({ ...b('survival-20', 0, 20), group: 'streak' }), '/survival');
+  assert.equal(badgeHref({ ...b('streak-25', 0, 25), group: 'streak' }), '/streak');
   assert.equal(badgeHref({ ...b('daily-7', 0, 7), group: 'daily' }), '/daily');
 });
 

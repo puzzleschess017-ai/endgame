@@ -12,7 +12,7 @@ import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
-import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
+import { markTrainingStart, recordActivity, recordSolvedPuzzle, takeTrainingTime } from '../utils/activity';
 import { activeCount, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -106,6 +106,7 @@ export default function ReviewPage() {
   const start = () => {
     if (due.length === 0) return;
     startedAt.current = Date.now();
+    markTrainingStart();
     setScore({ solved: 0, missed: 0 });
     setList(due);
     play(due, 0);
@@ -115,7 +116,7 @@ export default function ReviewPage() {
       play(list, index + 1);
       return;
     }
-    recordActivity({ mode: 'review', ms: Date.now() - startedAt.current, correct: score.solved, wrong: score.missed, puzzles: 0 });
+    recordActivity({ mode: 'review', ms: takeTrainingTime(), correct: score.solved, wrong: score.missed, puzzles: 0 });
     setPhase('done');
   };
 
@@ -162,7 +163,7 @@ export default function ReviewPage() {
                 <p className="flex items-start gap-2 text-sm font-medium text-white/75" data-testid="review-empty">
                   <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#39ff88]" aria-hidden="true" />
                   {total === 0 ? (
-                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
+                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Puzzle Sprint, Mate in 2 and the daily puzzle will come back here.'
                   ) : (
                     <span>
                       Nothing due today. Next review: <span translate="no">{niceDay(next ?? '')}</span>.

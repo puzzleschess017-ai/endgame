@@ -25,7 +25,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'Do I need an account?',
-        a: `No. Without an account you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles, and Puzzle Streak, Puzzle Survival, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.`,
+        a: `No. Without an account you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles, and Puzzle Streak, Puzzle Sprint, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.`,
       },
       {
         q: 'What is free, and what does Premium add?',
@@ -120,23 +120,6 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
-  '/survival': {
-    heading: 'Common questions',
-    items: [
-      {
-        q: 'How is Puzzle Survival different from Puzzle Streak?',
-        a: 'In Survival you have 3 lives instead of one, and the puzzles get harder more slowly, about 25 rating points per puzzle. One mistake does not end the run, so you can reach harder puzzles.',
-      },
-      {
-        q: 'Is there a time limit?',
-        a: 'No. There is no clock in Puzzle Survival, so you can calculate every puzzle to the end before you move. That is also the best way to play it.',
-      },
-      {
-        q: 'Do I need an account?',
-        a: 'No. Puzzle Survival is free for everyone. Without an account your best run is kept in this browser; a free account keeps it on every device.',
-      },
-    ],
-  },
   '/mate-in-2': {
     heading: 'Common questions',
     items: [
@@ -179,8 +162,8 @@ export const FAQ: Record<string, PageFaqData> = {
         a: 'Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. There are no lives: every wrong move costs 10 seconds. Puzzles solved in a row fill the combo bar: 3 in a row give 3 seconds back, 6 give 5, 10 give 7 and 15 give 10. A mistake resets the combo to 0.',
       },
       {
-        q: 'How is it different from Puzzle Survival?',
-        a: 'Survival has no clock and 3 lives, so you can calculate every puzzle to the end. Sprint has no lives but a clock, and a mistake costs time: it trains you to see the tactic quickly, the way you need it in blitz.',
+        q: 'How is it different from Puzzle Streak?',
+        a: 'Puzzle Streak has no clock and ends at the first mistake, so you can calculate every puzzle to the end. Sprint has a clock instead, and a mistake costs time: it trains you to see the tactic quickly, the way you need it in blitz.',
       },
       {
         q: 'Is my best score saved?',
@@ -222,7 +205,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
-  '/play': {
+  '/blindfold/play': {
     heading: 'Common questions',
     items: [
       {

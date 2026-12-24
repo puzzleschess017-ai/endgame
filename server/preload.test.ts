@@ -11,7 +11,7 @@ const MANIFEST: Manifest = {
   '_shared-BBBB2222.js': { file: 'assets/shared-BBBB2222.js', imports: ['index.html'] },
   '_deep-CCCC3333.js': { file: 'assets/deep-CCCC3333.js', imports: ['_shared-BBBB2222.js', 'index.html'] },
   'src/pages/StreakPage.tsx': { file: 'assets/StreakPage-DDDD4444.js', imports: ['index.html', '_deep-CCCC3333.js', '_shared-BBBB2222.js'] },
-  'src/pages/SurvivalPage.tsx': { file: 'assets/SurvivalPage-EEEE5555.js', imports: ['index.html', '_shared-BBBB2222.js'] },
+  'src/pages/SprintPage.tsx': { file: 'assets/SprintPage-EEEE5555.js', imports: ['index.html', '_shared-BBBB2222.js'] },
   'src/pages/theory/EndgameTheoryPage.tsx': { file: 'assets/EndgameTheoryPage-FFFF6666.js', imports: ['index.html'] },
 };
 
@@ -40,7 +40,7 @@ describe('preload links', () => {
     }
     const list = /<meta name="ctg-pages" content="([^"]*)" \/>/.exec(tags)?.[1];
     const pages = parsePageFiles(list);
-    assert.deepEqual(new Set(pageEntry(pages, '/survival')?.files), new Set(['assets/SurvivalPage-EEEE5555.js', 'assets/shared-BBBB2222.js']));
+    assert.deepEqual(new Set(pageEntry(pages, '/sprint')?.files), new Set(['assets/SprintPage-EEEE5555.js', 'assets/shared-BBBB2222.js']));
     assert.deepEqual(pageEntry(pages, '/endgames/lucena-position')?.files, ['assets/EndgameTheoryPage-FFFF6666.js']);
     assert.equal(new Set(lines).size, lines.length);
     assert.ok(!tags.includes('index-AAAA1111'));

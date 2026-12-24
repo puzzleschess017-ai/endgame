@@ -45,7 +45,7 @@ describe('theory pages written into the HTML', () => {
       assert.ok(html.includes(`<h1>${escapeHtml(lesson.title)}</h1>`), lesson.slug);
       for (const section of lesson.sections) assert.ok(html.includes(`<h2>${escapeHtml(section.heading)}</h2>`), `${lesson.slug}: ${section.heading}`);
       for (const slug of lesson.related) assert.ok(html.includes(`href="${tacticPath(slug)}"`), `${lesson.slug} -> ${slug}`);
-      assert.ok(html.includes('href="/streak"') && html.includes('href="/survival"'), lesson.slug);
+      assert.ok(html.includes('href="/streak"') && html.includes('href="/sprint"'), lesson.slug);
     }
   });
   it('personal pages and unknown lessons have no text of their own', () => {
@@ -70,7 +70,7 @@ describe('theory pages written into the HTML', () => {
 });
 
 describe('training pages written into the HTML', () => {
-  const PATHS = ['/', '/woodpecker', '/streak', '/survival', '/coordinates', '/blindfold', '/analysis', '/editor', '/pricing'];
+  const PATHS = ['/', '/woodpecker', '/streak', '/sprint', '/coordinates', '/blindfold', '/analysis', '/editor', '/pricing'];
   it('every training page has its own heading and text, not the text of the home page', () => {
     const seen = new Set<string>();
     for (const path of PATHS) {
@@ -83,10 +83,11 @@ describe('training pages written into the HTML', () => {
       seen.add(h1);
     }
   });
-  it('each page links to the other pages of the site, and the home page and Survival replace the old Race', () => {
+  it('each page links to the other pages of the site, and no page links to the old Race, Survival or Play vs Computer', () => {
     for (const path of PATHS) {
       const html = contentFor(path)!;
-      assert.ok(html.includes('href="/survival"') || path === '/survival', path);
+      assert.ok(html.includes('href="/streak"') || path === '/streak', path);
+      assert.ok(!html.includes('href="/survival"') && !html.includes('href="/play"'), path);
       assert.ok(!html.includes('/race'), path);
       assert.ok(!html.includes('Puzzle Race'), path);
     }
@@ -132,9 +133,8 @@ describe('more text for the main pages', () => {
     assert.match(contentFor('/blindfold')!, /<h2>How blindfold training works<\/h2>/);
     assert.match(contentFor('/about')!, /<h1>About Chess Tactics Guide<\/h1>/);
   });
-  it('explains how Puzzle Streak and Puzzle Survival work', () => {
+  it('explains how Puzzle Streak works', () => {
     assert.match(contentFor('/streak')!, /<h2>How Puzzle Streak works<\/h2>/);
-    assert.match(contentFor('/survival')!, /<h2>How Puzzle Survival works<\/h2>/);
   });
 });
 
