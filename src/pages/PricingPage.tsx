@@ -74,16 +74,11 @@ export default function PricingPage() {
   return (
     <AppShell username={name || readSavedUsername()}>
       <div className="mx-auto w-full max-w-[1000px] flex flex-col gap-5" data-testid="pricing">
-        <header className="flex items-start gap-3">
-          <span className="w-12 h-12 rounded-xl bg-amber-300/15 flex items-center justify-center shrink-0">
-            <Crown className="w-6 h-6 text-amber-300" aria-hidden="true" />
-          </span>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white">Pricing</h1>
-            <p className="mt-1 text-[15px] font-medium text-white/75 leading-relaxed">
-              Training is free. Premium finds the chances you miss in your own games, trains them with you until you see them, and opens every option.
-            </p>
-          </div>
+        {/* One low line, so the three plans fit under it on the first screen of a laptop. */}
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Crown className="w-6 h-6 text-amber-300" aria-hidden="true" />
+          <h1 className="text-2xl font-bold tracking-tight text-white">Pricing</h1>
+          <p className="max-sm:w-full text-sm font-medium text-white/75">Training is free. Premium opens every option.</p>
         </header>
 
         <PricingPlans

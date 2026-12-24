@@ -2,7 +2,7 @@
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
 /** The puzzles a visitor may play without an account: the first ones of the list. The rest need a free account. */
-export const FREE_PUZZLES = 40;
+export const FREE_PUZZLES = 10;
 
 export function needsAccount(index: number, guest: boolean): boolean {
   return guest && index >= FREE_PUZZLES;
