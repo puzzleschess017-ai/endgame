@@ -10,6 +10,7 @@ import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import SigningOutCover from './components/SigningOutCover.tsx';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
+import { isTheoryPart } from './utils/theoryParts.ts';
 import { appPathname } from './i18n/paths.ts';
 import { currentLang } from './i18n/index.ts';
 
@@ -109,15 +110,16 @@ class ReloadOnChunkError extends Component<{ children: ReactNode }, { failed: bo
  */
 /**
  * After the first move to another page inside the app, each new page's content fades in (index.css, html[data-navigated]).
- * The page the browser loaded does not fade: it should show at once.
+ * The page the browser loaded does not fade: it should show at once. `part`: only what stands under the buttons fades.
  */
-function markNavigated(): void {
-  document.documentElement.dataset.navigated = '';
+function markNavigated(part: boolean): void {
+  document.documentElement.dataset.navigated = part ? 'part' : 'page';
 }
 
 function App() {
   const [where, setWhere] = useState(currentLocation);
   const first = useRef(true);
+  const from = useRef(where.path);
   const [moving, startMove] = useTransition();
 
   useEffect(() => {
@@ -147,16 +149,19 @@ function App() {
     };
   }, []);
 
-  // A new page starts at the top (the first one is already there).
+  // A new page starts at the top (the first one is already there). From one part of the theory to another the buttons over
+  // the lessons stay where they are.
   useLayoutEffect(() => {
+    const part = isTheoryPart(from.current) && isTheoryPart(where.path);
+    from.current = where.path;
     if (first.current) {
       first.current = false;
       return;
     }
-    window.scrollTo(0, 0);
+    if (!part) window.scrollTo(0, 0);
     // Here, with the new page already in place: set on the click, the fade ran on the old page first (it vanished,
     // came back, and only then the new page appeared).
-    markNavigated();
+    markNavigated(part);
   }, [where.path, where.search]);
 
   // The same element until the address changes, so showing the line does not draw the page again.

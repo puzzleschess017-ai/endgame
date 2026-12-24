@@ -6,7 +6,6 @@ import {
   Brain,
   CalendarDays,
   BookOpen,
-  Library,
   Crown,
   Crosshair,
   Cpu,
@@ -28,6 +27,7 @@ import {
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
+import { isTheoryPath } from '../utils/theoryParts';
 import SoundMenu from './SoundMenu';
 import { RailIcon, railColour, type RailIconName } from './RailIcons';
 import { currentLang, tr } from '../i18n';
@@ -132,25 +132,12 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Learn',
     items: [
       {
-        id: 'openings',
-        href: '/openings',
-        label: 'Opening Theory',
-        icon: Library,
-        iconClass: 'text-orange-300',
-      },
-      {
+        // One entry for the three parts: the page has a button for each (utils/theoryParts.ts).
         id: 'theory',
-        href: '/endgames',
-        label: 'Endgame Theory',
+        href: '/openings',
+        label: 'Theory',
         icon: BookOpen,
         iconClass: 'text-yellow-300',
-      },
-      {
-        id: 'tactics',
-        href: '/tactics',
-        label: 'Tactics Theory',
-        icon: Swords,
-        iconClass: 'text-emerald-300',
       },
       {
         id: 'guides',
@@ -203,14 +190,12 @@ export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems(
 
 export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
-/** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
+/** An entry with lessons stays marked on every one of them (/tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
   return (
     item.href === path ||
     (item.id === 'blindfold' && path === '/blindfold/guide') ||
-    (item.id === 'theory' && path.startsWith('/endgames/')) ||
-    (item.id === 'openings' && path.startsWith('/openings/')) ||
-    (item.id === 'tactics' && path.startsWith('/tactics/')) ||
+    (item.id === 'theory' && isTheoryPath(path)) ||
     (item.id === 'guides' && path.startsWith('/guides/')) ||
     (item.id === 'legends' && path.startsWith('/world-champions/'))
   );

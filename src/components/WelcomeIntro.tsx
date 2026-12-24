@@ -127,7 +127,7 @@ const MORE = [
   { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-yellow-300' },
   { href: '/coordinates', label: 'Coordinates', text: 'Know every square', icon: Crosshair, tint: 'text-violet-400' },
   { href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', icon: Cpu, tint: 'text-cyan-300' },
-  { href: '/endgames', label: 'Theory', text: 'Openings, endgames, tactics', icon: BookOpen, tint: 'text-sky-300' },
+  { href: '/openings', label: 'Theory', text: 'Openings, endgames, tactics', icon: BookOpen, tint: 'text-sky-300' },
   { href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: Crown, tint: 'text-amber-300', show: 'max-sm:hidden' },
 ];
 

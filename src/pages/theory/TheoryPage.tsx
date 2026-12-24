@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import LessonPuzzles from '../../components/LessonPuzzles';
 import type { Motif } from '../../utils/motifs';
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Trophy } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
+import { RailIcon } from '../../components/RailIcons';
 import { START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
@@ -12,6 +13,8 @@ import { setPageTitle } from '../../utils/pageTitle';
 import { appPathname } from '../../i18n/paths.ts';
 import { useSyncVersion } from '../../sync';
 import { loadRead, markRead, nextUnread } from '../../utils/lessonsRead';
+import { isTheoryPart, THEORY_PARTS } from '../../utils/theoryParts';
+import { tr } from '../../i18n';
 
 // The theory pages as a course: the lessons of a collection are stops on a path, the read ones ticked off and the
 // next one open. A lesson page says where it is on the path and leads on to the next stop.
@@ -135,6 +138,47 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
   );
 }
 
+/** The last button was pressed with the keyboard: the focus then goes on from the same place on the new page. */
+let byKeyboard = false;
+
+/**
+ * Openings, tactics and endgames as three big buttons over the lessons. They are links, so every part keeps its address and
+ * the Back button works; from one to the other only what stands under them changes (src/main.tsx).
+ */
+function Parts({ base, read }: { base: string; read: Set<string> }) {
+  const here = useRef<HTMLAnchorElement | null>(null);
+  useEffect(() => {
+    if (byKeyboard) here.current?.focus({ preventScroll: true });
+    byKeyboard = false;
+  }, []);
+  return (
+    <nav aria-label="Theory" className="grid grid-cols-3 gap-2 sm:gap-3" data-testid="theory-parts">
+      {THEORY_PARTS.map((part) => {
+        const active = part.base === base;
+        const done = [...read].filter((path) => path.startsWith(`${part.base}/`)).length;
+        return (
+          <a
+            key={part.base}
+            ref={active ? here : undefined}
+            href={part.base}
+            aria-current={active ? 'page' : undefined}
+            onClick={(event) => (byKeyboard = event.detail === 0)}
+            className={`flex flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-3 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] sm:flex-row sm:gap-3 sm:px-4 sm:text-left ${
+              active ? 'border-[#39ff88] bg-[#1b2a46] text-white' : 'border-white/12 bg-[#16233b] text-white/75 hover:border-white/40 hover:text-white'
+            }`}
+          >
+            <RailIcon name={part.icon} size={34} />
+            <span className="min-w-0">
+              <span className="block text-[15px] font-bold leading-tight sm:text-lg">{tr(part.label)}</span>
+              <span className="block text-xs font-semibold text-white/60 tabular-nums">{`${Math.min(done, part.lessons)} / ${part.lessons} read`}</span>
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 function Index({ collection }: { collection: TheoryCollection }) {
   useEffect(() => setTitle(collection.index.title), [collection.index.title]);
   const read = useRead();
@@ -146,11 +190,14 @@ function Index({ collection }: { collection: TheoryCollection }) {
   let number = 0;
 
   return (
-    <article className="mx-auto flex w-full max-w-[760px] flex-col gap-8" data-testid="theory-index">
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6 sm:gap-8">
+      {isTheoryPart(collection.base) && <Parts base={collection.base} read={read} />}
+    <article className="page-part flex flex-col gap-8" data-testid="theory-index">
       <header className="flex flex-col gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">{collection.index.heading}</h1>
-          <p className="mt-2 text-[15px] font-medium leading-relaxed text-white/70">{collection.index.intro}</p>
+          {/* Under the three buttons a phone shows only its first lines, so the lessons are not pushed off the screen. */}
+          <p className={`mt-2 text-[15px] font-medium leading-relaxed text-white/70 ${isTheoryPart(collection.base) ? 'max-sm:line-clamp-3' : ''}`}>{collection.index.intro}</p>
         </div>
         <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#16233b] p-4">
           <div className="flex items-center justify-between gap-3 text-sm font-bold">
@@ -193,6 +240,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
         </div>
       )}
     </article>
+    </div>
   );
 }
 
