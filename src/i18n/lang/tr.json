@@ -4312,5 +4312,6 @@
  "Your friend's score is {n} in {n} minutes. You get the same puzzles, free and without an account.": "Arkadaşınızın skoru {n}, süre {n} dakika. Aynı bulmacaları ücretsiz ve hesapsız alırsınız.",
  "Your friend's score is {n} in a row. You get the same puzzles, free and without an account.": "Arkadaşınızın skoru üst üste {n}. Aynı bulmacaları ücretsiz ve hesapsız alırsınız.",
  "Can I play against a friend?": "Bir arkadaşıma karşı oynayabilir miyim?",
- "Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.": "Evet. Turun sonunda “Arkadaşına meydan oku” düğmesine basın ve bağlantıyı gönderin. Arkadaşınız aynı bulmacaları aynı sırayla alır ve skorunuzu geçmesi gerekir. Hesap gerekmez."
+ "Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.": "Evet. Turun sonunda “Arkadaşına meydan oku” düğmesine basın ve bağlantıyı gönderin. Arkadaşınız aynı bulmacaları aynı sırayla alır ve skorunuzu geçmesi gerekir. Hesap gerekmez.",
+ "Checking the puzzles once more: {n} of {n}": "Bulmacalar bir kez daha kontrol ediliyor: {n} / {n}"
 }

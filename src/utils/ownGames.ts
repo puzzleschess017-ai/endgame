@@ -96,14 +96,65 @@ export function winChance(score: number): number {
   const cp = Math.max(-2000, Math.min(2000, score));
   return 1 / (1 + Math.exp(-0.00368208 * cp));
 }
-/** A missed tactic: the best move left the player clearly better (about +1.7 or more) ... */
+/** Clearly better, about +1.7 or more. A missed tactic is always at least that ... */
 export const TACTIC_WIN = 0.65;
+/** ... and either plainly winning, +3 or more ... */
+export const WINNING = 300;
+/** ... or it wins this much material: a piece (a knight or a bishop is 3, a rook 5, a pawn 1). A small plus is no missed chance. */
+export const WINS_A_PIECE = 3;
 /** ... the move played threw at least this much of the chance to win away (what Lichess calls a mistake) ... */
 export const MISTAKE_DROP = 0.1;
-/** ... and the best move was the only good one: the next best was at least this much worse. */
-export const ONLY_MOVE = 0.09;
+/** ... or this much, when it still left the player clearly better: up a rook, a slip that keeps two pawns is hardly a miss. */
+export const DROP_STILL_WINNING = 0.15;
 /** At most this many puzzles from one game: the biggest misses. */
 export const PER_GAME = 3;
+
+/**
+ * Whether going from the best move to another one (scores for the player) is a real loss. Asked twice for every missed tactic: about
+ * the move played, and about the second-best move, because a puzzle that calls another winning move wrong is not fair.
+ */
+export function throwsAway(best: number, other: number): boolean {
+  const needed = winChance(other) >= TACTIC_WIN ? DROP_STILL_WINNING : MISTAKE_DROP;
+  return winChance(best) - winChance(other) >= needed;
+}
+
+const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/** The material of one side less that of the other, in pawns. */
+function materialLead(chess: Chess, side: 'w' | 'b'): number {
+  return chess.board().flat().reduce((sum, sq) => sum + (sq ? (sq.color === side ? 1 : -1) * PIECE_VALUE[sq.type] : 0), 0);
+}
+
+/**
+ * How much material the engine's line wins for the player. Counted from the position before the opponent's last move, so that
+ * just taking back is no gain, and after a quiet reply of the opponent: in the middle of an exchange the count means nothing.
+ */
+export function materialWon(previousFen: string, opponentMove: string, pv: string[]): number {
+  const chess = new Chess(previousFen);
+  const side = chess.turn() === 'w' ? 'b' : 'w';
+  const before = materialLead(chess, side);
+  let won = 0;
+  try {
+    [opponentMove, ...pv.slice(0, 8)].forEach((m, i) => {
+      const made = chess.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || undefined });
+      if (i > 0 && i % 2 === 0 && !made.captured) won = materialLead(chess, side) - before;
+    });
+  } catch {
+    // a line that breaks off counts as far as it goes
+  }
+  return won;
+}
+
+/**
+ * A missed tactic: the best move wins (or wins a piece), and neither the move played nor any other is about as good.
+ * `previousFen` and `opponentMove`: the position and the move that led to the one of the verdict.
+ */
+export function isMissedTactic(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): boolean {
+  if (scoreOf(v) < WINNING && materialWon(previousFen, opponentMove, v.pv ?? [v.best]) < WINS_A_PIECE) return false;
+  const best = scoreOf(v);
+  const only = v.second === undefined || v.second === null || throwsAway(best, v.second);
+  return winChance(best) >= TACTIC_WIN && throwsAway(best, playedScore) && only;
+}
 
 export interface OwnPuzzle extends Puzzle {
   gameId: string;
@@ -126,6 +177,10 @@ export interface OwnPuzzle extends Puzzle {
   line: string[];
   /** Solved here after it was found. */
   solved?: boolean;
+  /** Judged by the rules of today; the puzzles found before December 2026 are looked at again (recheckPuzzle). */
+  checked?: boolean;
+  /** Looked at again and not a fair puzzle: kept so that the account's copy does not bring it back, and never shown. */
+  out?: boolean;
 }
 
 /** How many half-moves of the engine's line are kept with a missed tactic. */
@@ -183,6 +238,7 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
       playedAt: game.playedAt,
       moveNumber: Math.floor(i / 2) + 1,
       played: p.san,
+      checked: true,
     };
 
     // A mate that was there and not played: the puzzle is the whole mating line.
@@ -200,9 +256,7 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
     // A tactic: one clearly best move that left the player well on top, and the move played threw it away. (It does
     // not matter whether the chance came from the opponent's last move or was there already: a missed capture of a
     // queen counts too. Defending a lost position does not: the best move has to leave the player clearly better.)
-    const before = winChance(scoreOf(v));
-    const unique = v.second === undefined || v.second === null || before - winChance(v.second) >= ONLY_MOVE;
-    if (before >= TACTIC_WIN && before - winChance(afterScore) >= MISTAKE_DROP && unique) {
+    if (isMissedTactic(v, afterScore, previous.fen, previous.uci)) {
       const line = (v.pv ?? [best]).slice(0, LINE_KEPT);
       found.push({
         ...base,
@@ -215,8 +269,8 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
       });
     }
   }
-  // Mates first, then the biggest chances.
-  return found.sort((a, b) => b.gain - a.gain).slice(0, PER_GAME);
+  // Mates first, then the biggest chances. A position that came up twice (a repetition) is one chance.
+  return withoutRepeats(found).filter((p) => !p.out).sort((a, b) => b.gain - a.gain).slice(0, PER_GAME);
 }
 
 // ---- What the server sends: games from either site, in the same shape ----
@@ -368,9 +422,57 @@ export function byImpact(a: OwnPuzzle, b: OwnPuzzle): number {
   return b.gain - a.gain || (a.mateIn ?? 9) - (b.mateIn ?? 9) || byNewest(a, b);
 }
 
+/** The position the player had to find the move in, without the move counters. */
+function positionKey(p: OwnPuzzle): string {
+  const chess = new Chess(p.fen);
+  try {
+    chess.move({ from: p.moves[0].slice(0, 2), to: p.moves[0].slice(2, 4), promotion: p.moves[0][4] || undefined });
+  } catch {
+    return p.puzzleId;
+  }
+  return chess.fen().split(' ').slice(0, 3).join(' ');
+}
+
+/** The same position twice in one game (a repetition of moves): only the first time stays, the others are marked `out`. */
+function withoutRepeats(puzzles: OwnPuzzle[]): OwnPuzzle[] {
+  const byGame = new Map<string, OwnPuzzle[]>();
+  for (const p of puzzles) {
+    const key = `${p.site}-${p.gameId}-${p.moves[1]}`;
+    byGame.set(key, [...(byGame.get(key) ?? []), p]);
+  }
+  const repeats = new Set<string>();
+  for (const same of byGame.values()) {
+    if (same.length < 2) continue;
+    const seen = new Set<string>();
+    for (const p of same.sort((a, b) => a.moveNumber - b.moveNumber)) {
+      const key = positionKey(p);
+      if (seen.has(key)) repeats.add(p.puzzleId);
+      seen.add(key);
+    }
+  }
+  return repeats.size === 0 ? puzzles : puzzles.map((p) => (repeats.has(p.puzzleId) && !p.out ? { ...p, out: true } : p));
+}
+
+/** The chances to show and to solve: without those that turned out not to be fair puzzles. */
+export function chances(store: OwnGamesStore): OwnPuzzle[] {
+  return store.puzzles.filter((p) => !p.out);
+}
+
+/** Every game with the number of chances missed in it, without those that turned out not to be any. */
+function missedByGame(store: OwnGamesStore): SearchedGame[] {
+  const out = new Map<string, number>();
+  for (const p of store.puzzles) if (p.out) out.set(gameKey(p.site, p.gameId), (out.get(gameKey(p.site, p.gameId)) ?? 0) + 1);
+  return Object.entries(store.games).map(([key, g]) => ({ at: g.at, missed: Math.max(0, g.missed - (out.get(key) ?? 0)) }));
+}
+
+/** What looking again said about some puzzles (id: it stays a puzzle). */
+export function withChecks(store: OwnGamesStore, checks: Map<string, boolean>): OwnGamesStore {
+  return { ...store, puzzles: store.puzzles.map((p) => (checks.has(p.puzzleId) ? { ...p, checked: true, ...(checks.get(p.puzzleId) ? {} : { out: true }) } : p)) };
+}
+
 /** The store within its limits and in order: the newest puzzles and games stay. */
 function tidy(store: OwnGamesStore): OwnGamesStore {
-  const puzzles = [...store.puzzles].sort(byNewest).slice(0, PUZZLES_KEPT);
+  const puzzles = withoutRepeats([...store.puzzles].sort(byNewest).slice(0, PUZZLES_KEPT));
   const keys = Object.keys(store.games).sort((a, b) => store.games[b].at - store.games[a].at || (a < b ? -1 : 1));
   return {
     players: store.players,
@@ -458,7 +560,8 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   for (const p of [...x.puzzles, ...y.puzzles]) {
     const before = puzzles.get(p.puzzleId);
     if (!before) puzzles.set(p.puzzleId, p);
-    else if (p.solved && !before.solved) puzzles.set(p.puzzleId, { ...before, solved: true });
+    else if ((p.solved && !before.solved) || (p.checked && !before.checked) || (p.out && !before.out))
+      puzzles.set(p.puzzleId, { ...before, ...(p.solved ? { solved: true } : {}), ...(p.checked ? { checked: true } : {}), ...(p.out ? { out: true } : {}) });
   }
   const games: OwnGamesStore['games'] = { ...x.games };
   for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
@@ -479,6 +582,8 @@ interface StoredPuzzle {
   vs: string;
   url?: string;
   done?: 1;
+  ok?: 1;
+  out?: 1;
 }
 
 const PUZZLE_ID = /^(lichess|chesscom)-([A-Za-z0-9_-]{1,40})-(\d{1,3})$/;
@@ -504,6 +609,8 @@ function toStored(p: OwnPuzzle): StoredPuzzle {
     vs: p.opponent,
     ...(p.gameUrl !== usualUrl(p.site, p.gameId, ply) ? { url: p.gameUrl } : {}),
     ...(p.solved ? { done: 1 as const } : {}),
+    ...(p.checked ? { ok: 1 as const } : {}),
+    ...(p.out ? { out: 1 as const } : {}),
   };
 }
 
@@ -539,6 +646,8 @@ function fromStored(raw: unknown): OwnPuzzle | null {
     gain: typeof s.gain === 'number' && Number.isFinite(s.gain) ? Math.min(1000, Math.max(0, s.gain)) : 0,
     line: typeof s.line === 'string' && UCI_LIST.test(s.line) ? s.line.split(' ') : moves.slice(1),
     ...(s.done ? { solved: true } : {}),
+    ...(s.ok ? { checked: true } : {}),
+    ...(s.out ? { out: true } : {}),
   };
 }
 
@@ -622,7 +731,7 @@ export function weeklyReport(store: OwnGamesStore, now: number, count = 8): Repo
   const weeks: ReportWeek[] = [];
   const d = new Date(weekStart(now));
   for (let i = count - 1; i >= 0; i--) weeks.push({ start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7 * i).getTime(), games: 0, missed: 0 });
-  for (const g of Object.values(store.games)) {
+  for (const g of missedByGame(store)) {
     const week = weeks.find((w) => w.start === weekStart(g.at));
     if (!week) continue;
     week.games += 1;
@@ -631,11 +740,14 @@ export function weeklyReport(store: OwnGamesStore, now: number, count = 8): Repo
   return weeks;
 }
 
+/** Fewer games than this in a week say nothing about it. */
+export const REPORT_LEAST = 3;
+
 /**
  * How the last week with games compares with the one with games before it, in chances missed per game: -40 is 40% fewer.
  * Null when one of them has too few games to say anything.
  */
-export function reportTrend(weeks: ReportWeek[], least = 3): number | null {
+export function reportTrend(weeks: ReportWeek[], least = REPORT_LEAST): number | null {
   const played = weeks.filter((w) => w.games > 0);
   const last = played.at(-1);
   const before = played.at(-2);
@@ -643,8 +755,8 @@ export function reportTrend(weeks: ReportWeek[], least = 3): number | null {
   return Math.round((last.missed / last.games / (before.missed / before.games) - 1) * 100);
 }
 
-/** Chances missed per game, measured on about 130 real games, and how many games of the player's own that weighs as much as. */
-const TYPICAL_MISSED = 0.6;
+/** Chances missed per game, measured on about 230 real games, and how many games of the player's own that weighs as much as. */
+const TYPICAL_MISSED = 0.35;
 const TYPICAL_WEIGHT = 30;
 
 /**
@@ -653,7 +765,7 @@ const TYPICAL_WEIGHT = 30;
  * is said next to a price and must not promise too much.
  */
 export function expectedChances(store: OwnGamesStore, games: number): number | null {
-  const searched = Object.values(store.games);
+  const searched = missedByGame(store);
   if (searched.length < 5) return null;
   const missed = searched.reduce((sum, g) => sum + g.missed, 0);
   if (missed === 0) return null;

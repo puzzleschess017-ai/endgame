@@ -29,6 +29,9 @@ import {
   type OwnGamesStore,
   type OwnPuzzle,
   type Verdict,
+  chances,
+  materialWon,
+  withChecks,
 } from './ownGames.ts';
 import { TRAINING_TEXTS } from './pageText.ts';
 
@@ -76,6 +79,9 @@ describe('own games', () => {
     assert.equal(run(-20, tactic(400, 350), -50), 0, 'another move as good');
     assert.equal(run(-20, tactic(400, 100), -300), 0, 'the move played was nearly as good');
     assert.equal(run(500, tactic(-300, -600), 600), 0, 'a lost position');
+    assert.equal(run(-20, tactic(250, 0), 150), 0, 'a small plus that wins no piece');
+    assert.equal(run(-20, tactic(600, 380), 0), 0, 'another move wins as well');
+    assert.equal(run(-20, tactic(520, 0), -340), 0, 'the move played still won');
   });
   it('weighs two pawns more in a level position than a rook up', () => {
     assert.ok(winChance(200) - winChance(0) > winChance(1100) - winChance(900));
@@ -290,11 +296,40 @@ describe('the weekly report', () => {
     assert.equal(trend([0, 1], [0, 0], [1, 0], [7, 0], [7, 0], [8, 0]), null, 'nothing missed before: no percentage');
   });
   it('guesses what more games would hold', () => {
-    assert.equal(expectedChances(store([0, 1], [0, 1], [1, 0], [2, 1], [3, 0]), 100), 60);
+    assert.equal(expectedChances(store([0, 1], [0, 1], [1, 0], [2, 1], [3, 0]), 100), 30);
     assert.equal(expectedChances(store([0, 1]), 100), null);
     assert.equal(expectedChances(store([0, 0], [0, 0], [1, 0], [2, 0], [3, 0]), 100), null);
     // The same player missed 12 chances in ten games and 63 in a hundred: a bad day must not promise 120.
     const badDay = Array.from({ length: 10 }, (_, i): [number, number] => [i % 5, i < 2 ? 2 : 1]);
-    assert.equal(expectedChances(store(...badDay), 100), 70);
+    assert.equal(expectedChances(store(...badDay), 100), 50);
+  });
+});
+
+describe('fair puzzles only', () => {
+  const base = { rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site: 'lichess' as const, opponent: 'Ana', playedAt: 5, kind: 'tactic' as const, gain: 400, line: [], played: 'a3' };
+  const puzzle = (ply: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({ ...base, puzzleId: `lichess-g-${ply}`, moveNumber: Math.floor(ply / 2) + 1, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], ...extra });
+  const store = (...puzzles: OwnPuzzle[]): OwnGamesStore => ({ ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 1 } }, games: { 'lichess-g': { at: 5, missed: puzzles.length } }, puzzles });
+
+  it('counts the material a line wins, not a recapture and not half an exchange', () => {
+    // 1... Nxd4 wins a knight that hangs; White has nothing to take back.
+    const fen = '4k3/8/2n5/8/8/8/3N4/4K3 w - - 0 1';
+    assert.equal(materialWon(fen, 'd2b3', ['c6a5', 'e1d2', 'a5b3', 'd2c3']), 3);
+    // White takes a knight and Black takes back: level.
+    assert.equal(materialWon('4k3/2p5/3n4/8/8/8/3R4/4K3 w - - 0 1', 'd2d6', ['c7d6', 'e1e2']), 2);
+    assert.equal(materialWon('4k3/3p4/2n5/8/3N4/8/8/4K3 w - - 0 1', 'd4c6', ['d7c6', 'e1e2']), 0);
+  });
+  it('the same position twice in one game is one chance, the first', () => {
+    const twice = parseOwnGames(storedOwnGames(store(puzzle(54, { fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 4 22' }), puzzle(50))))!;
+    assert.deepEqual(chances(twice).map((p) => p.puzzleId), ['lichess-g-50']);
+    assert.equal(chances(parseOwnGames(storedOwnGames(store(puzzle(54, { moves: ['a1a8', 'e8d7'] }), puzzle(50))))!).length, 2, 'another right move');
+  });
+  it('a puzzle that turned out unfair is gone everywhere, and the copy of the account does not bring it back', () => {
+    const old = store(puzzle(50), puzzle(30, { moves: ['h1h8', 'e8d7'] }));
+    const now = withChecks(old, new Map([['lichess-g-50', false], ['lichess-g-30', true]]));
+    assert.deepEqual(chances(now).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', true]]);
+    for (const merged of [mergeOwnGames(storedOwnGames(now), storedOwnGames(old)), mergeOwnGames(storedOwnGames(old), storedOwnGames(now))]) {
+      assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', true]]);
+      assert.equal(weeklyReport(merged, 5).at(-1)!.missed, 1);
+    }
   });
 });

@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ACCESS } from '../utils/access';
-import { loadOwnGames, searchOpensAt } from '../utils/ownGames';
+import { chances, loadOwnGames, searchOpensAt } from '../utils/ownGames';
 import GamesSearch, { GAMES_BOX_CLASS, GAMES_BUTTON_CLASS } from './GamesSearch';
 import { RailIcon } from './RailIcons';
 
@@ -15,9 +15,9 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
   const games = Object.keys(store?.games ?? {}).length;
   if (!store || games === 0) return loading ? <div className="min-h-[82px]" aria-hidden="true" /> : <GamesSearch wide />;
 
-  const missed = store.puzzles.length;
+  const missed = chances(store).length;
   const access = ACCESS[tier].games;
-  const open = access.solve ? store.puzzles.filter((p) => !p.solved).length : 0;
+  const open = access.solve ? chances(store).filter((p) => !p.solved).length : 0;
   // A free account searches once a week: the day it may again is worth a word (not before its first search of that kind).
   const searchAgain = access.everyDays > 0 && store.freeSearchAt > 0 && searchOpensAt(store, access.everyDays, Date.now()) === 0;
   return (
