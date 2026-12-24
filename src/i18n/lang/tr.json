@@ -4324,5 +4324,7 @@
  "Remove": "Kaldır",
  "Keep": "Kalsın",
  "this player and the puzzles will be replaced.": "bu oyuncu ve bulmacaları değiştirilecek.",
- "Player": "Oyuncu"
+ "Player": "Oyuncu",
+ "Lichess is slow right now. This can take up to a minute.": "Lichess şu anda yavaş. Bu bir dakikaya kadar sürebilir.",
+ "Chess.com is slow right now. This can take up to a minute.": "Chess.com şu anda yavaş. Bu bir dakikaya kadar sürebilir."
 }

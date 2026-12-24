@@ -44,6 +44,7 @@ import {
   loadOwnGames,
   newestGame,
   onlySite,
+  partsOf,
   removePlayer,
   REPORT_LEAST,
   reportTrend,
@@ -229,33 +230,65 @@ export default function OwnGamesPage() {
         return false as const;
       };
       let searched = 0;
-      try {
-        let list: OwnGame[];
+      const controller = new AbortController();
+      loading.current = controller;
+      const load = async (max: number, until: number): Promise<OwnGame[]> => {
+        const from = newerThan > 0 ? `&since=${newerThan}` : '';
+        const to = until > 0 ? `&until=${until}` : '';
+        let data: { games?: OwnGame[]; error?: string };
+        let ok: boolean;
         try {
-          loading.current = new AbortController();
-          const since = newerThan > 0 ? `&since=${newerThan}` : '';
-          const res = await fetch(`/api/own-games?site=${where}&user=${encodeURIComponent(name)}&max=${games}${since}`, {
-            headers: authHeaders(),
-            signal: loading.current.signal,
-          });
-          const data = (await res.json()) as { games?: OwnGame[]; error?: string };
-          if (!res.ok || !Array.isArray(data.games)) return fail(data.error || 'The games could not be loaded.');
-          list = data.games;
+          const res = await fetch(`/api/own-games?site=${where}&user=${encodeURIComponent(name)}&max=${max}${from}${to}`, { headers: authHeaders(), signal: controller.signal });
+          ok = res.ok;
+          data = (await res.json()) as typeof data;
         } catch {
-          return stop.current ? null : fail('The games could not be loaded.');
+          throw new Error('The games could not be loaded.');
         }
-        if (stop.current) return null;
-        if (list.length === 0 && newerThan === 0) return fail('No games found for this player.');
-        if (!quiet) {
-          update((s) => withPlayer(s, where, name));
-          show(where);
-          setPhase('list');
-        }
-        const done = storeRef.current?.games ?? {};
-        const fresh = list.filter((g) => !done[gameKey(where, g.id)] && g.playedAt > newerThan);
-        // From the last game it knows onwards: a search that ends early leaves no game out, the next one goes on from there.
-        if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
-        if (fresh.length > 0) {
+        if (!ok || !Array.isArray(data.games)) throw new Error(data.error || 'The games could not be loaded.');
+        return data.games;
+      };
+      try {
+        // A big search comes in parts: while the first games are searched, the next ones are on their way.
+        const parts = newerThan > 0 ? [games] : partsOf(where, games);
+        let coming: Promise<OwnGame[]> | null = load(parts[0], 0);
+        let batch: Array<[OwnGame, OwnPuzzle[]]> = [];
+        let savedAt = Date.now();
+        const save = () => {
+          const found = batch;
+          batch = [];
+          savedAt = Date.now();
+          if (found.length > 0) update((s) => found.reduce((all, [g, p]) => addGame(all, g, p), withPlayer(s, where, name)));
+        };
+        saveFound.current = save;
+        let failed: string | null = null;
+        for (let part = 0; coming && !stop.current; part++) {
+          let list: OwnGame[];
+          try {
+            list = await coming;
+          } catch (err) {
+            // Without the first games there is nothing to show; without a later part there is still what was found.
+            if (part === 0) return stop.current ? null : fail((err as Error).message);
+            failed = (err as Error).message;
+            break;
+          }
+          if (stop.current) break;
+          if (part === 0) {
+            if (list.length === 0 && newerThan === 0) return fail('No games found for this player.');
+            if (!quiet) {
+              update((s) => withPlayer(s, where, name));
+              show(where);
+              setPhase('list');
+            }
+          }
+          const nextSize = list.length > 0 ? parts[part + 1] : undefined;
+          coming = nextSize ? load(nextSize, Math.min(...list.map((g) => g.playedAt)) - 1) : null;
+          // Its error is read above, when its turn comes.
+          coming?.catch(() => {});
+          const done = storeRef.current?.games ?? {};
+          const fresh = list.filter((g) => !done[gameKey(where, g.id)] && g.playedAt > newerThan);
+          // From the last game it knows onwards: a search that ends early leaves no game out, the next one goes on from there.
+          if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
+          if (fresh.length === 0) continue;
           engineRef.current ??= new UciEngine(undefined, 3);
           try {
             await engineRef.current.start();
@@ -263,24 +296,18 @@ export default function OwnGamesPage() {
             return fail(err instanceof EngineMissingError ? 'The engine is not available here right now.' : 'The engine could not start.');
           }
           const evaluate = evaluator(engineRef.current);
-          let batch: Array<[OwnGame, OwnPuzzle[]]> = [];
-          let savedAt = Date.now();
-          const save = () => {
-            const found = batch;
-            batch = [];
-            savedAt = Date.now();
-            if (found.length > 0) update((s) => found.reduce((all, [g, p]) => addGame(all, g, p), withPlayer(s, where, name)));
-          };
-          saveFound.current = save;
+          // How many there will be in all: those here, and those still to come.
+          const total = searched + fresh.length + parts.slice(part + 1).reduce((sum, n) => sum + (coming ? n : 0), 0);
           let shownAt = 0;
           for (let i = 0; i < fresh.length && !stop.current; i++) {
+            const at = searched + 1;
             const puzzles = await scanGame(
               fresh[i],
               evaluate,
-              (at, of) => {
+              (move, of) => {
                 if (Date.now() - shownAt < 120) return;
                 shownAt = Date.now();
-                setSearch({ site: where, games: fresh.length, game: i + 1, part: at / of, quiet });
+                setSearch({ site: where, games: total, game: at, part: move / of, quiet });
               },
               () => stop.current,
             );
@@ -290,9 +317,10 @@ export default function OwnGamesPage() {
             if (Date.now() - savedAt > SAVE_EVERY_MS) save();
             else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], puzzles));
           }
-          save();
-          saveFound.current = () => {};
         }
+        save();
+        saveFound.current = () => {};
+        if (failed && !stop.current) fail(failed);
         // Someone who left in the middle finds the rest searched on the next visit, not an hour later (and a free account has
         // not used up its search of the week). A search that found no new game does not count as one either.
         if (!left.current) {
@@ -948,20 +976,44 @@ function Rows({ puzzles, className, testId, open, shownId, onSelect, onSolve }: 
   );
 }
 
+/** After this long without a game the page says why. */
+const SLOW_MS = 9_000;
+
 function Progress({ search, found, onStop }: { search: SearchState; found: number; onStop: () => void }) {
-  const share = search.games > 0 ? (search.game - 1 + search.part) / search.games : 0;
+  const loading = search.games === 0;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!loading) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+  const share = loading ? 0 : (search.game - 1 + search.part) / search.games;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-bold text-white">{search.games === 0 ? LOOKING : `Game ${search.game} of ${search.games}`}</span>
+        <span className="flex items-center gap-2.5 text-sm font-bold text-white">
+          {loading && <span className="w-3.5 h-3.5 shrink-0 rounded-full border-2 border-white/25 border-t-[#39ff88] animate-spin" aria-hidden="true" />}
+          {loading ? LOOKING : `Game ${search.game} of ${search.games}`}
+        </span>
         <button type="button" onClick={onStop} className="text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
           Stop here
         </button>
       </div>
-      <div className="h-2 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
-        <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${Math.round(share * 100)}%` }} />
-      </div>
-      <p className="text-[13px] font-medium text-white/70">{`Found so far: ${found}`}</p>
+      {loading ? (
+        slow && (
+          <p className="text-[13px] font-medium text-white/70" data-testid="own-slow">
+            {search.site === 'lichess' ? 'Lichess is slow right now. This can take up to a minute.' : 'Chess.com is slow right now. This can take up to a minute.'}
+          </p>
+        )
+      ) : (
+        <>
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+            <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${Math.round(share * 100)}%` }} />
+          </div>
+          <p className="text-[13px] font-medium text-white/70">{`Found so far: ${found}`}</p>
+        </>
+      )}
     </div>
   );
 }

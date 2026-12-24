@@ -571,6 +571,18 @@ export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[
   });
 }
 
+/**
+ * How many games to ask for at a time. Lichess sends about 5 games a second, so a hundred at once meant half a minute of
+ * waiting before anything happened: the first ten come alone, and the rest while those are searched. Chess.com sends a whole month
+ * at once.
+ */
+export function partsOf(site: GameSite, games: number): number[] {
+  if (site !== 'lichess') return [games];
+  const parts: number[] = [];
+  for (let left = games; left > 0; left -= parts.at(-1)!) parts.push(Math.min(left, parts.length === 0 ? 10 : 30));
+  return parts;
+}
+
 /** When the newest game searched on a site was played (0: none yet). */
 export function newestGame(store: OwnGamesStore, site: GameSite): number {
   return Object.entries(store.games).reduce((max, [k, g]) => (k.startsWith(`${site}-`) ? Math.max(max, g.at) : max), 0);

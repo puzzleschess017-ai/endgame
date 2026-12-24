@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, test } from 'node:test';
 import {
   addGame,
   EMPTY_STORE,
@@ -31,6 +31,7 @@ import {
   type Verdict,
   chances,
   onlySite,
+  partsOf,
   removePlayer,
   shownSite,
   materialWon,
@@ -369,4 +370,11 @@ describe('one player at a time', () => {
     assert.equal(shownSite(onlySite(both, 'chesscom')), 'chesscom');
     assert.equal(shownSite(null), 'lichess');
   });
+});
+
+test('Lichess is asked for a few games first, Chess.com for all at once', () => {
+  assert.deepEqual(partsOf('lichess', 100), [10, 30, 30, 30]);
+  assert.deepEqual(partsOf('lichess', 50), [10, 30, 10]);
+  assert.deepEqual(partsOf('lichess', 10), [10]);
+  assert.deepEqual(partsOf('chesscom', 100), [100]);
 });

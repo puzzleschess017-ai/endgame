@@ -4324,5 +4324,7 @@
  "Remove": "حذف",
  "Keep": "نگه داشتن",
  "this player and the puzzles will be replaced.": "این بازیکن و معماهایش جایگزین می‌شوند.",
- "Player": "بازیکن"
+ "Player": "بازیکن",
+ "Lichess is slow right now. This can take up to a minute.": "Lichess اکنون کند است. ممکن است تا یک دقیقه طول بکشد.",
+ "Chess.com is slow right now. This can take up to a minute.": "Chess.com اکنون کند است. ممکن است تا یک دقیقه طول بکشد."
 }
