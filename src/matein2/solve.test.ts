@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { MATE_POSITIONS } from './positions.ts';
 import { answerFirstMove, defences, matesInOne, solutionLines, startFen } from './solve.ts';
-import { FREE_PUZZLES, needsAccount, parseMateProgress, startIndex, withMateResult } from './progress.ts';
+import { isLocked, MATE2_COUNT, parseMateProgress, startIndex, withMateResult } from './progress.ts';
 
 test('every position is a mate in 2 with exactly one right first move', () => {
   assert.equal(new Set(MATE_POSITIONS.map((p) => p.setup)).size, MATE_POSITIONS.length, 'a position is in the list twice');
@@ -50,11 +50,17 @@ test('the solution has a mate for every defence', () => {
   }
 });
 
-test('a guest plays the first 10 puzzles, an account opens the rest', () => {
-  assert.equal(FREE_PUZZLES, 10);
-  assert.equal(needsAccount(9, true), false);
-  assert.equal(needsAccount(10, true), true);
-  assert.equal(needsAccount(165, false), false);
+test('a guest plays the first 5 puzzles, a free account the first 100, Premium all of them', () => {
+  const last = MATE_POSITIONS.length - 1;
+  const open = (tier: 'guest' | 'free' | 'premium') => MATE_POSITIONS.filter((_, i) => !isLocked(i, tier)).length;
+  assert.deepEqual([open('guest'), open('free'), open('premium')], [5, 100, MATE_POSITIONS.length]);
+  assert.deepEqual([isLocked(4, 'guest'), isLocked(5, 'guest')], [false, true]);
+  assert.deepEqual([isLocked(99, 'free'), isLocked(100, 'free')], [false, true]);
+  assert.equal(isLocked(last, 'premium'), false);
+});
+
+test('the number of puzzles said on the site is the number there is', () => {
+  assert.equal(MATE2_COUNT, MATE_POSITIONS.length);
 });
 
 test('the first result of a puzzle stays, and broken saves are ignored', () => {

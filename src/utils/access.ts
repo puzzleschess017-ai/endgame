@@ -3,8 +3,8 @@
 //   free    - signed in, no premium
 //   premium - signed in and paid (until payment exists, the tier is set by hand in the database)
 // Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Sprint, Coordinate Training
-// and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, the puzzles from your own games, the
-// lines of the Opening Trainer and Review Mistakes. The same rules are used in the browser (to
+// and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, Mate in 2, the puzzles from your own
+// games, the lines of the Opening Trainer and Review Mistakes. The same rules are used in the browser (to
 // grey out choices) and on the server (to refuse a request that asks for more than the visitor may have).
 import type { CycleCountOption, Difficulty, PuzzleCountOption, PuzzleMode, TrainingConfig } from '../types';
 import type { BlindfoldLevel, MateIn, MemorizeSeconds } from './blindfold';
@@ -56,6 +56,8 @@ export interface Access {
   woodpecker: WoodpeckerAccess;
   blindfold: BlindfoldAccess;
   games: OwnGamesAccess;
+  /** How many puzzles of the Mate in 2 page are open, counted from the first one; Infinity: all of them. */
+  mate2: number;
   /** The lines of every opening in the Opening Trainer: the first one only, or all. */
   openingLines: 'first' | 'all';
   /** How many mistakes stand open in Review Mistakes at a time, the newest ones; Infinity: all of them. */
@@ -68,6 +70,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2], counts: [10], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], puzzles: 0, training: false },
+    mate2: 5,
     openingLines: 'first',
     review: 50,
   },
@@ -75,6 +78,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], puzzles: 3, training: false },
+    mate2: 100,
     openingLines: 'first',
     review: 50,
   },
@@ -82,6 +86,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, puzzles: Infinity, training: true },
+    mate2: Infinity,
     openingLines: 'all',
     review: Infinity,
   },

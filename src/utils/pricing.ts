@@ -5,6 +5,7 @@ import { ACCESS, TIERS, type Tier } from './access.ts';
 import { levelDescription } from './blindfold.ts';
 import { drillLabel, drillLimitLabel, DRILL_KINDS } from './drills.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
+import { MATE2_COUNT } from '../matein2/progress.ts';
 
 /** The Opening Trainer has this many openings and lines (utils/trainerOpenings.ts is too big to load for two numbers; the test compares them). */
 export const OPENINGS_COUNT = 24;
@@ -21,7 +22,7 @@ export interface PricingRow {
 }
 
 export interface PricingGroup {
-  id: 'account' | 'games' | 'woodpecker' | 'blindfold' | 'openings';
+  id: 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings';
   title: string;
   rows: PricingRow[];
 }
@@ -69,6 +70,11 @@ export function pricingGroups(): PricingGroup[] {
         row('Woodpecker cycles with them', (tier) => ACCESS[tier].games.training),
         row('Weekly report', (tier) => ACCESS[tier].games.training),
       ],
+    },
+    {
+      id: 'mate2',
+      title: 'Mate in 2',
+      rows: [row('Puzzles', (tier) => (ACCESS[tier].mate2 === Infinity ? `All ${MATE2_COUNT} puzzles` : `The first ${ACCESS[tier].mate2}`))],
     },
     {
       id: 'woodpecker',
