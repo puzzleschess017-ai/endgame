@@ -189,7 +189,7 @@ function Rail({ path }: { path: string }) {
   };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={34} />
+      <RailIcon name={icon} size={44} />
       <RailLabel label={label} />
     </a>
   );
@@ -248,7 +248,7 @@ function Rail({ path }: { path: string }) {
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={44} />
               <RailLabel label={group.label} />
             </button>
           );
