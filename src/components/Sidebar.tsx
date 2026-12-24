@@ -63,6 +63,11 @@ function PanelItems({ items, path, colour }: { items: NavItem[]; path: string; c
 const RAIL_ITEM_CLASS =
   'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
+/** The colour of an entry, for the page you are on (index.css). */
+function railColours(name: RailIconName): CSSProperties {
+  return { '--rail-colour': railColour(name) } as CSSProperties;
+}
+
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
@@ -79,13 +84,16 @@ function RailLabel({ label }: { label: string }) {
   return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
-function railItemState(active: boolean, open = false, frame = false): string {
-  // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
-  // and its word turns white, at once.
-  // The icon of the current page keeps its light background, also while its panel is open.
-  // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
-  if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
-  if (open) return 'border-transparent text-white';
+/** The rail is calm: every icon grey, only the current page in the colour of its icon, with a bar on the edge (index.css, .rail-here). */
+function railState(active: boolean, open = false): string {
+  if (active) return 'rail-here border-transparent text-white';
+  if (open) return 'rail-open border-transparent text-white';
+  return 'border-transparent text-[#b3bccb] hover:text-white';
+}
+
+/** The state of a tab on phones, where the icons keep their colours. */
+function railItemState(active: boolean): string {
+  if (active) return 'bg-[#16233b] border-transparent text-white';
   return 'border-transparent text-[#b3bccb] hover:text-white';
 }
 
@@ -189,7 +197,7 @@ function Rail({ path }: { path: string }) {
     if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
   };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
+    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railState(active)}`} style={railColours(icon)} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
       <RailIcon name={icon} size={34} />
       <RailLabel label={label} />
     </a>
@@ -229,7 +237,8 @@ function Rail({ path }: { path: string }) {
         onFocus={() => {
           if (open && open.id !== group.id) setOpen(null);
         }}
-        className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
+        className={`${RAIL_ITEM_CLASS} ${railState(active, isOpen)}`}
+        style={railColours(RAIL_ICONS[group.id] ?? 'puzzles')}
       >
         <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
         <RailLabel label={group.label} />
