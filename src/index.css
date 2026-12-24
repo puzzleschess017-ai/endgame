@@ -685,19 +685,8 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
   .sprint-flash { animation: none; }
 }
 
-/* The logo in the menu hops a little when the mouse comes over it (once, not over and over). */
-@keyframes logo-hop {
-  0% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-  100% { transform: translateY(0); }
-}
-.logo-hop:hover img,
-.logo-hop:focus-visible img { animation: logo-hop 0.3s ease-out; }
-.logo-hop:focus-visible .logo-frame { outline: 2px solid #39ff88; }
-@media (prefers-reduced-motion: reduce) {
-  .logo-hop:hover img,
-  .logo-hop:focus-visible img { animation: none; }
-}
+.logo-link:focus-visible { outline: none; }
+.logo-link:focus-visible .logo-frame { outline: 2px solid #39ff88; }
 
 /* A thin line at the top while the next page is on its way (src/main.tsx). It shows only when that takes a moment, so a page
    that is ready changes without it. Only transform and opacity move, which costs the browser nothing. */
