@@ -256,9 +256,9 @@ function Rail({ path }: { path: string }) {
       className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
-      <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
-        <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl">
-          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
+      <a href="/" className="logo-link shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
+        <span className="logo-frame flex items-center justify-center w-[72px] h-14 rounded-xl">
+          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-16 h-16 object-contain select-none" draggable={false} />
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
