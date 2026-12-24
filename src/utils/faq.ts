@@ -3,6 +3,7 @@
 // from this one list, so what a search engine reads is what a visitor sees.
 import { ACCESS } from './access.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
+import { MATE2_COUNT } from '../matein2/progress.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL } from './premium.ts';
 
 export interface FaqItem {
@@ -29,7 +30,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets Woodpecker sets of up to ${most(ACCESS.free.woodpecker.counts)} puzzles and up to ${most(ACCESS.free.woodpecker.cycles)} cycles. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, up to ${most(ACCESS.premium.woodpecker.cycles)} cycles, Expert and endgame puzzles, every blindfold level and drill, and every line of the Opening Trainer.`,
+        a: `Training is free. A free account gets Woodpecker sets of up to ${most(ACCESS.free.woodpecker.counts)} puzzles and up to ${most(ACCESS.free.woodpecker.cycles)} cycles. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, up to ${most(ACCESS.premium.woodpecker.cycles)} cycles, Expert and endgame puzzles, every Mate in 2 puzzle, every blindfold level and drill, and every line of the Opening Trainer.`,
       },
       {
         q: 'Is it right for my level?',
@@ -133,7 +134,11 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Is my progress saved?',
-        a: 'Yes, the solved puzzles are marked in this browser. The XP you earn is added to your level.',
+        a: 'Yes. The solved puzzles are marked in this browser, and with an account on every device. The XP you earn is added to your level.',
+      },
+      {
+        q: 'How many puzzles can I play for free?',
+        a: `The first ${ACCESS.guest.mate2} without an account and the first ${ACCESS.free.mate2} with a free account. Premium opens all ${MATE2_COUNT}.`,
       },
     ],
   },

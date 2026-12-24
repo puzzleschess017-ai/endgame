@@ -7,7 +7,7 @@ export const CONTACT_EMAIL = 'igor@chesstacticsguide.com';
 export const PRIVACY_UPDATED = '23 December 2026';
 
 /** Shown on the Terms and Refund pages; change it whenever their text changes. */
-export const TERMS_UPDATED = '23 December 2026';
+export const TERMS_UPDATED = '24 December 2026';
 export const REFUND_UPDATED = '23 December 2026';
 
 /** How many days after the first payment the buyer may ask for the money back (the Terms and Refund pages say it). Renewals are not refunded. */

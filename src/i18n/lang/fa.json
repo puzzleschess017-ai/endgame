@@ -4273,5 +4273,18 @@
  "Previous page": "صفحه قبل",
  "Next page": "صفحه بعد",
  "Pages of puzzles": "صفحه‌های معما",
- "Searching your new games: {n} of {n}": "در حال جستجوی بازی‌های جدید شما: {n} از {n}"
+ "Searching your new games: {n} of {n}": "در حال جستجوی بازی‌های جدید شما: {n} از {n}",
+ "You can play the first {n} puzzles without an account. A free account opens {n}, Premium all {n}.": "{n} معمای اول را بدون حساب می‌توانید بازی کنید. حساب رایگان {n} معما و پریمیوم هر {n} معما را باز می‌کند.",
+ "Your account opens the first {n} puzzles. Premium opens all {n}.": "حساب شما {n} معمای اول را باز می‌کند. پریمیوم هر {n} معما را باز می‌کند.",
+ "The first {n}": "{n} تای اول",
+ "All {n} puzzles": "هر {n} معما",
+ "Mate in {n}: the first {n} puzzles": "مات در {n}: {n} معمای اول",
+ "Mate in {n}: all {n} puzzles": "مات در {n}: هر {n} معما",
+ "Hard mate in {n} puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. The first {n} need no account, a free account opens {n}, and Premium opens all {n}.": "معماهای دشوار مات در {n}، از جمله آن‌هایی که در ریلزهای اینستاگرام ما هستند: سفید شروع می‌کند و هر پاسخی که سیاه بدهد، در حرکت دوم مات می‌کند. {n} معمای اول به حساب نیاز ندارند، حساب رایگان {n} معما و پریمیوم هر {n} معما را باز می‌کند.",
+ "Yes. The solved puzzles are marked in this browser, and with an account on every device. The XP you earn is added to your level.": "بله. معماهای حل‌شده در این مرورگر علامت می‌خورند و با حساب، در همه دستگاه‌های شما. XP به‌دست‌آمده به سطح شما اضافه می‌شود.",
+ "How many puzzles can I play for free?": "چند معما را می‌توانم رایگان بازی کنم؟",
+ "The first {n} without an account and the first {n} with a free account. Premium opens all {n}.": "{n} معمای اول بدون حساب و {n} معمای اول با حساب رایگان. پریمیوم هر {n} معما را باز می‌کند.",
+ "Most of them are composed problems, not positions from games, so the first move is rarely a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.": "بیشتر آن‌ها مسئله‌های ساخته‌شده‌اند، نه وضعیت‌های بازی، پس حرکت اول به‌ندرت کیش است. اگر حرکت شما کار نکند، صفحه نشان می‌دهد سیاه چگونه فرار می‌کند؛ اگر کار کند، سیاه دفاع می‌کند و شما هنوز باید مات را پیدا کنید.",
+ "Training is free. A free account gets Woodpecker sets of up to {n} puzzles and up to {n} cycles. Premium (${n}.{n} a month or ${n}.{n} a year, the first {n} days free) finds the chances you missed in your last {n} games and trains them with you, and opens sets of up to {n} puzzles, up to {n} cycles, Expert and endgame puzzles, every Mate in {n} puzzle, every blindfold level and drill, and every line of the Opening Trainer.": "تمرین رایگان است. حساب رایگان مجموعه‌های دارکوب تا {n} معما و تا {n} دور دارد. پریمیوم (${n}.{n} در ماه یا ${n}.{n} در سال، {n} روز اول رایگان) فرصت‌هایی را که در {n} بازی آخر از دست داده‌اید پیدا می‌کند و با شما تمرین می‌کند، و مجموعه‌هایی تا {n} معما، تا {n} دور، معماهای خبره و آخر بازی، همه معماهای مات در {n}، همه سطح‌ها و تمرین‌های شطرنج کور و همه واریانت‌های مربی گشایش را باز می‌کند.",
+ "It opens the training from your own games, every Mate in {n} puzzle, every Woodpecker and Blindfold option and every line of the Opening Trainer for as long as the subscription is active.": "تا وقتی اشتراک فعال است، تمرین از بازی‌های خودتان، همه معماهای مات در {n}، همه گزینه‌های دارکوب و شطرنج کور و همه واریانت‌های مربی گشایش را باز می‌کند."
 }

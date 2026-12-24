@@ -22,7 +22,7 @@ Contact: igor@chesstacticsguide.com
 - [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes
-- [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 166 composed mate in 2 problems, checked by computer, with every defence
+- [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 972 mate in 2 puzzles, checked by computer, with every defence (the first 5 without an account, 100 with a free one, all with Premium)
 - [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
 - [Opening Trainer](https://www.chesstacticsguide.com/opening-trainer): learn opening lines move by move with spaced repetition
 - [Coordinates Trainer](https://www.chesstacticsguide.com/coordinates): learn the squares of the board against the clock

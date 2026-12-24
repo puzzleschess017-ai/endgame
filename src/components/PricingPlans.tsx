@@ -14,22 +14,25 @@ import {
   yearlySavingPercent,
 } from '../utils/premium';
 import { ACCESS } from '../utils/access';
+import { MATE2_COUNT } from '../matein2/progress';
 import { OPENING_LINES_COUNT } from '../utils/pricing';
 
 export type PlanId = 'free' | 'monthly' | 'yearly';
 
 const most = (list: number[]) => Math.max(...list);
 
-/** Four short lines a plan, so the three cards are on the first screen of a laptop; everything else is in the table under them. */
+/** Five short lines a plan, so the three cards are on the first screen of a laptop; everything else is in the table under them. */
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
   `Your own games: the last ${most(ACCESS.free.games.counts)}, the ${ACCESS.free.games.puzzles} best to solve`,
+  `Mate in 2: the first ${ACCESS.free.mate2} puzzles`,
   `Woodpecker: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, ${most(ACCESS.free.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, up to 7 pieces',
 ];
 
 const PREMIUM_POINTS = [
   `Your own games: the last ${most(ACCESS.premium.games.counts)}, every chance to train`,
+  `Mate in 2: all ${MATE2_COUNT} puzzles`,
   `Woodpecker: up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, ${most(ACCESS.premium.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, 2 and 3, all 10 drills',
   `All ${OPENING_LINES_COUNT} opening lines and all your mistakes`,

@@ -9,7 +9,9 @@ import {
   formatTotalTime,
   lastDays,
   loadActivity,
+  markTrainingStart,
   recordActivity,
+  recordRunEnd,
   recordSolvedPuzzle,
   totalActivity,
 } from './activity.ts';
@@ -37,6 +39,17 @@ test('recordActivity adds runs to the day and keeps totals', () => {
   assert.deepEqual(log['2026-11-24'], { sessions: 2, ms: 210_000, puzzles: 12, correct: 32, wrong: 8 });
   assert.deepEqual(log['2026-11-25'], { sessions: 1, ms: 90_000, puzzles: 7, correct: 7, wrong: 1 });
   assert.deepEqual(totalActivity(log), { sessions: 3, ms: 300_000, puzzles: 19, accuracy: 81 });
+});
+
+test('a run counted puzzle by puzzle has every right answer once', () => {
+  const start = at(2026, 12, 24);
+  markTrainingStart(start);
+  for (const seconds of [20, 45, 60]) recordSolvedPuzzle(start + seconds * 1000);
+  // One wrong answer, and the run ends 15 seconds after the last solved puzzle.
+  recordRunEnd('review', 1, start + 75_000);
+  const log = loadActivity();
+  assert.deepEqual(log['2026-12-24'], { sessions: 1, ms: 75_000, puzzles: 3, correct: 3, wrong: 1 });
+  assert.equal(totalActivity(log).accuracy, 75);
 });
 
 test('totals of nothing: no accuracy', () => {

@@ -13,10 +13,12 @@ import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd from '../components/GuestTrialEnd';
+import PremiumOffer from '../components/PremiumOffer';
 import { useAuth } from '../auth';
-import { FREE_PUZZLES, MATE2_XP, loadMateProgress, needsAccount, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import { isLocked, MATE2_XP, loadMateProgress, saveMateProgress, startIndex, withMateResult, type MateResult } from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
 import { useSyncVersion } from '../sync';
+import { ACCESS } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { setPageTitle } from '../utils/pageTitle';
@@ -25,7 +27,6 @@ import { playMoveSound } from '../utils/sound';
 import { addXp } from '../utils/xp';
 
 const SETUPS = MATE_POSITIONS.map((position) => position.setup);
-/** XP for a problem solved without its solution: they are harder than the usual puzzles, which give 5 to 30. */
 /** How many numbers the list shows at once. */
 const GROUP = 40;
 const PAGES = Math.ceil(MATE_POSITIONS.length / GROUP);
@@ -92,9 +93,9 @@ export default function MateInTwoPage() {
   const position = MATE_POSITIONS[index];
   // The time on a puzzle counts from when it is shown (src/utils/activity.ts).
   useEffect(() => markTrainingStart(), [index]);
-  const guest = useAuth().tier === 'guest';
-  // The position is shown, but it can not be played or solved without an account.
-  const locked = needsAccount(index, guest);
+  const { tier } = useAuth();
+  // The position is shown, but it can not be played or solved without an account (or, further on, without Premium).
+  const locked = isLocked(index, tier);
   const start = useMemo(() => startFen(position), [position]);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
@@ -315,12 +316,13 @@ export default function MateInTwoPage() {
 
           <div className="flex flex-col gap-2">
             {finished && <div className="hidden lg:block">{nextButton}</div>}
-            {locked && (
+            {locked && tier === 'guest' && (
               <GuestTrialEnd
                 path="/mate-in-2"
-                text={`Puzzles ${FREE_PUZZLES + 1} to ${MATE_POSITIONS.length} are for registered players. An account is free and takes a minute.`}
+                text={`You can play the first ${ACCESS.guest.mate2} puzzles without an account. A free account opens ${ACCESS.free.mate2}, Premium all ${MATE_POSITIONS.length}.`}
               />
             )}
+            {locked && <PremiumOffer from="mate2" text={`Your account opens the first ${ACCESS.free.mate2} puzzles. Premium opens all ${MATE_POSITIONS.length}.`} />}
             {!finished && !locked && (
               <div className="grid grid-cols-[44px_1fr_44px] gap-2">
                 <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-prev">
@@ -357,7 +359,7 @@ export default function MateInTwoPage() {
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <span className="flex items-center gap-1 text-xs font-bold text-white/70 tabular-nums whitespace-nowrap" data-testid="mate2-page">
-                {needsAccount(group * GROUP, guest) && <Lock className="w-3 h-3" aria-hidden="true" />}
+                {isLocked(group * GROUP, tier) && <Lock className="w-3 h-3" aria-hidden="true" />}
                 {`Page ${group + 1} of ${PAGES} · ${group * GROUP + 1}–${Math.min((group + 1) * GROUP, MATE_POSITIONS.length)}`}
               </span>
               <button
@@ -370,9 +372,9 @@ export default function MateInTwoPage() {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            {/* With a locked puzzle open, only the open numbers stay: the way to an account is what counts there. */}
-            <div className={`grid grid-cols-8 gap-1.5 ${locked && needsAccount(group * GROUP, guest) ? 'hidden' : ''}`} data-testid="mate2-list">
-              {MATE_POSITIONS.slice(group * GROUP, locked ? Math.max(group * GROUP, Math.min((group + 1) * GROUP, FREE_PUZZLES)) : (group + 1) * GROUP).map((item, at) => {
+            {/* With a locked puzzle open, only the open numbers stay: the way to an account or to Premium is what counts there. */}
+            <div className={`grid grid-cols-8 gap-1.5 ${locked && isLocked(group * GROUP, tier) ? 'hidden' : ''}`} data-testid="mate2-list">
+              {MATE_POSITIONS.slice(group * GROUP, locked ? Math.max(group * GROUP, Math.min((group + 1) * GROUP, ACCESS[tier].mate2)) : (group + 1) * GROUP).map((item, at) => {
                 const i = group * GROUP + at;
                 const result = progress[item.setup];
                 return (
@@ -381,7 +383,7 @@ export default function MateInTwoPage() {
                     type="button"
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
-                    data-locked={needsAccount(i, guest) || undefined}
+                    data-locked={isLocked(i, tier) || undefined}
                     onClick={() => open(i)}
                     className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
@@ -390,7 +392,7 @@ export default function MateInTwoPage() {
                           ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
                           : result === 'shown'
                             ? 'bg-white/[0.08] border-white/20 text-white/60'
-                            : needsAccount(i, guest)
+                            : isLocked(i, tier)
                               ? 'bg-[#101b2f] border-white/5 text-white/35 hover:border-white/30'
                               : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
                     }`}

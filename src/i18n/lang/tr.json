@@ -4273,5 +4273,18 @@
  "Previous page": "Önceki sayfa",
  "Next page": "Sonraki sayfa",
  "Pages of puzzles": "Bulmaca sayfaları",
- "Searching your new games: {n} of {n}": "Yeni oyunlarınız taranıyor: {n} / {n}"
+ "Searching your new games: {n} of {n}": "Yeni oyunlarınız taranıyor: {n} / {n}",
+ "You can play the first {n} puzzles without an account. A free account opens {n}, Premium all {n}.": "İlk {n} bulmacayı hesapsız oynayabilirsiniz. Ücretsiz hesap {n} bulmacayı, Premium {n} bulmacanın hepsini açar.",
+ "Your account opens the first {n} puzzles. Premium opens all {n}.": "Hesabınız ilk {n} bulmacayı açar. Premium {n} bulmacanın hepsini açar.",
+ "The first {n}": "İlk {n}",
+ "All {n} puzzles": "{n} bulmacanın hepsi",
+ "Mate in {n}: the first {n} puzzles": "{n} hamlede mat: ilk {n} bulmaca",
+ "Mate in {n}: all {n} puzzles": "{n} hamlede mat: {n} bulmacanın hepsi",
+ "Hard mate in {n} puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. The first {n} need no account, a free account opens {n}, and Premium opens all {n}.": "Zor {n} hamlede mat bulmacaları; aralarında Instagram reels videolarımızdakiler de var: beyaz başlar ve siyah ne oynarsa oynasın ikinci hamlede mat eder. İlk {n} için hesap gerekmez, ücretsiz hesap {n} bulmacayı, Premium ise {n} bulmacanın hepsini açar.",
+ "Yes. The solved puzzles are marked in this browser, and with an account on every device. The XP you earn is added to your level.": "Evet. Çözülen bulmacalar bu tarayıcıda, hesabınız varsa tüm cihazlarınızda işaretlenir. Kazandığınız XP seviyenize eklenir.",
+ "How many puzzles can I play for free?": "Kaç bulmacayı ücretsiz oynayabilirim?",
+ "The first {n} without an account and the first {n} with a free account. Premium opens all {n}.": "Hesapsız ilk {n}, ücretsiz hesapla ilk {n} bulmacayı. Premium {n} bulmacanın hepsini açar.",
+ "Most of them are composed problems, not positions from games, so the first move is rarely a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.": "Çoğu oyunlardan alınmış konumlar değil, kurgulanmış problemlerdir; bu yüzden ilk hamle nadiren şahtır. Hamleniz işe yaramazsa tahta siyahın nasıl kurtulduğunu gösterir; işe yararsa siyah savunur ve matı yine sizin bulmanız gerekir.",
+ "Training is free. A free account gets Woodpecker sets of up to {n} puzzles and up to {n} cycles. Premium (${n}.{n} a month or ${n}.{n} a year, the first {n} days free) finds the chances you missed in your last {n} games and trains them with you, and opens sets of up to {n} puzzles, up to {n} cycles, Expert and endgame puzzles, every Mate in {n} puzzle, every blindfold level and drill, and every line of the Opening Trainer.": "Antrenman ücretsizdir. Ücretsiz hesap {n} bulmacaya kadar Woodpecker setleri ve {n} tura kadar verir. Premium (ayda ${n}.{n} veya yılda ${n}.{n}, ilk {n} gün ücretsiz) son {n} oyununuzda kaçırdığınız fırsatları bulup sizinle çalışır; ayrıca {n} bulmacaya kadar setleri, {n} tura kadarını, uzman ve oyun sonu bulmacalarını, tüm {n} hamlede mat bulmacalarını, tüm kör satranç seviyelerini ve alıştırmalarını ve Açılış Antrenörü'nün tüm varyantlarını açar.",
+ "It opens the training from your own games, every Mate in {n} puzzle, every Woodpecker and Blindfold option and every line of the Opening Trainer for as long as the subscription is active.": "Abonelik aktif olduğu sürece kendi oyunlarınızdan antrenmanı, tüm {n} hamlede mat bulmacalarını, tüm Woodpecker ve Kör Satranç seçeneklerini ve Açılış Antrenörü'nün tüm varyantlarını açar."
 }

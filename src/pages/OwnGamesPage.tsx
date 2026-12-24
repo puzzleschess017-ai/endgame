@@ -26,7 +26,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { useSyncVersion } from '../sync';
 import type { CycleCountOption, Puzzle } from '../types';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
-import { markTrainingStart, recordActivity, recordSolvedPuzzle, takeTrainingTime } from '../utils/activity';
+import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
 import { scanGame, type Evaluate } from '../utils/gameScan';
 import { takeGamesStart } from '../utils/gamesStart';
@@ -387,7 +387,6 @@ export default function OwnGamesPage() {
   const [index, setIndex] = useState(0);
   const [outcome, setOutcome] = useState<{ solved: boolean; answer: string | null } | null>(null);
   const [score, setScore] = useState({ solved: 0, missed: 0 });
-  const startedAt = useRef(0);
 
   const finishOne = useCallback(
     (puzzle: Puzzle, solved: boolean, answer: string | null) => {
@@ -409,7 +408,6 @@ export default function OwnGamesPage() {
 
   const start = (puzzles: OwnPuzzle[]) => {
     if (puzzles.length === 0) return;
-    startedAt.current = Date.now();
     markTrainingStart();
     setScore({ solved: 0, missed: 0 });
     setQueue(puzzles);
@@ -419,7 +417,7 @@ export default function OwnGamesPage() {
     solver.loadPuzzle(puzzles[0]);
   };
   const finish = () => {
-    if (score.solved + score.missed > 0) recordActivity({ mode: 'streak', ms: takeTrainingTime(), correct: score.solved, wrong: score.missed, puzzles: 0 });
+    if (score.solved + score.missed > 0) recordRunEnd('streak', score.missed);
     setSelectedId(null);
     setPhase('list');
   };
