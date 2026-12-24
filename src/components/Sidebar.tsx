@@ -28,7 +28,7 @@ import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
-import { RailIcon, type RailIconName } from './RailIcons';
+import { RailIcon, railColour, type RailIconName } from './RailIcons';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
@@ -63,25 +63,15 @@ export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Rev
 /** What you missed in your own games: a place of its own in the menu, right under Home. (Play vs Computer is not in the menu: its page is still there for those who find it on a search engine.) */
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
 
+/** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
+const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
+const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
     label: 'Puzzles',
     items: [
-      {
-        id: 'woodpecker',
-        href: '/woodpecker',
-        label: 'Woodpecker Method',
-        icon: Repeat,
-        iconClass: 'text-amber-300',
-      },
-      {
-        id: 'mate-in-2',
-        href: '/mate-in-2',
-        label: 'Mate in 2 - Extreme',
-        icon: Skull,
-        iconClass: 'text-[#39ff88]',
-      },
       {
         id: 'streak',
         href: '/streak',
@@ -223,9 +213,9 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
+export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -245,7 +235,8 @@ export function currentPath(): string {
   return appPathname().replace(/\/+$/, '') || '/';
 }
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+/** One entry in the panel of a group; its icon has the colour of the group (green when pointed at, index.css). */
+function NavLink({ item, active, colour }: { item: NavItem; active: boolean; colour: string }) {
   const Icon = item.icon;
   return (
     <a
@@ -257,17 +248,8 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
       }`}
     >
-      {/* One style for every entry: a grey icon, green when pointed at (index.css) and for the page you are on. */}
-      <span
-        className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-          item.href === '/pricing' ? 'bg-amber-400/12' : active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'
-        }`}
-        data-premium={item.href === '/pricing' || undefined}
-      >
-        <Icon
-          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-amber-300' : active ? 'text-[#39ff88]' : 'text-white/70'}`}
-          aria-hidden="true"
-        />
+      <span className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'}`}>
+        <Icon className="w-[17px] h-[17px]" color={active ? '#39ff88' : colour} aria-hidden="true" />
       </span>
       {tr(item.label)}
     </a>
@@ -291,6 +273,7 @@ const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
   Home: { tr: 'Ana sayfa' },
   'Your Games': { de: 'Partien' },
+  'Mate in 2': { tr: 'Mat 2' },
 };
 
 /** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
@@ -301,7 +284,7 @@ function RailLabel({ label }: { label: string }) {
 
 function railItemState(active: boolean, open = false, frame = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
-  // and only its icon turns green, at once.
+  // and its word turns white, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
   // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
   if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
@@ -310,8 +293,8 @@ function railItemState(active: boolean, open = false, frame = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games and Premium
- * are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games, Mate in 2,
+ * Woodpecker and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
@@ -403,9 +386,14 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
   }, [open]);
 
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
+  /** The panel starts beside its icon; the one of a low icon (Library) as much higher as it takes to end inside the window. */
+  const placePanel = (panel: HTMLDivElement | null) => {
+    flyRef.current = panel;
+    if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
+  };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={34} active={active} />
+      <RailIcon name={icon} size={34} />
       <RailLabel label={label} />
     </a>
   );
@@ -428,6 +416,8 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/games', 'Your Games', 'games', path === '/games')}
+        {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
+        {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -463,7 +453,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} active={active || isOpen} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
               <RailLabel label={group.label} />
             </button>
           );
@@ -475,7 +465,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
 
       {open && openGroup && (
         <div
-          ref={flyRef}
+          ref={placePanel}
           id={`rail-panel-${openGroup.id}`}
           role="group"
           aria-label={tr(openGroup.label)}
@@ -485,11 +475,10 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
             cancelClose();
           }}
           onMouseLeave={scheduleClose}
-          style={{ top: Math.max(8, open.top - 6) }}
           className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           {openGroup.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(RAIL_ICONS[openGroup.id] ?? 'puzzles')} />
           ))}
         </div>
       )}
@@ -575,21 +564,25 @@ export function AccountControls() {
 
 /**
  * The tabs of the phone and tablet menu: Puzzles, Blindfold, Tools and Library open a list of their pages under the bar;
- * Your Games and Premium open their page.
+ * Your Games, Mate in 2 and Premium open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
+  // Eight tabs do not fit on a phone: the Woodpecker Method is the first line under Puzzles there.
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: [WOODPECKER_ITEM, ...groupItems('puzzles')] },
   { id: 'games', label: 'Games', icon: 'games', href: '/games' },
+  { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
   { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
 
-/** Shorter words for the six narrow tabs of a phone. */
+/** Shorter words for the seven narrow tabs of a phone. */
 const TAB_SHORT: Record<string, Record<string, string>> = {
-  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Recursos', de: 'Extras' },
-  Library: { fr: 'Biblio', ru: 'Книги' },
+  Puzzles: { tr: 'Bulmaca' },
+  Games: { pt: 'Jogos' },
+  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Extras', de: 'Extras' },
+  Library: { fr: 'Biblio', es: 'Biblio', pt: 'Biblio', ru: 'Книги', de: 'Wissen', tr: 'Bilgi' },
 };
 
 function tabLabel(label: string): string {
@@ -627,14 +620,14 @@ function MobileTabs({ path }: { path: string }) {
   const openTab = MOBILE_TABS.find((tab) => tab.id === open);
   return (
     <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
-      {/* A little wider than the row above, so six words fit side by side on a phone. */}
+      {/* A little wider than the row above, so seven words fit side by side on a phone. */}
       <div className="flex gap-0.5 sm:gap-1 max-sm:-mx-2.5">
         {MOBILE_TABS.map((tab) => {
           const active = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
           const isOpen = open === tab.id;
           const inside = (
             <>
-              <RailIcon name={tab.icon} active={active || isOpen} />
+              <RailIcon name={tab.icon} />
               <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
             </>
           );
@@ -675,7 +668,7 @@ function MobileTabs({ path }: { path: string }) {
           className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
         >
           {openTab.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(openTab.icon)} />
           ))}
         </div>
       )}
