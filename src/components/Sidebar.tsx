@@ -90,8 +90,8 @@ function railItemState(active: boolean, open = false, frame = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Your Games, Mate in 2,
- * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Woodpecker, Mate in 2,
+ * Your Games, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path }: { path: string }) {
@@ -194,6 +194,48 @@ function Rail({ path }: { path: string }) {
       <RailLabel label={label} />
     </a>
   );
+  /** A group: pointing at its icon opens the panel with its entries. */
+  const groupButton = (id: string) => {
+    const group = NAV_GROUPS.find((g) => g.id === id);
+    if (!group) return null;
+    const active = group.items.some((item) => isActive(item, path));
+    const isOpen = open?.id === group.id;
+    const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+      // A mouse click does nothing: the panel opens by pointing at the icon and stays while the pointer is on it.
+      if (event.detail > 0) return;
+      if (isOpen) return setOpen(null);
+      // Opened with the keyboard (Enter / Space): go into the panel.
+      focusFirst.current = event.detail === 0;
+      show(group.id, event.currentTarget);
+    };
+    return (
+      <button
+        type="button"
+        data-rail-group={group.id}
+        aria-expanded={isOpen}
+        aria-controls={`rail-panel-${group.id}`}
+        aria-haspopup="true"
+        onClick={toggle}
+        onMouseEnter={(event) => {
+          const el = event.currentTarget;
+          if (open?.id === group.id) return show(group.id, el);
+          hover(() => show(group.id, el));
+        }}
+        onMouseMove={restartSwitch}
+        onMouseLeave={() => {
+          cancelSwitch();
+          scheduleClose();
+        }}
+        onFocus={() => {
+          if (open && open.id !== group.id) setOpen(null);
+        }}
+        className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
+      >
+        <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
+        <RailLabel label={group.label} />
+      </button>
+    );
+  };
 
   return (
     <aside
@@ -206,55 +248,19 @@ function Rail({ path }: { path: string }) {
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
       <a href="/" className="logo-hop shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
-        <span className="logo-frame flex items-center justify-center w-14 h-14 rounded-xl">
-          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
+        {/* The picture has empty edges (a quarter of it on each side of the height), so it is drawn bigger than its place and the letters fill it. */}
+        <span className="logo-frame flex items-center justify-center w-full h-full overflow-hidden">
+          <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-[124px] h-[124px] max-w-none shrink-0 object-contain select-none" draggable={false} />
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
-        {link('/games', 'Your Games', 'games', path === '/games')}
-        {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
+        {groupButton('training')}
+        {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
+        {link('/games', 'Your Games', 'games', path === '/games')}
+        {groupButton('puzzles')}
         {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
-        {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
-          const active = group.items.some((item) => isActive(item, path));
-          const isOpen = open?.id === group.id;
-          const toggle = (event: MouseEvent<HTMLButtonElement>) => {
-            // A mouse click does nothing: the panel opens by pointing at the icon and stays while the pointer is on it.
-            if (event.detail > 0) return;
-            if (isOpen) return setOpen(null);
-            // Opened with the keyboard (Enter / Space): go into the panel.
-            focusFirst.current = event.detail === 0;
-            show(group.id, event.currentTarget);
-          };
-          return (
-            <button
-              key={group.id}
-              type="button"
-              data-rail-group={group.id}
-              aria-expanded={isOpen}
-              aria-controls={`rail-panel-${group.id}`}
-              aria-haspopup="true"
-              onClick={toggle}
-              onMouseEnter={(event) => {
-                const el = event.currentTarget;
-                if (open?.id === group.id) return show(group.id, el);
-                hover(() => show(group.id, el));
-              }}
-              onMouseMove={restartSwitch}
-              onMouseLeave={() => {
-                cancelSwitch();
-                scheduleClose();
-              }}
-              onFocus={() => {
-                if (open && open.id !== group.id) setOpen(null);
-              }}
-              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
-            >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
-              <RailLabel label={group.label} />
-            </button>
-          );
-        })}
+        {groupButton('learn')}
         {/* Premium has one page only, so the icon opens it straight away. */}
         {link('/pricing', 'Premium', 'premium', path === '/pricing')}
       </nav>
@@ -362,12 +368,12 @@ export function AccountControls() {
  * of their pages under the bar; the others open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
-  { id: 'games', label: 'Your Games', icon: 'games', href: '/games' },
-  { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'woodpecker', label: 'Woodpecker', icon: 'woodpecker', href: '/woodpecker' },
-  { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
+  { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
+  { id: 'games', label: 'Your Games', icon: 'games', href: '/games' },
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
+  { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
   { id: 'learn', label: 'Learn', icon: 'learn', items: groupItems('learn') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];

@@ -671,7 +671,7 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
 }
 .logo-hop:hover img,
 .logo-hop:focus-visible img { animation: logo-hop 0.3s ease-out; }
-.logo-hop:focus-visible .logo-frame { outline: 2px solid #39ff88; }
+.logo-hop:focus-visible .logo-frame { outline: 2px solid #39ff88; outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
   .logo-hop:hover img,
   .logo-hop:focus-visible img { animation: none; }
