@@ -30,6 +30,9 @@ import {
   type OwnPuzzle,
   type Verdict,
   chances,
+  onlySite,
+  removePlayer,
+  shownSite,
   materialWon,
   withChecks,
 } from './ownGames.ts';
@@ -331,5 +334,39 @@ describe('fair puzzles only', () => {
       assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', true]]);
       assert.equal(weeklyReport(merged, 5).at(-1)!.missed, 1);
     }
+  });
+});
+
+describe('one player at a time', () => {
+  const p = (site: 'lichess' | 'chesscom'): OwnPuzzle => ({ puzzleId: `${site}-g-51`, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site, opponent: 'Bob', playedAt: 5, moveNumber: 26, played: 'a3', kind: 'tactic', gain: 400, line: ['e8e7'], checked: true });
+  const both: OwnGamesStore = { ...EMPTY_STORE, freeSearchAt: 50, players: { lichess: { user: 'ana', checkedAt: 100 }, chesscom: { user: 'hikaru', checkedAt: 200 } }, games: { 'lichess-g': { at: 5, missed: 1 }, 'chesscom-g': { at: 5, missed: 1 } }, puzzles: [p('lichess'), p('chesscom')] };
+  const copy = (s: OwnGamesStore) => storedOwnGames(s);
+
+  it('the games of one site stand alone', () => {
+    const one = onlySite(both, 'lichess');
+    assert.deepEqual([Object.keys(one.games), one.puzzles.map((x) => x.site), Object.keys(one.players)], [['lichess-g'], ['lichess'], ['lichess']]);
+  });
+  it('a removed player is gone on every device, and the free search stays used', () => {
+    const now = removePlayer(both, 'chesscom', 300);
+    for (const merged of [mergeOwnGames(copy(now), copy(both)), mergeOwnGames(copy(both), copy(now))]) {
+      assert.deepEqual([Object.keys(merged.players), Object.keys(merged.games), merged.puzzles.length, merged.freeSearchAt], [['lichess'], ['lichess-g'], 1, 50]);
+    }
+  });
+  it('the only player removed: the copy of the account does not bring it back', () => {
+    const alone = onlySite(both, 'chesscom');
+    const now = parseOwnGames(copy(removePlayer(alone, 'chesscom', 300)))!;
+    assert.deepEqual(now.players, {});
+    assert.deepEqual(Object.keys(mergeOwnGames(copy(now), copy(alone)).games), []);
+  });
+  it('the same or another player can be searched again afterwards, and stays', () => {
+    const removed = removePlayer(both, 'chesscom', 300);
+    const again = { ...withPlayer(removed, 'chesscom', 'magnus'), games: { 'chesscom-h': { at: 6, missed: 0 } } };
+    const merged = mergeOwnGames(copy(again), copy(both));
+    assert.deepEqual([merged.players.chesscom?.user, Object.keys(merged.games).sort()], ['magnus', ['chesscom-h', 'lichess-g']]);
+  });
+  it('shows the player there is', () => {
+    assert.equal(shownSite(both), 'lichess');
+    assert.equal(shownSite(onlySite(both, 'chesscom')), 'chesscom');
+    assert.equal(shownSite(null), 'lichess');
   });
 });

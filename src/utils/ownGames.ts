@@ -404,6 +404,8 @@ export interface OwnGamesStore {
   puzzles: OwnPuzzle[];
   /** When a free account searched last (ms), 0 before its first search: the next one opens a week later (searchOpensAt). */
   freeSearchAt: number;
+  /** When the player of a site was removed (ms), so that the account's older copy does not bring the games back. */
+  removed?: Partial<Record<GameSite, number>>;
 }
 
 export const EMPTY_STORE: OwnGamesStore = { players: {}, games: {}, puzzles: [], freeSearchAt: 0 };
@@ -479,6 +481,7 @@ function tidy(store: OwnGamesStore): OwnGamesStore {
     games: Object.fromEntries(keys.slice(0, GAMES_KEPT).map((k) => [k, store.games[k]])),
     puzzles,
     freeSearchAt: store.freeSearchAt,
+    ...(store.removed ? { removed: store.removed } : {}),
   };
 }
 
@@ -502,7 +505,9 @@ export function withPlayer(store: OwnGamesStore, site: GameSite, user: string): 
   const known = store.players[site];
   if (known && known.user.toLowerCase() === user.toLowerCase()) return store;
   const rest = withoutSite(store, site);
-  return { ...rest, players: { ...rest.players, [site]: { user, checkedAt: 0 } } };
+  const removedAt = store.removed?.[site];
+  // Later than the player removed here before, if there was one: else the next sync would take the new one for that one.
+  return { ...rest, players: { ...rest.players, [site]: { user, checkedAt: removedAt ? removedAt + 1 : 0 } } };
 }
 
 function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
@@ -513,7 +518,47 @@ function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
     games: Object.fromEntries(Object.entries(store.games).filter(([k]) => !k.startsWith(`${site}-`))),
     puzzles: store.puzzles.filter((p) => p.site !== site),
     freeSearchAt: store.freeSearchAt,
+    ...(store.removed ? { removed: store.removed } : {}),
   });
+}
+
+/** Takes a player away with all the games and puzzles, on every device. The free search of the week stays used. */
+export function removePlayer(store: OwnGamesStore, site: GameSite, now: number): OwnGamesStore {
+  const at = Math.max(now, (store.players[site]?.checkedAt ?? 0) + 1);
+  return { ...withoutSite(store, site), removed: { ...store.removed, [site]: at } };
+}
+
+/** The games of one site only: the page shows one player at a time, never two mixed together. */
+export function onlySite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
+  return withoutSite(store, site === 'lichess' ? 'chesscom' : 'lichess');
+}
+
+/** Which player this browser looks at (a setting of the device, not of the account). */
+const SHOWN_KEY = 'ctg_own_games_shown_v1';
+
+export function shownSite(store: OwnGamesStore | null): GameSite {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(SHOWN_KEY);
+  } catch {
+    // storage blocked: the first one
+  }
+  if ((saved === 'lichess' || saved === 'chesscom') && store?.players[saved]) return saved;
+  return store?.players.chesscom && !store.players.lichess ? 'chesscom' : 'lichess';
+}
+
+export function saveShownSite(site: GameSite): void {
+  try {
+    localStorage.setItem(SHOWN_KEY, site);
+  } catch {
+    // storage blocked: only for this visit
+  }
+}
+
+/** The games of the player this browser looks at, for the Dashboard. */
+export function loadShownGames(): OwnGamesStore | null {
+  const store = loadOwnGames();
+  return store && onlySite(store, shownSite(store));
 }
 
 /** A game was searched: it is remembered with what was missed in it. */
@@ -538,6 +583,14 @@ export function newestGame(store: OwnGamesStore, site: GameSite): number {
 export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   let x = parseOwnGames(a) ?? EMPTY_STORE;
   let y = parseOwnGames(b) ?? EMPTY_STORE;
+  const removed: NonNullable<OwnGamesStore['removed']> = {};
+  for (const site of ['lichess', 'chesscom'] as const) {
+    const at = Math.max(x.removed?.[site] ?? 0, y.removed?.[site] ?? 0);
+    if (at === 0) continue;
+    removed[site] = at;
+    if ((x.players[site]?.checkedAt ?? 0) <= at) x = withoutSite(x, site);
+    if ((y.players[site]?.checkedAt ?? 0) <= at) y = withoutSite(y, site);
+  }
   const players: OwnGamesStore['players'] = {};
   for (const site of ['lichess', 'chesscom'] as const) {
     const p = x.players[site];
@@ -565,7 +618,7 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   }
   const games: OwnGamesStore['games'] = { ...x.games };
   for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
-  return tidy({ players, games, puzzles: [...puzzles.values()], freeSearchAt: Math.max(x.freeSearchAt, y.freeSearchAt) });
+  return tidy({ players, games, puzzles: [...puzzles.values()], freeSearchAt: Math.max(x.freeSearchAt, y.freeSearchAt), ...(Object.keys(removed).length > 0 ? { removed } : {}) });
 }
 
 // A puzzle as it is stored: short, because the account has room for 200 kB. What follows from the id (the site, the game,
@@ -658,19 +711,26 @@ export function storedOwnGames(store: OwnGamesStore): unknown {
     games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, [g.at, g.missed]])),
     puzzles: store.puzzles.map(toStored),
     ...(store.freeSearchAt > 0 ? { freeSearchAt: store.freeSearchAt } : {}),
+    ...(store.removed ? { removed: store.removed } : {}),
   };
 }
 
-/** Reads what storedOwnGames wrote (or a store itself); null for anything else, and for a store without a player. */
+/** Reads what storedOwnGames wrote (or a store itself); null for anything else, and for a store without a player (and without one that was removed). */
 export function parseOwnGames(value: unknown): OwnGamesStore | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const v = value as { players?: unknown; games?: unknown; puzzles?: unknown; freeSearchAt?: unknown };
+  const v = value as { players?: unknown; games?: unknown; puzzles?: unknown; freeSearchAt?: unknown; removed?: unknown };
   const players: OwnGamesStore['players'] = {};
   for (const site of ['lichess', 'chesscom'] as const) {
     const p = (v.players as Record<string, unknown> | null | undefined)?.[site] as Partial<OwnPlayer> | undefined;
     if (p && isUsername(p.user)) players[site] = { user: p.user, checkedAt: typeof p.checkedAt === 'number' && p.checkedAt > 0 ? p.checkedAt : 0 };
   }
-  if (Object.keys(players).length === 0) return null;
+  const removed: NonNullable<OwnGamesStore['removed']> = {};
+  for (const site of ['lichess', 'chesscom'] as const) {
+    const at = (v.removed as Record<string, unknown> | null | undefined)?.[site];
+    if (typeof at === 'number' && Number.isFinite(at) && at > 0) removed[site] = at;
+  }
+  const anyRemoved = Object.keys(removed).length > 0;
+  if (Object.keys(players).length === 0 && !anyRemoved) return null;
   const games: OwnGamesStore['games'] = {};
   for (const [key, g] of Object.entries((v.games ?? {}) as Record<string, unknown>)) {
     if (!/^(?:lichess|chesscom)-[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
@@ -681,7 +741,7 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
     .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))
     .filter((p): p is OwnPuzzle => p !== null);
   const freeSearchAt = typeof v.freeSearchAt === 'number' && v.freeSearchAt > 0 ? v.freeSearchAt : 0;
-  return tidy({ players, games, puzzles, freeSearchAt });
+  return tidy({ players, games, puzzles, freeSearchAt, ...(anyRemoved ? { removed } : {}) });
 }
 
 export function loadOwnGames(): OwnGamesStore | null {

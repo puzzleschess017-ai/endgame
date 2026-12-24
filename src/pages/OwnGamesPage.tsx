@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { CheckCircle2, ExternalLink, Lock, RefreshCw, Search, Swords, UserRoundSearch, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, ExternalLink, Lock, Search, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import PageFaq from '../components/PageFaq';
@@ -43,10 +43,14 @@ import {
   lineText,
   loadOwnGames,
   newestGame,
+  onlySite,
+  removePlayer,
   REPORT_LEAST,
   reportTrend,
   saveOwnGames,
+  saveShownSite,
   searchOpensAt,
+  shownSite,
   weeklyReport,
   withChecks,
   withPlayer,
@@ -75,8 +79,8 @@ const NOTHING_NEW = 'No new games since the last search.';
 const INPUT_CLASS =
   'w-full min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
-const ICON_BUTTON_CLASS =
-  'w-9 h-9 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer disabled:cursor-default disabled:hover:border-white/20 focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+const LINK_CLASS =
+  'text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer disabled:opacity-60 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 type Phase = 'form' | 'list' | 'training' | 'result';
 
@@ -147,11 +151,20 @@ export default function OwnGamesPage() {
   const [store, setStore] = useState<OwnGamesStore | null>(() => loadOwnGames());
   const storeRef = useRef(store);
   storeRef.current = store;
-  const known = store?.players.lichess ?? store?.players.chesscom;
-  const [site, setSite] = useState<GameSite>(() => (store?.players.chesscom && !store.players.lichess ? 'chesscom' : 'lichess'));
-  const [user, setUser] = useState(() => known?.user ?? '');
+  /** The player whose games are shown: one at a time, never the games of two mixed together. */
+  const [who, setWho] = useState<GameSite>(() => shownSite(store));
+  const whoRef = useRef(who);
+  const show = useCallback((where: GameSite) => {
+    whoRef.current = where;
+    setWho(where);
+    saveShownSite(where);
+  }, []);
+  /** The games of that player only. */
+  const view = useMemo(() => (store ? onlySite(store, who) : null), [store, who]);
+  const [site, setSite] = useState<GameSite>(who);
+  const [user, setUser] = useState(() => store?.players[who]?.user ?? '');
   const [count, setCount] = useState<GamesCount>(() => access.counts.at(-1)!);
-  const [phase, setPhase] = useState<Phase>(() => (store && Object.keys(store.games).length > 0 ? 'list' : 'form'));
+  const [phase, setPhase] = useState<Phase>(() => (view && Object.keys(view.games).length > 0 ? 'list' : 'form'));
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -235,6 +248,7 @@ export default function OwnGamesPage() {
         if (list.length === 0 && newerThan === 0) return fail('No games found for this player.');
         if (!quiet) {
           update((s) => withPlayer(s, where, name));
+          show(where);
           setPhase('list');
         }
         const done = storeRef.current?.games ?? {};
@@ -297,7 +311,7 @@ export default function OwnGamesPage() {
         over();
       }
     },
-    [access, update, stopSearch],
+    [access, update, stopSearch, show],
   );
 
   /** The games of a player whose name was typed. False when they could not be searched. */
@@ -312,28 +326,22 @@ export default function OwnGamesPage() {
     [run],
   );
 
-  /** Looks for games played since the last search, on both sites; `asked`: the player pressed the button for it. */
+  /** Looks for games of the player shown, played since the last search; `asked`: the button for it was pressed. */
   const searchNew = useCallback(
     async (games: number, asked: boolean) => {
       if (asked) {
         setError(null);
         setNote(null);
       }
-      let searched = 0;
-      let failed = false;
-      for (const where of SITES) {
-        const now = storeRef.current;
-        const player = now?.players[where];
-        if (!now || !player || (!asked && Date.now() - player.checkedAt < RECHECK_MS)) continue;
-        // By itself the page only takes games newer than those it knows, never the older ones that were left out. The button
-        // goes back to those too, unless as many games as one search takes are known already.
-        const known = Object.keys(now.games).filter((key) => key.startsWith(gameKey(where, ''))).length;
-        const result = await run(where, player.user, games, { newerThan: !asked || known >= games ? newestGame(now, where) : 0, quiet: !asked });
-        if (stop.current) return;
-        if (result === false) failed = true;
-        else searched += result ?? 0;
-      }
-      if (asked && searched === 0 && !failed) setNote(NOTHING_NEW);
+      const where = whoRef.current;
+      const now = storeRef.current;
+      const player = now?.players[where];
+      if (!now || !player || (!asked && Date.now() - player.checkedAt < RECHECK_MS)) return;
+      // By itself the page only takes games newer than those it knows, never the older ones that were left out. The button
+      // goes back to those too, unless as many games as one search takes are known already.
+      const known = Object.keys(now.games).filter((key) => key.startsWith(gameKey(where, ''))).length;
+      const result = await run(where, player.user, games, { newerThan: !asked || known >= games ? newestGame(now, where) : 0, quiet: !asked });
+      if (asked && result === 0 && !stop.current) setNote(NOTHING_NEW);
     },
     [run],
   );
@@ -358,9 +366,52 @@ export default function OwnGamesPage() {
   useEffect(() => {
     if (running.current) return;
     const now = loadOwnGames();
+    const where = shownSite(now);
+    whoRef.current = where;
     setStore(now);
-    if (now && Object.keys(now.games).length > 0) setPhase((p) => (p === 'form' ? 'list' : p));
+    setWho(where);
+    if (now && Object.keys(onlySite(now, where).games).length > 0) setPhase((p) => (p === 'form' ? 'list' : p));
   }, [syncVersion]);
+
+  // ---- Another player, or none ----
+
+  const [removing, setRemoving] = useState(false);
+  const [part, setPart] = useState<'solved' | 'cycles' | 'report' | null>(null);
+  const closeAll = () => {
+    setRemoving(false);
+    setPart(null);
+    setReplacing(false);
+    setNote(null);
+    setError(null);
+    setSelectedId(null);
+  };
+  /** What goes on for the player shown until now stops; what it found is kept. */
+  const pause = async () => {
+    if (!running.current) return;
+    stopSearch();
+    await running.current.over;
+  };
+  const switchTo = async (where: GameSite) => {
+    if (where === who) return;
+    await pause();
+    closeAll();
+    show(where);
+    if (access.training) void searchNew(access.counts.at(-1)!, false);
+  };
+  const removeShown = async () => {
+    await pause();
+    closeAll();
+    const where = who;
+    update((s) => removePlayer(s, where, Date.now()));
+    const other = SITES.find((s) => s !== where && storeRef.current?.players[s]);
+    if (other) return show(other);
+    setUser('');
+    setPhase('form');
+  };
+  const openForm = () => {
+    closeAll();
+    setPhase('form');
+  };
 
   // Puzzles found by the rules of before are looked at once more, while nothing else is going on.
   const [checking, setChecking] = useState<{ done: number; of: number } | null>(null);
@@ -429,18 +480,19 @@ export default function OwnGamesPage() {
 
   // The newest game first; for a guest, who can only look, the biggest misses first.
   const list = useMemo(() => {
-    const found = store ? chances(store) : [];
+    const found = view ? chances(view) : [];
     return access.solve ? found : found.sort(byImpact);
-  }, [store, access]);
+  }, [view, access]);
   const open = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
-  const games = Object.keys(store?.games ?? {}).length;
+  const solvedOnes = useMemo(() => (access.solve ? list.filter((p) => p.solved) : []), [list, access]);
+  const games = Object.keys(view?.games ?? {}).length;
   /** A free account searches once a week: when the next search opens, 0 when it may search now. */
   const opensAt = searchOpensAt(store, access.everyDays, Date.now());
-  const lastLook = Math.max(store?.players.lichess?.checkedAt ?? 0, store?.players.chesscom?.checkedAt ?? 0);
+  const lastLook = store?.players[who]?.checkedAt ?? 0;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // While the page goes through new games by itself the board keeps its position, and does not change with every chance found.
   const firstId = useRef<string | null>(null);
-  if (!newGames) firstId.current = list[0]?.puzzleId ?? null;
+  if (!newGames) firstId.current = (open[0] ?? list[0])?.puzzleId ?? null;
   const shown = list.find((p) => p.puzzleId === selectedId) ?? list.find((p) => p.puzzleId === firstId.current) ?? list[0] ?? null;
 
   // ---- Solving one by one ----
@@ -505,6 +557,9 @@ export default function OwnGamesPage() {
     goTo('/woodpecker');
   };
 
+  /** The player of that site who would lose the place to the name in the form (each site keeps one). */
+  const before = store?.players[site]?.user;
+  const taken = before && isUsername(user.trim()) && user.trim().toLowerCase() !== before.toLowerCase() ? before : null;
   const current = queue[index];
   const playing = phase === 'training' || phase === 'result';
   const setSize = Math.min(list.length, OWN_SET_MAX);
@@ -521,32 +576,9 @@ export default function OwnGamesPage() {
       board={<ChessboardPanel {...board} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
         <div className={COMPACT_CARD_CLASS} data-testid="own-games">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
-              {phase !== 'form' && store && <Players store={store} />}
-            </div>
-            {phase === 'list' && !busy && opensAt === 0 && (
-              <div className="flex gap-2 shrink-0">
-                {games > 0 && tier !== 'guest' && (
-                  // It turns while the page looks for new games by itself.
-                  <button
-                    type="button"
-                    onClick={() => void searchNew(access.counts.at(-1)!, true)}
-                    disabled={search !== null}
-                    title={search ? LOOKING : 'Search newer games'}
-                    aria-label={search ? LOOKING : 'Search newer games'}
-                    data-testid="own-newer"
-                    className={ICON_BUTTON_CLASS}
-                  >
-                    <RefreshCw className={`w-4 h-4 ${search ? 'animate-spin' : ''}`} aria-hidden="true" />
-                  </button>
-                )}
-                <button type="button" onClick={() => setPhase('form')} title="Search other games" aria-label="Search other games" data-testid="own-change" className={ICON_BUTTON_CLASS}>
-                  <UserRoundSearch className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            )}
+          <div className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
+            {phase === 'list' && store && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
           </div>
 
           {phase === 'form' && !busy && (
@@ -609,6 +641,11 @@ export default function OwnGamesPage() {
                 </div>
               </SettingRow>
               <UnlockNotice notice={locks.notice} />
+              {taken && (
+                <p className="text-[13px] font-semibold text-amber-200 leading-snug" data-testid="own-takes-place">
+                  <span className="notranslate">{`${taken} (${SITE_LABEL[site]})`}</span>: <span>this player and the puzzles will be replaced.</span>
+                </p>
+              )}
               {error && (
                 <p role="alert" data-testid="own-error" className="text-sm font-medium text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
                   {error}
@@ -659,13 +696,32 @@ export default function OwnGamesPage() {
                   {error}
                 </p>
               )}
-              {access.training && !busy && <Report store={store} />}
-              {list.length > 0 && (
-                <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${tier === 'guest' ? 'max-h-[190px]' : note || newGames ? 'max-h-[116px]' : 'max-h-[150px]'}`} data-testid="own-list">
-                  {list.map((p) => (
-                    <Row key={p.puzzleId} puzzle={p} open={access.solve} selected={shown?.puzzleId === p.puzzleId} onSelect={() => setSelectedId(p.puzzleId)} onSolve={() => start([p])} />
-                  ))}
-                </ul>
+              {/* One big button, and the puzzles under it. Everything else waits in the lines below. */}
+              {!busy && access.training && open.length > 0 && (
+                <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
+                  {open.length === 1 ? 'Solve 1 puzzle' : `Solve ${open.length} puzzles`}
+                </button>
+              )}
+              {!busy && tier === 'free' && open.length > 0 && (
+                <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
+                  {open.length === 1 ? 'Solve your free puzzle' : `Solve your ${open.length} free puzzles`}
+                </button>
+              )}
+              {!busy && list.length > 0 && access.solve && open.length === 0 && (
+                <p className="flex items-center gap-2 text-sm font-bold text-[#39ff88]" data-testid="own-all-solved">
+                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved them all.
+                </p>
+              )}
+              {(access.solve ? open : list).length > 0 && (
+                <Rows
+                  puzzles={access.solve ? open : list}
+                  className={tier === 'guest' ? 'max-h-[190px]' : 'max-h-[186px]'}
+                  testId="own-list"
+                  open={access.solve}
+                  shownId={shown?.puzzleId}
+                  onSelect={setSelectedId}
+                  onSolve={(p) => start([p])}
+                />
               )}
 
               {!busy && tier === 'guest' && list.length > 0 && (
@@ -674,11 +730,6 @@ export default function OwnGamesPage() {
 
               {!busy && tier === 'free' && (
                 <>
-                  {open.length > 0 && (
-                    <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
-                      {open.length === 1 ? 'Solve your free puzzle' : `Solve your ${open.length} free puzzles`}
-                    </button>
-                  )}
                   {opensAt === 0 && Date.now() - lastLook > OFFER_SEARCH_MS && (
                     <button
                       type="button"
@@ -689,14 +740,20 @@ export default function OwnGamesPage() {
                       {`Search your last ${access.counts.at(-1)!} games`}
                     </button>
                   )}
-                  <PremiumOffer from="games" text={offerText(store)} />
+                  <PremiumOffer from="games" text={offerText(view ?? store)} />
                 </>
               )}
 
-              {access.training && list.length > 0 && (
-                <>
-                  {!busy && list.length >= OWN_SET_MIN && (
-                    <>
+              {!busy && games > 0 && (
+                <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
+                  {solvedOnes.length > 0 && (
+                    <More id="solved" title={`Solved: ${solvedOnes.length}`} part={part} onPart={setPart}>
+                      <Rows puzzles={solvedOnes} className="max-h-[150px]" testId="own-solved" open shownId={shown?.puzzleId} onSelect={setSelectedId} onSolve={(p) => start([p])} />
+                    </More>
+                  )}
+                  {access.training && list.length >= OWN_SET_MIN && (
+                    <More id="cycles" title="Repeat them all, faster each time" part={part} onPart={setPart}>
+                      <p className="text-[13px] font-medium text-white/70 leading-snug">This is the Woodpecker method: the same puzzles in several cycles, solved ones too.</p>
                       {!replacing ? (
                         <SettingRow label="Cycles">
                           <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
@@ -712,22 +769,55 @@ export default function OwnGamesPage() {
                           You have a Woodpecker set in progress. This set takes its place.
                         </p>
                       )}
-                      <button type="button" onClick={trainInCycles} className={PRIMARY_BUTTON_CLASS} data-testid="own-cycles">
+                      <button type="button" onClick={trainInCycles} className={SECONDARY_BUTTON_CLASS} data-testid="own-cycles">
                         {replacing ? 'Replace it and start' : `Train these ${setSize} in cycles`}
                       </button>
-                    </>
+                      {replacing && (
+                        <button type="button" onClick={() => setReplacing(false)} className={LINK_CLASS}>
+                          Keep the set in progress
+                        </button>
+                      )}
+                    </More>
                   )}
-                  {replacing && (
-                    <button type="button" onClick={() => setReplacing(false)} className={SECONDARY_BUTTON_CLASS}>
-                      Keep the set in progress
+                  {access.training && view && (
+                    <More id="report" title="Weekly report" part={part} onPart={setPart}>
+                      <Report store={view} />
+                    </More>
+                  )}
+                </div>
+              )}
+
+              {!busy && games > 0 && !removing && (
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2" data-testid="own-links">
+                  {tier !== 'guest' && opensAt === 0 && (
+                    <button type="button" onClick={() => void searchNew(access.counts.at(-1)!, true)} disabled={search !== null} data-testid="own-newer" className={LINK_CLASS}>
+                      {search ? LOOKING : 'Look for new games'}
                     </button>
                   )}
-                  {!replacing && open.length > 0 && (
-                    <button type="button" onClick={() => start(open)} className={!busy && list.length >= OWN_SET_MIN ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} data-testid="own-train">
-                      {`Solve one by one (${open.length} to solve)`}
+                  {opensAt === 0 && (
+                    <button type="button" onClick={openForm} data-testid="own-change" className={LINK_CLASS}>
+                      Another player
                     </button>
                   )}
-                </>
+                  <button type="button" onClick={() => setRemoving(true)} data-testid="own-remove" className={LINK_CLASS}>
+                    Remove this player
+                  </button>
+                </div>
+              )}
+              {!busy && removing && (
+                <div className="flex flex-col gap-2.5 rounded-xl border border-white/15 bg-[#101b2f] p-3.5" role="alertdialog" aria-label="Remove this player" data-testid="own-remove-ask">
+                  <p className="text-sm font-semibold text-white leading-snug">
+                    <span className="notranslate">{store.players[who]?.user}</span>: <span>remove this player and the puzzles from these games? This cannot be undone.</span>
+                  </p>
+                  <div className="flex gap-2.5">
+                    <button type="button" onClick={() => void removeShown()} className={SECONDARY_BUTTON_CLASS} data-testid="own-remove-yes">
+                      Remove
+                    </button>
+                    <button type="button" onClick={() => setRemoving(false)} className={SECONDARY_BUTTON_CLASS}>
+                      Keep
+                    </button>
+                  </div>
+                </div>
               )}
             </>
           )}
@@ -796,13 +886,65 @@ function offerText(store: OwnGamesStore): string {
   return `Premium searches your last ${most} games and trains what you missed in cycles until you see it at once.`;
 }
 
-/** Whose games these are: "thibault (Lichess) · hikaru (Chess.com)". */
-function Players({ store }: { store: OwnGamesStore }) {
+/** Whose games these are. With a player on both sites it is a choice: one at a time. */
+function Players({ store, who, onChoose }: { store: OwnGamesStore; who: GameSite; onChoose: (site: GameSite) => void }) {
   const players = SITES.flatMap((s) => (store.players[s] ? [{ site: s, user: store.players[s]!.user }] : []));
+  if (players.length < 2) {
+    return (
+      <p className="text-[13px] font-semibold text-white/60 truncate notranslate" data-testid="own-players">
+        {players.map((p) => `${p.user} (${SITE_LABEL[p.site]})`)}
+      </p>
+    );
+  }
   return (
-    <p className="text-[13px] font-semibold text-white/60 truncate notranslate" data-testid="own-players">
-      {players.map((p) => `${p.user} (${SITE_LABEL[p.site]})`).join(' · ')}
-    </p>
+    <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Player" data-testid="own-players">
+      {players.map((p) => (
+        <button key={p.site} type="button" aria-pressed={p.site === who} onClick={() => onChoose(p.site)} data-testid={`own-player-${p.site}`} className={`${segmentClass(p.site === who, true, true)} min-w-0 !h-auto py-1.5 flex flex-col items-center leading-tight notranslate`}>
+          <span className="max-w-full truncate">{p.user}</span>
+          <span className="text-[11px] font-semibold opacity-75">{SITE_LABEL[p.site]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A line that opens: what is not needed every time. One is open at a time. */
+function More<T extends string>({ id, title, part, onPart, children }: { id: T; title: string; part: string | null; onPart: (part: T | null) => void; children: ReactNode }) {
+  const isOpen = part === id;
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => onPart(isOpen ? null : id)}
+        data-testid={`own-more-${id}`}
+        className="w-full flex items-center justify-between gap-3 py-2.5 text-left text-sm font-semibold text-white/85 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+      >
+        {title}
+        <ChevronDown className={`w-4 h-4 shrink-0 text-white/60 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {isOpen && <div className="flex flex-col gap-2.5 pb-3">{children}</div>}
+    </div>
+  );
+}
+
+interface RowsProps {
+  puzzles: OwnPuzzle[];
+  className: string;
+  testId: string;
+  open: boolean;
+  shownId?: string;
+  onSelect: (id: string) => void;
+  onSolve: (p: OwnPuzzle) => void;
+}
+
+function Rows({ puzzles, className, testId, open, shownId, onSelect, onSolve }: RowsProps) {
+  return (
+    <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${className}`} data-testid={testId}>
+      {puzzles.map((p) => (
+        <Row key={p.puzzleId} puzzle={p} open={open} selected={shownId === p.puzzleId} onSelect={() => onSelect(p.puzzleId)} onSolve={() => onSolve(p)} />
+      ))}
+    </ul>
   );
 }
 
@@ -839,7 +981,7 @@ function NewGames({ search, onStop }: { search: SearchState; onStop: () => void 
 
 /** One missed chance: the move and the game, and what it was once it is solved. Pressing it shows the position; one that may be solved starts at once. */
 function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzzle; open: boolean; selected: boolean; onSelect: () => void; onSolve: () => void }) {
-  const Icon = p.solved ? CheckCircle2 : open ? Swords : Lock;
+  const Icon = p.solved ? CheckCircle2 : open ? null : Lock;
   return (
     <li>
       <button
@@ -852,7 +994,7 @@ function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzz
           selected && !open ? 'bg-[#1b2a46] border-white/30' : 'bg-[#101b2f] border-white/10 hover:border-white/40'
         }`}
       >
-        <Icon className={`w-4 h-4 shrink-0 ${p.solved || open ? 'text-[#39ff88]' : 'text-white/45'}`} aria-hidden="true" />
+        {Icon && <Icon className={`w-4 h-4 shrink-0 ${p.solved ? 'text-[#39ff88]' : 'text-white/45'}`} aria-hidden="true" />}
         {p.solved ? (
           <>
             <span className="font-bold whitespace-nowrap text-white">{missedLabel(p)}</span>
@@ -863,6 +1005,7 @@ function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzz
           <>
             <span className={`font-bold whitespace-nowrap ${open ? 'text-white' : 'text-white/75'}`}>{`Move ${p.moveNumber} against`}</span>
             <span className={`min-w-0 truncate font-semibold notranslate ${open ? 'text-white/75' : 'text-white/60'}`}>{p.opponent}</span>
+            {open && <ChevronRight className="ml-auto w-4 h-4 shrink-0 text-white/50" aria-hidden="true" />}
           </>
         )}
       </button>
