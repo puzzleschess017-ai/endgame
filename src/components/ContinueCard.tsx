@@ -1,13 +1,14 @@
-import { ArrowRight, Bird, Flame } from 'lucide-react';
+import { ArrowRight, Flame } from 'lucide-react';
+import { RailIcon, railColour } from './RailIcons';
 import type { ResumeItem } from '../utils/resume';
 
 /**
  * Home: the training left in the middle ("Woodpecker Method · Cycle 2 of 4 · puzzle 12 / 50") with a button straight
- * back into it. With nothing left in the middle, an invitation to start a Woodpecker set.
+ * back into it. With nothing left in the middle, an invitation to start a Woodpecker set. The woodpecker is the one of the menu.
  */
 export default function ContinueCard({ item }: { item: ResumeItem | null }) {
-  const Icon = item?.mode === 'streak' ? Flame : Bird;
-  const color = item?.mode === 'streak' ? '#fb7185' : '#a3e635';
+  const streak = item?.mode === 'streak';
+  const color = streak ? '#fb7185' : railColour('woodpecker');
   return (
     <section
       aria-labelledby="continue-card-title"
@@ -17,7 +18,7 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
       <h3 id="continue-card-title" className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
       <div className="flex items-center gap-3">
         <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl shrink-0" style={{ background: `${color}26` }} aria-hidden="true">
-          <Icon className="w-6 h-6" style={{ color }} />
+          {streak ? <Flame className="w-6 h-6" style={{ color }} /> : <RailIcon name="woodpecker" size={30} />}
         </span>
         <div className="min-w-0">
           <p className="text-lg font-bold text-white leading-tight">{item ? item.title : 'Woodpecker Method'}</p>
