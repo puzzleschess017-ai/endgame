@@ -98,8 +98,8 @@ function railItemState(active: boolean): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Woodpecker, Mate in 2,
- * Your Games, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Mate in 2, Your Games,
+ * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path }: { path: string }) {
@@ -262,11 +262,11 @@ function Rail({ path }: { path: string }) {
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
-        {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
-        {groupButton('training')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/games', 'Your Games', 'games', path === '/games')}
+        {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
         {groupButton('puzzles')}
+        {groupButton('training')}
         {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
         {groupButton('learn')}
         {/* Alone at the bottom of the window. Premium has one page only, so the icon opens it straight away. */}
@@ -376,11 +376,11 @@ export function AccountControls() {
  * of their pages under the bar; the others open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
-  { id: 'woodpecker', label: 'Woodpecker', icon: 'woodpecker', href: '/woodpecker' },
-  { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
   { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'games', label: 'Your Games', icon: 'games', href: '/games' },
+  { id: 'woodpecker', label: 'Woodpecker', icon: 'woodpecker', href: '/woodpecker' },
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
+  { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
   { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
   { id: 'learn', label: 'Learn', icon: 'learn', items: groupItems('learn') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
