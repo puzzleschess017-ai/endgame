@@ -49,6 +49,21 @@ export default defineConfig(() => {
       // dist/.vite/manifest.json lists the files of every page, so the server can tell the browser to load the
       // chunk of the page it asks for together with the main bundle (server/preload.ts).
       manifest: true,
+      // The libraries stand in files of their own: they stay the same from one version of the site to the next, so
+      // somebody who comes back after an update downloads only what changed. All icons in one file, instead of a file
+      // of a few hundred bytes for every icon that two pages share.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/, priority: 4 },
+              { name: 'chess', test: /node_modules[\\/]chess\.js[\\/]/, priority: 3 },
+              { name: 'board', test: /node_modules[\\/]chessground[\\/].*\.js$/, priority: 2 },
+              { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, priority: 1 },
+            ],
+          },
+        },
+      },
     },
     resolve: {
       alias: {

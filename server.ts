@@ -1141,7 +1141,7 @@ async function startServer() {
       express.static(distDir, {
         index: false,
         setHeaders(res, filePath) {
-          const hashed = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8}\.(js|css)$/.test(filePath);
+          const hashed = /[\\/]assets[\\/][^\\/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2)$/.test(filePath);
           // Pieces, fonts, sounds, and the screenshots of Home almost never change: a month.
           const stable = /[\\/](pieces|fonts|sounds|welcome)[\\/]/.test(filePath);
           res.setHeader(

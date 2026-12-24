@@ -14,6 +14,7 @@ import {
   parseLichessGames,
   parseOwnGames,
   PER_GAME,
+  pgnMoves,
   pickFree,
   PUZZLES_KEPT,
   reportTrend,
@@ -126,6 +127,12 @@ describe('own games', () => {
   it('reads only as many Chess.com games as are needed, the newest first', () => {
     const month = [1, 3, 2].map((t) => ({ url: `https://www.chess.com/game/live/${t}`, end_time: t, pgn: '1. e4 e5 *', white: { username: 'marko' }, black: { username: 'x' } }));
     assert.deepEqual(parseChessComGames({ games: month }, 'marko', 2).map((g) => g.id), ['3', '2']);
+  });
+  it('reads the moves of a Chess.com game as text, up to the result', () => {
+    const pgn = '[Event "Live Chess"]\n[Site "Chess.com"]\n[Result "1-0"]\n\n1. e4 {[%clk 0:02:59.9]} 1... e5 {[%clk 0:02:58]} 2. Qh5 {[%clk 0:02:57]} 2... Nc6 3. Bc4 Nf6?? 4. Qxf7# {[%clk 0:02:50]} 1-0\n';
+    assert.deepEqual(pgnMoves(pgn), SCHOLAR);
+    assert.deepEqual(pgnMoves('1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. O-O $1 bxa1=Q+ 1/2-1/2'), ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'O-O', 'bxa1=Q+']);
+    assert.deepEqual(pgnMoves('*'), []);
   });
   it('accepts only plain usernames', () => {
     assert.equal(isUsername('Magnus_C-1'), true);

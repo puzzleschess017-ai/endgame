@@ -23,7 +23,15 @@ function textWidth(el: HTMLElement): number {
   return width;
 }
 
+/** What an element looked like when it was fitted: nothing to do until its text or its room changes. */
+let fitted = new WeakMap<HTMLElement, { text: string; width: number }>();
+
 function fit(el: HTMLElement): void {
+  const text = el.textContent ?? '';
+  const width = el.clientWidth;
+  const last = fitted.get(el);
+  if (width === 0 || (last && last.text === text && last.width === width)) return;
+  fitted.set(el, { text, width });
   el.style.fontSize = '';
   el.style.whiteSpace = '';
   const style = getComputedStyle(el);
@@ -53,6 +61,9 @@ export function startFitText(): void {
   if (typeof window === 'undefined' || typeof MutationObserver === 'undefined') return;
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', queue);
-  void document.fonts?.ready.then(queue);
+  void document.fonts?.ready.then(() => {
+    fitted = new WeakMap(); // the letters have another width now
+    queue();
+  });
   queue();
 }

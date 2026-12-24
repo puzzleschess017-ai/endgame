@@ -3,7 +3,7 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
-import GamesInvite from '../components/GamesInvite';
+import GamesCard from '../components/GamesCard';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import MotifRadarCard from '../components/MotifRadarCard';
@@ -110,13 +110,16 @@ export default function HomePage() {
 
   return (
     <AppShell username={username} heading={session ? greeting : undefined} showLogin={!session}>
-      <div className="w-full max-w-[1080px] mx-auto flex flex-col gap-8" data-testid="home">
+      <div className={`w-full max-w-[1080px] mx-auto flex flex-col ${hasTrained ? 'gap-5 sm:gap-6' : 'gap-8'}`} data-testid="home">
 
         {!hasTrained ? (
           <WelcomeIntro premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
         ) : (
           <>
-            <DailyPuzzleMini />
+            <div className="flex flex-col gap-4 sm:gap-5">
+              <DailyPuzzleMini />
+              <GamesCard loading={loadingResults} />
+            </div>
 
             {loadingResults && (
               <p className="-mb-4 inline-flex items-center gap-2 text-sm font-semibold text-white/70" role="status" data-testid="results-loading">
@@ -140,8 +143,6 @@ export default function HomePage() {
                 })}
               />
             </div>
-
-            {!loadingResults && <GamesInvite />}
 
             {!anyTraining && (
               <p className={`${CARD_BASE} px-5 py-4 text-sm font-medium text-white/70`} data-testid="home-no-results">

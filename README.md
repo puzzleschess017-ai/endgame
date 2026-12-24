@@ -95,7 +95,9 @@ a dependency, run `bun install` and commit `bun.lock` together with
 | `/coordinates` | Coordinates trainer: click the named square against the clock (30 s, or Infinite: no clock, you finish the run yourself and it makes no record; playing as White or Black). The board has no labels, on purpose. Records saved for the old 60 s option are kept and still show in the statistics |
 | `/daily` | Daily puzzle: the same mate in 2 for everybody each UTC day, from `GET /api/puzzles/daily` (`server/daily.ts`: rating 1200-1800, popularity 90+, Lichess tag `mateIn2`, picked by a hash of the date). Also shown on Home under the introduction (on a phone the two phone screenshots are hidden so the puzzle comes right after it) and on the dashboard. The result of the day is kept in the browser (`src/utils/daily.ts`). Not in the sidebar menu: reached from Home or a direct link (the page to link from Instagram and YouTube) |
 | `/streak` | Puzzle Streak: puzzles from the whole database, easy to hard, one wrong move ends the run, one skip allowed, best streak saved in the browser |
-| `/games` | From Your Games: type a username on Lichess or Chess.com and the engine finds the chances missed in the newest games, a mate in 1, 2 or 3 or the one clearly winning move, and makes puzzles of them. The server only loads the public games (`GET /api/own-games`, `server/ownGames.ts`: up to 100, up to 12 months back on Chess.com, one request to Lichess at a time); the search runs in the browser (`src/utils/gameScan.ts`: every position at a low depth first, a deeper look only where a chance may have been missed; about half a minute for 10 games). What counts as a missed chance is in `src/utils/ownGames.ts`, together with what is kept (`ctg_own_games_v4`, on the account too) and the weekly report. Guests see the list, an account solves some of it, Premium trains all of it in Woodpecker cycles (`src/utils/ownTraining.ts`; see *What each plan may use*). Home asks for the username as well, and the search then starts by itself |
+| `/games` | From Your Games: type a username on Lichess or Chess.com and the engine finds the chances missed in the newest games, a mate in 1, 2 or 3 or the one clearly winning move, and makes puzzles of them. The server only loads the public games (`GET /api/own-games`, `server/ownGames.ts`: up to 100, up to 12 months back on Chess.com, one request to Lichess at a time); the search runs in the browser (`src/utils/gameScan.ts`: every position at a low depth first, a deeper look only where a chance may have been missed; about half a minute for 10 games). What counts as a missed chance is in `src/utils/ownGames.ts`, together with what is kept (`ctg_own_games_v4`, on the account too) and the weekly report. Guests see the list, an account solves some of it, Premium trains all of it in Woodpecker cycles (`src/utils/ownTraining.ts`; see *What each plan may use*). Home and the dashboard ask for the username as well (`src/components/GamesSearch.tsx`), and the search then starts by itself |
+| `/play` | Play vs Computer: a game against Stockfish at eight levels. Not in the menu and not on Home: the page stays for the people who find it in a search engine |
+| `/review` | Review Mistakes: the puzzles missed in any mode come back after 1, 3 and 7 days (`src/utils/mistakeReview.ts`, `ctg_review_v1`). Without Premium the 50 newest mistakes are open, with it all of them; the older ones wait and open as others are learned, so nothing is lost by the limit. Up to 1,200 are kept, written as one short line each because a row of the account's data may not pass 200 kB. Reached from the button beside the level in the top bar |
 | `/survival` | Puzzle Survival: solve puzzles that get harder one by one, with 3 lives and no clock. A wrong move costs a life and moves on to the next puzzle; the third one ends the run. Best score saved in the browser (a run ended early is not saved). The old `/race` address redirects here |
 | `/login` | Sign in, create an account or play as a guest; the account page (name, email, plan, Sign out) for someone signed in |
 | `/blindfold` | Blindfold: *Checkmate* (mate in 1, 2 or 3: memorize a position for 5, 10 or 20 s, the pieces vanish, type the checkmate in algebraic notation; in a mate in 2 or 3 you type your moves one at a time, the opponent's reply is shown as text after each right one and the board stays empty; checkmate always counts, other moves must be the puzzle's own; levels by number of pieces: up to 6, 7, 8, 10 or any; a round is 10 puzzles; a best score for each length and level) and *Drills* (without a board, for 60 s or with no time limit (Premium): the endless run is practice, "Finish and save" adds the answers to Statistics but keeps no record;  square color, check or not, attacked or not (a piece and a square, or two squares at once, sometimes with a piece in the way), same diagonal, knight route, moves needed (king, rook or bishop; a bishop trip to the other colour is "impossible"), count the squares (how many a piece attacks on an empty board, or how many lie between two squares: a typed number), square and opposition (the rule of the square for a lone pawn, and who has the opposition), follow the moves (the moves are given as text: say what is on a square, where a piece that started on a square went, typed as a square such as f3, or whether it is check); and *Rebuild position*: a real position is shown for 10, 20 or 30 s, the board is emptied and you put the pieces back by dragging them in or picking a piece and tapping squares; 5 positions per round, up to 6, 7, 8 or 10 pieces, scored by perfect rebuilds; the positions come from the same mate-in-1 puzzles as Blindfold). Best scores saved in the browser |
@@ -133,10 +135,11 @@ To show the mode's records on the Statistics page, add its lines to `collectHome
 `src/utils/stats.ts`. To make its runs count in the Home dashboard, call `recordActivity` from
 `src/utils/activity.ts` when a run ends (`mode`, time spent in ms, correct and wrong answers, puzzles).
 
-The menu (`Sidebar.tsx`) is a full-height panel on the left from 1280 px width, with the groups
-PUZZLES, TRAINING, TOOLS (Board Editor, Board Analysis) and PROGRESS that can be collapsed (remembered in `ctg_sidebar_collapsed_v1`);
-on smaller screens it is a bar on top of the page with one scrolling row. Every page sits inside
-`AppShell.tsx`, so the menu never moves. Each entry has a coloured icon.
+The menu (`Sidebar.tsx`) is a narrow rail of big icons on the left from 1280 px width: Home (the Dashboard of someone
+signed in), Your Games, Puzzles, Blindfold, Tools, Library and Premium. Your Games and Premium are links with a colour of
+their own (`OWN_COLOUR` in `RailIcons.tsx`); Puzzles, Blindfold, Tools and Library open a panel beside the rail when pointed
+at (or with Enter). On smaller screens it is a bar on top of the page with the same entries as tabs. Every page sits inside
+`AppShell.tsx`, so the menu never moves.
 
 A guest sees a yellow, shining **Create account** button at the top right of the training pages, the tools and the whole library
 (`SignUpPrompt.tsx`; the pages are listed in `src/utils/signup.ts`, with a test). It opens the sign-up tab of the login page and
@@ -207,14 +210,20 @@ list in `index.html` is for visitors without JavaScript and has to name the same
 Every page except Home is loaded with `import()` (`src/main.tsx`), which used to leave a blank screen while the browser
 found out, one request after another, which files the page needs. `server/preload.ts` reads the Vite manifest
 (`dist/.vite/manifest.json`, `build.manifest` in `vite.config.ts`) and writes `<link rel="modulepreload">` for the files
-of the page asked for and `<link rel="prefetch">` for the files of all the others into the head, so the page loads in
-parallel with the main bundle and the next tab is already in the cache. **A new page needs a line in `ROUTE_SOURCES`**
-(`server/preload.ts`); `server/preload.test.ts` compares the table with `src/main.tsx`.
+of the page asked for into the head, so the page loads in parallel with the main bundle. It also writes one short list,
+`<meta name="ctg-pages">`: which files every other page needs. `src/utils/pageFiles.ts` uses it: the files of a page are
+asked for as soon as somebody points at a link to it (or touches it), and the rest comes later in the background, one file
+at a time, only on a good connection and never while somebody is about to open a page. (Asking for all pages at once right
+after loading took the connection away from the page that was wanted: the menu felt slow.) **A new page needs a line in
+`ROUTE_SOURCES`** (`server/preload.ts`); `server/preload.test.ts` compares the table with `src/main.tsx`. React, chess.js,
+the board and the icons are files of their own (`codeSplitting` in `vite.config.ts`), so a new version of the site does not
+download them again.
 
 A click on a link to another page of the app does not load the site again: `src/main.tsx` handles it (`internalTarget` in
 `src/utils/navigation.ts` decides which clicks are its own: not a new tab, a download, another site, `/api/...` or the
 redirected `/tablebase`), changes the address with `history.pushState` and mounts the new page from scratch inside a React
-transition, so the old page stays on the screen until the new one and its files are ready (no blank screen between tabs).
+transition, so the old page stays on the screen until the new one and its files are ready (no blank screen between tabs);
+when that takes longer than a moment, a thin green line runs along the top (`.page-wait` in `src/index.css`).
 Consequences for a page: it must set its own `document.title` in an effect (the server writes the title only for the first
 load), read `window.location` when it mounts (it is mounted again for every address, query included) and clean up its
 listeners, timers and workers when it unmounts. A page file that cannot be loaded (a tab left open over a deploy) makes the
@@ -289,6 +298,7 @@ sets the guest choice, so they land on Home as a guest and the window does not c
 | Blindfold mate in 2 and 3 | locked | locked | yes |
 | Blindfold drills | page visible, every choice locked | square colours | all ten: also Check or not, Attacked or not, diagonals, knight routes, Moves needed, Count the squares, Square and opposition, Follow the moves and Rebuild position |
 | Blindfold drills, no time limit | locked | locked | yes |
+| Review Mistakes | the 50 newest mistakes | the 50 newest mistakes | all of them |
 | From Your Games: games searched | the last 10 | the last 10 | up to 100, new ones by themselves |
 | From Your Games: what was missed | the list | the list, the 3 best to solve | all to solve, in Woodpecker cycles, with a weekly report |
 | Opening Trainer | the first line of every opening | the first line of every opening | every line |

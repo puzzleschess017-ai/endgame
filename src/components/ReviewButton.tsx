@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BookmarkCheck } from 'lucide-react';
+import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
-import { dueItems, loadReview, REVIEW_EVENT } from '../utils/mistakeReview';
+import { ACCESS } from '../utils/access';
+import { dueItems, loadReview, openReview, REVIEW_EVENT } from '../utils/mistakeReview';
 import { PROGRESS_EVENT } from '../utils/xp';
 
-/** How many missed puzzles are due for review today: the number on the button. */
-export function dueCount(now: Date = new Date()): number {
-  return dueItems(loadReview(), now).length;
+/** How many missed puzzles are due for review today, among those the plan opens: the number on the button. */
+function dueCount(limit: number): number {
+  return dueItems(openReview(loadReview(), limit), new Date()).length;
 }
 
 /**
@@ -16,10 +18,12 @@ export function dueCount(now: Date = new Date()): number {
  */
 export default function ReviewButton({ compact = false }: { compact?: boolean }) {
   const syncVersion = useSyncVersion();
-  const [count, setCount] = useState(() => dueCount());
+  const limit = ACCESS[useAuth().tier].review;
+  const [count, setCount] = useState(() => dueCount(limit));
 
   useEffect(() => {
-    const update = () => setCount(dueCount());
+    const update = () => setCount(dueCount(limit));
+    update();
     window.addEventListener(REVIEW_EVENT, update);
     window.addEventListener(PROGRESS_EVENT, update);
     window.addEventListener('storage', update);
@@ -31,11 +35,7 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
       window.removeEventListener('storage', update);
       window.clearInterval(timer);
     };
-  }, []);
-
-  useEffect(() => {
-    setCount(dueCount());
-  }, [syncVersion]);
+  }, [syncVersion, limit]);
 
   const label = count > 0 ? `Review Mistakes: ${count} to solve` : 'Review Mistakes';
   // A pill like the level beside it: "Review" and, when puzzles are due, their number in a red circle on its corner. On a phone,

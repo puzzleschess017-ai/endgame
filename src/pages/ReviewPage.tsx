@@ -2,6 +2,9 @@ import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
+import PremiumOffer from '../components/PremiumOffer';
+import { useAuth } from '../auth';
+import { ACCESS } from '../utils/access';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
@@ -9,7 +12,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
-import { activeCount, dueItems, loadReview, nextDue, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
+import { activeCount, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
 /** How long "Solved" shows before the next puzzle comes by itself. */
@@ -64,9 +67,13 @@ export default function ReviewPage() {
   const startedAt = useRef(0);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const queue = useMemo(() => loadReview(), [version, phase]);
+  const all = useMemo(() => loadReview(), [version, phase]);
+  // A free account has its newest mistakes open; the older ones wait (nothing is deleted) and Premium opens them all.
+  const limit = ACCESS[useAuth().tier].review;
+  const queue = useMemo(() => openReview(all, limit), [all, limit]);
   const due = useMemo(() => dueItems(queue, new Date()), [queue]);
   const total = activeCount(queue);
+  const locked = activeCount(all) - total;
   const next = nextDue(queue, new Date());
 
   const finishOne = useCallback((puzzle: Puzzle, solved: boolean) => {
@@ -160,6 +167,7 @@ export default function ReviewPage() {
               <a href="/streak" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
                 Train new puzzles
               </a>
+              {locked > 0 && <PremiumOffer from="review" text={`Your ${total} newest mistakes are open. ${locked} older ones wait: one opens when you learn one, and Premium opens them all.`} />}
             </>
           )}
 

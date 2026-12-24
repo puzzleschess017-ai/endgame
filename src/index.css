@@ -590,9 +590,9 @@
   .station-pulse::after { animation: none; opacity: 0; }
 }
 
-/* The menu: an icon turns green when pointed at, the same for every entry (links and groups alike). */
+/* The menu: an icon turns green when pointed at, the same for every entry (links and groups alike) but the two with their own colour. */
 @media (hover: hover) {
-  .rail-item:hover svg:not([data-premium]) g { fill: #39ff88; }
+  .rail-item:hover svg:not([data-own]) g { fill: #39ff88; }
   .nav-item:hover .nav-chip:not([data-premium]) { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip:not([data-premium]) svg { color: #39ff88; }
 }
@@ -660,3 +660,28 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
   .logo-hop:focus-visible img { animation: none; }
 }
 
+/* A thin line at the top while the next page is on its way (src/main.tsx). It shows only when that takes a moment, so a page
+   that is ready changes without it. Only transform and opacity move, which costs the browser nothing. */
+@keyframes page-wait {
+  0% { opacity: 1; transform: scaleX(0); }
+  20% { opacity: 1; transform: scaleX(0.45); }
+  100% { opacity: 1; transform: scaleX(0.92); }
+}
+.page-wait {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 400;
+  background: #39ff88;
+  opacity: 0;
+  transform-origin: 0 50%;
+  animation: page-wait 6s cubic-bezier(0.1, 0.7, 0.3, 1) 150ms forwards;
+  pointer-events: none;
+}
+
+/* The heading of Home is longer in these languages: a size smaller, so what stands under it is still on the first screen. */
+@media (min-width: 64rem) {
+  :is(html:lang(ru), html:lang(es), html:lang(de), html:lang(fr), html:lang(pt), html:lang(tr), html:lang(ja), html:lang(fa)) .hero-title {
+    font-size: 2.9rem;
+  }
+}
