@@ -1,9 +1,10 @@
 // The big icons of the menu (src/components/Sidebar.tsx): one per entry, all in one style, each with a colour of its own.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'games' | 'mate' | 'woodpecker' | 'openings' | 'tactics' | 'endgames' | 'puzzles' | 'training' | 'learn' | 'premium';
+export type RailIconName = 'home' | 'games' | 'mate' | 'woodpecker' | 'openings' | 'tactics' | 'endgames' | 'puzzles' | 'training' | 'learn' | 'premium';
 
 const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
+  home: { colour: '#39ff88', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
   // A pawn under a magnifying glass: what you missed in your own games.
   games: {
     colour: '#c4b5fd',
