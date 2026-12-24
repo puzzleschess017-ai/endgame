@@ -77,7 +77,7 @@ const GAMES: LegendGame[] = [
       { ply: 34, san: "Rxb7", text: "18.Rxb7: the rook goes to the seventh rank." },
       { ply: 36, san: "Qxe4", key: true, text: "19.Qxe4! White gives the queen for a rook, and the black queen has to come back for it." },
       { ply: 40, san: "Bb5+", text: "21.Bb5+! The bishop check pulls the black queen away, and the rook takes it." },
-      { ply: 48, san: "h6", text: "25.h6 and Botvinnik resigned: the h-pawn can not be stopped." },
+      { ply: 48, san: "h6", text: "25.h6 and Botvinnik resigned: the h-pawn cannot be stopped." },
     ],
     featuredPly: 36,
   },

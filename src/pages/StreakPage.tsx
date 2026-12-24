@@ -2,10 +2,7 @@ import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
-import SessionXp from '../components/SessionXp';
-import GuestTrialEnd from '../components/GuestTrialEnd';
-import { useAuth } from '../auth';
-import ShareButton from '../components/ShareButton';
+import { RunEnd, RunHead } from '../components/RunPanels';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
@@ -61,7 +58,6 @@ function streakCard(streak: number, best: number, isNewBest: boolean): ShareCard
 export default function StreakPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
-  const { tier } = useAuth();
 
   const [phase, setPhase] = useState<Phase>('setup');
   const [streak, setStreak] = useState(0);
@@ -347,7 +343,7 @@ export default function StreakPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <SessionXp sessionKey={`streak-${runStartedAtRef.current}`} />
+              <RunHead xpKey={`streak-${runStartedAtRef.current}`} onEnd={endRun} endLabel="End run" />
               <div className="text-center">
                 <div className="text-xs font-semibold text-white/65">Current streak</div>
                 <div
@@ -391,88 +387,44 @@ export default function StreakPage() {
                 </div>
               )}
 
-              <div className="flex flex-col gap-2.5">
-                <button
-                  type="button"
-                  onClick={skipPuzzle}
-                  disabled={skipsLeft <= 0 || advancing || !puzzle}
-                  className={SECONDARY_BUTTON_CLASS}
-                >
-                  {skipsLeft > 0 ? 'Skip this puzzle' : 'No skips left'}
-                </button>
-                <button type="button" onClick={endRun} className={SECONDARY_BUTTON_CLASS}>
-                  End run
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={skipPuzzle}
+                disabled={skipsLeft <= 0 || advancing || !puzzle}
+                className={SECONDARY_BUTTON_CLASS}
+              >
+                {skipsLeft > 0 ? 'Skip this puzzle' : 'No skips left'}
+              </button>
             </div>
           )}
 
           {phase === 'finished' && result && (
-            <div className={CARD_CLASS} role="status" aria-live="polite">
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">
-                  {result.reason === 'wrong'
-                    ? 'Streak over'
-                    : result.reason === 'cleared'
-                      ? 'You solved them all!'
-                      : 'Run ended'}
-                </h2>
-                <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
-                  data-testid="final-streak"
-                >
-                  {result.streak}
-                </div>
-                <div className="text-sm font-semibold text-white/70 mt-2">
-                  {result.streak === 1 ? 'puzzle in a row' : 'puzzles in a row'}
-                </div>
-                {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                    New best!
-                  </div>
-                )}
-              </div>
-
+            <RunEnd
+              title={result.reason === 'wrong' ? 'Streak over' : result.reason === 'cleared' ? 'You solved them all!' : 'Run ended'}
+              score={result.streak}
+              scoreTestId="final-streak"
+              label={result.streak === 1 ? 'puzzle in a row' : 'puzzles in a row'}
+              isNewBest={result.isNewBest}
+              xpKey={`streak-${runStartedAtRef.current}`}
+              path="/streak"
+              onAgain={() => void startRun()}
+              back={{ label: 'Back', onClick: backToStart }}
+              share={
+                result.streak > 0
+                  ? {
+                      text: `I solved ${result.streak} ${result.streak === 1 ? 'puzzle' : 'puzzles'} in a row in Puzzle Streak. Can you beat it? https://www.chesstacticsguide.com/streak`,
+                      card: streakCard(result.streak, result.best, result.isNewBest),
+                    }
+                  : undefined
+              }
+            >
+              {!result.isNewBest && <p className="text-sm font-semibold text-white/75 tabular-nums">{`Your best streak: ${result.best}`}</p>}
               {result.expectedSan && (
-                <p className="text-sm font-semibold text-white/80 text-center" data-testid="expected-move">
+                <p className="text-sm font-semibold text-white/80" data-testid="expected-move">
                   The best move was <span className="text-[#39ff88]">{result.expectedSan}</span> (shown on the board).
                 </p>
               )}
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <StatTile label="This run" value={String(result.streak)} />
-                <StatTile label="Best" value={String(result.best)} tone="good" />
-              </div>
-
-              <div className="flex justify-center">
-                <SessionXp sessionKey={`streak-${runStartedAtRef.current}`} />
-              </div>
-
-              {/* A guest keeps the XP and the best streak in this browser only: the end of a run is the moment to say so. */}
-              {tier === 'guest' && (
-                <GuestTrialEnd
-                  path="/streak"
-                  cta="Create account and save your XP"
-                  text="Your XP and your best results are only saved in this browser. Create a free account to keep them on every device."
-                />
-              )}
-
-              {result.streak > 0 && (
-                <ShareButton
-                  text={`I solved ${result.streak} ${result.streak === 1 ? 'puzzle' : 'puzzles'} in a row in Puzzle Streak. Can you beat it? https://www.chesstacticsguide.com/streak`}
-                  card={streakCard(result.streak, result.best, result.isNewBest)}
-                />
-              )}
-
-              <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
-                  Play again
-                </button>
-                <button type="button" onClick={backToStart} className={SECONDARY_BUTTON_CLASS}>
-                  Back
-                </button>
-              </div>
-            </div>
+            </RunEnd>
           )}
         </>
       }

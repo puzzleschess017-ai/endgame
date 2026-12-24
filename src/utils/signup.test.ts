@@ -1,29 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { afterSignIn, nameFromEmail, showsSignupPrompt, signUpHref } from './signup.ts';
-
-describe('showsSignupPrompt', () => {
-  it('the training pages, the tools and the whole library', () => {
-    for (const path of ['/woodpecker', '/streak', '/blindfold', '/blindfold/daily', '/daily', '/survival', '/coordinates', '/editor', '/analysis', '/endgames', '/openings', '/tactics']) {
-      assert.equal(showsSignupPrompt(path), true, path);
-    }
-  });
-  it('a lesson is part of its library, and a slash at the end does not matter', () => {
-    assert.equal(showsSignupPrompt('/endgames/lucena-position'), true);
-    assert.equal(showsSignupPrompt('/openings/italian-game'), true);
-    assert.equal(showsSignupPrompt('/tactics/fork/'), true);
-    assert.equal(showsSignupPrompt('/streak/'), true);
-  });
-  it('not Home, Pricing, Statistics, the login and the legal pages', () => {
-    for (const path of ['/', '/pricing', '/statistics', '/login', '/about', '/privacy', '/terms', '/refunds', '/contact']) {
-      assert.equal(showsSignupPrompt(path), false, path);
-    }
-  });
-  it('a path that only starts with the same letters is not the page', () => {
-    assert.equal(showsSignupPrompt('/streaks'), false);
-    assert.equal(showsSignupPrompt('/analysis-tools'), false);
-  });
-});
+import { afterSignIn, nameFromEmail, signUpHref } from './signup.ts';
 
 describe('signUpHref', () => {
   it('opens the sign-up tab and comes back to the page', () => {

@@ -249,7 +249,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
         </>
       }
       panel={
-      <section id={id} aria-label="Daily puzzle" data-testid="daily-puzzle" className={CARD_CLASS}>
+      <section id={id} aria-label="Daily puzzle" data-testid="daily-puzzle" className={`${CARD_CLASS} ${finished ? '!gap-3.5' : ''}`}>
         <div className="flex flex-col gap-1.5">
           <span className="self-start inline-flex items-center gap-1.5 rounded-full bg-[#39ff88]/10 border border-[#39ff88]/30 px-3 py-1 text-xs font-bold text-[#39ff88]">
             <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" /> Daily puzzle{dateLabel && ` · ${dateLabel}`}
@@ -257,9 +257,12 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           <h2 className="flex flex-wrap items-center gap-2.5 text-xl font-bold text-white tracking-tight">
             {side ? <TaskLine side={side} wrong={wrongShown} /> : 'Mate in 2'}
           </h2>
-          <p className="text-sm font-medium text-white/70 leading-relaxed">
-            A new puzzle every day, the same one for everybody. Your opponent has just moved: find the checkmate.
-          </p>
+          {/* Once it is played, what to do next needs the room. */}
+          {!finished && (
+            <p className="text-sm font-medium text-white/70 leading-relaxed">
+              A new puzzle every day, the same one for everybody. Your opponent has just moved: find the checkmate.
+            </p>
+          )}
         </div>
 
         {phase === 'loading' && <p className="text-sm font-medium text-white/60">Loading today&apos;s puzzle…</p>}
@@ -337,18 +340,19 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           />
         )}
 
-        {/* One green button on the screen: for a guest who just solved it that is "Create a free account". */}
+        {/* One green button on the screen: for a guest who just solved it that is "Create a free account". One puzzle a day
+            here, so the way to more of them is Instagram. */}
         {finished && (
-          <a
-            href="/woodpecker"
-            className={`${tier === 'guest' && phase === 'solved' ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 text-center no-underline`}
-          >
-            Keep training: Woodpecker Method <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
+          <div className="grid grid-cols-2 gap-2.5">
+            <a
+              href="/woodpecker"
+              className={`${tier === 'guest' && phase === 'solved' ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} !px-2.5 !text-sm flex items-center justify-center gap-1.5 text-center no-underline`}
+            >
+              Keep training <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+            <FollowInstagram />
+          </div>
         )}
-
-        {/* One puzzle a day here, so the way to more of them is Instagram. */}
-        {finished && <FollowInstagram />}
 
         {day && finished && (
           <ShareButton
@@ -358,7 +362,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           />
         )}
 
-        <a href="/daily/archive" className="self-center py-2.5 text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
+        <a href="/daily/archive" className="self-center text-sm font-semibold text-white/60 hover:text-white underline underline-offset-4" data-testid="daily-archive-link">
           Past puzzles and their solutions
         </a>
       </section>

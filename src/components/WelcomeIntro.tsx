@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowRight,
-  Bot,
   Brain,
   Flame,
   Heart,

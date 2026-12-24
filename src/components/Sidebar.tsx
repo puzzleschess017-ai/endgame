@@ -7,7 +7,6 @@ import {
   CalendarDays,
   BookOpen,
   Library,
-  ChartColumn,
   Crown,
   Crosshair,
   Cpu,
@@ -24,16 +23,12 @@ import {
   RotateCcw,
   Swords,
   type LucideIcon,
-  LogIn,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
-import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
-import { signUpHref } from '../utils/signup';
-import { isMembersOnlyPath } from '../site';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
@@ -698,9 +693,7 @@ interface SidebarProps {
  */
 export default function Sidebar({ username: savedName }: SidebarProps) {
   const path = currentPath();
-  const { session, name: accountName } = useAuth();
-  // Someone signed in is greeted by the account name; a guest by the name saved in this browser.
-  const username = session ? accountName : savedName;
+  const { session } = useAuth();
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} />

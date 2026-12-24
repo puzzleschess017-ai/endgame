@@ -109,7 +109,7 @@ export default function AnalysisPage() {
   const [fenDraft, setFenDraft] = useState<string | null>(null);
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
-  const [pgnError, setPgnError] = useState<string | null>(null);
+  const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
   const [copied, setCopied] = useState<'fen' | 'pgn' | null>(null);
   const [playing, setPlaying] = useState(false);
   const [autoplayOnImport, setAutoplayOnImport] = useState(readAutoplayOnImport);
@@ -282,7 +282,7 @@ export default function AnalysisPage() {
   const importPgn = () => {
     const result = parsePgn(pgnDraft);
     if (!result.ok) {
-      setPgnError(result.error);
+      setPgnError(result);
       return;
     }
     setPending(null);
@@ -398,7 +398,12 @@ export default function AnalysisPage() {
         </label>
         {pgnError && (
           <p role="alert" data-testid="pgn-error" className="text-sm font-semibold text-[#ff7a7a]">
-            {pgnError}
+            {pgnError.error}
+            {pgnError.near && (
+              <code className="ml-1.5 rounded bg-[#101b2f] px-1.5 py-0.5 font-mono text-[13px] text-white" translate="no">
+                {pgnError.near}
+              </code>
+            )}
           </p>
         )}
         <div className="grid grid-cols-2 gap-2">

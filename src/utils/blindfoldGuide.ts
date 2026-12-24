@@ -25,7 +25,7 @@ export const BLINDFOLD_GUIDE = {
     {
       heading: 'Step 1: Know every square without thinking',
       paragraphs: [
-        'You can not picture a move like Nf3 if f3 is not a clear place in your head. First learn the names of the squares and their colours: e4 is light, d4 is dark, a1 is always dark. Say the squares of a diagonal or a knight move aloud until it comes without counting.',
+        'You cannot picture a move like Nf3 if f3 is not a clear place in your head. First learn the names of the squares and their colours: e4 is light, d4 is dark, a1 is always dark. Say the squares of a diagonal or a knight move aloud until it comes without counting.',
       ],
       link: { href: '/coordinates', label: 'Practise with the Coordinates Trainer' },
     },

@@ -31,7 +31,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I cancel?',
-    a: 'Yes, at any time. With Premium, the “Your subscription” section of this page, under the plans has a Cancel button. Cancelling stops the next payment, and you keep Premium until the end of the period you have already paid for. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page. Your first payment can be refunded within 7 days; see the Refund and Cancellation Policy.',
+    a: 'Yes, at any time. With Premium, the “Your subscription” section of this page, under the plans, has a Cancel button. Cancelling stops the next payment, and you keep Premium until the end of the period you have already paid for. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page. Your first payment can be refunded within 7 days; see the Refund and Cancellation Policy.',
   },
   {
     q: 'What happens to my results if Premium ends?',

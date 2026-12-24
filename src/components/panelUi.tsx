@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 // Small building blocks for the right-hand panel of every training page, so they all look alike.
 
 export const CARD_CLASS =
-  'bg-[#16233b] border border-white/10 rounded-2xl p-6 flex flex-col gap-6 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 /** Tighter card for the tool pages, so the whole panel fits next to the board without scrolling. */
 export const COMPACT_CARD_CLASS =

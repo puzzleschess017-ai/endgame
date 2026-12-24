@@ -35,7 +35,7 @@ test('results of every mode show up', () => {
   assert.deepEqual(modes.coordinates.map((l) => l.value), ['22', '41']);
   assert.deepEqual(
     modes.blindfold.map((l) => `${l.label}=${l.value}`),
-    ['Mate in 1, up to 6 pieces=8/10', 'Mate in 1, any number of pieces=3/10', 'Square color=31', 'Knight route=12'],
+    ['Mate in 1, up to 6 pieces=8/10', 'Mate in 1, any number of pieces=3/10', 'Square colour=31', 'Knight route=12'],
   );
   assert.deepEqual(modes.woodpecker.map((l) => l.label), ['Cycles finished', 'Puzzles solved', 'Best accuracy', 'Fastest perfect cycle']);
   assert.equal(modes.woodpecker[3].value, '08:00');
@@ -44,8 +44,7 @@ test('results of every mode show up', () => {
 
 test('an unfinished Woodpecker session is shown as in progress', () => {
   const puzzle = { puzzleId: 'p', fen: '8/8/8/8/8/8/8/8 w - - 0 1', moves: ['a1a2'], rating: 1, ratingDeviation: 1, popularity: 1, themes: [], numMoves: 1 };
-  store.set(
-    'endgame_woodpecker_session_v1',
+  const session = (extra: object) =>
     JSON.stringify({
       id: 's',
       config: { puzzleCount: 10, totalCycles: 4, difficulty: 'medium' },
@@ -54,10 +53,13 @@ test('an unfinished Woodpecker session is shown as in progress', () => {
       currentPuzzleIndex: 3,
       status: 'training',
       cycleResults: [],
-    }),
-  );
-  const { modes } = collectHomeStats();
-  assert.deepEqual(modes.woodpecker, [{ label: 'In progress', value: 'cycle 2/4, puzzle 3/10' }]);
+      ...extra,
+    });
+  store.set('endgame_woodpecker_session_v1', session({}));
+  assert.deepEqual(collectHomeStats().modes.woodpecker, [{ label: 'In progress', value: 'cycle 2/4, puzzle 4/10' }]);
+  // Between two cycles the whole cycle is done.
+  store.set('endgame_woodpecker_session_v1', session({ currentPuzzleIndex: 9, status: 'cycle_complete' }));
+  assert.deepEqual(collectHomeStats().modes.woodpecker, [{ label: 'In progress', value: 'cycle 2/4, puzzle 10/10' }]);
 });
 
 test('junk in storage does not break Home', () => {

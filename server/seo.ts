@@ -296,7 +296,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgames/bishop-and-knight-mate',
     title: 'Checkmate With Bishop and Knight | Chess Tactics Guide',
     description:
-      'How to checkmate with a bishop and a knight: drive the king to the corner of the bishop\'s color and finish with the knight. With diagrams.',
+      'How to checkmate with a bishop and a knight: drive the king to the corner of the bishop\'s colour and finish with the knight. With diagrams.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -305,7 +305,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgames/two-bishops-mate',
     title: 'Checkmate With Two Bishops | Chess Tactics Guide',
     description:
-      'How to checkmate with two bishops of opposite colors: build a wall, push the king to the edge and finish with the king\'s help. With diagrams.',
+      'How to checkmate with two bishops of opposite colours: build a wall, push the king to the edge and finish with the king\'s help. With diagrams.',
     indexable: true,
     kind: 'article',
     priority: 0.7,

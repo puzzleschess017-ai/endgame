@@ -51,7 +51,7 @@ const GAMES: LegendGame[] = [
       { ply: 38, san: "fxe6", text: "20.fxe6: the f-file opens too." },
       { ply: 42, san: "Ne4", text: "22.Ne4: the knight joins the attack." },
       { ply: 44, san: "Qg6", key: true, text: "23.Qg6!! The queen goes right next to the black king." },
-      { ply: 46, san: "Ng5", text: "24.Ng5 and Petrosian resigned: mate on h7 can not be stopped." },
+      { ply: 46, san: "Ng5", text: "24.Ng5 and Petrosian resigned: mate on h7 cannot be stopped." },
     ],
     featuredPly: 44,
   },

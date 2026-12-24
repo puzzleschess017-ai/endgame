@@ -75,7 +75,7 @@ export default function AppearanceSettingsModal({
         <div className="p-5 space-y-6 max-h-[80vh] overflow-y-auto">
           {/* Board Colors */}
           <section className="space-y-2.5">
-            <h3 className="text-sm font-bold text-white">Board Colors</h3>
+            <h3 className="text-sm font-bold text-white">Board colours</h3>
             <div className="grid grid-cols-3 gap-2.5">
               {BOARD_THEMES.map((theme) => {
                 const active = settings.boardTheme === theme.id;

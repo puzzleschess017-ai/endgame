@@ -87,7 +87,7 @@ export function ViewBoard({
 }
 
 /** The choice of drill (with the locks of the visitor's plan), shared by the timed drills and the rebuild drill. */
-export function DrillPicker({ kind, onChange }: { kind: DrillKind; onChange: (kind: DrillKind) => void }) {
+export function DrillPicker({ kind, onChange, describe = true }: { kind: DrillKind; onChange: (kind: DrillKind) => void; describe?: boolean }) {
   const { tier } = useAuth();
   const locks = useLocks(tier);
   return (
@@ -115,7 +115,7 @@ export function DrillPicker({ kind, onChange }: { kind: DrillKind; onChange: (ki
         })}
       </div>
       <UnlockNotice notice={locks.notice} />
-      <p className="text-[13px] font-medium text-white/75 leading-snug">{drillDescription(kind)}</p>
+      {describe && <p className="text-[13px] font-medium text-white/75 leading-snug">{drillDescription(kind)}</p>}
     </div>
   );
 }
@@ -160,8 +160,11 @@ export function GuestStart({ tried = false }: { tried?: boolean }) {
   );
 }
 
-/** Says which side the player has and which way the board is turned, so nobody has to read the coordinates. */
-export function OrientationNote({ color }: { color: 'white' | 'black' }) {
+/**
+ * Says which side the player has and which way the board is turned, so nobody has to read the coordinates. `plain`: only
+ * the way the board stands, where nobody plays a side (rebuilding a position).
+ */
+export function OrientationNote({ color, plain = false }: { color: 'white' | 'black'; plain?: boolean }) {
   const white = color === 'white';
   return (
     <div
@@ -173,7 +176,7 @@ export function OrientationNote({ color }: { color: 'white' | 'black' }) {
         className={`h-5 w-5 shrink-0 rounded-full border-2 ${white ? 'bg-white border-white' : 'bg-[#111] border-white/70'}`}
       />
       <p className="text-sm font-semibold text-white leading-snug">
-        You play {white ? 'White' : 'Black'}
+        {!plain && <>You play {white ? 'White' : 'Black'}</>}
         <span className="block text-xs font-medium text-white/70">
           {white ? 'White at the bottom (rank 1 at the bottom, a-file on the left)' : 'Black at the bottom: the board is turned (rank 8 at the bottom, h-file on the left)'}
         </span>
@@ -182,7 +185,6 @@ export function OrientationNote({ color }: { color: 'white' | 'black' }) {
   );
 }
 
-export { default as GuestTrialEnd } from '../../components/GuestTrialEnd';
 
 /** Links to the rest of blindfold training: the daily puzzle, a whole game vs the computer and the guide. */
 export function BlindfoldMore() {

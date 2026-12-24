@@ -7,10 +7,7 @@ import {
   SECONDARY_BUTTON_CLASS,
   StatTile,
 } from '../components/panelUi';
-import SessionXp from '../components/SessionXp';
-import GuestTrialEnd from '../components/GuestTrialEnd';
-import { useAuth } from '../auth';
-import ShareButton from '../components/ShareButton';
+import { RunEnd, RunHead } from '../components/RunPanels';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
@@ -67,7 +64,6 @@ function survivalCard(solved: number, accuracy: number, best: number, isNewBest:
 export default function SurvivalPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
-  const { tier } = useAuth();
 
   const [phase, setPhase] = useState<Phase>('setup');
   const [solved, setSolved] = useState(0);
@@ -307,7 +303,7 @@ export default function SurvivalPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <SessionXp sessionKey={`survival-${runStartedAtRef.current}`} />
+              <RunHead xpKey={`survival-${runStartedAtRef.current}`} onEnd={backToSetup} endLabel="End run (not saved)" />
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-white">Lives</span>
                 <span
@@ -353,63 +349,34 @@ export default function SurvivalPage() {
                   )}
                 </div>
               )}
-
-              <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                End run (not saved)
-              </button>
             </div>
           )}
 
           {phase === 'finished' && result && (
-            <div className={CARD_CLASS} role="status" aria-live="polite">
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">Run over</h2>
-                <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
-                  data-testid="final-solved"
-                >
-                  {result.solved}
-                </div>
-                <div className="text-sm font-semibold text-white/70 mt-2">
-                  {result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
-                </div>
-                {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                    New best!
-                  </div>
-                )}
-              </div>
-
+            <RunEnd
+              title="Run over"
+              score={result.solved}
+              scoreTestId="final-solved"
+              label={result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
+              isNewBest={result.isNewBest}
+              xpKey={`survival-${runStartedAtRef.current}`}
+              path="/survival"
+              onAgain={() => void startRun()}
+              share={
+                result.solved > 0
+                  ? {
+                      text: `I solved ${result.solved} ${result.solved === 1 ? 'puzzle' : 'puzzles'} in Puzzle Survival. Can you beat it? https://www.chesstacticsguide.com/survival`,
+                      card: survivalCard(result.solved, result.accuracy, result.best, result.isNewBest),
+                    }
+                  : undefined
+              }
+            >
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Accuracy" value={`${result.accuracy}%`} />
                 <StatTile label="Wrong" value={String(result.wrong)} tone="bad" />
                 <StatTile label="Best" value={String(result.best)} tone="good" />
               </div>
-
-              <div className="flex justify-center">
-                <SessionXp sessionKey={`survival-${runStartedAtRef.current}`} />
-              </div>
-
-              {/* A guest keeps the XP and the best score in this browser only: the end of a run is the moment to say so. */}
-              {tier === 'guest' && (
-                <GuestTrialEnd
-                  path="/survival"
-                  cta="Create account and save your XP"
-                  text="Your XP and your best results are only saved in this browser. Create a free account to keep them on every device."
-                />
-              )}
-
-              {result.solved > 0 && (
-                <ShareButton
-                  text={`I solved ${result.solved} ${result.solved === 1 ? 'puzzle' : 'puzzles'} in Puzzle Survival. Can you beat it? https://www.chesstacticsguide.com/survival`}
-                  card={survivalCard(result.solved, result.accuracy, result.best, result.isNewBest)}
-                />
-              )}
-
-              <button type="button" onClick={() => void startRun()} className={PRIMARY_BUTTON_CLASS}>
-                Play again
-              </button>
-            </div>
+            </RunEnd>
           )}
         </>
       }

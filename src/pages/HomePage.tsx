@@ -109,13 +109,14 @@ export default function HomePage() {
   );
 
   return (
-    <AppShell username={username} heading={session ? greeting : undefined} showLogin={!session}>
+    <AppShell username={username} heading={session ? greeting : undefined}>
       <div className={`w-full max-w-[1080px] mx-auto flex flex-col ${hasTrained ? 'gap-5 sm:gap-6' : 'gap-8'}`} data-testid="home">
 
         {!hasTrained ? (
           <WelcomeIntro premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
         ) : (
           <>
+            <h1 className="sr-only">Dashboard</h1>
             <div className="flex flex-col gap-4 sm:gap-5">
               <DailyPuzzleMini />
               <GamesCard loading={loadingResults} />

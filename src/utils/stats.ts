@@ -37,10 +37,11 @@ const RECENT_CYCLES_SHOWN = 5;
 function currentSessionLine(session: TrainingSession | null): StatLine | null {
   if (!session || session.status === 'all_complete') return null;
   const total = session.puzzles.length;
-  const done = Math.min(session.currentPuzzleIndex, total);
+  // The puzzle somebody is at, counted from 1 like in the card on the dashboard; between two cycles, all of them.
+  const at = session.status === 'cycle_complete' ? total : Math.min(session.currentPuzzleIndex + 1, total);
   return {
     label: 'In progress',
-    value: `cycle ${session.currentCycle}/${session.config.totalCycles}, puzzle ${done}/${total}`,
+    value: `cycle ${session.currentCycle}/${session.config.totalCycles}, puzzle ${at}/${total}`,
   };
 }
 

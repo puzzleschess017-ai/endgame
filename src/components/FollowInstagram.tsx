@@ -12,7 +12,7 @@ export default function FollowInstagram() {
       target="_blank"
       rel="noopener"
       data-testid="follow-instagram"
-      className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 text-center no-underline`}
+      className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight flex items-center justify-center gap-1.5 text-center no-underline`}
     >
       <Camera className="w-4 h-4 shrink-0" aria-hidden="true" /> Follow on Instagram
     </a>

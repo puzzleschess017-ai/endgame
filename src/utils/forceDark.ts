@@ -62,7 +62,8 @@ function measureCalibrationSvg(): Promise<SvgCalibration> {
         const c = document.createElement('canvas');
         c.width = 128;
         c.height = 128;
-        const ctx = c.getContext('2d');
+        // Drawn only to be read back: without the hint the browser draws it on the graphics card and has to wait for it.
+        const ctx = c.getContext('2d', { willReadFrequently: true });
         if (!ctx) {
           resolve(fallback);
           return;

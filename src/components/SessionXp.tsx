@@ -4,6 +4,11 @@ import { loadXp, PROGRESS_EVENT } from '../utils/xp';
 /** The XP at the start of each session, by its key, kept while the page is open (a Woodpecker set spans cycles). */
 const startOf = new Map<string, number>();
 
+/** Notes the XP at the start of a session whose pill is shown only at its end (a run that gives all its XP when it is over). */
+export function startSessionXp(sessionKey: string): void {
+  startOf.set(sessionKey, loadXp().total);
+}
+
 /**
  * "124 XP": the XP earned in this training session, at the top of the panel, in the gold of the level bar at the top. It grows with a small bump as puzzles
  * are solved. `sessionKey` names the session (a Woodpecker set, one Streak or Survival run): a new key starts at 0.

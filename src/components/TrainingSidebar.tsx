@@ -106,14 +106,14 @@ export default function TrainingSidebar({
   const totalPuzzles = session.puzzles.length;
   const attemptedCount = session.cycleCorrect + session.cycleIncorrect;
   const accuracyPct =
-    attemptedCount > 0 ? ((session.cycleCorrect / attemptedCount) * 100).toFixed(1) : '0.0';
+    attemptedCount > 0 ? ((session.cycleCorrect / attemptedCount) * 100).toFixed(1) : null;
 
   if (session.status === 'cycle_complete') {
     const latestResult: CycleResult | undefined =
       session.cycleResults[session.cycleResults.length - 1];
     const nextCycleNum = session.currentCycle + 1;
     const correct = latestResult?.correct ?? session.cycleCorrect;
-    const accuracy = latestResult?.accuracy ?? Number(accuracyPct);
+    const accuracy = latestResult?.accuracy ?? Number(accuracyPct ?? 0);
     const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
     const previous = session.cycleResults.length > 1 ? session.cycleResults[session.cycleResults.length - 2] : undefined;
     const faster = previous && latestResult ? previous.totalTimeMs - latestResult.totalTimeMs : 0;
@@ -150,7 +150,7 @@ export default function TrainingSidebar({
             <div className="text-xs font-semibold text-white/60 mt-0.5">Time</div>
           </div>
         </div>
-        {faster > 0 && (
+        {faster >= 1000 && (
           <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
             {`${formatDuration(faster)} faster than the last cycle`}
           </p>
@@ -293,11 +293,12 @@ export default function TrainingSidebar({
             </div>
           </div>
         )}
-        {faster > 0 && (
+        {faster >= 1000 && (
           <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
         )}
 
-        <div className="flex flex-col gap-2">
+        {/* Side by side, so that the offer and the review under them fit on the screen too. */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onRepeatSameSet}
@@ -313,7 +314,7 @@ export default function TrainingSidebar({
             New Settings
           </button>
           {session.own && (
-            <a href="/games" data-testid="back-to-games" className="self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
+            <a href="/games" data-testid="back-to-games" className="col-span-2 justify-self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
               Back to your games
             </a>
           )}
@@ -326,7 +327,8 @@ export default function TrainingSidebar({
 
         <ReviewBox result={last} onStart={onStartReview} />
 
-        <CycleHistoryTable results={session.cycleResults} />
+        {/* Of two cycles the times stand above already. */}
+        {session.cycleResults.length > 2 && <CycleHistoryTable results={session.cycleResults} />}
 
         {share && <ShareButton text={share.text} card={share.card} compact />}
       </div>
@@ -490,7 +492,7 @@ export default function TrainingSidebar({
         <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
           <div className="text-[11px] font-semibold text-white/70">Accuracy</div>
           <div className="text-lg font-bold text-white tabular-nums mt-0.5">
-            {accuracyPct}%
+            {accuracyPct === null ? '–' : `${accuracyPct}%`}
           </div>
         </div>
       </div>
@@ -600,8 +602,7 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
         onClick={() => onStart(review.items)}
         className="shrink-0 py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
       >
-        Practise these {review.items.length}
-        {midRun ? ' now' : ''}
+        {`Practise these ${review.items.length}${midRun ? ' now' : ''}`}
       </button>
     </div>
   );

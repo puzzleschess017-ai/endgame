@@ -49,14 +49,3 @@ export function isInfoPath(pathname: string): boolean {
     path.startsWith('/tactics/')
   );
 }
-
-/**
- * Pages that only a signed-in account may use. None at the moment: Woodpecker and Blindfold give a guest one trial
- * (utils/guestTrial.ts) and ask for a free account after it.
- */
-export const MEMBERS_ONLY_PATHS: readonly string[] = [];
-
-export function isMembersOnlyPath(pathname: string): boolean {
-  const path = pathname.replace(/\/+$/, '') || '/';
-  return MEMBERS_ONLY_PATHS.includes(path);
-}

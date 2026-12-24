@@ -4,6 +4,7 @@ import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import PremiumOffer from '../components/PremiumOffer';
 import { useAuth } from '../auth';
+import { dateLocale } from '../i18n';
 import { ACCESS } from '../utils/access';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
@@ -34,8 +35,9 @@ function asPuzzle(item: ReviewItem): Puzzle {
   };
 }
 
+/** "Friday 25 December", written the way the language of the page writes it. */
 function niceDay(day: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**
@@ -159,9 +161,13 @@ export default function ReviewPage() {
               ) : (
                 <p className="flex items-start gap-2 text-sm font-medium text-white/75" data-testid="review-empty">
                   <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#39ff88]" aria-hidden="true" />
-                  {total === 0
-                    ? 'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
-                    : `Nothing due today. Next review: ${niceDay(next ?? '')}.`}
+                  {total === 0 ? (
+                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
+                  ) : (
+                    <span>
+                      Nothing due today. Next review: <span translate="no">{niceDay(next ?? '')}</span>.
+                    </span>
+                  )}
                 </p>
               )}
               <a href="/streak" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
@@ -216,7 +222,13 @@ export default function ReviewPage() {
                 <StatTile label="Missed" value={String(score.missed)} />
               </div>
               <p className="text-sm font-medium text-white/70">
-                {next ? `Next review: ${niceDay(next)}.` : 'The queue is empty: every puzzle is learned.'}
+                {next ? (
+                  <>
+                    Next review: <span translate="no">{niceDay(next)}</span>.
+                  </>
+                ) : (
+                  'The queue is empty: every puzzle is learned.'
+                )}
               </p>
               <a href="/" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
                 Back to the Dashboard

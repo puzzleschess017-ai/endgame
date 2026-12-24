@@ -762,7 +762,7 @@ function ChessboardPanel({
                       ) : (
                         <img
                           src={`/pieces/${pieceSet}/${colorPrefix}${p.svgCode}.svg`}
-                          alt={`${pendingPromotion.color} ${p.name}`}
+                          alt=""
                           className="w-[86%] h-[86%] object-contain pointer-events-none select-none"
                           draggable={false}
                         />

@@ -286,8 +286,17 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     sync();
   };
 
+  // The button stands beside Takeback and Flip: the first click only asks, the second one (within four seconds) resigns.
+  const [sureToResign, setSureToResign] = useState(false);
+  useEffect(() => {
+    if (!sureToResign) return;
+    const t = window.setTimeout(() => setSureToResign(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [sureToResign]);
   const resign = () => {
     if (!game || over) return;
+    if (!sureToResign) return setSureToResign(true);
+    setSureToResign(false);
     botRef.current?.cancel();
     setGame({ ...game, resigned: true });
   };
@@ -561,8 +570,13 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
               <FlipVertical2 className="w-4 h-4" aria-hidden="true" /> Flip
             </button>
           )}
-          <button type="button" data-testid="play-resign" onClick={resign} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 hover:!border-[#ff7a7a] hover:text-[#ff9a9a]`}>
-            <Flag className="w-4 h-4" aria-hidden="true" /> Resign
+          <button
+            type="button"
+            data-testid="play-resign"
+            onClick={resign}
+            className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 hover:!border-[#ff7a7a] hover:text-[#ff9a9a] ${sureToResign ? '!border-[#ff7a7a] !bg-[#8f3848]' : ''}`}
+          >
+            <Flag className="w-4 h-4" aria-hidden="true" /> {sureToResign ? 'Resign?' : 'Resign'}
           </button>
         </div>
       )}

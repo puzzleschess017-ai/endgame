@@ -83,6 +83,43 @@ function sideOf(legend: Legend, game: LegendGame): 'white' | 'black' {
 /** The small round portrait of the timeline: a 96 px WebP next to the full photo (scripts/legend-thumbs). */
 const thumbOf = (src: string) => src.replace(/^\/assets\/legends\/(.+)\.\w+$/, '/assets/legends/thumbs/$1.webp');
 
+/** "1927–1935, 1937–1946"; of the champion of today only the first year, "2026–". */
+function reignYears(legend: Legend): string {
+  return (legend.reign ?? []).map(([from, to]) => (from === to ? `${from}–` : `${from}–${to}`)).join(', ');
+}
+
+/** The colour of a champion on the ribbon and in the list. */
+const championColour = (i: number) => `hsl(${(i * 47) % 360} 70% 60%)`;
+
+/** One player as a row that opens his page: the portrait, the name and one line under it. */
+function PlayerCard({ legend, line, colour }: { legend: Legend; line: string; colour: string }) {
+  return (
+    <a
+      href={legendPath(legend)}
+      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#101b2f] p-2.5 no-underline hover:border-[#39ff88]/60 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+      data-testid="player-card"
+    >
+      {legend.photo && (
+        <img
+          src={thumbOf(legend.photo.src)}
+          width={48}
+          height={48}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-12 w-12 shrink-0 rounded-full border-[3px] object-cover object-top"
+          style={{ borderColor: colour }}
+        />
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-bold leading-tight text-white group-hover:text-[#39ff88]">{legend.name}</span>
+        <span className="mt-0.5 block text-xs font-semibold tabular-nums text-white/60">{line}</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-white/40 group-hover:text-[#39ff88]" aria-hidden="true" />
+    </a>
+  );
+}
+
 const RIBBON_START = 1886;
 const RIBBON_TICKS = [1900, 1925, 1950, 1975, 2000, 2025];
 /** The eras under the ribbon: [label, from, to]. */
@@ -105,7 +142,7 @@ const RIBBON_TOP = PIN_ROWS * ROW_HEIGHT + 16;
 function Timeline() {
   const end = new Date().getFullYear() + 4; // room for the last portrait
   const pos = (year: number) => ((Math.min(year, end) - RIBBON_START) / (end - RIBBON_START)) * 100;
-  const colour = (i: number) => `hsl(${(i * 47) % 360} 70% 60%)`;
+  const colour = championColour;
   const reigns = CHAMPIONS.flatMap((legend, i) =>
     (legend.reign ?? []).map(([from, to]) => ({ legend, i, from, to: Math.max(to, from + 1) })),
   ).sort((x, y) => x.from - y.from);
@@ -130,9 +167,14 @@ function Timeline() {
           Choose a champion: his life story and best games
         </p>
       </div>
-      {/* Wide screens: the ribbon fits, no scrolling. Narrow screens: it scrolls sideways with a finger, without a visible bar. */}
-      <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:overflow-visible">
-        <div className="relative min-w-[1000px] lg:min-w-0" style={{ height: RIBBON_TOP + 84, ['--rt' as string]: `${RIBBON_TOP}px` }}>
+      {/* A narrow screen has no room for the ribbon (it showed three champions and hid the rest): there they stand one under another. */}
+      <div className="grid gap-2 sm:grid-cols-2 lg:hidden" data-testid="champion-list">
+        {CHAMPIONS.map((legend, i) => (
+          <PlayerCard key={legend.slug} legend={legend} line={reignYears(legend)} colour={colour(i)} />
+        ))}
+      </div>
+      <div className="hidden px-1 pb-1 lg:block">
+        <div className="relative" style={{ height: RIBBON_TOP + 84, ['--rt' as string]: `${RIBBON_TOP}px` }}>
           {pins.map(({ legend, i, x, row }) => (
             <div
               key={legend.slug}
@@ -204,6 +246,9 @@ function Timeline() {
   );
 }
 
+/** Great players who never held the title (Morphy, Polgár): they are not on the ribbon, so without this row nothing led to their pages. */
+const OTHERS = LEGENDS.filter((legend) => !legend.reign?.length);
+
 function IndexView() {
   return (
     <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
@@ -213,6 +258,18 @@ function IndexView() {
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>
       <Timeline />
+      {OTHERS.length > 0 && (
+        <section className={`${CARD} flex flex-col gap-3 p-4 sm:p-6`} aria-labelledby="legends-others-heading">
+          <h2 id="legends-others-heading" className="text-xl font-bold tracking-tight text-white">
+            Legends without the title
+          </h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {OTHERS.map((legend) => (
+              <PlayerCard key={legend.slug} legend={legend} line={legend.nickname ?? ''} colour="#fbbf24" />
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }
