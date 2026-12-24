@@ -35,14 +35,18 @@ const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
       </>
     ),
   },
-  // The head of a woodpecker: a crest and a long beak.
+  // A woodpecker on a trunk, the beak in the hole it has made; the trunk is the same colour, dimmed.
   woodpecker: {
     colour: '#7dd3fc',
     body: (
-      <path
-        fillRule="evenodd"
-        d="M4.2 22.5c0-3.6.5-6.3 1.5-8.6-.6-1-.9-2.1-.9-3.3L1.5 9.3l3.7-1.5L2 4l4.9 1.2L7 1.2l3.6 2.9c3 0 5.3 1.7 6.2 4.3l6.7 2.2-6.8 1.7c-.7 1.8-1.7 3.2-1.8 5.1 0 1.7.3 3.4.8 5.1zM12 7.3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"
-      />
+      <>
+        <path
+          fillRule="evenodd"
+          d="M14.4 5.5l5.9 1.6-6 1.5c.5 1.4 1.7 2.4 1.9 4.6.2 1.8-.5 3.2-.2 4.6l1.9 5-3.2-.6c-3.3-1.8-7.4-4.4-8-9-.3-2.2.3-3.8.9-5.2-.3-2.4-1.3-4.4-3.2-6.1 4-.7 8.8-.3 10 3.6zM11.7 5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM9 11.4c.2 3.6 2.6 6.3 6.3 8.5-2.4-2.6-4.3-5.2-4.8-8.7z"
+        />
+        <path d="M15.6 13.4h3.8v1.4h-3.5z" />
+        <path opacity=".5" d="M20 1.2h2.2a.8.8 0 0 1 .8.8v20a.8.8 0 0 1-.8.8H20a.8.8 0 0 1-.8-.8V9.2l1.9-2.1L19.2 5V2a.8.8 0 0 1 .8-.8z" />
+      </>
     ),
   },
   puzzles: {
