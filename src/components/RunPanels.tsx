@@ -6,7 +6,7 @@ import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './pane
 import SessionXp from './SessionXp';
 import ShareButton from './ShareButton';
 
-// The panel beside the board during a run and at its end, the same in every mode (Streak, Survival, Sprint, Coordinates,
+// The panel beside the board during a run and at its end, the same in every mode (Streak, Sprint, Coordinates,
 // Blindfold, the drills). Kept low on purpose: at the end of a run "Play again" has to be on the screen without scrolling,
 // also on a laptop with a window of 680 px, and also for a guest, who sees the invitation to keep the result.
 

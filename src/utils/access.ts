@@ -2,7 +2,7 @@
 //   guest   - not signed in ("Play as a guest")
 //   free    - signed in, no premium
 //   premium - signed in and paid (until payment exists, the tier is set by hand in the database)
-// Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Survival, Coordinate Training
+// Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Sprint, Coordinate Training
 // and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, the puzzles from your own games, the
 // lines of the Opening Trainer and Review Mistakes. The same rules are used in the browser (to
 // grey out choices) and on the server (to refuse a request that asks for more than the visitor may have).

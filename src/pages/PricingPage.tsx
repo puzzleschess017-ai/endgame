@@ -82,6 +82,7 @@ export default function PricingPage() {
         </header>
 
         <PricingPlans
+          trialDays={isPremium ? 0 : open?.trialDays ?? 0}
           action={(plan) =>
             plan === 'free' ? (
               !signedIn ? (

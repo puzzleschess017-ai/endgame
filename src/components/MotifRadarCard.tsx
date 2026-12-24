@@ -147,7 +147,7 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
         </>
       ) : (
         <p className="flex-1 flex items-center justify-center text-center text-sm font-medium text-white/60 px-2 py-10" data-testid="motif-radar-empty">
-          Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Survival and your strengths by motif show up here.
+          Solve puzzles in Woodpecker, Puzzle Streak or Puzzle Sprint and your strengths by motif show up here.
         </p>
       )}
     </section>

@@ -13,7 +13,7 @@ import FollowInstagram from './FollowInstagram';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
 import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyRevealed, loadDailyStore, saveDailyResult, saveDailyRevealed, sideToPlay, untilNextPuzzle } from '../utils/daily';
-import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
+import { markTrainingStart, recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import { addXp, DAILY_BONUS_XP, levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
 import DailyStreakNote from './DailyStreakNote';
@@ -90,6 +90,9 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   const revealedRef = useRef(false);
   revealedRef.current = revealed;
   const [arrowShown, setArrowShown] = useState(false);
+
+  // The time on the puzzle counts from when the page shows it (src/utils/activity.ts).
+  useEffect(() => markTrainingStart(), []);
 
   const onSolved = useCallback(() => {
     if (revealedRef.current) {

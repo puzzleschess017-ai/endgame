@@ -13,7 +13,6 @@ import {
   EyeOff,
   Flame,
   GraduationCap,
-  Heart,
   Timer,
   House,
   LogOut,
@@ -78,13 +77,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Puzzle Streak',
         icon: Flame,
         iconClass: 'text-orange-400',
-      },
-      {
-        id: 'survival',
-        href: '/survival',
-        label: 'Puzzle Survival',
-        icon: Heart,
-        iconClass: 'text-rose-400',
       },
       {
         id: 'sprint',
@@ -538,7 +530,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
 }
 
 /** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/opening-trainer', '/review', '/play', '/daily', '/mate-in-2', '/games', '/blindfold', '/coordinates'];
+const SOUND_PAGES = ['/woodpecker', '/streak', '/sprint', '/opening-trainer', '/review', '/daily', '/mate-in-2', '/games', '/blindfold', '/coordinates'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -623,7 +615,9 @@ function MobileTabs({ path }: { path: string }) {
       {/* A little wider than the row above, so seven words fit side by side on a phone. */}
       <div className="flex gap-0.5 sm:gap-1 max-sm:-mx-2.5">
         {MOBILE_TABS.map((tab) => {
-          const active = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
+          // While a menu is open, only its tab is lit: the tab of the current page would look open too.
+          const here = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
+          const active = !open && here;
           const isOpen = open === tab.id;
           const inside = (
             <>
@@ -636,7 +630,7 @@ function MobileTabs({ path }: { path: string }) {
               <a
                 key={tab.id}
                 href={tab.href}
-                aria-current={active ? 'page' : undefined}
+                aria-current={here ? 'page' : undefined}
                 data-testid={`mobile-tab-${tab.id}`}
                 className={`${TAB_CLASS} no-underline ${railItemState(active)}`}
               >
@@ -652,7 +646,7 @@ function MobileTabs({ path }: { path: string }) {
               aria-controls={`mobile-panel-${tab.id}`}
               data-testid={`mobile-tab-${tab.id}`}
               onClick={() => setOpen(isOpen ? null : tab.id)}
-              className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
+              className={`${TAB_CLASS} ${railItemState(active || isOpen)}`}
             >
               {inside}
             </button>

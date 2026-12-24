@@ -1,4 +1,4 @@
-// Which "mate in 2" problems were solved in this browser. "shown": the solution was opened first, so a solve does not count.
+// Which "mate in 2" problems were solved (synced with the account, src/sync/data.ts kind "mate2"). "shown": the solution was opened first, so a solve does not count.
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
 /** The puzzles a visitor may play without an account: the first ones of the list. The rest need a free account. */
@@ -7,6 +7,9 @@ export const FREE_PUZZLES = 10;
 export function needsAccount(index: number, guest: boolean): boolean {
   return guest && index >= FREE_PUZZLES;
 }
+
+/** The XP of a problem solved without opening the solution. */
+export const MATE2_XP = 25;
 
 export type MateResult = 'solved' | 'shown';
 export type MateProgress = Record<string, MateResult>;
@@ -21,6 +24,16 @@ export function parseMateProgress(raw: string | null): MateProgress {
   } catch {
     return {};
   }
+}
+
+/** Two copies of the marks: a problem solved on either side is solved, one shown on either side is shown. */
+export function mergeMateProgress(a: unknown, b: unknown): MateProgress {
+  const read = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? parseMateProgress(JSON.stringify(v)) : {});
+  const left = read(a);
+  const right = read(b);
+  const out: MateProgress = { ...left };
+  for (const [setup, result] of Object.entries(right)) if (out[setup] !== 'solved') out[setup] = result;
+  return out;
 }
 
 export function loadMateProgress(): MateProgress {

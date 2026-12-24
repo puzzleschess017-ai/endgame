@@ -1,6 +1,6 @@
 // What is saved on the account, and how two copies of it are put together (pure code, no browser).
 // Only results are synced: the daily activity, the finished Woodpecker cycles, the personal bests, the puzzles found in the
-// player's own games.
+// player's own games, the solved "mate in 2" problems.
 // Settings (board colours, sound, the last chosen options) stay on the device.
 import { ACTIVITY_DAYS_KEPT, ACTIVITY_STORAGE_KEY } from '../utils/activity.ts';
 import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../utils/woodpeckerHistory.ts';
@@ -12,15 +12,15 @@ import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mis
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { ACCESS } from '../utils/access.ts';
+import { MATE2_STORAGE_KEY, mergeMateProgress } from '../matein2/progress.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
   { key: WOODPECKER_HISTORY_STORAGE_KEY, kind: 'history' },
   { key: 'ctg_streak_best_v1', kind: 'best-number' },
-  { key: 'ctg_survival_best_v1', kind: 'best-number' },
   { key: 'ctg_sprint_best_v1', kind: 'best-map' },
   { key: 'ctg_coordinates_best_v1', kind: 'best-map' },
   { key: 'ctg_coordinates_row_v1', kind: 'best-number' },
@@ -33,6 +33,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: REVIEW_KEY, kind: 'review' },
   { key: OPENING_PROGRESS_KEY, kind: 'openings' },
   { key: OWN_GAMES_KEY, kind: 'games' },
+  { key: MATE2_STORAGE_KEY, kind: 'mate2' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -139,6 +140,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeOpeningProgress(a, b) as unknown as Json;
     case 'games':
       return storedOwnGames(mergeOwnGames(a, b, ACCESS.free.games.puzzles));
+    case 'mate2':
+      return mergeMateProgress(a, b);
   }
 }
 
@@ -161,6 +164,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return Object.keys(parseOpeningProgress(value)).length === 0;
     case 'games':
       return parseOwnGames(value) === null;
+    case 'mate2':
+      return Object.keys(mergeMateProgress(value, null)).length === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

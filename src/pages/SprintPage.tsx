@@ -19,7 +19,6 @@ import { LadderFeed } from '../utils/ladderFeed';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { recordActivity } from '../utils/activity';
-import { survivalAccuracy } from '../utils/survival';
 import {
   SPRINT_DURATIONS,
   SPRINT_LADDER,
@@ -31,6 +30,7 @@ import {
   loadSprintBests,
   saveSprintBest,
   type SprintMinutes,
+  runAccuracy,
 } from '../utils/sprint';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -148,7 +148,7 @@ export default function SprintPage() {
       minutes: runMinutes,
       solved: solvedCount,
       wrong: wrongCount,
-      accuracy: survivalAccuracy(solvedCount, wrongCount),
+      accuracy: runAccuracy(solvedCount, wrongCount),
       best,
       isNewBest,
     });

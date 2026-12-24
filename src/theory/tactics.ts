@@ -648,6 +648,6 @@ export const TACTICS: TheoryCollection = {
   woodpecker: false,
   training: [
     { href: '/streak', label: 'Puzzle Streak' },
-    { href: '/survival', label: 'Puzzle Survival' },
+    { href: '/sprint', label: 'Puzzle Sprint' },
   ],
 };

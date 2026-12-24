@@ -1,7 +1,7 @@
 // The position on the board before a run starts. Each mode has one of its own that always stays the same, and the
-// six differ, so Woodpecker, Puzzle Streak, Puzzle Survival, Puzzle Sprint, the daily puzzle and Review do not look alike. (Blindfold starts with an empty board.)
+// five differ, so Woodpecker, Puzzle Streak, Puzzle Sprint, the daily puzzle and Review do not look alike. (Blindfold starts with an empty board.)
 // All are ordinary positions that are not over: both kings, the side to move is not in check.
-export type PreviewMode = 'woodpecker' | 'streak' | 'survival' | 'sprint' | 'daily' | 'review';
+export type PreviewMode = 'woodpecker' | 'streak' | 'sprint' | 'daily' | 'review';
 
 export const PREVIEW_BY_MODE: Readonly<Record<PreviewMode, string>> = {
   // a rook ending, the kind of position Woodpecker trains
@@ -9,7 +9,6 @@ export const PREVIEW_BY_MODE: Readonly<Record<PreviewMode, string>> = {
   // an open Sicilian middlegame
   streak: 'rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5',
   // the Italian game
-  survival: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3',
   // the Scotch game, before a Puzzle Sprint
   sprint: 'r1bqkbnr/pppp1ppp/2n5/8/3NP3/8/PPP2PPP/RNBQKB1R b KQkq - 0 4',
   // the Ruy Lopez, while the daily puzzle loads

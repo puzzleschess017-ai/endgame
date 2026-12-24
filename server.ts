@@ -1021,9 +1021,15 @@ async function startServer() {
     res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
   });
 
-  // Puzzle Race was replaced by Puzzle Survival: old links and bookmarks go to the new page.
-  app.get(['/race', '/race/'], (_req, res) => {
-    res.redirect(301, '/survival');
+  // Puzzle Race became Puzzle Survival, and Survival is gone too: old links and bookmarks go to Puzzle Streak, in every
+  // language.
+  app.get(/^(\/[a-z]{2})?\/(?:race|survival)\/?$/, (req, res) => {
+    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/streak` + req.originalUrl.slice(req.path.length));
+  });
+
+  // Play vs Computer is gone from the site (Blindfold vs Computer stays): old links go to Home, in every language.
+  app.get(/^(\/[a-z]{2})?\/play\/?$/, (req, res) => {
+    res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
   });
 
   // Endgame tablebase (Lichess Syzygy, up to 7 pieces). The Board Analysis page no longer asks for it; kept for later use. Answers are kept for a day.

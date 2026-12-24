@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowRight, Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
+import { Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
@@ -409,15 +409,6 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         Start game
       </button>
 
-      <a
-        href={blindfold ? '/play' : '/blindfold/play'}
-        data-testid="play-other-mode"
-        // A phone has no link to the game with the pieces (Sidebar leaves it out there too).
-        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-1.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2`}
-      >
-        {blindfold ? 'Play with the pieces on the board' : 'Play blindfold: the pieces stay hidden'}
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </a>
     </div>
   );
 
@@ -588,7 +579,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   return (
     <TrainerLayout
       setupFirst={!game}
-      footer={!game ? <PageFaq path="/play" collapsible /> : undefined}
+      footer={!game ? <PageFaq path="/blindfold/play" collapsible /> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

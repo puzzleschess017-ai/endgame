@@ -20,7 +20,6 @@ import { currentLang } from './i18n/index.ts';
 const BadgeToaster = lazy(() => import('./components/BadgeToaster.tsx'));
 
 const PAGES: Record<string, ComponentType> = {
-  '/play': lazy(() => import('./pages/PlayPage.tsx')),
   '/woodpecker': lazy(() => import('./App.tsx')),
   '/coordinates': lazy(() => import('./pages/CoordinatesPage.tsx')),
   '/daily': lazy(() => import('./pages/DailyPage.tsx')),
@@ -29,7 +28,6 @@ const PAGES: Record<string, ComponentType> = {
   '/streak': lazy(() => import('./pages/StreakPage.tsx')),
   '/review': lazy(() => import('./pages/ReviewPage.tsx')),
   '/games': lazy(() => import('./pages/OwnGamesPage.tsx')),
-  '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/sprint': lazy(() => import('./pages/SprintPage.tsx')),
   '/opening-trainer': lazy(() => import('./pages/OpeningTrainerPage.tsx')),
   '/blindfold': lazy(() => import('./pages/BlindfoldPage.tsx')),

@@ -66,7 +66,7 @@ test('lesson paths round trip', () => {
 test('every lesson is in one of the groups of the index, no group is empty, and the puzzle modes are linked', () => {
   for (const lesson of TACTICS_LESSONS) assert.ok(TACTICS.groups.includes(lesson.group), `${lesson.slug}: ${lesson.group}`);
   for (const group of TACTICS.groups) assert.ok(TACTICS_LESSONS.some((l) => l.group === group), group);
-  assert.deepEqual(TACTICS.training?.map((t) => t.href), ['/streak', '/survival']);
+  assert.deepEqual(TACTICS.training?.map((t) => t.href), ['/streak', '/sprint']);
 });
 
 // The tactics of the lessons, played out. The positions were also checked with Stockfish (see the top of tactics.ts).

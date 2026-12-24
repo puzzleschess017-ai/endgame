@@ -13,7 +13,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { LadderFeed } from '../utils/ladderFeed';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
-import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
+import { markTrainingStart, recordActivity, recordSolvedPuzzle, takeTrainingTime } from '../utils/activity';
 import {
   STREAK_LADDER,
   STREAK_SKIPS_ALLOWED,
@@ -116,7 +116,8 @@ export default function StreakPage() {
     // The solved puzzles were counted one by one (handleSolved); the end of the run adds the session.
     recordActivity({
       mode: 'streak',
-      ms: Date.now() - runStartedAtRef.current,
+      // The time of the solved puzzles was counted with them: the rest of the run is added here.
+      ms: takeTrainingTime(),
       correct: 0,
       wrong: reason === 'wrong' ? 1 : 0,
       puzzles: 0,
@@ -221,6 +222,7 @@ export default function StreakPage() {
     }
     if (runId !== runIdRef.current) return;
     runStartedAtRef.current = Date.now();
+    markTrainingStart();
     setPhaseBoth('running');
     void showNextPuzzleRef.current();
   }, [solver]);
@@ -269,6 +271,7 @@ export default function StreakPage() {
     rungRef.current = saved.rung;
     puzzleRef.current = saved.puzzle;
     runStartedAtRef.current = Date.now() - saved.activeMs;
+    markTrainingStart();
     setStreak(saved.streak);
     setSkipsLeft(saved.skipsLeft);
     setResult(null);

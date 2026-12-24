@@ -2,7 +2,7 @@
 // gives the level. Synced with the account (src/sync/data.ts, kind "xp").
 //
 // Where XP comes from:
-// - a puzzle solved in Puzzle Streak, Survival, Woodpecker or the daily puzzle: by its difficulty (xpForPuzzle);
+// - a puzzle solved in Puzzle Streak, Sprint, Woodpecker, Mate in 2 or the daily puzzle: by its difficulty (xpForPuzzle);
 // - the daily puzzle, the first time it is solved that day: a bonus (DAILY_BONUS_XP);
 // - coordinates, blindfold and the other drills: a few XP for each right answer (recordActivity, src/utils/activity.ts).
 import { dayKey } from './activity.ts';
