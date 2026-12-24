@@ -10,7 +10,7 @@ import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/liche
 import { useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
-import { chances, EMPTY_STORE, loadOwnGames } from '../utils/ownGames';
+import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -246,7 +246,7 @@ export default function LoginPage() {
 
   const signedIn = state.session !== null;
   // Someone who searched their own games as a guest and wants to solve what was found.
-  const [waiting] = useState(() => (nextPath(window.location.search) === '/games' ? chances(loadOwnGames() ?? EMPTY_STORE).length : 0));
+  const [waiting] = useState(() => (nextPath(window.location.search) === '/games' ? chances(loadShownGames() ?? EMPTY_STORE).length : 0));
 
   return (
     <AppShell username={state.name || readSavedUsername()}>

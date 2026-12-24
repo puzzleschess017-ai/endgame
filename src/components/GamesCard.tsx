@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ACCESS } from '../utils/access';
-import { chances, loadOwnGames, searchOpensAt } from '../utils/ownGames';
+import { chances, loadShownGames, searchOpensAt } from '../utils/ownGames';
 import GamesSearch, { GAMES_BOX_CLASS, GAMES_BUTTON_CLASS } from './GamesSearch';
 import { RailIcon } from './RailIcons';
 
@@ -11,7 +11,7 @@ import { RailIcon } from './RailIcons';
  */
 export default function GamesCard({ loading = false }: { loading?: boolean }) {
   const { tier } = useAuth();
-  const store = loadOwnGames();
+  const store = loadShownGames();
   const games = Object.keys(store?.games ?? {}).length;
   if (!store || games === 0) return loading ? <div className="min-h-[82px]" aria-hidden="true" /> : <GamesSearch wide />;
 
