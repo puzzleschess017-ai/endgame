@@ -28,7 +28,7 @@ import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
-import { RailIcon, type RailIconName } from './RailIcons';
+import { RailIcon, railColour, type RailIconName } from './RailIcons';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
@@ -235,7 +235,8 @@ export function currentPath(): string {
   return appPathname().replace(/\/+$/, '') || '/';
 }
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+/** One entry in the panel of a group; its icon has the colour of the group (green when pointed at, index.css). */
+function NavLink({ item, active, colour }: { item: NavItem; active: boolean; colour: string }) {
   const Icon = item.icon;
   return (
     <a
@@ -247,17 +248,8 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
           : 'border-transparent text-white/80 hover:text-white hover:bg-white/5'
       }`}
     >
-      {/* One style for every entry: a grey icon, green when pointed at (index.css) and for the page you are on. */}
-      <span
-        className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-          item.href === '/pricing' ? 'bg-amber-400/12' : active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'
-        }`}
-        data-premium={item.href === '/pricing' || undefined}
-      >
-        <Icon
-          className={`w-[17px] h-[17px] ${item.href === '/pricing' ? 'text-amber-300' : active ? 'text-[#39ff88]' : 'text-white/70'}`}
-          aria-hidden="true"
-        />
+      <span className={`nav-chip w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-[#39ff88]/15' : 'bg-white/[0.06]'}`}>
+        <Icon className="w-[17px] h-[17px]" color={active ? '#39ff88' : colour} aria-hidden="true" />
       </span>
       {tr(item.label)}
     </a>
@@ -292,7 +284,7 @@ function RailLabel({ label }: { label: string }) {
 
 function railItemState(active: boolean, open = false, frame = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
-  // and only its icon turns green, at once.
+  // and its word turns white, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
   // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
   if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
@@ -394,9 +386,14 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
   }, [open]);
 
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
+  /** The panel starts beside its icon; the one of a low icon (Library) as much higher as it takes to end inside the window. */
+  const placePanel = (panel: HTMLDivElement | null) => {
+    flyRef.current = panel;
+    if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
+  };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={34} active={active} />
+      <RailIcon name={icon} size={34} />
       <RailLabel label={label} />
     </a>
   );
@@ -456,7 +453,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} active={active || isOpen} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
               <RailLabel label={group.label} />
             </button>
           );
@@ -468,7 +465,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
 
       {open && openGroup && (
         <div
-          ref={flyRef}
+          ref={placePanel}
           id={`rail-panel-${openGroup.id}`}
           role="group"
           aria-label={tr(openGroup.label)}
@@ -478,11 +475,10 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
             cancelClose();
           }}
           onMouseLeave={scheduleClose}
-          style={{ top: Math.max(8, open.top - 6) }}
           className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           {openGroup.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(RAIL_ICONS[openGroup.id] ?? 'puzzles')} />
           ))}
         </div>
       )}
@@ -631,7 +627,7 @@ function MobileTabs({ path }: { path: string }) {
           const isOpen = open === tab.id;
           const inside = (
             <>
-              <RailIcon name={tab.icon} active={active || isOpen} />
+              <RailIcon name={tab.icon} />
               <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
             </>
           );
@@ -672,7 +668,7 @@ function MobileTabs({ path }: { path: string }) {
           className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
         >
           {openTab.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} />
+            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(openTab.icon)} />
           ))}
         </div>
       )}
