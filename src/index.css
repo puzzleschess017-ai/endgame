@@ -31,27 +31,6 @@
   letter-spacing: 0.04em;
 }
 
-/* The words of the menu on big screens: Orbitron (OFL, served from here), all capitals and all of one size. It has the plain Latin
-   letters only; Russo One, as blocky, stands in for the others (Č, Ğ, Cyrillic). */
-@font-face {
-  font-family: "Orbitron";
-  src: url("./assets/fonts/orbitron-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: block;
-}
-.rail-word {
-  font-family: "Orbitron", "Russo One", var(--font-sans);
-  font-size: 11.5px;
-  line-height: 13.75px;
-  text-transform: uppercase;
-  font-synthesis: none;
-}
-/* Scripts without capitals keep the font of the site for the whole menu, a little bigger, so that no two words differ. */
-:lang(fa) .rail-word, :lang(hi) .rail-word, :lang(ja) .rail-word, :lang(zh) .rail-word {
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-}
-
 /* The font of the whole site is Inter, served from this site (the @fontsource-variable/inter package), not from Google. */
 @layer base {
   :root {
@@ -621,18 +600,16 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
-/* The icons of the menu on big screens; in a low window they are smaller, so the last one, Premium, is not below the screen. */
-.rail-nav { gap: 2px; }
-.rail-item svg { width: 43.7px; height: 43.7px; }
+/* Nine entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
 @media (max-height: 740px) {
   .rail-nav { padding-block: 8px; }
   .rail-item { padding-block: 4px; gap: 3px; }
-  .rail-item svg { width: 39.6px; height: 39.6px; }
+  .rail-item svg { width: 31px; height: 31px; }
 }
 @media (max-height: 650px) {
   .rail-nav { padding-block: 6px; gap: 0; }
   .rail-item { padding-block: 3px; gap: 1px; }
-  .rail-item svg { width: 34.1px; height: 34.1px; }
+  .rail-item svg { width: 27px; height: 27px; }
 }
 /* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
 @media (hover: hover) {
