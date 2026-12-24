@@ -61,7 +61,8 @@ function lessonHtml(collection: TheoryCollection, lesson: Lesson): string {
   parts.push(
     collection.woodpecker
       ? `<p>${escapeHtml(collection.practiceText)} <a href="/woodpecker">Woodpecker method: chess endgame training</a></p>`
-      : `<p>${escapeHtml(lesson.training?.text ?? collection.practiceText)}${trainingLinks.length ? ` Train it with ${trainingLinks.join(' or ')}.` : ''}</p>`,
+      : // The links in a list of their own: a sentence broken up by links would stay English on /de/... (server/i18n.ts).
+        `<p>${escapeHtml(lesson.training?.text ?? collection.practiceText)}</p>${trainingLinks.length ? `<ul>${trainingLinks.map((link) => `<li>${link}</li>`).join('')}</ul>` : ''}`,
     `<p><a href="${collection.base}">${escapeHtml(collection.allLabel)}</a></p>`,
   );
   return parts.join('\n');
@@ -273,7 +274,7 @@ function legendsHtml(route: NonNullable<ReturnType<typeof legendsRoute>>): strin
       '<nav aria-label="Breadcrumb"><a href="/world-champions">Chess World Champions</a></nav>',
       `<h1>${escapeHtml(legend.name)}</h1>`,
       `<p>${escapeHtml(legend.summary)}</p>`,
-      `<ul>${legend.facts.map((fact) => `<li>${escapeHtml(fact.label)}: ${escapeHtml(fact.value)}</li>`).join('')}</ul>`,
+      `<ul>${legend.facts.map((fact) => `<li><span>${escapeHtml(fact.label)}</span>: <span>${escapeHtml(fact.value)}</span></li>`).join('')}</ul>`,
     ];
     for (const section of legend.sections) {
       parts.push(`<h2>${escapeHtml(section.heading)}</h2>`, ...section.paragraphs.map((text) => `<p>${escapeHtml(text)}</p>`));

@@ -6,6 +6,7 @@ import { OPENING_LESSONS, openingPath } from '../src/theory/openings.ts';
 import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
 import { GUIDES_LESSONS, guidePath } from '../src/theory/guides.ts';
 import { FAQ } from '../src/utils/faq.ts';
+import { translator } from './i18n.ts';
 import {
   PAGES,
   cleanSiteUrl,
@@ -140,6 +141,32 @@ describe('renderPage', () => {
         FAQ[path].items.map((item) => [item.q, item.a]),
       );
     }
+  });
+  it('writes the structured data of a translated page in its language, with its own addresses', () => {
+    const translate = translator('de');
+    const dataOf = (path: string) => {
+      const html = renderPage(TEMPLATE, pageFor(path)!, SITE, undefined, undefined, { lang: 'de', translate });
+      const parsed = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      return (parsed['@graph'] ?? [parsed]) as Array<Record<string, any>>;
+    };
+    // The questions stand on the page in German: here too, every one of them.
+    for (const path of Object.keys(FAQ).filter((p) => isLocalized(pageFor(p)!))) {
+      const faq = dataOf(path).find((item) => item['@type'] === 'FAQPage')!;
+      FAQ[path].items.forEach((item, i) => {
+        assert.equal(faq.mainEntity[i].name, translate(item.q), `${path}: ${item.q}`);
+        assert.equal(faq.mainEntity[i].acceptedAnswer.text, translate(item.a), `${path}: ${item.a}`);
+      });
+    }
+    const [lesson, crumbs] = dataOf('/tactics/fork');
+    assert.equal(lesson.inLanguage, 'de');
+    assert.equal(lesson.url, `${SITE}/de/tactics/fork`);
+    assert.equal(lesson.description, translate(pageFor('/tactics/fork')!.description));
+    assert.deepEqual(
+      crumbs.itemListElement.map((item: { item: string }) => item.item),
+      [`${SITE}/de`, `${SITE}/de/tactics`, `${SITE}/de/tactics/fork`],
+    );
+    // The site is one in every language.
+    assert.equal(dataOf('/')[0].url, `${SITE}/`);
   });
   it('writes valid structured data', () => {
     for (const page of PAGES.filter((p) => p.indexable)) {

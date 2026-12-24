@@ -99,7 +99,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Chess visualization drills with no board to look at: square colors, check and attack questions, diagonals, knight routes, piece distances, counting squares, king and pawn endgames and following moves.',
+        'Chess visualization drills with no board to look at: square colours, check and attack questions, diagonals, knight routes, piece distances, counting squares, king and pawn endgames and following moves.',
       );
   }, []);
 
