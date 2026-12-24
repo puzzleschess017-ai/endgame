@@ -4312,5 +4312,6 @@
  "Your friend's score is {n} in {n} minutes. You get the same puzzles, free and without an account.": "امتیاز دوستتان {n} در {n} دقیقه است. همان معماها را رایگان و بدون حساب می‌گیرید.",
  "Your friend's score is {n} in a row. You get the same puzzles, free and without an account.": "امتیاز دوستتان {n} پشت سر هم است. همان معماها را رایگان و بدون حساب می‌گیرید.",
  "Can I play against a friend?": "می‌توانم با یک دوست رقابت کنم؟",
- "Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.": "بله. در پایان دور «به چالش کشیدن یک دوست» را بزنید و پیوند را بفرستید. دوستتان همان معماها را به همان ترتیب می‌گیرد و باید از امتیاز شما بگذرد. به حساب نیازی نیست."
+ "Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.": "بله. در پایان دور «به چالش کشیدن یک دوست» را بزنید و پیوند را بفرستید. دوستتان همان معماها را به همان ترتیب می‌گیرد و باید از امتیاز شما بگذرد. به حساب نیازی نیست.",
+ "Checking the puzzles once more: {n} of {n}": "معماها یک بار دیگر بررسی می‌شوند: {n} از {n}"
 }

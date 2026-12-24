@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { EngineLine } from '../engine/uci.ts';
-import { scanGame, SCAN, worthALook, type Evaluate } from './gameScan.ts';
-import { gamePositions, type OwnGame } from './ownGames.ts';
+import { recheckPuzzle, scanGame, SCAN, worthALook, type Evaluate } from './gameScan.ts';
+import { findMissed, gamePositions, type OwnGame } from './ownGames.ts';
 
 const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3', 'g6'];
 const game = (moves: string[], color: 'white' | 'black' = 'white'): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'Ana', moves, playedAt: 5 });
@@ -74,5 +74,25 @@ describe('worthALook', () => {
     assert.equal(worthALook(0, -400, 0), false, 'a level position that got worse is no missed chance');
     assert.equal(worthALook(130, 0, 0), false);
     assert.equal(worthALook(130, 0, 0.08), true, 'close to the limit: look again');
+  });
+});
+
+describe('recheckPuzzle', () => {
+  const p = gamePositions(MISSED);
+  const v = (cp: number, best: string) => ({ cp, mate: null, best });
+  const found = findMissed(game(MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), { ...v(400, 'h5f7'), pv: ['h5f7'], second: 100 }, v(-50, 'a7a6')], v(0, 'a2a3'));
+  const ask = (best: string, cp: number, second: number, left: number): Evaluate => async (fen) => (fen === p[6].fen ? [line(1, [best], cp), line(2, ['a2a3'], second)] : [line(1, ['a7a6'], -left)]);
+  it('an old puzzle stays when it is still the one winning move, and goes when it is not', async () => {
+    assert.equal(found.length, 1);
+    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 50, 20)), true);
+    assert.equal(await recheckPuzzle(found[0], ask('h5e5', 500, 50, 20)), false, 'another move is best');
+    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 400, 20)), false, 'two winning moves');
+    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 200, 0, 0)), false, 'only a small plus');
+    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 50, 350)), false, 'the move played won too');
+  });
+  it('a mate and a solved puzzle stay without asking the engine', async () => {
+    const never: Evaluate = async () => assert.fail('not asked');
+    assert.equal(await recheckPuzzle({ ...found[0], kind: 'mate' }, never), true);
+    assert.equal(await recheckPuzzle({ ...found[0], solved: true }, never), true);
   });
 });

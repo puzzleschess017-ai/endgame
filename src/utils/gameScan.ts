@@ -5,6 +5,7 @@ import { Chess } from 'chess.js';
 import type { EngineLine } from '../engine/uci.ts';
 import {
   findMissed,
+  isMissedTactic,
   gamePositions,
   MAX_MATE,
   MISTAKE_DROP,
@@ -32,7 +33,7 @@ export interface ScanOptions {
   sureMargin: number;
 }
 
-export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, fullDepth: 14, margin: 0.07, sureMargin: 0.03 };
+export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, fullDepth: 16, margin: 0.07, sureMargin: 0.03 };
 
 /** True when the short look says this move may have missed something. `before` and `after` are for the player. */
 export function worthALook(before: number, after: number, margin: number): boolean {
@@ -84,8 +85,29 @@ export async function scanGame(
     const sure = await look(i, options.sureDepth, 1);
     if (sure.best === positions[i].uci || !worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
     full[i] = await look(i, options.fullDepth, 3);
-    if (i + 1 < count) full[i + 1] = next;
-    else after = next;
+    // What the move played left, as deep as the best move: only then can the two be compared.
+    const left = i + 1 < fens.length ? await look(i + 1, options.fullDepth - 1, 1) : level;
+    if (i + 1 < count) full[i + 1] ??= left;
+    else after = left;
   }
   return stopped() ? null : findMissed(game, positions, full, after);
+}
+
+/**
+ * A puzzle found by the rules of before, looked at again by those of today: true when it stays one. A mate stays (it was the whole
+ * mating line, checked), and so does what the player has solved.
+ */
+export async function recheckPuzzle(p: OwnPuzzle, evaluate: Evaluate, options: ScanOptions = SCAN): Promise<boolean> {
+  if (p.kind === 'mate' || p.solved) return true;
+  const chess = new Chess(p.fen);
+  try {
+    chess.move({ from: p.moves[0].slice(0, 2), to: p.moves[0].slice(2, 4), promotion: p.moves[0][4] || undefined });
+    const verdict = verdictFromLines(await evaluate(chess.fen(), options.fullDepth, 3));
+    if (verdict.best !== p.moves[1]) return false;
+    chess.move(p.played);
+    const left = chess.isGameOver() ? (chess.isCheckmate() ? 10000 : 0) : -scoreOf(verdictFromLines(await evaluate(chess.fen(), options.fullDepth - 1, 1)));
+    return isMissedTactic(verdict, left, p.fen, p.moves[0]);
+  } catch {
+    return false;
+  }
 }

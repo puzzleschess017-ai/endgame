@@ -29,12 +29,13 @@ import type { CycleCountOption, Puzzle } from '../types';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
 import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
-import { scanGame, type Evaluate } from '../utils/gameScan';
+import { recheckPuzzle, scanGame, type Evaluate } from '../utils/gameScan';
 import { takeGamesStart } from '../utils/gamesStart';
 import { goTo } from '../utils/goTo';
 import {
   addGame,
   byImpact,
+  chances,
   EMPTY_STORE,
   expectedChances,
   gameKey,
@@ -42,10 +43,12 @@ import {
   lineText,
   loadOwnGames,
   newestGame,
+  REPORT_LEAST,
   reportTrend,
   saveOwnGames,
   searchOpensAt,
   weeklyReport,
+  withChecks,
   withPlayer,
   type GameSite,
   type OwnGame,
@@ -359,6 +362,59 @@ export default function OwnGamesPage() {
     if (now && Object.keys(now.games).length > 0) setPhase((p) => (p === 'form' ? 'list' : p));
   }, [syncVersion]);
 
+  // Puzzles found by the rules of before are looked at once more, while nothing else is going on.
+  const [checking, setChecking] = useState<{ done: number; of: number } | null>(null);
+  const recheck = useCallback(async () => {
+    const todo = storeRef.current ? chances(storeRef.current).filter((p) => !p.checked) : [];
+    if (todo.length === 0 || running.current) return;
+    let over = () => {};
+    running.current = { quiet: true, over: new Promise((resolve) => (over = resolve)) };
+    stop.current = false;
+    let checks = new Map<string, boolean>();
+    const save = () => {
+      const now = checks;
+      checks = new Map();
+      if (now.size > 0) update((s) => withChecks(s, now));
+    };
+    saveFound.current = save;
+    try {
+      engineRef.current ??= new UciEngine(undefined, 3);
+      await engineRef.current.start();
+      const evaluate = evaluator(engineRef.current);
+      let savedAt = Date.now();
+      for (let i = 0; i < todo.length && !stop.current; i++) {
+        setChecking({ done: i + 1, of: todo.length });
+        const stays = await recheckPuzzle(todo[i], evaluate);
+        if (stop.current) break;
+        checks.set(todo[i].puzzleId, stays);
+        if (Date.now() - savedAt > SAVE_EVERY_MS) {
+          save();
+          savedAt = Date.now();
+        }
+      }
+      if (!left.current) save();
+    } catch {
+      // no engine here: they stay as they are
+    } finally {
+      saveFound.current = () => {};
+      running.current = null;
+      setChecking(null);
+      over();
+    }
+  }, [update]);
+  const waiting = store !== null && search === null && checking === null && chances(store).some((p) => !p.checked);
+  const triedRecheck = useRef(-1);
+  useEffect(() => {
+    if (!waiting || triedRecheck.current === syncVersion) return;
+    // A moment later, so that the search for new games goes first.
+    const timer = window.setTimeout(() => {
+      if (running.current) return;
+      triedRecheck.current = syncVersion;
+      void recheck();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [waiting, recheck, syncVersion]);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const name = user.trim();
@@ -372,7 +428,10 @@ export default function OwnGamesPage() {
   // ---- What was found ----
 
   // The newest game first; for a guest, who can only look, the biggest misses first.
-  const list = useMemo(() => (access.solve ? (store?.puzzles ?? []) : [...(store?.puzzles ?? [])].sort(byImpact)), [store, access]);
+  const list = useMemo(() => {
+    const found = store ? chances(store) : [];
+    return access.solve ? found : found.sort(byImpact);
+  }, [store, access]);
   const open = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
   const games = Object.keys(store?.games ?? {}).length;
   /** A free account searches once a week: when the next search opens, 0 when it may search now. */
@@ -584,6 +643,11 @@ export default function OwnGamesPage() {
                 </p>
               )}
               {newGames ? <NewGames search={newGames} onStop={stopSearch} /> : !busy && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
+              {checking && !busy && (
+                <p className="text-[13px] font-semibold text-white/65 tabular-nums" data-testid="own-checking">
+                  {`Checking the puzzles once more: ${checking.done} of ${checking.of}`}
+                </p>
+              )}
               {!busy && opensAt > 0 && (
                 <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
                   <span>Next free search:</span>{' '}
@@ -726,7 +790,7 @@ export default function OwnGamesPage() {
 function offerText(store: OwnGamesStore): string {
   const most = Math.max(...ACCESS.premium.games.counts);
   const expected = expectedChances(store, most);
-  if (expected !== null && expected > store.puzzles.length) {
+  if (expected !== null && expected > chances(store).length) {
     return `Premium searches your last ${most} games, any day you like: about ${expected} chances, trained in cycles until you see them at once.`;
   }
   return `Premium searches your last ${most} games and trains what you missed in cycles until you see it at once.`;
@@ -812,7 +876,8 @@ function Report({ store }: { store: OwnGamesStore }) {
   if (weeks.every((w) => w.games === 0)) return null;
   const [last, now] = weeks.slice(-2);
   const trend = reportTrend([last, now]);
-  const rates = weeks.map((w) => (w.games > 0 ? w.missed / w.games : 0));
+  // A week with one or two games says nothing: one bad game there would make every other week look like nothing.
+  const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.missed / w.games : 0));
   const top = Math.max(...rates, 0.01);
   return (
     <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-2.5">
@@ -825,7 +890,7 @@ function Report({ store }: { store: OwnGamesStore }) {
       </div>
       <div className="flex items-end gap-1 h-10 shrink-0" aria-hidden="true">
         {weeks.map((w, i) => (
-          <span key={w.start} className={`w-2 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games > 0 ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
+          <span key={w.start} className={`w-2 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games >= REPORT_LEAST ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
         ))}
       </div>
     </section>
