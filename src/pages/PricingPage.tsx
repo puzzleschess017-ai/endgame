@@ -13,6 +13,7 @@ import { pricingGroups, type Cell } from '../utils/pricing';
 import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
+import { REFUND_DAYS } from '../site';
 
 const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
@@ -31,7 +32,7 @@ const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I cancel?',
-    a: 'Yes, at any time. With Premium, the “Your subscription” section of this page, under the plans, has a Cancel button. Cancelling stops the next payment, and you keep Premium until the end of the period you have already paid for. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page. Your first payment can be refunded within 7 days; see the Refund and Cancellation Policy.',
+    a: `Yes, at any time, with the Cancel button in the “Your subscription” section of this page. Cancel during the ${PREMIUM_TRIAL_DAYS} free days and you pay nothing. Cancel later and the next payment stops, while you keep Premium until the end of the period you have paid for. If the free days are over and you have already paid, your first payment can be refunded in full within ${REFUND_DAYS} days of paying; see the Refund and Cancellation Policy. You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the Contact page.`,
   },
   {
     q: 'What happens to my results if Premium ends?',
