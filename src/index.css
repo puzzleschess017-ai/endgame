@@ -600,16 +600,8 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
-/* The menu of big screens is calm: its icons are grey, Premium stays gold, and an icon has its colour on the page you are on
-   (with a light background and a bar on the edge of the window), under the mouse and while its panel is open. */
+/* The page you are on in the menu of big screens: a light background in the colour of its icon and a bar on the edge of the window. */
 .rail-item { position: relative; }
-.rail-item svg g { fill: #8391ab; }
-.rail-foot .rail-item svg g,
-.rail-item.rail-here svg g,
-.rail-item.rail-open svg g { fill: var(--rail-colour); }
-@media (hover: hover) {
-  .rail-item:hover svg g { fill: var(--rail-colour); }
-}
 .rail-here { background-color: color-mix(in srgb, var(--rail-colour) 14%, transparent); }
 .rail-here::before {
   content: '';

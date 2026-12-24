@@ -70,7 +70,9 @@ function railColours(name: RailIconName): CSSProperties {
 
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
+  Dashboard: { sr: 'Početna', fr: 'Accueil', ja: 'ホーム', hi: 'होम' },
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
+  Home: { tr: 'Ana sayfa' },
   'Your Games': { de: 'Partien' },
   'Mate in 2': { tr: 'Mat 2' },
 };
@@ -84,10 +86,10 @@ function RailLabel({ label }: { label: string }) {
   return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
-/** The rail is calm: every icon grey, only the current page in the colour of its icon, with a bar on the edge (index.css, .rail-here). */
+/** The current page has a light background in the colour of its icon and a bar on the edge of the window (index.css, .rail-here). */
 function railState(active: boolean, open = false): string {
   if (active) return 'rail-here border-transparent text-white';
-  if (open) return 'rail-open border-transparent text-white';
+  if (open) return 'border-transparent text-white';
   return 'border-transparent text-[#b3bccb] hover:text-white';
 }
 
@@ -98,11 +100,11 @@ function railItemState(active: boolean): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Mate in 2, Your Games,
+ * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Mate in 2, Your Games,
  * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
-function Rail({ path }: { path: string }) {
+function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
   const [open, setOpen] = useState<{ id: string; top: number } | null>(null);
   const closeTimer = useRef<number | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
@@ -262,6 +264,7 @@ function Rail({ path }: { path: string }) {
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
+        {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/games', 'Your Games', 'games', path === '/games')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
@@ -558,7 +561,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   const { session } = useAuth();
   return (
     <>
-    <Rail path={path} />
+    <Rail path={path} signedIn={Boolean(session)} />
     <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
