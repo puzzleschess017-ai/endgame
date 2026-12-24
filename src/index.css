@@ -700,3 +700,16 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
     font-size: 2.9rem;
   }
 }
+
+/* The menu of a phone: a row of tabs that scrolls sideways. An edge behind which there are more of them fades out
+   (Sidebar.tsx says how far, and puts an arrow on it). */
+.tab-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left, 0px), #000 calc(100% - var(--fade-right, 0px)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left, 0px), #000 calc(100% - var(--fade-right, 0px)), transparent);
+}
+.tab-row::-webkit-scrollbar {
+  display: none;
+}

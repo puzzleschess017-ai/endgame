@@ -253,7 +253,7 @@ function IndexView() {
   return (
     <article className="mx-auto flex w-full max-w-[1120px] flex-col gap-7" data-testid="legends-index">
       <header className="flex flex-col gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Library</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-[#39ff88]">Learn</span>
         <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-[40px]">Chess World Champions</h1>
         <p className="text-lg font-medium leading-relaxed text-white/75">{LEGENDS_INDEX_DESCRIPTION}</p>
       </header>

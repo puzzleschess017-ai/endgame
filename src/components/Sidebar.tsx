@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import LevelBadge from './LevelBadge';
 import ReviewButton from './ReviewButton';
 import {
@@ -22,6 +22,8 @@ import {
   RotateCcw,
   Swords,
   type LucideIcon,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
@@ -39,6 +41,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Colour of the icon on the Statistics page (the menu itself draws every icon in one style). */
   iconClass: string;
+  /** A thin line stands above it in the panel of its group: other kinds of pages begin here. */
+  newBlock?: boolean;
 }
 
 export interface NavGroup {
@@ -59,12 +63,14 @@ export const HOME_ITEM: NavItem = {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
 
-/** What you missed in your own games: a place of its own in the menu, right under Home. (Play vs Computer is not in the menu: its page is still there for those who find it on a search engine.) */
+/** What you missed in your own games: a place of its own in the menu, right under Home. */
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
 
 /** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
+/** The Opening Trainer has one too, "Openings"; the lessons about openings are under Learn. */
+const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -122,49 +128,22 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: 'tools',
-    label: 'Tools',
+    id: 'learn',
+    label: 'Learn',
     items: [
-      {
-        id: 'editor',
-        href: '/editor',
-        label: 'Board Editor',
-        icon: PencilLine,
-        iconClass: 'text-lime-300',
-      },
-      {
-        id: 'analysis',
-        href: '/analysis',
-        label: 'Board Analysis',
-        icon: Cpu,
-        iconClass: 'text-cyan-300',
-      },
-      {
-        id: 'opening-trainer',
-        href: '/opening-trainer',
-        label: 'Opening Trainer',
-        icon: Brain,
-        iconClass: 'text-orange-200',
-      },
-    ],
-  },
-  {
-    id: 'library',
-    label: 'Library',
-    items: [
-      {
-        id: 'theory',
-        href: '/endgames',
-        label: 'Endgame Theory',
-        icon: BookOpen,
-        iconClass: 'text-yellow-300',
-      },
       {
         id: 'openings',
         href: '/openings',
         label: 'Opening Theory',
         icon: Library,
         iconClass: 'text-orange-300',
+      },
+      {
+        id: 'theory',
+        href: '/endgames',
+        label: 'Endgame Theory',
+        icon: BookOpen,
+        iconClass: 'text-yellow-300',
       },
       {
         id: 'tactics',
@@ -187,6 +166,21 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Crown,
         iconClass: 'text-amber-300',
       },
+      {
+        id: 'analysis',
+        href: '/analysis',
+        label: 'Board Analysis',
+        icon: Cpu,
+        iconClass: 'text-cyan-300',
+        newBlock: true,
+      },
+      {
+        id: 'editor',
+        href: '/editor',
+        label: 'Board Editor',
+        icon: PencilLine,
+        iconClass: 'text-lime-300',
+      },
     ],
   },
   {
@@ -204,10 +198,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The training modes (puzzles and training, not Tools or Home), in menu order. */
+/** The training modes with results on the Statistics page, in menu order. */
 export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -248,18 +242,27 @@ function NavLink({ item, active, colour }: { item: NavItem; active: boolean; col
   );
 }
 
+/** The entries in the panel of a group, with a thin line where another kind of pages begins. */
+function PanelItems({ items, path, colour }: { items: NavItem[]; path: string; colour: string }) {
+  return items.map((item) => (
+    <Fragment key={item.id}>
+      {item.newBlock && <span className="col-span-full my-1 mx-3 border-t border-white/12" aria-hidden="true" />}
+      <NavLink item={item} active={isActive(item, path)} colour={colour} />
+    </Fragment>
+  ));
+}
+
 /** The icon of each group on the rail. */
 const RAIL_ICONS: Record<string, RailIconName> = {
   puzzles: 'puzzles',
   training: 'training',
-  tools: 'tools',
-  library: 'library',
+  learn: 'learn',
 };
 
 const RAIL_ITEM_CLASS =
   'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
-/** Shorter words for the narrow rail where the usual translation is too long for one line. */
+/** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
   Dashboard: { sr: 'Početna', fr: 'Accueil', ja: 'ホーム', hi: 'होम' },
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
@@ -268,10 +271,13 @@ const RAIL_SHORT: Record<string, Record<string, string>> = {
   'Mate in 2': { tr: 'Mat 2' },
 };
 
+function menuWord(label: string): string {
+  return RAIL_SHORT[label]?.[currentLang] ?? tr(label);
+}
+
 /** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
 function RailLabel({ label }: { label: string }) {
-  const text = RAIL_SHORT[label]?.[currentLang] ?? tr(label);
-  return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{text}</span>;
+  return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
 function railItemState(active: boolean, open = false, frame = false): string {
@@ -286,7 +292,7 @@ function railItemState(active: boolean, open = false, frame = false): string {
 
 /**
  * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games, Mate in 2,
- * Woodpecker and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
@@ -378,7 +384,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
   }, [open]);
 
   const openGroup = NAV_GROUPS.find((g) => g.id === open?.id);
-  /** The panel starts beside its icon; the one of a low icon (Library) as much higher as it takes to end inside the window. */
+  /** The panel starts beside its icon; the one of a low icon (Learn) as much higher as it takes to end inside the window. */
   const placePanel = (panel: HTMLDivElement | null) => {
     flyRef.current = panel;
     if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
@@ -410,6 +416,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
         {link('/games', 'Your Games', 'games', path === '/games')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
+        {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -469,9 +476,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
           onMouseLeave={scheduleClose}
           className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
-          {openGroup.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(RAIL_ICONS[openGroup.id] ?? 'puzzles')} />
-          ))}
+          <PanelItems items={openGroup.items} path={path} colour={railColour(RAIL_ICONS[openGroup.id] ?? 'puzzles')} />
         </div>
       )}
     </aside>
@@ -555,43 +560,79 @@ export function AccountControls() {
 }
 
 /**
- * The tabs of the phone and tablet menu: Puzzles, Blindfold, Tools and Library open a list of their pages under the bar;
- * Your Games, Mate in 2 and Premium open their page.
+ * The tabs of the phone and tablet menu: the same as on the rail, in the same order. Puzzles, Blindfold and Learn open a list
+ * of their pages under the bar; the others open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
-  // Eight tabs do not fit on a phone: the Woodpecker Method is the first line under Puzzles there.
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: [WOODPECKER_ITEM, ...groupItems('puzzles')] },
-  { id: 'games', label: 'Games', icon: 'games', href: '/games' },
+  { id: 'games', label: 'Your Games', icon: 'games', href: '/games' },
   { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
+  { id: 'woodpecker', label: 'Woodpecker', icon: 'woodpecker', href: '/woodpecker' },
+  { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
-  { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
+  { id: 'learn', label: 'Learn', icon: 'learn', items: groupItems('learn') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
-
-/** Shorter words for the seven narrow tabs of a phone. */
-const TAB_SHORT: Record<string, Record<string, string>> = {
-  Puzzles: { tr: 'Bulmaca' },
-  Games: { pt: 'Jogos' },
-  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Extras', de: 'Extras' },
-  Library: { fr: 'Biblio', es: 'Biblio', pt: 'Biblio', ru: 'Книги', de: 'Wissen', tr: 'Bilgi' },
-};
-
-function tabLabel(label: string): string {
-  return TAB_SHORT[label]?.[currentLang] ?? RAIL_SHORT[label]?.[currentLang] ?? tr(label);
-}
 
 function groupItems(id: string): NavItem[] {
   return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
 }
 
-/** Every tab as wide as its word asks for, so a long one does not have to shrink beside a short one. */
 const TAB_CLASS =
-  'flex-auto min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'flex-auto shrink-0 min-w-[76px] flex flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-[13px] font-bold leading-tight whitespace-nowrap border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]';
 
+/** The arrow on an edge of the row, as high as the tabs. */
+const PUSH_CLASS = 'absolute top-0 bottom-2 w-7 flex items-center justify-center text-white/80 cursor-pointer';
+
+/** Whether tabs are hidden behind the left and the right edge of the row. Works from right to left too. */
+function hiddenTabs(row: HTMLElement): { left: boolean; right: boolean } {
+  const box = row.getBoundingClientRect();
+  const tabs = [...row.children].map((tab) => tab.getBoundingClientRect());
+  return { left: Math.min(...tabs.map((t) => t.left)) < box.left, right: Math.max(...tabs.map((t) => t.right)) > box.right };
+}
+
+/** Brings a tab to the middle of the row, as far as the row goes. */
+function centreTab(row: HTMLElement, id: string, behavior: ScrollBehavior): void {
+  const tab = row.querySelector(`[data-testid="mobile-tab-${id}"]`)?.getBoundingClientRect();
+  const box = row.getBoundingClientRect();
+  if (tab) row.scrollBy({ left: tab.left + tab.width / 2 - (box.left + box.width / 2), behavior });
+}
+
+/**
+ * Eight tabs with big icons do not fit on a phone: the row scrolls sideways, and opens with the tab of the page in the
+ * middle. An edge with more tabs behind it fades out under an arrow, which moves the row too (with a mouse, nobody can push it).
+ */
 function MobileTabs({ path }: { path: string }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState({ left: false, right: false });
   const ref = useRef<HTMLElement | null>(null);
+  const rowRef = useRef<HTMLDivElement | null>(null);
+  /** The visitor has moved the row: from then on it stays where they left it. */
+  const moved = useRef(false);
+
+  const look = useCallback(() => {
+    const now = rowRef.current && hiddenTabs(rowRef.current);
+    if (now) setMore((before) => (before.left === now.left && before.right === now.right ? before : now));
+  }, []);
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const place = () => {
+      const here = MOBILE_TABS.find((tab) => isHere(tab, path));
+      if (here && !moved.current) centreTab(row, here.id, 'instant');
+      look();
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    // The words get their real width a moment later, with the font and the translation.
+    const sizes = new ResizeObserver(place);
+    for (const el of [row, ...row.children]) sizes.observe(el);
+    return () => sizes.disconnect();
+  }, [path, look]);
+  const push = (way: 1 | -1) => {
+    moved.current = true;
+    rowRef.current?.scrollBy({ left: way * rowRef.current.clientWidth * 0.7, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -612,17 +653,26 @@ function MobileTabs({ path }: { path: string }) {
   const openTab = MOBILE_TABS.find((tab) => tab.id === open);
   return (
     <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
-      {/* A little wider than the row above, so seven words fit side by side on a phone. */}
-      <div className="flex gap-0.5 sm:gap-1 max-sm:-mx-2.5">
+      {/* From one edge of the screen to the other, so a tab that is cut off shows that there are more. */}
+      <div
+        ref={rowRef}
+        onScroll={look}
+        onPointerDown={() => (moved.current = true)}
+        onWheel={() => (moved.current = true)}
+        onFocus={() => (moved.current = true)}
+        data-testid="mobile-tab-row"
+        className="tab-row flex gap-1 -mx-4 px-3"
+        style={{ '--fade-left': more.left ? '48px' : '0px', '--fade-right': more.right ? '48px' : '0px' } as CSSProperties}
+      >
         {MOBILE_TABS.map((tab) => {
           // While a menu is open, only its tab is lit: the tab of the current page would look open too.
-          const here = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
+          const here = isHere(tab, path);
           const active = !open && here;
           const isOpen = open === tab.id;
           const inside = (
             <>
-              <RailIcon name={tab.icon} />
-              <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
+              <RailIcon name={tab.icon} size={38} />
+              <span>{menuWord(tab.label)}</span>
             </>
           );
           if (!tab.items) {
@@ -645,7 +695,10 @@ function MobileTabs({ path }: { path: string }) {
               aria-expanded={isOpen}
               aria-controls={`mobile-panel-${tab.id}`}
               data-testid={`mobile-tab-${tab.id}`}
-              onClick={() => setOpen(isOpen ? null : tab.id)}
+              onClick={() => {
+                setOpen(isOpen ? null : tab.id);
+                if (!isOpen && rowRef.current) centreTab(rowRef.current, tab.id, 'smooth');
+              }}
               className={`${TAB_CLASS} ${railItemState(active || isOpen)}`}
             >
               {inside}
@@ -653,6 +706,17 @@ function MobileTabs({ path }: { path: string }) {
           );
         })}
       </div>
+      {/* The keyboard walks through the tabs themselves, so it does not need these two. */}
+      {more.left && (
+        <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => push(-1)} data-testid="mobile-tabs-left" className={`${PUSH_CLASS} -left-4`}>
+          <ChevronLeft className="w-5 h-5" strokeWidth={3} />
+        </button>
+      )}
+      {more.right && (
+        <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => push(1)} data-testid="mobile-tabs-right" className={`${PUSH_CLASS} -right-4`}>
+          <ChevronRight className="w-5 h-5" strokeWidth={3} />
+        </button>
+      )}
       {openTab?.items && (
         <div
           id={`mobile-panel-${openTab.id}`}
@@ -661,13 +725,16 @@ function MobileTabs({ path }: { path: string }) {
           data-testid="mobile-panel"
           className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
         >
-          {openTab.items.map((item) => (
-            <NavLink key={item.id} item={item} active={isActive(item, path)} colour={railColour(openTab.icon)} />
-          ))}
+          <PanelItems items={openTab.items} path={path} colour={railColour(openTab.icon)} />
         </div>
       )}
     </nav>
   );
+}
+
+/** Whether the open page is the one of this tab, or one of the pages in its list. */
+function isHere(tab: { items?: NavItem[]; href?: string }, path: string): boolean {
+  return tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
 }
 
 interface SidebarProps {
@@ -676,7 +743,7 @@ interface SidebarProps {
 
 /**
  * The menu. On big screens a narrow rail of icons whose groups open a panel beside them (Rail); on smaller
- * screens a bar on top of the page whose entries scroll sideways in one row.
+ * screens a bar on top of the page whose tabs scroll sideways in one row (MobileTabs).
  */
 export default function Sidebar({ username: savedName }: SidebarProps) {
   const path = currentPath();
