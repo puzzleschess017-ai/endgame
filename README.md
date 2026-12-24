@@ -145,9 +145,9 @@ To show the mode's records on the Statistics page, add its lines to `collectHome
 Build the panel of a run from `RunHead` and `RunEnd` (`src/components/RunPanels.tsx`), so that the run ends the same way
 everywhere: the result, the invitation for a guest, "Play again" and the way back.
 
-The menu (`Sidebar.tsx`) is a narrow rail of big icons on the left from 1280 px width: Woodpecker, Blindfold, Mate in 2, Your Games, Puzzles, Openings (the Opening Trainer), Learn and Premium (the tabs of a phone have the same order). Home (the Dashboard of someone signed in) has no icon, the logo leads there. Puzzles,
-Blindfold and Learn (Theory, the guides and the champions, and under a line Board Analysis and the Board Editor) open a panel beside the rail
-when pointed at (or with Enter); the others are links. Theory is one entry for `/openings`, `/tactics` and `/endgames`: those three
+The menu (`Sidebar.tsx`) is a narrow rail of big icons on the left from 1280 px width: Woodpecker, Blindfold, Mate in 2, Your Games, Puzzles, Openings (the Opening Trainer), Learn and Premium (the tabs of a phone have the same order). Thin lines part the training, the lessons and Premium, which stands at the bottom under the goal streak (`RailExtras.tsx`, for someone signed in); Your Games carries the number of its puzzles still to solve. Home (the Dashboard of someone signed in) has no icon, the logo leads there. Puzzles,
+Blindfold and Learn (Theory, the guides and the champions, and under a line Board Analysis and the Board Editor) have a small arrow and open a panel beside the rail
+when pointed at (a click or Enter keeps it open); the others are links. Theory is one entry for `/openings`, `/tactics` and `/endgames`: those three
 pages have the same three buttons on top, and from one to the other only the lessons under them change (`src/main.tsx`). Every icon has a colour of its own (`RailIcons.tsx`), and so have the small icons in the panel it opens. On smaller screens it is a bar on top of the page with the same entries as tabs in the same order:
 on a phone the row scrolls sideways (with a finger, or with the arrow at its edge) and opens with the tab of the page in the middle. Every page sits inside
 `AppShell.tsx`, so the menu never moves.

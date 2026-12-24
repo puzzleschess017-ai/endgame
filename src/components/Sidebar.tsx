@@ -8,6 +8,7 @@ import { signOutToHome } from '../utils/signOut';
 import { isTheoryPath } from '../utils/theoryParts';
 import SoundMenu from './SoundMenu';
 import { RailIcon, railColour, type RailIconName } from './RailIcons';
+import { RailStreak, useGamesToSolve } from './RailExtras';
 import { NAV_GROUPS, RAIL_ICONS, groupItems, type NavItem } from './menuItems';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -79,6 +80,34 @@ function RailLabel({ label }: { label: string }) {
   return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
+/** The icon of an entry, with how much waits there on its corner or, for a group, a small arrow: more pages open beside it. */
+function RailMark({ name, count = 0, arrow = false, open = false }: { name: RailIconName; count?: number; arrow?: boolean; open?: boolean }) {
+  return (
+    <span className="rail-icon relative flex">
+      <RailIcon name={name} size={34} />
+      {count > 0 && (
+        <span
+          data-testid="rail-count"
+          aria-hidden="true"
+          className="absolute -top-1 left-[calc(100%-10px)] rtl:left-auto rtl:right-[calc(100%-10px)] min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-[#ff3040] text-white text-[10.5px] font-extrabold tabular-nums leading-none shadow-[0_0_0_2px_#060c17]"
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+      {arrow && (
+        <span className={`absolute top-1/2 -translate-y-1/2 left-[calc(100%+5px)] rtl:left-auto rtl:right-[calc(100%+5px)] ${open ? 'text-white' : 'text-white/45'}`} aria-hidden="true">
+          <ChevronRight className="w-3.5 h-3.5 rtl:-scale-x-100" strokeWidth={3} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** A thin line between two parts of the rail: the training, the lessons, Premium. */
+function RailLine() {
+  return <span className="rail-line shrink-0 w-12 my-1 border-t border-white/15" aria-hidden="true" />;
+}
+
 function railItemState(active: boolean, open = false, frame = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
   // and its word turns white, at once.
@@ -92,10 +121,14 @@ function railItemState(active: boolean, open = false, frame = false): string {
 /**
  * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Woodpecker, Mate in 2,
  * Your Games, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
- * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
+ * group, with an arrow: pointing at it opens a panel beside it with only the entries of that group, a click (or Enter) opens it
+ * to stay until the next click. Thin lines part the training, the lessons and Premium, which stands alone at the bottom.
  */
 function Rail({ path }: { path: string }) {
   const [open, setOpen] = useState<{ id: string; top: number } | null>(null);
+  /** The group opened with a click: its panel stays when the pointer goes elsewhere. */
+  const [kept, setKept] = useState<string | null>(null);
+  const gamesToSolve = useGamesToSolve();
   const closeTimer = useRef<number | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const flyRef = useRef<HTMLDivElement | null>(null);
@@ -107,10 +140,12 @@ function Rail({ path }: { path: string }) {
   };
   const scheduleClose = () => {
     cancelClose();
+    if (kept !== null) return;
     closeTimer.current = window.setTimeout(() => setOpen(null), 200);
   };
   const show = (id: string, el: HTMLElement) => {
     cancelClose();
+    if (kept !== id) setKept(null);
     setOpen({ id, top: el.getBoundingClientRect().top });
   };
   // While a panel is open, the pointer on its way to it often crosses the next icon of the rail (the panel's
@@ -155,9 +190,14 @@ function Rail({ path }: { path: string }) {
     cancelSwitch();
   }, []);
 
+  // Another page was opened from it: a panel kept open by a click has done its work.
+  useEffect(() => {
+    if (kept !== null) setOpen(null);
+  }, [path]);
+
   // Escape, a click elsewhere or scrolling the page closes the panel.
   useEffect(() => {
-    if (!open) return;
+    if (!open) return setKept(null);
     if (focusFirst.current) {
       focusFirst.current = false;
       flyRef.current?.querySelector<HTMLElement>('a')?.focus();
@@ -188,9 +228,9 @@ function Rail({ path }: { path: string }) {
     flyRef.current = panel;
     if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
   };
-  const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={34} />
+  const link = (href: string, label: string, icon: RailIconName, active: boolean, count = 0) => (
+    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} aria-label={count > 0 ? `${menuWord(label)}, ${tr('To solve')}: ${count}` : undefined} onMouseEnter={() => kept === null && hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
+      <RailMark name={icon} count={count} />
       <RailLabel label={label} />
     </a>
   );
@@ -201,8 +241,13 @@ function Rail({ path }: { path: string }) {
     const active = group.items.some((item) => isActive(item, path));
     const isOpen = open?.id === group.id;
     const toggle = (event: MouseEvent<HTMLButtonElement>) => {
-      // A mouse click does nothing: the panel opens by pointing at the icon and stays while the pointer is on it.
-      if (event.detail > 0) return;
+      // Pointing at the icon has opened the panel already: a click keeps it open, the next one closes it.
+      if (event.detail > 0) {
+        cancelSwitch();
+        if (isOpen && kept === group.id) return setOpen(null);
+        show(group.id, event.currentTarget);
+        return setKept(group.id);
+      }
       if (isOpen) return setOpen(null);
       // Opened with the keyboard (Enter / Space): go into the panel.
       focusFirst.current = event.detail === 0;
@@ -231,7 +276,7 @@ function Rail({ path }: { path: string }) {
         }}
         className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
       >
-        <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
+        <RailMark name={RAIL_ICONS[group.id] ?? 'puzzles'} arrow open={isOpen} />
         <RailLabel label={group.label} />
       </button>
     );
@@ -256,12 +301,17 @@ function Rail({ path }: { path: string }) {
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
         {groupButton('training')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
-        {link('/games', 'Your Games', 'games', path === '/games')}
+        {link('/games', 'Your Games', 'games', path === '/games', gamesToSolve)}
         {groupButton('puzzles')}
+        <RailLine />
         {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
         {groupButton('learn')}
-        {/* Premium has one page only, so the icon opens it straight away. */}
-        {link('/pricing', 'Premium', 'premium', path === '/pricing')}
+        {/* At the bottom of the window. Premium has one page only, so the icon opens it straight away. */}
+        <div className="rail-foot mt-auto w-full flex flex-col items-center gap-0.5">
+          <RailStreak />
+          <RailLine />
+          {link('/pricing', 'Premium', 'premium', path === '/pricing')}
+        </div>
       </nav>
       {/* No Sign up here: the top bar has Log in and Sign up on every page. */}
 
@@ -277,7 +327,7 @@ function Rail({ path }: { path: string }) {
             cancelClose();
           }}
           onMouseLeave={scheduleClose}
-          className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
+          className="fixed left-[112px] rtl:left-auto rtl:right-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           <PanelItems items={openGroup.items} path={path} colour={railColour(RAIL_ICONS[openGroup.id] ?? 'puzzles')} />
         </div>
