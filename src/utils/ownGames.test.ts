@@ -383,3 +383,32 @@ test('Lichess is asked for a few games first, Chess.com for all at once', () => 
   assert.deepEqual(partsOf('lichess', 10), [10]);
   assert.deepEqual(partsOf('chesscom', 100), [100]);
 });
+
+describe('a new name on an account that had another one', () => {
+  const old: OwnGamesStore = { ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 9_000 } }, games: { 'lichess-old': { at: 5, missed: 2 } } };
+  const add = (s: OwnGamesStore, id: string): OwnGamesStore => ({ ...s, games: { ...s.games, [`lichess-${id}`]: { at: 6, missed: 1 } } });
+
+  it('what is found for the new name survives every sync during the search', () => {
+    // The account is read and written again and again while the search is on; it still has the old player at first.
+    let account = storedOwnGames(old);
+    let here = withPlayer(old, 'lichess', 'staff', 10_000);
+    for (const id of ['a', 'b', 'c', 'd']) {
+      here = add(withPlayer(here, 'lichess', 'staff', 20_000), id);
+      const merged = mergeOwnGames(account, storedOwnGames(here));
+      account = storedOwnGames(merged);
+      here = parseOwnGames(account)!;
+    }
+    assert.equal(here.players.lichess?.user, 'staff');
+    assert.deepEqual(Object.keys(here.games).sort(), ['lichess-a', 'lichess-b', 'lichess-c', 'lichess-d']);
+  });
+  it('also when the old one is looked at again on another device meanwhile', () => {
+    const other = { ...old, players: { lichess: { user: 'ana', checkedAt: 99_000 } } };
+    const here = add(withPlayer(old, 'lichess', 'staff', 10_000), 'a');
+    for (const m of [mergeOwnGames(storedOwnGames(other), storedOwnGames(here)), mergeOwnGames(storedOwnGames(here), storedOwnGames(other))]) assert.equal(m.players.lichess?.user, 'staff');
+  });
+  it('the name typed last wins, and the older name can be typed again', () => {
+    const staff = withPlayer(old, 'lichess', 'staff', 10_000);
+    const ana = add(withPlayer(staff, 'lichess', 'ana', 5_000), 'n');
+    assert.equal(mergeOwnGames(storedOwnGames(staff), storedOwnGames(ana)).players.lichess?.user, 'ana');
+  });
+});
