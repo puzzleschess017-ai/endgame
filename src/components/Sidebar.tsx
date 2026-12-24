@@ -63,25 +63,15 @@ export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Rev
 /** What you missed in your own games: a place of its own in the menu, right under Home. (Play vs Computer is not in the menu: its page is still there for those who find it on a search engine.) */
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
 
+/** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
+const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
+const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
     label: 'Puzzles',
     items: [
-      {
-        id: 'woodpecker',
-        href: '/woodpecker',
-        label: 'Woodpecker Method',
-        icon: Repeat,
-        iconClass: 'text-amber-300',
-      },
-      {
-        id: 'mate-in-2',
-        href: '/mate-in-2',
-        label: 'Mate in 2 - Extreme',
-        icon: Skull,
-        iconClass: 'text-[#39ff88]',
-      },
       {
         id: 'streak',
         href: '/streak',
@@ -223,9 +213,9 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
+export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -291,6 +281,7 @@ const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
   Home: { tr: 'Ana sayfa' },
   'Your Games': { de: 'Partien' },
+  'Mate in 2': { tr: 'Mat 2' },
 };
 
 /** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
@@ -310,8 +301,8 @@ function railItemState(active: boolean, open = false, frame = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games and Premium
- * are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games, Mate in 2,
+ * Woodpecker and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
@@ -428,6 +419,8 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
         {link('/games', 'Your Games', 'games', path === '/games')}
+        {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
+        {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -575,21 +568,25 @@ export function AccountControls() {
 
 /**
  * The tabs of the phone and tablet menu: Puzzles, Blindfold, Tools and Library open a list of their pages under the bar;
- * Your Games and Premium open their page.
+ * Your Games, Mate in 2 and Premium open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
+  // Eight tabs do not fit on a phone: the Woodpecker Method is the first line under Puzzles there.
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: [WOODPECKER_ITEM, ...groupItems('puzzles')] },
   { id: 'games', label: 'Games', icon: 'games', href: '/games' },
+  { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
   { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
 
-/** Shorter words for the six narrow tabs of a phone. */
+/** Shorter words for the seven narrow tabs of a phone. */
 const TAB_SHORT: Record<string, Record<string, string>> = {
-  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Recursos', de: 'Extras' },
-  Library: { fr: 'Biblio', ru: 'Книги' },
+  Puzzles: { tr: 'Bulmaca' },
+  Games: { pt: 'Jogos' },
+  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Extras', de: 'Extras' },
+  Library: { fr: 'Biblio', es: 'Biblio', pt: 'Biblio', ru: 'Книги', de: 'Wissen', tr: 'Bilgi' },
 };
 
 function tabLabel(label: string): string {
@@ -627,7 +624,7 @@ function MobileTabs({ path }: { path: string }) {
   const openTab = MOBILE_TABS.find((tab) => tab.id === open);
   return (
     <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
-      {/* A little wider than the row above, so six words fit side by side on a phone. */}
+      {/* A little wider than the row above, so seven words fit side by side on a phone. */}
       <div className="flex gap-0.5 sm:gap-1 max-sm:-mx-2.5">
         {MOBILE_TABS.map((tab) => {
           const active = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
