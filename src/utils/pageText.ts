@@ -108,7 +108,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         heading: 'What is free',
         bullets: [
           `Without an account you see what you missed in your last ${ACCESS.guest.games.counts[0]} games.`,
-          `With a free account you solve the ${ACCESS.free.games.puzzles} best of them.`,
+          `With a free account you search your last ${ACCESS.free.games.counts[0]} games once a week and solve every chance found in them.`,
           `Premium searches up to ${Math.max(...ACCESS.premium.games.counts)} games, opens every puzzle, trains them in Woodpecker cycles and counts your missed chances week by week.`,
         ],
       },

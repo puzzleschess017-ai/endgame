@@ -348,11 +348,11 @@ export interface OwnGamesStore {
   games: Record<string, SearchedGame>;
   /** The puzzles found, those of the newest game first. */
   puzzles: OwnPuzzle[];
-  /** The puzzles a free account may solve: picked once, so searching again does not open others (see pickFree). */
-  free: string[];
+  /** When a free account searched last (ms), 0 before its first search: the next one opens a week later (searchOpensAt). */
+  freeSearchAt: number;
 }
 
-export const EMPTY_STORE: OwnGamesStore = { players: {}, games: {}, puzzles: [], free: [] };
+export const EMPTY_STORE: OwnGamesStore = { players: {}, games: {}, puzzles: [], freeSearchAt: 0 };
 
 export function gameKey(site: GameSite, id: string): string {
   return `${site}-${id}`;
@@ -372,20 +372,27 @@ export function byImpact(a: OwnPuzzle, b: OwnPuzzle): number {
 function tidy(store: OwnGamesStore): OwnGamesStore {
   const puzzles = [...store.puzzles].sort(byNewest).slice(0, PUZZLES_KEPT);
   const keys = Object.keys(store.games).sort((a, b) => store.games[b].at - store.games[a].at || (a < b ? -1 : 1));
-  const have = new Set(puzzles.map((p) => p.puzzleId));
   return {
     players: store.players,
     games: Object.fromEntries(keys.slice(0, GAMES_KEPT).map((k) => [k, store.games[k]])),
     puzzles,
-    free: [...new Set(store.free)].filter((id) => have.has(id)).sort(),
+    freeSearchAt: store.freeSearchAt,
   };
 }
 
-/** The first `count` puzzles a free account may solve: those already picked, then the best of the rest. */
-export function pickFree(store: OwnGamesStore, count: number): OwnGamesStore {
-  if (!Number.isFinite(count) || store.free.length >= count) return store;
-  const more = store.puzzles.filter((p) => !store.free.includes(p.puzzleId)).sort(byImpact).slice(0, count - store.free.length);
-  return more.length === 0 ? store : tidy({ ...store, free: [...store.free, ...more.map((p) => p.puzzleId)] });
+const DAY_MS = 86_400_000;
+
+/**
+ * When a plan with one search in `everyDays` days (utils/access.ts) may search again: 0 when it may now, else the start of
+ * that day. The days count and not the hours, so somebody who comes on the same day every week never comes too early.
+ */
+export function searchOpensAt(store: OwnGamesStore | null, everyDays: number, now: number): number {
+  const last = store?.freeSearchAt ?? 0;
+  // A search "tomorrow" was written by a device with a wrong clock.
+  if (everyDays === 0 || last === 0 || last > now + DAY_MS) return 0;
+  const day = new Date(last);
+  const opens = new Date(day.getFullYear(), day.getMonth(), day.getDate() + everyDays).getTime();
+  return opens > now ? opens : 0;
 }
 
 /** The store ready for the games of this player: another name on the same site starts afresh there. */
@@ -403,7 +410,7 @@ function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
     players,
     games: Object.fromEntries(Object.entries(store.games).filter(([k]) => !k.startsWith(`${site}-`))),
     puzzles: store.puzzles.filter((p) => p.site !== site),
-    free: store.free,
+    freeSearchAt: store.freeSearchAt,
   });
 }
 
@@ -426,7 +433,7 @@ export function newestGame(store: OwnGamesStore, site: GameSite): number {
  * Two copies put together (this browser's and the account's, or a guest's and the account's): the games and puzzles of
  * both. When they are of different players on the same site, the one looked at last stays. Merging twice changes nothing.
  */
-export function mergeOwnGames(a: unknown, b: unknown, freeCount = 3): OwnGamesStore {
+export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   let x = parseOwnGames(a) ?? EMPTY_STORE;
   let y = parseOwnGames(b) ?? EMPTY_STORE;
   const players: OwnGamesStore['players'] = {};
@@ -455,9 +462,7 @@ export function mergeOwnGames(a: unknown, b: unknown, freeCount = 3): OwnGamesSt
   }
   const games: OwnGamesStore['games'] = { ...x.games };
   for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
-  // Both copies may have picked their own free puzzles: still only `freeCount` in all.
-  const free = [...new Set([...x.free, ...y.free])].sort().slice(0, freeCount);
-  return tidy({ players, games, puzzles: [...puzzles.values()], free });
+  return tidy({ players, games, puzzles: [...puzzles.values()], freeSearchAt: Math.max(x.freeSearchAt, y.freeSearchAt) });
 }
 
 // A puzzle as it is stored: short, because the account has room for 200 kB. What follows from the id (the site, the game,
@@ -539,13 +544,18 @@ function fromStored(raw: unknown): OwnPuzzle | null {
 
 /** The store as it is written down. */
 export function storedOwnGames(store: OwnGamesStore): unknown {
-  return { players: store.players, games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, [g.at, g.missed]])), puzzles: store.puzzles.map(toStored), free: store.free };
+  return {
+    players: store.players,
+    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, [g.at, g.missed]])),
+    puzzles: store.puzzles.map(toStored),
+    ...(store.freeSearchAt > 0 ? { freeSearchAt: store.freeSearchAt } : {}),
+  };
 }
 
 /** Reads what storedOwnGames wrote (or a store itself); null for anything else, and for a store without a player. */
 export function parseOwnGames(value: unknown): OwnGamesStore | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const v = value as { players?: unknown; games?: unknown; puzzles?: unknown; free?: unknown };
+  const v = value as { players?: unknown; games?: unknown; puzzles?: unknown; freeSearchAt?: unknown };
   const players: OwnGamesStore['players'] = {};
   for (const site of ['lichess', 'chesscom'] as const) {
     const p = (v.players as Record<string, unknown> | null | undefined)?.[site] as Partial<OwnPlayer> | undefined;
@@ -561,8 +571,8 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
   const puzzles = (Array.isArray(v.puzzles) ? v.puzzles : [])
     .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))
     .filter((p): p is OwnPuzzle => p !== null);
-  const free = Array.isArray(v.free) ? v.free.filter((x): x is string => typeof x === 'string') : [];
-  return tidy({ players, games, puzzles, free });
+  const freeSearchAt = typeof v.freeSearchAt === 'number' && v.freeSearchAt > 0 ? v.freeSearchAt : 0;
+  return tidy({ players, games, puzzles, freeSearchAt });
 }
 
 export function loadOwnGames(): OwnGamesStore | null {

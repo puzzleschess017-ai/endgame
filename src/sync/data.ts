@@ -11,7 +11,6 @@ import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/moti
 import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
-import { ACCESS } from '../utils/access.ts';
 import { MATE2_STORAGE_KEY, mergeMateProgress } from '../matein2/progress.ts';
 
 /** How the value of a key is merged. */
@@ -139,7 +138,7 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
     case 'openings':
       return mergeOpeningProgress(a, b) as unknown as Json;
     case 'games':
-      return storedOwnGames(mergeOwnGames(a, b, ACCESS.free.games.puzzles));
+      return storedOwnGames(mergeOwnGames(a, b));
     case 'mate2':
       return mergeMateProgress(a, b);
   }

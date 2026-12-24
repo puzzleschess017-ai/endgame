@@ -24,7 +24,7 @@ const most = (list: number[]) => Math.max(...list);
 /** Five short lines a plan, so the three cards are on the first screen of a laptop; everything else is in the table under them. */
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
-  `Your own games: the last ${most(ACCESS.free.games.counts)}, the ${ACCESS.free.games.puzzles} best to solve`,
+  `Your own games: ${most(ACCESS.free.games.counts)} a week, every chance to solve`,
   `Mate in 2: the first ${ACCESS.free.mate2} puzzles`,
   `Woodpecker: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, ${most(ACCESS.free.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, up to 7 pieces',
