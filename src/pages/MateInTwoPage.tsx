@@ -28,7 +28,7 @@ const SETUPS = MATE_POSITIONS.map((position) => position.setup);
 const SOLVED_XP = 25;
 /** How many numbers the list shows at once. */
 const GROUP = 40;
-const GROUPS = Array.from({ length: Math.ceil(MATE_POSITIONS.length / GROUP) }, (_, i) => i);
+const PAGES = Math.ceil(MATE_POSITIONS.length / GROUP);
 const REPLY_MS = 450;
 const ESCAPE_MS = 2400;
 const MISS_MS = 900;
@@ -217,8 +217,8 @@ export default function MateInTwoPage() {
   );
   const solvedCount = SETUPS.filter((setup) => progress[setup] === 'solved').length;
 
-  // The numbers come 40 at a time, so all of them are on the screen and the list never scrolls. The group with the open
-  // puzzle is shown until another one is picked.
+  // The numbers come 40 at a time, a page each, so the list never scrolls. The page with the open puzzle is shown until
+  // the arrows turn to another one.
   const [group, setGroup] = useState(Math.floor(index / GROUP));
   useEffect(() => setGroup(Math.floor(index / GROUP)), [index]);
 
@@ -338,21 +338,30 @@ export default function MateInTwoPage() {
               </span>
               <span className="font-semibold text-white/60 tabular-nums" data-testid="mate2-count">{`${solvedCount} of ${MATE_POSITIONS.length} solved`}</span>
             </p>
-            <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="All puzzles" data-testid="mate2-groups">
-              {GROUPS.map((g) => (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={g === group}
-                  onClick={() => setGroup(g)}
-                  className={`min-h-[30px] rounded-lg text-xs font-bold tabular-nums whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-                    g === group ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  {needsAccount(g * GROUP, guest) && <Lock className="max-sm:hidden inline w-2.5 h-2.5 mr-px -mt-0.5" aria-hidden="true" />}
-                  {`${g * GROUP + 1}–${Math.min((g + 1) * GROUP, MATE_POSITIONS.length)}`}
-                </button>
-              ))}
+            {/* One page of 40 numbers at a time, with arrows to the page before and after. */}
+            <div className="flex items-center justify-between gap-2" role="group" aria-label="Pages of puzzles" data-testid="mate2-groups">
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={group === 0}
+                onClick={() => setGroup(group - 1)}
+                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#101b2f] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <span className="flex items-center gap-1 text-xs font-bold text-white/70 tabular-nums whitespace-nowrap" data-testid="mate2-page">
+                {needsAccount(group * GROUP, guest) && <Lock className="w-3 h-3" aria-hidden="true" />}
+                {`Page ${group + 1} of ${PAGES} · ${group * GROUP + 1}–${Math.min((group + 1) * GROUP, MATE_POSITIONS.length)}`}
+              </span>
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={group === PAGES - 1}
+                onClick={() => setGroup(group + 1)}
+                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#101b2f] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+              >
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
             {/* With a locked puzzle open, only the open numbers stay: the way to an account is what counts there. */}
             <div className={`grid grid-cols-8 gap-1.5 ${locked && needsAccount(group * GROUP, guest) ? 'hidden' : ''}`} data-testid="mate2-list">
