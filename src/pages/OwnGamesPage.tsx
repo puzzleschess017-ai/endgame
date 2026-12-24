@@ -20,6 +20,7 @@ import {
 } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import { authHeaders, useAuth } from '../auth';
+import { dateLocale } from '../i18n';
 import { UciEngine, EngineMissingError } from '../engine/client';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
@@ -41,9 +42,9 @@ import {
   lineText,
   loadOwnGames,
   newestGame,
-  pickFree,
   reportTrend,
   saveOwnGames,
+  searchOpensAt,
   weeklyReport,
   withPlayer,
   type GameSite,
@@ -60,6 +61,8 @@ const SITE_LABEL: Record<GameSite, string> = { lichess: 'Lichess', chesscom: 'Ch
 
 /** With Premium the page looks for new games by itself, at most once an hour. */
 const RECHECK_MS = 60 * 60_000;
+/** A free account is offered its next search a day after the last look at its games, not right after it. */
+const OFFER_SEARCH_MS = 24 * 60 * 60_000;
 /** While many games are searched, what was found is written down now and then, not after every game. */
 const SAVE_EVERY_MS = 8_000;
 
@@ -126,8 +129,9 @@ function evaluator(engine: UciEngine): Evaluate {
 
 /**
  * Puzzles from your games: your recent games on Lichess and Chess.com, searched by the engine in this browser
- * (src/utils/gameScan.ts). Everybody can see what they missed; solving it needs an account (a few puzzles) or Premium (all,
- * from more games, in Woodpecker cycles, with a weekly report). The limits are in src/utils/access.ts.
+ * (src/utils/gameScan.ts). Everybody can see the positions; solving them needs an account, which searches 10 games once a
+ * week. Premium searches more games, whenever the player likes, trains them in Woodpecker cycles and has a weekly report.
+ * The limits are in src/utils/access.ts.
  */
 export default function OwnGamesPage() {
   useEffect(() => setPageTitle('Chess Puzzles From Your Own Games | Chess Tactics Guide'), []);
@@ -272,9 +276,16 @@ export default function OwnGamesPage() {
           save();
           saveFound.current = () => {};
         }
-        // Someone who left in the middle finds the rest searched on the next visit, not an hour later.
+        // Someone who left in the middle finds the rest searched on the next visit, not an hour later (and a free account has
+        // not used up its search of the week). A search that found no new game does not count as one either.
         if (!left.current) {
-          update((s) => (s.players[where] ? { ...s, players: { ...s.players, [where]: { ...s.players[where]!, checkedAt: Date.now() } } } : s));
+          const now = Date.now();
+          const counts = access.everyDays > 0 && searched > 0;
+          update((s) =>
+            s.players[where]
+              ? { ...s, players: { ...s.players, [where]: { ...s.players[where]!, checkedAt: now } }, ...(counts ? { freeSearchAt: now } : {}) }
+              : s,
+          );
         }
         return searched;
       } finally {
@@ -283,7 +294,7 @@ export default function OwnGamesPage() {
         over();
       }
     },
-    [update, stopSearch],
+    [access, update, stopSearch],
   );
 
   /** The games of a player whose name was typed. False when they could not be searched. */
@@ -330,7 +341,7 @@ export default function OwnGamesPage() {
     if (opened.current) return;
     opened.current = true;
     const asked = takeGamesStart();
-    if (asked) {
+    if (asked && searchOpensAt(storeRef.current, access.everyDays, Date.now()) === 0) {
       setSite(asked.site);
       setUser(asked.user);
       void searchPlayer(asked.site, asked.user, ACCESS.guest.games.counts[0]).then((ok) => !ok && setPhase('form'));
@@ -348,12 +359,6 @@ export default function OwnGamesPage() {
     if (now && Object.keys(now.games).length > 0) setPhase((p) => (p === 'form' ? 'list' : p));
   }, [syncVersion]);
 
-  // A free account may solve a few: they are picked once the search is over.
-  useEffect(() => {
-    if (search || !store || !Number.isFinite(access.puzzles) || store.free.length >= access.puzzles || store.puzzles.length <= store.free.length) return;
-    update((s) => pickFree(s, access.puzzles));
-  }, [search, store, access, update]);
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const name = user.trim();
@@ -366,15 +371,13 @@ export default function OwnGamesPage() {
 
   // ---- What was found ----
 
-  const canSolve = useCallback((p: OwnPuzzle) => access.puzzles === Infinity || (access.puzzles > 0 && (store?.free.includes(p.puzzleId) ?? false)), [access, store]);
-  // Everything open: the newest game first. Otherwise those that can be solved, then the rest, the biggest misses first.
-  const list = useMemo(() => {
-    const all = store?.puzzles ?? [];
-    return access.puzzles === Infinity ? all : [...all].sort((a, b) => Number(canSolve(b)) - Number(canSolve(a)) || byImpact(a, b));
-  }, [store, access, canSolve]);
-  const open = useMemo(() => list.filter((p) => canSolve(p) && !p.solved), [list, canSolve]);
-  const locked = list.filter((p) => !canSolve(p)).length;
+  // The newest game first; for a guest, who can only look, the biggest misses first.
+  const list = useMemo(() => (access.solve ? (store?.puzzles ?? []) : [...(store?.puzzles ?? [])].sort(byImpact)), [store, access]);
+  const open = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
   const games = Object.keys(store?.games ?? {}).length;
+  /** A free account searches once a week: when the next search opens, 0 when it may search now. */
+  const opensAt = searchOpensAt(store, access.everyDays, Date.now());
+  const lastLook = Math.max(store?.players.lichess?.checkedAt ?? 0, store?.players.chesscom?.checkedAt ?? 0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // While the page goes through new games by itself the board keeps its position, and does not change with every chance found.
   const firstId = useRef<string | null>(null);
@@ -464,7 +467,7 @@ export default function OwnGamesPage() {
               <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
               {phase !== 'form' && store && <Players store={store} />}
             </div>
-            {phase === 'list' && !busy && (
+            {phase === 'list' && !busy && opensAt === 0 && (
               <div className="flex gap-2 shrink-0">
                 {games > 0 && tier !== 'guest' && (
                   // It turns while the page looks for new games by itself.
@@ -581,6 +584,12 @@ export default function OwnGamesPage() {
                 </p>
               )}
               {newGames ? <NewGames search={newGames} onStop={stopSearch} /> : !busy && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
+              {!busy && opensAt > 0 && (
+                <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
+                  <span>Next free search:</span>{' '}
+                  <span className="notranslate text-white">{new Date(opensAt).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                </p>
+              )}
               {!busy && error && (
                 <p role="alert" className="text-sm font-medium text-[#ffd2cc]">
                   {error}
@@ -590,20 +599,13 @@ export default function OwnGamesPage() {
               {list.length > 0 && (
                 <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${tier === 'guest' ? 'max-h-[190px]' : note || newGames ? 'max-h-[116px]' : 'max-h-[150px]'}`} data-testid="own-list">
                   {list.map((p) => (
-                    <Row key={p.puzzleId} puzzle={p} open={canSolve(p)} selected={shown?.puzzleId === p.puzzleId} onSelect={() => setSelectedId(p.puzzleId)} onSolve={() => start([p])} />
+                    <Row key={p.puzzleId} puzzle={p} open={access.solve} selected={shown?.puzzleId === p.puzzleId} onSelect={() => setSelectedId(p.puzzleId)} onSolve={() => start([p])} />
                   ))}
                 </ul>
               )}
 
               {!busy && tier === 'guest' && list.length > 0 && (
-                <GuestTrialEnd
-                  path="/games"
-                  text={
-                    list.length > ACCESS.free.games.puzzles
-                      ? `Can you find them now? A free account opens the ${ACCESS.free.games.puzzles} best ones and keeps your games.`
-                      : 'Can you find them now? A free account opens them and keeps your games.'
-                  }
-                />
+                <GuestTrialEnd path="/games" text="Can you find them now? A free account opens them and keeps your games." />
               )}
 
               {!busy && tier === 'free' && (
@@ -613,7 +615,17 @@ export default function OwnGamesPage() {
                       {open.length === 1 ? 'Solve your free puzzle' : `Solve your ${open.length} free puzzles`}
                     </button>
                   )}
-                  <PremiumOffer from="games" text={offerText(store, locked)} />
+                  {opensAt === 0 && Date.now() - lastLook > OFFER_SEARCH_MS && (
+                    <button
+                      type="button"
+                      onClick={() => void searchNew(access.counts.at(-1)!, true)}
+                      className={open.length > 0 ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}
+                      data-testid="own-search-again"
+                    >
+                      {`Search your last ${access.counts.at(-1)!} games`}
+                    </button>
+                  )}
+                  <PremiumOffer from="games" text={offerText(store)} />
                 </>
               )}
 
@@ -711,13 +723,12 @@ export default function OwnGamesPage() {
 }
 
 /** What Premium would add for this player, with their own numbers. */
-function offerText(store: OwnGamesStore, locked: number): string {
+function offerText(store: OwnGamesStore): string {
   const most = Math.max(...ACCESS.premium.games.counts);
   const expected = expectedChances(store, most);
-  if (locked > 0 && expected !== null && expected > store.puzzles.length) {
-    return `Premium opens the other ${locked} and searches your last ${most} games: about ${expected} chances, trained in cycles until you see them at once.`;
+  if (expected !== null && expected > store.puzzles.length) {
+    return `Premium searches your last ${most} games, any day you like: about ${expected} chances, trained in cycles until you see them at once.`;
   }
-  if (locked > 0) return `Premium opens the other ${locked}, searches your last ${most} games and trains what you missed in cycles until you see it at once.`;
   return `Premium searches your last ${most} games and trains what you missed in cycles until you see it at once.`;
 }
 

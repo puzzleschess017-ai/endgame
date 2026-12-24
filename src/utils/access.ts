@@ -46,8 +46,10 @@ export const ALL_GAMES_COUNTS: GamesCount[] = [10, 50, 100];
 
 export interface OwnGamesAccess {
   counts: GamesCount[];
-  /** How many of the chances found may be solved. A guest only sees what was missed; Infinity: all of them. */
-  puzzles: number;
+  /** Whether the chances found may be solved. A guest only sees the positions. */
+  solve: boolean;
+  /** One search in how many days (utils/ownGames.ts, searchOpensAt); 0: whenever the player likes. */
+  everyDays: number;
   /** New games are searched by themselves, the puzzles can be trained in Woodpecker cycles, and there is a weekly report. */
   training: boolean;
 }
@@ -69,7 +71,7 @@ export const ACCESS: Record<Tier, Access> = {
   guest: {
     woodpecker: { cycles: [2], counts: [10], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
-    games: { counts: [10], puzzles: 0, training: false },
+    games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: 5,
     openingLines: 'first',
     review: 50,
@@ -77,7 +79,7 @@ export const ACCESS: Record<Tier, Access> = {
   free: {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
-    games: { counts: [10], puzzles: 3, training: false },
+    games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: 50,
     openingLines: 'first',
     review: 50,
@@ -85,7 +87,7 @@ export const ACCESS: Record<Tier, Access> = {
   premium: {
     woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
-    games: { counts: ALL_GAMES_COUNTS, puzzles: Infinity, training: true },
+    games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: Infinity,
     openingLines: 'all',
     review: Infinity,

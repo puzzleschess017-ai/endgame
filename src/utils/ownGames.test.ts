@@ -15,7 +15,7 @@ import {
   parseOwnGames,
   PER_GAME,
   pgnMoves,
-  pickFree,
+  searchOpensAt,
   PUZZLES_KEPT,
   reportTrend,
   scoreOf,
@@ -198,7 +198,7 @@ describe('the store of own games', () => {
     const daily = puzzle(2, { puzzleId: 'chesscom-77-35', gameId: '77', site: 'chesscom', gameUrl: 'https://www.chess.com/game/daily/77', line: ['d1d8', 'f8e7', 'd8d7'] });
     let store = storeOf(mate, puzzle(1));
     store = addGame(withPlayer(store, 'chesscom', 'marko_c'), { ...played(2), id: '77', site: 'chesscom' }, [daily]);
-    store = pickFree(store, 3);
+    store = { ...store, freeSearchAt: 1_766_000_000_000 };
     const back = parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(store))));
     assert.deepEqual(back, store);
     assert.deepEqual(back?.puzzles.map((p) => p.gameUrl), ['https://lichess.org/game3', 'https://www.chess.com/game/daily/77', 'https://lichess.org/game1']);
@@ -207,8 +207,8 @@ describe('the store of own games', () => {
     assert.equal(parseOwnGames(null), null);
     assert.equal(parseOwnGames({ players: {}, puzzles: [] }), null);
     assert.equal(parseOwnGames({ players: { lichess: { user: '../x' } } }), null);
-    const store = parseOwnGames({ players: { lichess: { user: 'Marko' } }, games: { 'lichess-a': 'x', bad: [1, 2] }, puzzles: [null, 5, { id: 'x' }, { id: 'lichess-a-3', fen: 'f', moves: 'e2e4', played: 'e4' }], free: [1] });
-    assert.deepEqual(store, { players: { lichess: { user: 'Marko', checkedAt: 0 } }, games: {}, puzzles: [], free: [] });
+    const store = parseOwnGames({ players: { lichess: { user: 'Marko' } }, games: { 'lichess-a': 'x', bad: [1, 2] }, puzzles: [null, 5, { id: 'x' }, { id: 'lichess-a-3', fen: 'f', moves: 'e2e4', played: 'e4' }], free: ['old'], freeSearchAt: 'x' });
+    assert.deepEqual(store, { players: { lichess: { user: 'Marko', checkedAt: 0 } }, games: {}, puzzles: [], freeSearchAt: 0 });
   });
   it('fits on the account (200 kB for each kind of result), even when full', () => {
     const long = 'r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQkq - 10 128';
@@ -230,27 +230,33 @@ describe('the store of own games', () => {
     const other = withPlayer(store, 'lichess', 'Ana');
     assert.deepEqual([other.puzzles.length, Object.keys(other.games).length, other.players.chesscom?.user], [0, 0, 'marko_c']);
   });
-  it('a free account solves three: the best at first, and always the same ones', () => {
-    const store = storeOf(puzzle(1, { gain: 200 }), puzzle(2, { gain: 900 }), puzzle(3, { gain: 400 }), puzzle(4, { kind: 'mate', mateIn: 2, gain: 1000 }));
-    const picked = pickFree(store, 3);
-    assert.deepEqual(picked.free, ['lichess-game2-34', 'lichess-game3-34', 'lichess-game4-34']);
-    const later = pickFree(addGame(picked, played(9), [puzzle(9, { gain: 999 })]), 3);
-    assert.deepEqual(later.free, picked.free, 'searching again opens no others');
-    assert.deepEqual(pickFree(store, 0).free, [], 'a guest solves none');
-    assert.deepEqual(pickFree(store, Infinity).free, []);
-    assert.equal(pickFree(storeOf(puzzle(1)), 3).free.length, 1);
+  it('a free account searches once in seven days: open again on the same day of the next week', () => {
+    const friday = new Date(2026, 11, 25, 18, 30).getTime();
+    const store = { ...storeOf(puzzle(1)), freeSearchAt: friday };
+    const next = new Date(2027, 0, 1).getTime();
+    assert.equal(searchOpensAt(store, 7, friday), next);
+    assert.equal(searchOpensAt(store, 7, next - 1), next);
+    assert.equal(searchOpensAt(store, 7, next), 0, 'from midnight on, not from half past six');
+    assert.equal(searchOpensAt(store, 0, friday), 0, 'Premium: any day');
+    assert.equal(searchOpensAt(storeOf(puzzle(1)), 7, friday), 0, 'what was found as a guest does not count');
+    assert.equal(searchOpensAt(null, 7, friday), 0);
+    assert.equal(searchOpensAt({ ...store, freeSearchAt: friday + 40 * DAY }, 7, friday), 0, 'written by a clock that was wrong');
+  });
+  it('another name does not open the next search sooner', () => {
+    const store = { ...storeOf(puzzle(1)), freeSearchAt: 5 * DAY };
+    assert.equal(withPlayer(store, 'lichess', 'Ana').freeSearchAt, 5 * DAY);
+    assert.equal(addGame(store, played(2), []).freeSearchAt, 5 * DAY);
   });
   it('two copies put together: every game and puzzle, solved in either; twice changes nothing', () => {
-    const a = pickFree(storeOf(puzzle(1, { solved: true }), puzzle(2)), 1);
-    const b = pickFree(storeOf(puzzle(1), puzzle(3)), 1);
+    const a = { ...storeOf(puzzle(1, { solved: true }), puzzle(2)), freeSearchAt: 3 * DAY };
+    const b = { ...storeOf(puzzle(1), puzzle(3)), freeSearchAt: 2 * DAY };
     const both = mergeOwnGames(storedOwnGames(a), storedOwnGames(b));
     assert.deepEqual(both.puzzles.map((p) => [p.gameId, Boolean(p.solved)]), [['game3', false], ['game2', false], ['game1', true]]);
     assert.equal(Object.keys(both.games).length, 3);
     assert.deepEqual(mergeOwnGames(storedOwnGames(b), storedOwnGames(a)), both, 'whichever comes first');
     assert.deepEqual(mergeOwnGames(storedOwnGames(both), storedOwnGames(both)), both);
     assert.deepEqual(mergeOwnGames(storedOwnGames(both), null), both);
-    const five = ['1', '2', '3', '4', '5'].map((n) => pickFree(storeOf(puzzle(Number(n))), 1)).reduce((x, y) => mergeOwnGames(storedOwnGames(x), storedOwnGames(y)));
-    assert.equal(five.free.length, 3, 'never more than three free ones');
+    assert.equal(both.freeSearchAt, 3 * DAY, 'the last search of either counts');
   });
   it('two copies of different players: the one looked at last stays', () => {
     const at = (user: string, checkedAt: number, n: number) => ({ ...addGame(withPlayer(EMPTY_STORE, 'lichess', user), played(n), [puzzle(n)]), players: { lichess: { user, checkedAt } } });

@@ -65,8 +65,9 @@ describe('the three tiers', () => {
     assert.equal(ok(checkBlindfoldMate('free', { level: 8, memorize: 10 })), false);
     assert.equal(ok(checkBlindfoldMate('free', { level: 32, memorize: 10 })), false);
   });
-  it('own games: everybody searches the last 10, a free account solves 3 of what was found, Premium has all of it', () => {
-    assert.deepEqual([ACCESS.guest.games.puzzles, ACCESS.free.games.puzzles, ACCESS.premium.games.puzzles], [0, 3, Infinity]);
+  it('own games: a guest looks at the last 10, a free account solves what is in them once a week, Premium searches more, any day', () => {
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].games.solve), [false, true, true]);
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].games.everyDays), [0, 7, 0]);
     for (const tier of TIERS) assert.equal(ok(checkGamesCount(tier, 10)), true, tier);
     for (const tier of ['guest', 'free'] as const) {
       const check = checkGamesCount(tier, 50);

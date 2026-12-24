@@ -18,7 +18,6 @@ describe('own games on the account', () => {
     players: { lichess: { user: 'Marko', checkedAt: 5 } },
     games: { [`lichess-${id}`]: [10, 1] },
     puzzles: [{ id: `lichess-${id}-34`, fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1', moves: 'g8f8 d1d8', played: 'Rd2', gain: 300, at: 10, vs: 'Ana', ...extra }],
-    free: [],
   });
   it('are put together, solved in either copy, and saving the same again changes nothing', () => {
     assert.ok(SYNCED_KEYS.includes('ctg_own_games_v4'));
