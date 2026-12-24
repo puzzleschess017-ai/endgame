@@ -600,17 +600,21 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
-/* Nine entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
-@media (max-height: 740px) {
-  .rail-nav { padding-block: 8px; }
-  .rail-item { padding-block: 4px; gap: 3px; }
-  .rail-item svg { width: 31px; height: 31px; }
+/* The menu of big screens: the icons share the height of the window, so they stand apart on a big screen and all fit on a low
+   one. The icon grows with the window too. */
+.rail-item {
+  flex: 1 1 0;
+  min-height: 52px;
+  max-height: 104px;
+  justify-content: center;
+  gap: clamp(3px, 0.8vh, 8px);
+  padding-block: 4px;
 }
-@media (max-height: 650px) {
-  .rail-nav { padding-block: 6px; gap: 0; }
-  .rail-item { padding-block: 3px; gap: 1px; }
-  .rail-item svg { width: 27px; height: 27px; }
+.rail-item svg {
+  width: clamp(28px, 5.4vh, 46px);
+  height: clamp(28px, 5.4vh, 46px);
 }
+.rail-nav { gap: clamp(0px, 0.6vh, 8px); padding-block: clamp(6px, 1.4vh, 16px); }
 /* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
 @media (hover: hover) {
   .nav-item:hover { background-color: rgba(57, 255, 136, 0.12); border-color: rgba(57, 255, 136, 0.4); color: #fff; }

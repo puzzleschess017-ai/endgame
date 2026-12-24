@@ -61,7 +61,7 @@ function PanelItems({ items, path, colour }: { items: NavItem[]; path: string; c
 }
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[92px] px-0.5 rounded-2xl flex flex-col items-center text-center text-[13px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
@@ -190,7 +190,7 @@ function Rail({ path }: { path: string }) {
   };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
-      <RailIcon name={icon} size={34} />
+      <RailIcon name={icon} size={44} />
       <RailLabel label={label} />
     </a>
   );
@@ -210,7 +210,7 @@ function Rail({ path }: { path: string }) {
           <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
-      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
+      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center [scrollbar-width:none]">
         {link('/games', 'Your Games', 'games', path === '/games')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
@@ -250,7 +250,7 @@ function Rail({ path }: { path: string }) {
               }}
               className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
             >
-              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
+              <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={44} />
               <RailLabel label={group.label} />
             </button>
           );
