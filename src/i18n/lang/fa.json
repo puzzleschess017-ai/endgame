@@ -4269,8 +4269,9 @@
  "Missed capture": "گرفتن از دست رفته",
  "Missed check": "کیش از دست رفته",
  "Missed winning move": "حرکت برنده از دست رفته",
- "Looking for your latest games…": "در حال جست‌وجوی تازه‌ترین بازی‌های شما…",
+ "Looking for your latest games…": "در حال جستجوی تازه‌ترین بازی‌های شما…",
  "Previous page": "صفحه قبل",
  "Next page": "صفحه بعد",
- "Pages of puzzles": "صفحه‌های معما"
+ "Pages of puzzles": "صفحه‌های معما",
+ "Searching your new games: {n} of {n}": "در حال جستجوی بازی‌های جدید شما: {n} از {n}"
 }

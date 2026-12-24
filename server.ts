@@ -885,7 +885,7 @@ async function startServer() {
         return;
       }
     }
-    const result = await fetchOwnGames(query.site, query.user, query.max, fetch);
+    const result = await fetchOwnGames(query.site, query.user, query.max, fetch, { since: query.since });
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });
       return;

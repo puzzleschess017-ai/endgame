@@ -63,11 +63,14 @@ const RECHECK_MS = 60 * 60_000;
 /** While many games are searched, what was found is written down now and then, not after every game. */
 const SAVE_EVERY_MS = 8_000;
 
+const LOOKING = 'Looking for your latest games…';
+const NOTHING_NEW = 'No new games since the last search.';
+
 const INPUT_CLASS =
   'w-full min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
 const ICON_BUTTON_CLASS =
-  'w-9 h-9 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'w-9 h-9 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white flex items-center justify-center cursor-pointer disabled:cursor-default disabled:hover:border-white/20 focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 type Phase = 'form' | 'list' | 'training' | 'result';
 
@@ -78,7 +81,12 @@ interface SearchState {
   game: number;
   /** How much of this game is done, 0-1. */
   part: number;
+  /** The page looks for new games by itself: what was found before stays on the screen, ready to be solved. */
+  quiet: boolean;
 }
+
+/** How a search ended: how many games it went through, null when it was stopped before that was known, false when it failed. */
+type Searched = number | null | false;
 
 function missedLabel(p: OwnPuzzle): string {
   if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
@@ -156,48 +164,76 @@ export default function OwnGamesPage() {
   // ---- Searching ----
 
   const [search, setSearch] = useState<SearchState | null>(null);
-  const searching = useRef(false);
+  /** A search the player asked for: its progress stands in the place of the results. */
+  const busy = search !== null && !search.quiet;
+  /** New games the page is going through by itself. */
+  const newGames = search?.quiet && search.games > 0 ? search : null;
+  /** The search that is on: whether the page started it by itself, and when it is over. */
+  const running = useRef<{ quiet: boolean; over: Promise<void> } | null>(null);
   const stop = useRef(false);
+  /** The page was left. */
+  const left = useRef(false);
+  const loading = useRef<AbortController | null>(null);
   const engineRef = useRef<UciEngine | null>(null);
   const saveFound = useRef<() => void>(() => {});
-  useEffect(
-    () => () => {
-      stop.current = true;
+  const stopSearch = useCallback(() => {
+    stop.current = true;
+    loading.current?.abort();
+  }, []);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      stopSearch();
       saveFound.current();
       engineRef.current?.dispose();
-    },
-    [],
-  );
+    };
+  }, [stopSearch]);
 
-  /** Searches the newest games of a player that were not searched yet. False when it could not. */
+  /** Searches the newest games of a player that were not searched yet; with `newerThan` only those played after it. */
   const run = useCallback(
-    async (where: GameSite, name: string, games: number, options: { newerThan?: number; quiet?: boolean } = {}): Promise<boolean> => {
-      if (searching.current) return false;
-      searching.current = true;
+    async (where: GameSite, name: string, games: number, options: { newerThan?: number; quiet?: boolean } = {}): Promise<Searched> => {
+      const { newerThan = 0, quiet = false } = options;
+      // A search the player asks for takes the place of one the page started by itself.
+      while (running.current) {
+        if (quiet || !running.current.quiet) return false;
+        stopSearch();
+        await running.current.over;
+      }
+      let over = () => {};
+      running.current = { quiet, over: new Promise((resolve) => (over = resolve)) };
       stop.current = false;
-      setError(null);
-      setNote(null);
-      setSearch({ site: where, games: 0, game: 0, part: 0 });
+      setSearch({ site: where, games: 0, game: 0, part: 0, quiet });
       const fail = (message: string) => {
-        if (!options.quiet) setError(message);
-        return false;
+        if (!quiet) setError(message);
+        return false as const;
       };
+      let searched = 0;
       try {
         let list: OwnGame[];
         try {
-          const res = await fetch(`/api/own-games?site=${where}&user=${encodeURIComponent(name)}&max=${games}`, { headers: authHeaders() });
+          loading.current = new AbortController();
+          const since = newerThan > 0 ? `&since=${newerThan}` : '';
+          const res = await fetch(`/api/own-games?site=${where}&user=${encodeURIComponent(name)}&max=${games}${since}`, {
+            headers: authHeaders(),
+            signal: loading.current.signal,
+          });
           const data = (await res.json()) as { games?: OwnGame[]; error?: string };
           if (!res.ok || !Array.isArray(data.games)) return fail(data.error || 'The games could not be loaded.');
           list = data.games;
         } catch {
-          return fail('The games could not be loaded.');
+          return stop.current ? null : fail('The games could not be loaded.');
         }
-        if (stop.current) return true;
-        if (list.length === 0) return fail('No games found for this player.');
-        update((s) => withPlayer(s, where, name));
-        if (!options.quiet) setPhase('list');
+        if (stop.current) return null;
+        if (list.length === 0 && newerThan === 0) return fail('No games found for this player.');
+        if (!quiet) {
+          update((s) => withPlayer(s, where, name));
+          setPhase('list');
+        }
         const done = storeRef.current?.games ?? {};
-        const fresh = list.filter((g) => !done[gameKey(where, g.id)] && g.playedAt > (options.newerThan ?? 0));
+        const fresh = list.filter((g) => !done[gameKey(where, g.id)] && g.playedAt > newerThan);
+        // From the last game it knows onwards: a search that ends early leaves no game out, the next one goes on from there.
+        if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
         if (fresh.length > 0) {
           engineRef.current ??= new UciEngine(undefined, 3);
           try {
@@ -223,40 +259,67 @@ export default function OwnGamesPage() {
               (at, of) => {
                 if (Date.now() - shownAt < 120) return;
                 shownAt = Date.now();
-                setSearch({ site: where, games: fresh.length, game: i + 1, part: at / of });
+                setSearch({ site: where, games: fresh.length, game: i + 1, part: at / of, quiet });
               },
               () => stop.current,
             );
             if (!puzzles) break;
             batch.push([fresh[i], puzzles]);
+            searched += 1;
             if (Date.now() - savedAt > SAVE_EVERY_MS) save();
             else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], puzzles));
           }
           save();
           saveFound.current = () => {};
-        } else if (!options.quiet) {
-          setNote('No new games since the last search.');
         }
-        update((s) => (s.players[where] ? { ...s, players: { ...s.players, [where]: { ...s.players[where]!, checkedAt: Date.now() } } } : s));
-        return true;
+        // Someone who left in the middle finds the rest searched on the next visit, not an hour later.
+        if (!left.current) {
+          update((s) => (s.players[where] ? { ...s, players: { ...s.players, [where]: { ...s.players[where]!, checkedAt: Date.now() } } } : s));
+        }
+        return searched;
       } finally {
-        searching.current = false;
+        running.current = null;
         setSearch(null);
+        over();
       }
     },
-    [update],
+    [update, stopSearch],
   );
 
-  /** Looks for games played since the last search, on both sites. */
+  /** The games of a player whose name was typed. False when they could not be searched. */
+  const searchPlayer = useCallback(
+    async (where: GameSite, name: string, games: number): Promise<boolean> => {
+      setError(null);
+      setNote(null);
+      const searched = await run(where, name, games);
+      if (searched === 0) setNote(NOTHING_NEW);
+      return searched !== false;
+    },
+    [run],
+  );
+
+  /** Looks for games played since the last search, on both sites; `asked`: the player pressed the button for it. */
   const searchNew = useCallback(
-    async (games: number, quiet: boolean) => {
-      for (const where of SITES) {
-        const player = storeRef.current?.players[where];
-        if (!player || (quiet && Date.now() - player.checkedAt < RECHECK_MS)) continue;
-        // By itself the page only takes games newer than those it knows, never the older ones that were left out.
-        await run(where, player.user, games, { newerThan: quiet ? newestGame(storeRef.current!, where) : 0, quiet });
-        if (stop.current) return;
+    async (games: number, asked: boolean) => {
+      if (asked) {
+        setError(null);
+        setNote(null);
       }
+      let searched = 0;
+      let failed = false;
+      for (const where of SITES) {
+        const now = storeRef.current;
+        const player = now?.players[where];
+        if (!now || !player || (!asked && Date.now() - player.checkedAt < RECHECK_MS)) continue;
+        // By itself the page only takes games newer than those it knows, never the older ones that were left out. The button
+        // goes back to those too, unless as many games as one search takes are known already.
+        const known = Object.keys(now.games).filter((key) => key.startsWith(gameKey(where, ''))).length;
+        const result = await run(where, player.user, games, { newerThan: !asked || known >= games ? newestGame(now, where) : 0, quiet: !asked });
+        if (stop.current) return;
+        if (result === false) failed = true;
+        else searched += result ?? 0;
+      }
+      if (asked && searched === 0 && !failed) setNote(NOTHING_NEW);
     },
     [run],
   );
@@ -270,16 +333,16 @@ export default function OwnGamesPage() {
     if (asked) {
       setSite(asked.site);
       setUser(asked.user);
-      void run(asked.site, asked.user, ACCESS.guest.games.counts[0]).then((ok) => !ok && setPhase('form'));
+      void searchPlayer(asked.site, asked.user, ACCESS.guest.games.counts[0]).then((ok) => !ok && setPhase('form'));
     } else if (access.training && storeRef.current && Object.keys(storeRef.current.games).length > 0) {
-      void searchNew(access.counts.at(-1)!, true);
+      void searchNew(access.counts.at(-1)!, false);
     }
-  }, [access, run, searchNew]);
+  }, [access, searchPlayer, searchNew]);
 
   // The results of the account arrived (another device, or signing in).
   const syncVersion = useSyncVersion();
   useEffect(() => {
-    if (searching.current) return;
+    if (running.current) return;
     const now = loadOwnGames();
     setStore(now);
     if (now && Object.keys(now.games).length > 0) setPhase((p) => (p === 'form' ? 'list' : p));
@@ -298,7 +361,7 @@ export default function OwnGamesPage() {
       setError(site === 'lichess' ? 'Type your username on Lichess.' : 'Type your username on Chess.com.');
       return;
     }
-    void run(site, name, count);
+    void searchPlayer(site, name, count);
   };
 
   // ---- What was found ----
@@ -313,7 +376,10 @@ export default function OwnGamesPage() {
   const locked = list.filter((p) => !canSolve(p)).length;
   const games = Object.keys(store?.games ?? {}).length;
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const shown = list.find((p) => p.puzzleId === selectedId) ?? list[0] ?? null;
+  // While the page goes through new games by itself the board keeps its position, and does not change with every chance found.
+  const firstId = useRef<string | null>(null);
+  if (!newGames) firstId.current = list[0]?.puzzleId ?? null;
+  const shown = list.find((p) => p.puzzleId === selectedId) ?? list.find((p) => p.puzzleId === firstId.current) ?? list[0] ?? null;
 
   // ---- Solving one by one ----
 
@@ -391,7 +457,7 @@ export default function OwnGamesPage() {
       appearance={appearance}
       onAppearanceChange={setAppearance}
       phoneBar={phase === 'training' && current ? <PhoneTask side={solver.playerColor} text={taskOf(current)} right={`${index + 1}/${queue.length}`} /> : undefined}
-      footer={phase === 'form' && !search ? <PageFaq path="/games" collapsible /> : undefined}
+      footer={phase === 'form' && !busy ? <PageFaq path="/games" collapsible /> : undefined}
       board={<ChessboardPanel {...board} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
         <div className={COMPACT_CARD_CLASS} data-testid="own-games">
@@ -400,18 +466,20 @@ export default function OwnGamesPage() {
               <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
               {phase !== 'form' && store && <Players store={store} />}
             </div>
-            {phase === 'list' && !search && (
+            {phase === 'list' && !busy && (
               <div className="flex gap-2 shrink-0">
                 {games > 0 && tier !== 'guest' && (
+                  // It turns while the page looks for new games by itself.
                   <button
                     type="button"
-                    onClick={() => void searchNew(access.counts.at(-1)!, false)}
-                    title="Search newer games"
-                    aria-label="Search newer games"
+                    onClick={() => void searchNew(access.counts.at(-1)!, true)}
+                    disabled={search !== null}
+                    title={search ? LOOKING : 'Search newer games'}
+                    aria-label={search ? LOOKING : 'Search newer games'}
                     data-testid="own-newer"
                     className={ICON_BUTTON_CLASS}
                   >
-                    <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                    <RefreshCw className={`w-4 h-4 ${search ? 'animate-spin' : ''}`} aria-hidden="true" />
                   </button>
                 )}
                 <button type="button" onClick={() => setPhase('form')} title="Search other games" aria-label="Search other games" data-testid="own-change" className={ICON_BUTTON_CLASS}>
@@ -421,7 +489,7 @@ export default function OwnGamesPage() {
             )}
           </div>
 
-          {phase === 'form' && !search && (
+          {phase === 'form' && !busy && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-relaxed">
                 Type your username. The engine goes through your newest games and shows the mates and winning moves you missed.
@@ -501,11 +569,11 @@ export default function OwnGamesPage() {
             </form>
           )}
 
-          {search && <Progress search={search} found={list.length} onStop={() => (stop.current = true)} />}
+          {search && busy && <Progress search={search} found={list.length} onStop={stopSearch} />}
 
           {phase === 'list' && store && (
             <>
-              {!search && games > 0 && (
+              {!busy && games > 0 && (
                 <p className="text-base font-bold text-white leading-snug" role="status" data-testid="own-summary">
                   {list.length === 0
                     ? `Nothing missed in ${games} games. Well played!`
@@ -514,22 +582,22 @@ export default function OwnGamesPage() {
                       : `You missed ${list.length} chances in ${games} games.`}
                 </p>
               )}
-              {!search && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
-              {!search && error && (
+              {newGames ? <NewGames search={newGames} onStop={stopSearch} /> : !busy && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
+              {!busy && error && (
                 <p role="alert" className="text-sm font-medium text-[#ffd2cc]">
                   {error}
                 </p>
               )}
-              {access.training && !search && <Report store={store} />}
+              {access.training && !busy && <Report store={store} />}
               {list.length > 0 && (
-                <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${tier === 'guest' ? 'max-h-[190px]' : note ? 'max-h-[116px]' : 'max-h-[150px]'}`} data-testid="own-list">
+                <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${tier === 'guest' ? 'max-h-[190px]' : note || newGames ? 'max-h-[116px]' : 'max-h-[150px]'}`} data-testid="own-list">
                   {list.map((p) => (
                     <Row key={p.puzzleId} puzzle={p} open={canSolve(p)} selected={shown?.puzzleId === p.puzzleId} onSelect={() => setSelectedId(p.puzzleId)} onSolve={() => start([p])} />
                   ))}
                 </ul>
               )}
 
-              {!search && tier === 'guest' && list.length > 0 && (
+              {!busy && tier === 'guest' && list.length > 0 && (
                 <GuestTrialEnd
                   path="/games"
                   text={
@@ -540,7 +608,7 @@ export default function OwnGamesPage() {
                 />
               )}
 
-              {!search && tier === 'free' && (
+              {!busy && tier === 'free' && (
                 <>
                   {open.length > 0 && (
                     <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
@@ -553,7 +621,7 @@ export default function OwnGamesPage() {
 
               {access.training && list.length > 0 && (
                 <>
-                  {!search && list.length >= OWN_SET_MIN && (
+                  {!busy && list.length >= OWN_SET_MIN && (
                     <>
                       {!replacing ? (
                         <SettingRow label="Cycles">
@@ -581,7 +649,7 @@ export default function OwnGamesPage() {
                     </button>
                   )}
                   {!replacing && open.length > 0 && (
-                    <button type="button" onClick={() => start(open)} className={!search && list.length >= OWN_SET_MIN ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} data-testid="own-train">
+                    <button type="button" onClick={() => start(open)} className={!busy && list.length >= OWN_SET_MIN ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} data-testid="own-train">
                       {`Solve one by one (${open.length} to solve)`}
                     </button>
                   )}
@@ -670,7 +738,7 @@ function Progress({ search, found, onStop }: { search: SearchState; found: numbe
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-bold text-white">{search.games === 0 ? 'Looking for your latest games…' : `Game ${search.game} of ${search.games}`}</span>
+        <span className="text-sm font-bold text-white">{search.games === 0 ? LOOKING : `Game ${search.game} of ${search.games}`}</span>
         <button type="button" onClick={onStop} className="text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
           Stop here
         </button>
@@ -679,6 +747,19 @@ function Progress({ search, found, onStop }: { search: SearchState; found: numbe
         <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${Math.round(share * 100)}%` }} />
       </div>
       <p className="text-[13px] font-medium text-white/70">{`Found so far: ${found}`}</p>
+    </div>
+  );
+}
+
+/** New games searched by the page itself: one line in the place of the note, everything else stays as it was. */
+function NewGames({ search, onStop }: { search: SearchState; onStop: () => void }) {
+  return (
+    <div className="flex items-center gap-2 text-[13px] font-semibold text-white/65" data-testid="own-new-games">
+      <span className="w-3 h-3 shrink-0 rounded-full border-2 border-white/25 border-t-[#39ff88] animate-spin" aria-hidden="true" />
+      <span className="flex-1 min-w-0 truncate">{`Searching your new games: ${search.game} of ${search.games}`}</span>
+      <button type="button" onClick={onStop} className="shrink-0 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
+        Stop here
+      </button>
     </div>
   );
 }

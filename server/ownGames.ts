@@ -1,6 +1,7 @@
-// GET /api/own-games?site=lichess|chesscom&user=<name>&max=<n>: the player's recent games from Lichess or Chess.com,
-// in one shape (src/utils/ownGames.ts). The server fetches them (one place to set a User-Agent and a time limit);
-// the engine search happens in the browser. How many games a visitor may ask for is checked in server.ts.
+// GET /api/own-games?site=lichess|chesscom&user=<name>&max=<n>&since=<ms>: the player's recent games from Lichess or
+// Chess.com, in one shape (src/utils/ownGames.ts), with `since` only those played after that moment. The server fetches
+// them (one place to set a User-Agent and a time limit); the engine search happens in the browser. How many games a
+// visitor may ask for is checked in server.ts.
 
 import { ALL_GAMES_COUNTS } from '../src/utils/access.ts';
 import { isUsername, parseChessComGames, parseLichessGames, type GameSite, type OwnGame } from '../src/utils/ownGames.ts';
@@ -9,6 +10,10 @@ export const MAX_GAMES = Math.max(...ALL_GAMES_COUNTS);
 /** Chess.com gives the games month by month: at most this many months are read. */
 const MAX_MONTHS = 12;
 const TIMEOUT_MS = 20000;
+/** Lichess sends this server about 5 games a second (100 games took 20 seconds), so every game asked for adds to the limit. */
+const LICHESS_MS_PER_GAME = 400;
+/** The earliest moment Lichess takes as `since`. */
+const LICHESS_SINCE_MIN = 1356998400070;
 const USER_AGENT = 'ChessTacticsGuide/1.0 (+https://www.chesstacticsguide.com/contact)';
 
 type FetchLike = (url: string, init?: { headers?: Record<string, string>; signal?: AbortSignal }) => Promise<{
@@ -18,16 +23,18 @@ type FetchLike = (url: string, init?: { headers?: Record<string, string>; signal
   json(): Promise<unknown>;
 }>;
 
-export type OwnGamesQuery = { ok: true; site: GameSite; user: string; max: number } | { ok: false; error: string };
+export type OwnGamesQuery = { ok: true; site: GameSite; user: string; max: number; since: number } | { ok: false; error: string };
 
-export function parseOwnGamesQuery(query: { site?: unknown; user?: unknown; max?: unknown }): OwnGamesQuery {
+export function parseOwnGamesQuery(query: { site?: unknown; user?: unknown; max?: unknown; since?: unknown }): OwnGamesQuery {
   const site = query.site === 'lichess' || query.site === 'chesscom' ? query.site : null;
   if (!site) return { ok: false, error: 'Choose Lichess or Chess.com.' };
   const user = typeof query.user === 'string' ? query.user.trim() : '';
   if (!isUsername(user)) return { ok: false, error: 'That does not look like a username.' };
   const n = Number(query.max ?? 10);
   const max = Number.isInteger(n) && n >= 1 && n <= MAX_GAMES ? n : 10;
-  return { ok: true, site, user, max };
+  const from = Number(query.since ?? 0);
+  const since = Number.isSafeInteger(from) && from > 0 ? from : 0;
+  return { ok: true, site, user, max, since };
 }
 
 /**
@@ -61,9 +68,9 @@ export function createTurns(options: { maxWaiting?: number; now?: () => number }
 const lichessTurns = createTurns();
 const BUSY = 'Many players are searching right now. Try again in a minute.';
 
-async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms = TIMEOUT_MS): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), ms);
   try {
     return await run(controller.signal);
   } finally {
@@ -73,21 +80,33 @@ async function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>): Promise
 
 export type OwnGamesResult = { ok: true; games: OwnGame[] } | { ok: false; status: number; error: string };
 
-export async function fetchOwnGames(site: GameSite, user: string, max: number, fetchImpl: FetchLike, turns = lichessTurns): Promise<OwnGamesResult> {
+/**
+ * The newest `max` games of a player, the newest first; with `since` (ms) only those played after it. Someone who comes
+ * back has only a few new games, so asking for just those takes a moment and does not hold up the others who wait for Lichess.
+ */
+export async function fetchOwnGames(
+  site: GameSite,
+  user: string,
+  max: number,
+  fetchImpl: FetchLike,
+  { since = 0, turns = lichessTurns }: { since?: number; turns?: ReturnType<typeof createTurns> } = {},
+): Promise<OwnGamesResult> {
+  const isNew = (g: OwnGame) => g.playedAt > since || since === 0;
   try {
     if (site === 'lichess') {
-      const url = `https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${max}&moves=true&tags=false&clocks=false&evals=false&opening=false&perfType=bullet,blitz,rapid,classical,correspondence`;
+      const from = since >= LICHESS_SINCE_MIN ? `&since=${since + 1}` : '';
+      const url = `https://lichess.org/api/games/user/${encodeURIComponent(user)}?max=${max}${from}&moves=true&tags=false&clocks=false&evals=false&opening=false&perfType=bullet,blitz,rapid,classical,correspondence`;
       const answer = await turns.take(() =>
         withTimeout(async (signal) => {
           const res = await fetchImpl(url, { headers: { Accept: 'application/x-ndjson', 'User-Agent': USER_AGENT }, signal });
           return { ok: res.ok, status: res.status, text: res.ok ? await res.text() : '' };
-        }),
+        }, TIMEOUT_MS + max * LICHESS_MS_PER_GAME),
       );
       if (!answer) return { ok: false, status: 503, error: BUSY };
       if (answer.status === 429) turns.beQuiet();
       if (answer.status === 404) return { ok: false, status: 404, error: 'No Lichess player with that name.' };
       if (!answer.ok) return { ok: false, status: 502, error: 'Lichess did not answer. Try again in a minute.' };
-      return { ok: true, games: parseLichessGames(answer.text, user).slice(0, max) };
+      return { ok: true, games: parseLichessGames(answer.text, user).filter(isNew).slice(0, max) };
     }
     const headers = { Accept: 'application/json', 'User-Agent': USER_AGENT };
     const base = `https://api.chess.com/pub/player/${encodeURIComponent(user.toLowerCase())}/games`;
@@ -101,8 +120,10 @@ export async function fetchOwnGames(site: GameSite, user: string, max: number, f
     for (const month of months.slice(-MAX_MONTHS).reverse()) {
       const res = await withTimeout((signal) => fetchImpl(month, { headers, signal }));
       if (!res.ok) break;
-      games.push(...parseChessComGames(await res.json(), user, max - games.length));
-      if (games.length >= max) break;
+      const found = parseChessComGames(await res.json(), user, max - games.length);
+      games.push(...found.filter(isNew));
+      // A month with a game that is not new: the months before it hold only older ones.
+      if (games.length >= max || !found.every(isNew)) break;
     }
     return { ok: true, games: games.slice(0, max) };
   } catch {
