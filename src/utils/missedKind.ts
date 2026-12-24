@@ -1,5 +1,5 @@
-// What kind of winning move a missed tactic from the player's own games was, in a word for the list: a fork, a
-// check, a capture, a promotion. Read from the position and the right move alone (no engine), so it stays simple:
+// What kind of winning move a missed tactic from the player's own games was, in a word for the list once it is solved: a
+// fork, a check, a capture, a promotion. Read from the position and the right move alone (no engine), so it stays simple:
 // what does not fit any of these is just a "winning move".
 import { Chess, type Square } from 'chess.js';
 
