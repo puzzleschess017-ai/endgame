@@ -22,7 +22,7 @@ import {
 import { createTablebase } from './server/tablebase.ts';
 import { createTierLookup } from './server/tier.ts';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from './src/auth/project.ts';
-import { checkBlindfoldLevel, checkBlindfoldMateIn, checkGamesCount, checkWoodpecker } from './src/utils/access.ts';
+import { ALL_GAMES_COUNTS, checkBlindfoldLevel, checkBlindfoldMateIn, checkGamesCount, checkWoodpecker } from './src/utils/access.ts';
 import { PREMIUM_TRIAL_DAYS } from './src/utils/premium.ts';
 import type { BlindfoldLevel, MateIn } from './src/utils/blindfold.ts';
 import { GUEST_BLINDFOLD_ROUND } from './src/utils/guestTrial.ts';
@@ -873,20 +873,21 @@ async function startServer() {
       res.status(400).json({ error: query.error });
       return;
     }
-    // Everybody may search their newest games; more than that is Premium.
-    if (!checkGamesCount('guest', query.max).ok) {
+    // Everybody may search their newest games; more than that is Premium, and so are the later parts of a bigger search.
+    const count = query.until > 0 ? Math.max(...ALL_GAMES_COUNTS) : query.max;
+    if (!checkGamesCount('guest', count).ok) {
       const visitor = await tierOf(req.headers.authorization);
       if (!visitor.ok) {
         res.status(visitor.status).json({ error: visitor.error });
         return;
       }
-      const allowed = checkGamesCount(visitor.tier, query.max);
+      const allowed = checkGamesCount(visitor.tier, count);
       if (!allowed.ok) {
         res.status(403).json({ error: allowed.reason, needs: allowed.needs });
         return;
       }
     }
-    const result = await fetchOwnGames(query.site, query.user, query.max, fetch, { since: query.since });
+    const result = await fetchOwnGames(query.site, query.user, query.max, fetch, { since: query.since, until: query.until });
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });
       return;

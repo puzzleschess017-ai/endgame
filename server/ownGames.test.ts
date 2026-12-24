@@ -21,7 +21,7 @@ function fake(routes: Record<string, { status?: number; body: unknown }>) {
 
 describe('own games endpoint', () => {
   it('checks the query', () => {
-    assert.deepEqual(parseOwnGamesQuery({ site: 'lichess', user: 'Marko', max: '5' }), { ok: true, site: 'lichess', user: 'Marko', max: 5, since: 0 });
+    assert.deepEqual(parseOwnGamesQuery({ site: 'lichess', user: 'Marko', max: '5' }), { ok: true, site: 'lichess', user: 'Marko', max: 5, since: 0, until: 0 });
     assert.equal(parseOwnGamesQuery({ site: 'fics', user: 'Marko' }).ok, false);
     assert.equal(parseOwnGamesQuery({ site: 'lichess', user: 'a/b' }).ok, false);
     const most = parseOwnGamesQuery({ site: 'chesscom', user: 'Marko', max: '100' });
@@ -65,6 +65,22 @@ describe('own games endpoint', () => {
     assert.ok(r.ok);
     if (r.ok) assert.deepEqual(r.games.map((g) => g.id), ['4', '3', '2']);
     assert.equal(asked.length, 3, 'the oldest month was not needed');
+  });
+  it('a part of a big search: only the games up to `until`, on both sites', async () => {
+    const asked: string[] = [];
+    const line = (id: string, at: number) => JSON.stringify({ id, variant: 'standard', createdAt: at, moves: 'e4 e5', players: { white: { user: { name: 'Marko' } }, black: { user: { name: 'Ana' } } } });
+    const until = 1798000000000;
+    const lichess = async (url: string) => {
+      asked.push(url);
+      return { ok: true, status: 200, text: async () => [line('new', until + 5), line('old', until)].join('\n'), json: async () => ({}) };
+    };
+    const r = await fetchOwnGames('lichess', 'Marko', 30, lichess, { until });
+    assert.ok(asked[0].includes(`max=30&until=${until}&`), asked[0]);
+    assert.deepEqual(r.ok && r.games.map((g) => g.id), ['old']);
+    const game = (n: number, at: number) => ({ url: `https://www.chess.com/game/live/${n}`, rules: 'chess', end_time: at / 1000, pgn: '1. e4 e5 1-0', white: { username: 'Marko' }, black: { username: 'Ana' } });
+    const chesscom = async (url: string) => ({ ok: true, status: 200, text: async () => '', json: async () => (url.endsWith('archives') ? { archives: ['https://api.chess.com/a'] } : { games: [game(1, until - 1000), game(2, until), game(3, until + 1000)] }) });
+    const c = await fetchOwnGames('chesscom', 'Marko', 1, chesscom, { until });
+    assert.deepEqual(c.ok && c.games.map((g) => g.id), ['2']);
   });
   it('asks Lichess only for the games after `since`', async () => {
     const line = (id: string, createdAt: number) => JSON.stringify({ id, variant: 'standard', moves: 'e4 e5', createdAt, players: { white: { user: { name: 'Marko' } }, black: { user: { name: 'Ana' } } } });
