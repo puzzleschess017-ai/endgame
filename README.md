@@ -142,9 +142,9 @@ Build the panel of a run from `RunHead` and `RunEnd` (`src/components/RunPanels.
 everywhere: the result, the invitation for a guest, "Play again" and the way back.
 
 The menu (`Sidebar.tsx`) is a narrow rail of big icons on the left from 1280 px width: Home (the Dashboard of someone
-signed in), Your Games, Mate in 2, Woodpecker, Openings, Puzzles, Blindfold, Library and Premium. Your Games, Mate in 2,
-Woodpecker, Openings (the Opening Trainer) and Premium are links; Puzzles, Blindfold and Library open a panel beside the rail when pointed at (or with
-Enter). Every icon has a colour of its own (`RailIcons.tsx`), and so have the small icons in the panel it opens. On smaller screens it is a bar on top of the page with the same entries as tabs (seven
+signed in), Your Games, Mate in 2, Woodpecker, Puzzles, Blindfold, Library and Premium. Your Games, Mate in 2,
+Woodpecker and Premium are links; Puzzles, Blindfold and Library open a panel beside the rail when pointed at (or with
+Enter). Every icon has a colour of its own (`RailIcons.tsx`), and so have the small icons in the panel it opens. On smaller screens it is a bar on top of the page with the same entries as tabs (six
 of them on a phone, with Woodpecker under Puzzles: `TAB_SHORT` has the shorter words some languages need there). The Board Editor is not in the menu:
 the way to it is the Edit button of Board Analysis. Every page sits inside
 `AppShell.tsx`, so the menu never moves.
