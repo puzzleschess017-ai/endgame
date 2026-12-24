@@ -11,7 +11,6 @@
  "Training": "تمرین",
  "Coordinate Training": "تمرین مختصات",
  "Blindfold Training": "تمرین شطرنج کور",
- "Tools": "ابزارها",
  "Board Editor": "ویرایشگر صفحه",
  "Board Analysis": "تحلیل صفحه",
  "Library": "کتابخانه",
@@ -4251,5 +4250,6 @@
  "No card needed.": "بدون نیاز به کارت.",
  "Billed every month.": "پرداخت ماهانه.",
  "Training is free. Premium opens every option.": "تمرین رایگان است. پریمیوم همهٔ گزینه‌ها را باز می‌کند.",
- "Your puzzles, streak and XP are saved on every device.": "معماها، زنجیره و XP شما در همهٔ دستگاه‌ها ذخیره می‌شود."
+ "Your puzzles, streak and XP are saved on every device.": "معماها، زنجیره و XP شما در همهٔ دستگاه‌ها ذخیره می‌شود.",
+ "Openings": "گشایش‌ها"
 }

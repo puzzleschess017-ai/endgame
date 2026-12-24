@@ -17,7 +17,6 @@ import {
   Timer,
   House,
   LogOut,
-  PencilLine,
   Repeat,
   Skull,
   RotateCcw,
@@ -65,6 +64,8 @@ const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Gam
 
 /** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
+/** "Openings" on the menu: the lines learned by playing them. (Opening Theory is in the Library with the rest of the theory.) */
+const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -130,33 +131,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: 'tools',
-    label: 'Tools',
-    items: [
-      {
-        id: 'editor',
-        href: '/editor',
-        label: 'Board Editor',
-        icon: PencilLine,
-        iconClass: 'text-lime-300',
-      },
-      {
-        id: 'analysis',
-        href: '/analysis',
-        label: 'Board Analysis',
-        icon: Cpu,
-        iconClass: 'text-cyan-300',
-      },
-      {
-        id: 'opening-trainer',
-        href: '/opening-trainer',
-        label: 'Opening Trainer',
-        icon: Brain,
-        iconClass: 'text-orange-200',
-      },
-    ],
-  },
-  {
     id: 'library',
     label: 'Library',
     items: [
@@ -195,6 +169,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Crown,
         iconClass: 'text-amber-300',
       },
+      {
+        id: 'analysis',
+        href: '/analysis',
+        label: 'Board Analysis',
+        icon: Cpu,
+        iconClass: 'text-cyan-300',
+      },
     ],
   },
   {
@@ -212,16 +193,18 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The training modes (puzzles and training, not Tools or Home), in menu order. */
+/** The training modes (puzzles and training, not Openings, Library or Home), in menu order. */
 export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
   return (
     item.href === path ||
     (item.id === 'blindfold' && path === '/blindfold/guide') ||
+    // The Board Editor is not in the menu: the way to it is the Edit button of the analysis.
+    (item.id === 'analysis' && path === '/editor') ||
     (item.id === 'theory' && path.startsWith('/endgames/')) ||
     (item.id === 'openings' && path.startsWith('/openings/')) ||
     (item.id === 'tactics' && path.startsWith('/tactics/')) ||
@@ -260,7 +243,6 @@ function NavLink({ item, active, colour }: { item: NavItem; active: boolean; col
 const RAIL_ICONS: Record<string, RailIconName> = {
   puzzles: 'puzzles',
   training: 'training',
-  tools: 'tools',
   library: 'library',
 };
 
@@ -294,7 +276,7 @@ function railItemState(active: boolean, open = false, frame = false): string {
 
 /**
  * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games, Mate in 2,
- * Woodpecker and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
@@ -418,6 +400,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
         {link('/games', 'Your Games', 'games', path === '/games')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
+        {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -563,8 +546,8 @@ export function AccountControls() {
 }
 
 /**
- * The tabs of the phone and tablet menu: Puzzles, Blindfold, Tools and Library open a list of their pages under the bar;
- * Your Games, Mate in 2 and Premium open their page.
+ * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar;
+ * Your Games, Mate in 2, Openings and Premium open their page.
  */
 const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
   // Eight tabs do not fit on a phone: the Woodpecker Method is the first line under Puzzles there.
@@ -572,7 +555,7 @@ const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavI
   { id: 'games', label: 'Games', icon: 'games', href: '/games' },
   { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
+  { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
@@ -581,7 +564,9 @@ const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavI
 const TAB_SHORT: Record<string, Record<string, string>> = {
   Puzzles: { tr: 'Bulmaca' },
   Games: { pt: 'Jogos' },
-  Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Extras', de: 'Extras' },
+  'Mate in 2': { es: 'Mate 2', pt: 'Mate 2', fr: 'Mat 2', de: 'Matt 2' },
+  Blindfold: { de: 'Blind', es: 'Ciegas' },
+  Openings: { de: 'Eröffnung', ja: '序盤' },
   Library: { fr: 'Biblio', es: 'Biblio', pt: 'Biblio', ru: 'Книги', de: 'Wissen', tr: 'Bilgi' },
 };
 
