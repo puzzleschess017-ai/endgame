@@ -84,15 +84,15 @@ describe('recheckPuzzle', () => {
   const ask = (best: string, cp: number, second: number, left: number): Evaluate => async (fen) => (fen === p[6].fen ? [line(1, [best], cp), line(2, ['a2a3'], second)] : [line(1, ['a7a6'], -left)]);
   it('an old puzzle stays when it is still the one winning move, and goes when it is not', async () => {
     assert.equal(found.length, 1);
-    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 50, 20)), true);
-    assert.equal(await recheckPuzzle(found[0], ask('h5e5', 500, 50, 20)), false, 'another move is best');
-    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 400, 20)), false, 'two winning moves');
-    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 200, 0, 0)), false, 'only a small plus');
-    assert.equal(await recheckPuzzle(found[0], ask('h5f7', 500, 50, 350)), false, 'the move played won too');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 50, 20))).stays, true);
+    assert.equal((await recheckPuzzle(found[0], ask('h5e5', 500, 50, 20))).stays, false, 'another move is best');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 400, 20))).stays, false, 'two winning moves');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 200, 0, 0))).stays, false, 'only a small plus');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 50, 350))).stays, false, 'the move played won too');
   });
   it('a mate and a solved puzzle stay without asking the engine', async () => {
     const never: Evaluate = async () => assert.fail('not asked');
-    assert.equal(await recheckPuzzle({ ...found[0], kind: 'mate' }, never), true);
-    assert.equal(await recheckPuzzle({ ...found[0], solved: true }, never), true);
+    assert.equal((await recheckPuzzle({ ...found[0], kind: 'mate' }, never)).stays, true);
+    assert.equal((await recheckPuzzle({ ...found[0], solved: true }, never)).stays, true);
   });
 });

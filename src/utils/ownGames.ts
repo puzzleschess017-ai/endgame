@@ -96,12 +96,15 @@ export function winChance(score: number): number {
   const cp = Math.max(-2000, Math.min(2000, score));
   return 1 / (1 + Math.exp(-0.00368208 * cp));
 }
-/** Clearly better, about +1.7 or more. A missed tactic is always at least that ... */
+/** Clearly better, about +1.7 or more. A missed tactic is always at least that, and it is one of these: */
 export const TACTIC_WIN = 0.65;
-/** ... and either plainly winning, +3 or more ... */
-export const WINNING = 300;
-/** ... or it wins this much material: a piece (a knight or a bishop is 3, a rook 5, a pawn 1). A small plus is no missed chance. */
+/** it wins a piece (a knight or a bishop is 3, a rook 5, a pawn 1) ... */
 export const WINS_A_PIECE = 3;
+/** ... or it wins (+3 or more) with at least a rook for a piece, or two pawns ... */
+export const WINNING = 300;
+export const WINS_THE_EXCHANGE = 2;
+/** ... or it is the only move that wins, and the move played threw the whole win away: nothing more than this was left. */
+export const NOTHING_LEFT = 50;
 /** ... the move played threw at least this much of the chance to win away (what Lichess calls a mistake) ... */
 export const MISTAKE_DROP = 0.1;
 /** ... or this much, when it still left the player clearly better: up a rook, a slip that keeps two pawns is hardly a miss. */
@@ -116,6 +119,11 @@ export const PER_GAME = 3;
 export function throwsAway(best: number, other: number): boolean {
   const needed = winChance(other) >= TACTIC_WIN ? DROP_STILL_WINNING : MISTAKE_DROP;
   return winChance(best) - winChance(other) >= needed;
+}
+
+/** A score as it is kept with a puzzle: a mate, or a queen up, is 10. */
+export function capped(score: number): number {
+  return Math.max(-1000, Math.min(1000, score));
 }
 
 const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -146,15 +154,22 @@ export function materialWon(previousFen: string, opponentMove: string, pv: strin
 }
 
 /**
- * A missed tactic: the best move wins (or wins a piece), and neither the move played nor any other is about as good.
+ * A missed tactic: the best move wins something (see TACTIC_WIN), and neither the move played nor any other is about as good.
  * `previousFen` and `opponentMove`: the position and the move that led to the one of the verdict.
  */
 export function isMissedTactic(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): boolean {
-  if (scoreOf(v) < WINNING && materialWon(previousFen, opponentMove, v.pv ?? [v.best]) < WINS_A_PIECE) return false;
   const best = scoreOf(v);
   const only = v.second === undefined || v.second === null || throwsAway(best, v.second);
-  return winChance(best) >= TACTIC_WIN && throwsAway(best, playedScore) && only;
+  if (winChance(best) < TACTIC_WIN || !throwsAway(best, playedScore) || !only) return false;
+  const won = materialWon(previousFen, opponentMove, v.pv ?? [v.best]);
+  if (won >= WINS_A_PIECE || (won >= WINS_THE_EXCHANGE && best >= WINNING)) return true;
+  // A quiet move is only a puzzle when everything hung on it: with a second way to win nobody can say why this one.
+  const second = v.second ?? null;
+  return best >= WINNING && playedScore <= NOTHING_LEFT && (second === null || winChance(second) < TACTIC_WIN);
 }
+
+/** The version of the rules above: one more when they change, and every puzzle kept is looked at again. */
+export const RULES = 3;
 
 export interface OwnPuzzle extends Puzzle {
   gameId: string;
@@ -177,8 +192,10 @@ export interface OwnPuzzle extends Puzzle {
   line: string[];
   /** Solved here after it was found. */
   solved?: boolean;
-  /** Judged by the rules of today; the puzzles found before December 2026 are looked at again (recheckPuzzle). */
-  checked?: boolean;
+  /** What was left after the move played, in centipawns for the player (not for a missed mate). */
+  left?: number;
+  /** The rules it was judged by (RULES); a puzzle found by older ones is looked at again (recheckPuzzle). */
+  checked?: number;
   /** Looked at again and not a fair puzzle: kept so that the account's copy does not bring it back, and never shown. */
   out?: boolean;
 }
@@ -238,7 +255,7 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
       playedAt: game.playedAt,
       moveNumber: Math.floor(i / 2) + 1,
       played: p.san,
-      checked: true,
+      checked: RULES,
     };
 
     // A mate that was there and not played: the puzzle is the whole mating line.
@@ -265,6 +282,7 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
         numMoves: 1,
         kind: 'tactic',
         gain: Math.min(1000, scoreOf(v)),
+        left: capped(afterScore),
         line: line[0] === best && lineIsLegal(p.fen, line) ? line : [best],
       });
     }
@@ -467,9 +485,20 @@ function missedByGame(store: OwnGamesStore): SearchedGame[] {
   return Object.entries(store.games).map(([key, g]) => ({ at: g.at, missed: Math.max(0, g.missed - (out.get(key) ?? 0)) }));
 }
 
-/** What looking again said about some puzzles (id: it stays a puzzle). */
-export function withChecks(store: OwnGamesStore, checks: Map<string, boolean>): OwnGamesStore {
-  return { ...store, puzzles: store.puzzles.map((p) => (checks.has(p.puzzleId) ? { ...p, checked: true, ...(checks.get(p.puzzleId) ? {} : { out: true }) } : p)) };
+/** What looking again said about a puzzle: whether it stays one, and the two scores then. */
+export interface Check {
+  stays: boolean;
+  gain?: number;
+  left?: number;
+}
+
+export function withChecks(store: OwnGamesStore, checks: Map<string, Check>): OwnGamesStore {
+  const puzzles = store.puzzles.map((p) => {
+    const c = checks.get(p.puzzleId);
+    if (!c) return p;
+    return { ...p, checked: RULES, ...(c.stays ? {} : { out: true }), ...(c.gain !== undefined ? { gain: c.gain } : {}), ...(c.left !== undefined ? { left: c.left } : {}) };
+  });
+  return { ...store, puzzles };
 }
 
 /** The store within its limits and in order: the newest puzzles and games stay. */
@@ -625,8 +654,11 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   for (const p of [...x.puzzles, ...y.puzzles]) {
     const before = puzzles.get(p.puzzleId);
     if (!before) puzzles.set(p.puzzleId, p);
-    else if ((p.solved && !before.solved) || (p.checked && !before.checked) || (p.out && !before.out))
-      puzzles.set(p.puzzleId, { ...before, ...(p.solved ? { solved: true } : {}), ...(p.checked ? { checked: true } : {}), ...(p.out ? { out: true } : {}) });
+    else {
+      // The copy looked at last knows best; solved in one of them is solved.
+      const best = (p.checked ?? 0) > (before.checked ?? 0) ? p : before;
+      puzzles.set(p.puzzleId, { ...best, ...(p.solved || before.solved ? { solved: true } : {}), ...(p.out || before.out ? { out: true } : {}) });
+    }
   }
   const games: OwnGamesStore['games'] = { ...x.games };
   for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
@@ -647,7 +679,8 @@ interface StoredPuzzle {
   vs: string;
   url?: string;
   done?: 1;
-  ok?: 1;
+  left?: number;
+  ok?: number;
   out?: 1;
 }
 
@@ -674,7 +707,8 @@ function toStored(p: OwnPuzzle): StoredPuzzle {
     vs: p.opponent,
     ...(p.gameUrl !== usualUrl(p.site, p.gameId, ply) ? { url: p.gameUrl } : {}),
     ...(p.solved ? { done: 1 as const } : {}),
-    ...(p.checked ? { ok: 1 as const } : {}),
+    ...(p.left !== undefined ? { left: p.left } : {}),
+    ...(p.checked ? { ok: p.checked } : {}),
     ...(p.out ? { out: 1 as const } : {}),
   };
 }
@@ -711,7 +745,8 @@ function fromStored(raw: unknown): OwnPuzzle | null {
     gain: typeof s.gain === 'number' && Number.isFinite(s.gain) ? Math.min(1000, Math.max(0, s.gain)) : 0,
     line: typeof s.line === 'string' && UCI_LIST.test(s.line) ? s.line.split(' ') : moves.slice(1),
     ...(s.done ? { solved: true } : {}),
-    ...(s.ok ? { checked: true } : {}),
+    ...(typeof s.left === 'number' && Number.isFinite(s.left) ? { left: capped(s.left) } : {}),
+    ...(typeof s.ok === 'number' && s.ok > 0 ? { checked: s.ok } : {}),
     ...(s.out ? { out: true } : {}),
   };
 }

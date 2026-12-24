@@ -47,6 +47,7 @@ import {
   partsOf,
   removePlayer,
   REPORT_LEAST,
+  RULES,
   reportTrend,
   saveOwnGames,
   saveShownSite,
@@ -55,6 +56,7 @@ import {
   weeklyReport,
   withChecks,
   withPlayer,
+  type Check,
   type GameSite,
   type OwnGame,
   type OwnGamesStore,
@@ -103,6 +105,12 @@ type Searched = number | null | false;
 function missedLabel(p: OwnPuzzle): string {
   if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
   return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
+}
+
+/** A score for the player, as every chess site writes it: "+4.8". */
+function pawns(score: number): string {
+  const value = (score / 100).toFixed(1);
+  return score > 0 ? `+${value}` : value.replace('-', '−');
 }
 
 /** The task while solving, the same for a mate and for any other winning move, as in a real game. */
@@ -444,12 +452,12 @@ export default function OwnGamesPage() {
   // Puzzles found by the rules of before are looked at once more, while nothing else is going on.
   const [checking, setChecking] = useState<{ done: number; of: number } | null>(null);
   const recheck = useCallback(async () => {
-    const todo = storeRef.current ? chances(storeRef.current).filter((p) => !p.checked) : [];
+    const todo = storeRef.current ? chances(storeRef.current).filter((p) => (p.checked ?? 0) < RULES) : [];
     if (todo.length === 0 || running.current) return;
     let over = () => {};
     running.current = { quiet: true, over: new Promise((resolve) => (over = resolve)) };
     stop.current = false;
-    let checks = new Map<string, boolean>();
+    let checks = new Map<string, Check>();
     const save = () => {
       const now = checks;
       checks = new Map();
@@ -481,7 +489,7 @@ export default function OwnGamesPage() {
       over();
     }
   }, [update]);
-  const waiting = store !== null && search === null && checking === null && chances(store).some((p) => !p.checked);
+  const waiting = store !== null && search === null && checking === null && chances(store).some((p) => (p.checked ?? 0) < RULES);
   const triedRecheck = useRef(-1);
   useEffect(() => {
     if (!waiting || triedRecheck.current === syncVersion) return;
@@ -878,6 +886,13 @@ export default function OwnGamesPage() {
                     </p>
                   )}
                   <p className="text-sm font-medium text-white/70">{`In the game you played ${current.played}.`}</p>
+                  {current.kind === 'tactic' && current.left !== undefined && (
+                    // Both scores: seen alone, the right move only keeps what was there, and the miss does not show.
+                    <div className="grid grid-cols-2 gap-2.5" data-testid="own-scores">
+                      <StatTile label="After the right move" value={pawns(current.gain)} tone="good" />
+                      <StatTile label="After your move" value={pawns(current.left)} tone="bad" />
+                    </div>
+                  )}
                   {current.line.length > 1 && (
                     <p className="text-sm font-medium text-white/85">
                       <span className="text-white/60">Best line:</span> <span className="notranslate font-semibold" data-testid="own-line">{lineText(current)}</span>
@@ -1050,7 +1065,7 @@ function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzz
         {p.solved ? (
           <>
             <span className="font-bold whitespace-nowrap text-white">{missedLabel(p)}</span>
-            {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
+            {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{pawns(p.gain)}</span>}
             <span className="ml-auto min-w-0 truncate text-xs font-semibold text-white/50 notranslate">{p.opponent}</span>
           </>
         ) : (

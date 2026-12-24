@@ -33,6 +33,7 @@ import {
   onlySite,
   partsOf,
   removePlayer,
+  RULES,
   shownSite,
   materialWon,
   withChecks,
@@ -86,6 +87,10 @@ describe('own games', () => {
     assert.equal(run(-20, tactic(250, 0), 150), 0, 'a small plus that wins no piece');
     assert.equal(run(-20, tactic(600, 380), 0), 0, 'another move wins as well');
     assert.equal(run(-20, tactic(520, 0), -340), 0, 'the move played still won');
+    // A quiet winning move (no piece won) is a puzzle only when it was the one win and nothing was left of it.
+    assert.equal(run(-20, tactic(490, 150), -100), 0, 'the move played kept a small plus');
+    assert.equal(run(-20, tactic(490, 200), 0), 0, 'another quiet move wins too');
+    assert.equal(run(-20, tactic(490, 60), 0), 1);
   });
   it('weighs two pawns more in a level position than a rook up', () => {
     assert.ok(winChance(200) - winChance(0) > winChance(1100) - winChance(900));
@@ -329,17 +334,17 @@ describe('fair puzzles only', () => {
   });
   it('a puzzle that turned out unfair is gone everywhere, and the copy of the account does not bring it back', () => {
     const old = store(puzzle(50), puzzle(30, { moves: ['h1h8', 'e8d7'] }));
-    const now = withChecks(old, new Map([['lichess-g-50', false], ['lichess-g-30', true]]));
-    assert.deepEqual(chances(now).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', true]]);
+    const now = withChecks(old, new Map([['lichess-g-50', { stays: false }], ['lichess-g-30', { stays: true, gain: 500, left: -20 }]]));
+    assert.deepEqual(chances(now).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', RULES]]);
     for (const merged of [mergeOwnGames(storedOwnGames(now), storedOwnGames(old)), mergeOwnGames(storedOwnGames(old), storedOwnGames(now))]) {
-      assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', true]]);
+      assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', RULES]]);
       assert.equal(weeklyReport(merged, 5).at(-1)!.missed, 1);
     }
   });
 });
 
 describe('one player at a time', () => {
-  const p = (site: 'lichess' | 'chesscom'): OwnPuzzle => ({ puzzleId: `${site}-g-51`, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site, opponent: 'Bob', playedAt: 5, moveNumber: 26, played: 'a3', kind: 'tactic', gain: 400, line: ['e8e7'], checked: true });
+  const p = (site: 'lichess' | 'chesscom'): OwnPuzzle => ({ puzzleId: `${site}-g-51`, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site, opponent: 'Bob', playedAt: 5, moveNumber: 26, played: 'a3', kind: 'tactic', gain: 400, line: ['e8e7'], checked: RULES });
   const both: OwnGamesStore = { ...EMPTY_STORE, freeSearchAt: 50, players: { lichess: { user: 'ana', checkedAt: 100 }, chesscom: { user: 'hikaru', checkedAt: 200 } }, games: { 'lichess-g': { at: 5, missed: 1 }, 'chesscom-g': { at: 5, missed: 1 } }, puzzles: [p('lichess'), p('chesscom')] };
   const copy = (s: OwnGamesStore) => storedOwnGames(s);
 
