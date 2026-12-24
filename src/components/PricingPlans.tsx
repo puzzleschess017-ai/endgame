@@ -35,6 +35,7 @@ const PREMIUM_POINTS = [
   'Woodpecker: sets of up to 500 puzzles, up to 9 cycles, Expert and Endgame puzzles',
   'Blindfold: mate in 1, 2 and 3, up to all 32 pieces, all 10 drills',
   `Opening Trainer: all ${OPENING_LINES_COUNT} lines`,
+  `Review Mistakes: all of them, not only the ${ACCESS.free.review} newest`,
 ];
 
 /** What Yearly says: everything Monthly has, and why paying once a year is better. */

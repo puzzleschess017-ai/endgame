@@ -1,6 +1,6 @@
 import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import SessionXp from '../../components/SessionXp';
+import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import type { Api } from 'chessground/api';
@@ -9,8 +9,10 @@ import { Eraser, Hand, Trash2 } from 'lucide-react';
 import ChessboardPanel from '../../components/ChessboardPanel';
 import {
   CARD_CLASS,
-  COMPACT_CARD_CLASS,
+  SEGMENT_FRAME_CLASS,
+  SETUP_CARD_CLASS,
   SETUP_TEXT_CLASS,
+  SettingRow,
   START_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -345,21 +347,20 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
       panel={
         <>
           {(phase === 'setup' || phase === 'loading') && (
-            <div className={COMPACT_CARD_CLASS}>
+            <div className={SETUP_CARD_CLASS}>
               <ModeTabs mode={mode} onChange={onModeChange} />
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Rebuild the position</h2>
                 <p className={SETUP_TEXT_CLASS}>
-                  Memorize the position. Then the board is emptied and you put every piece back where it was.
-                  A round is {RECONSTRUCT_ROUND} positions.
+                  {`Memorize the position. Then the board is emptied and you put every piece back where it was. A round is ${RECONSTRUCT_ROUND} positions.`}
                 </p>
               </div>
 
-              <DrillPicker kind={kind} onChange={onKindChange} />
+              {/* The text above already says what this drill is. */}
+              <DrillPicker kind={kind} onChange={onKindChange} describe={false} />
 
-              <div className="space-y-1.5">
-                <span className="text-sm font-semibold text-white">Pieces on the board</span>
-                <div className="grid grid-cols-4 gap-1 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+              <SettingRow label="Pieces">
+                <div className={`grid grid-cols-4 ${SEGMENT_FRAME_CLASS}`}>
                   {RECONSTRUCT_LEVELS.map((level) => (
                     <button
                       key={level}
@@ -369,17 +370,16 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                       aria-label={levelDescription(level)}
                       disabled={phase === 'loading'}
                       onClick={() => setSettings({ ...settings, level })}
-                      className={segmentClass(settings.level === level, true)}
+                      className={segmentClass(settings.level === level, true, true)}
                     >
                       ≤ {level}
                     </button>
                   ))}
                 </div>
-              </div>
+              </SettingRow>
 
-              <div className="space-y-1.5">
-                <span className="text-sm font-semibold text-white">Memorize time</span>
-                <div className="grid grid-cols-3 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+              <SettingRow label="Memorize">
+                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {RECONSTRUCT_SECONDS.map((seconds) => (
                     <button
                       key={seconds}
@@ -388,13 +388,13 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                       aria-pressed={settings.seconds === seconds}
                       disabled={phase === 'loading'}
                       onClick={() => setSettings({ ...settings, seconds })}
-                      className={segmentClass(settings.seconds === seconds, true)}
+                      className={segmentClass(settings.seconds === seconds, true, true)}
                     >
                       {seconds} s
                     </button>
                   ))}
                 </div>
-              </div>
+              </SettingRow>
 
               {error && (
                 <div
@@ -424,13 +424,13 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
 
           {running && current && (
             <div className={CARD_CLASS}>
-              <SessionXp sessionKey={`reconstruct-${startedAtRef.current}`} />
+              <RunHead xpKey={`reconstruct-${startedAtRef.current}`} onEnd={backToSetup} endLabel="End round (not saved)" />
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Position" value={`${index + 1}/${items.length}`} />
                 <StatTile label="Perfect" value={String(perfect)} tone="good" />
                 <StatTile label="Pieces" value={String(piecesToPlace)} />
               </div>
-              <OrientationNote color={current.position.playerColor} />
+              <OrientationNote color={current.position.playerColor} plain />
 
               {phase === 'memorize' && (
                 <div className="flex flex-col gap-4">
@@ -449,7 +449,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                     </div>
                   </div>
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {piecesToPlace} pieces. Remember where each one stands.
+                    {`${piecesToPlace} pieces. Remember where each one stands.`}
                   </p>
                   <button type="button" onClick={hidePieces} className={SECONDARY_BUTTON_CLASS}>
                     I’m ready, empty the board
@@ -460,7 +460,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
               {phase === 'build' && (
                 <div className="flex flex-col gap-3">
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    Put the {piecesToPlace} pieces back. Placed: {placed}.
+                    {`Put the ${piecesToPlace} pieces back. Placed: ${placed}.`}
                   </p>
                   <div className="flex flex-col gap-1.5" role="group" aria-label="Pieces">
                     {[WHITE_PIECES, BLACK_PIECES].map((row) => (
@@ -480,7 +480,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                             className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                               tool === code
                                 ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                                : 'bg-[#101b2f] border-white/15 hover:border-white/60'
+                                : `${code[0] === 'b' ? 'bg-[#5b6b8a]' : 'bg-[#101b2f]'} border-white/15 hover:border-white/60`
                             }`}
                           >
                             <img
@@ -560,48 +560,26 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                   </button>
                 </div>
               )}
-
-              <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                End round (not saved)
-              </button>
             </div>
           )}
 
           {phase === 'finished' && result && (
-            <div className={CARD_CLASS} role="status" aria-live="polite">
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">Round complete</h2>
-                <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
-                  data-testid="final-score"
-                >
-                  {result.perfect}/{items.length}
-                </div>
-                <div className="text-sm font-semibold text-white/70 mt-2">
-                  positions rebuilt perfectly ({levelDescription(settings.level)})
-                </div>
-                {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                    New best!
-                  </div>
-                )}
-              </div>
+            <RunEnd
+              title="Round complete"
+              score={`${result.perfect}/${items.length}`}
+              scoreTestId="final-score"
+              label={<>positions rebuilt perfectly ({levelDescription(settings.level)})</>}
+              isNewBest={result.isNewBest}
+              xpKey={`reconstruct-${startedAtRef.current}`}
+              path="/blindfold"
+              onAgain={() => void startRound()}
+              back={{ label: 'Change settings', onClick: backToSetup }}
+            >
               <div className="grid grid-cols-2 gap-2.5">
-                <StatTile
-                  label="Pieces right"
-                  value={`${result.piecesRight}/${result.piecesTotal}`}
-                />
+                <StatTile label="Pieces right" value={`${result.piecesRight}/${result.piecesTotal}`} />
                 <StatTile label="Best" value={`${result.best}/${RECONSTRUCT_ROUND}`} tone="good" />
               </div>
-              <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={() => void startRound()} className={PRIMARY_BUTTON_CLASS}>
-                  Play again
-                </button>
-                <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                  Change settings
-                </button>
-              </div>
-            </div>
+            </RunEnd>
           )}
         </>
       }

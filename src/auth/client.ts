@@ -53,6 +53,8 @@ export function describeAuthError(status: number, body: unknown): string {
     case 'user_already_exists':
     case 'email_exists':
       return 'An account with this email already exists. Try signing in.';
+    case 'email_address_invalid':
+      return 'Please enter a valid email address.';
     case 'weak_password':
       return `The password is too weak. Use at least ${MIN_PASSWORD} characters.`;
     case 'over_email_send_rate_limit':

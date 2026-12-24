@@ -1,12 +1,11 @@
 import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PremiumOffer from '../../components/PremiumOffer';
-import SessionXp from '../../components/SessionXp';
+import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
 import type { Key } from 'chessground/types';
 import {
   CARD_CLASS,
-  COMPACT_CARD_CLASS,
   SEGMENT_FRAME_CLASS,
   SETUP_CARD_CLASS,
   SETUP_TEXT_CLASS,
@@ -36,7 +35,6 @@ import {
   checkStep,
   fetchBlindfoldRound,
   levelDescription,
-  levelLabel,
   loadBlindfoldBest,
   loadBlindfoldSettings,
   saveBlindfoldBest,
@@ -73,7 +71,7 @@ function PieceListView({ fen }: { fen: string }) {
 }
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
-import { BlindfoldMore, GuestStart, GuestTrialEnd, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { BlindfoldMore, GuestStart, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 import TapBoard from '../../components/TapBoard';
 import SpeakToggle from '../../components/SpeakToggle';
@@ -219,7 +217,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   // A guest plays one short trial round; after it, a free account opens Blindfold.
   const isGuest = tier === 'guest';
-  const roundSize = isGuest ? GUEST_BLINDFOLD_ROUND : ROUND_SIZE;
   const [trialDone, setTrialDone] = useState(() => trialUsed('blindfold'));
   const closed = !canOpenBlindfold(tier) || (isGuest && trialDone);
   const isGuestRef = useRef(isGuest);
@@ -481,7 +478,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               </SettingRow>
 
               <SettingRow label="Pieces">
-                <div className={`grid grid-cols-5 ${SEGMENT_FRAME_CLASS}`}>
+                <div className={`grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] ${SEGMENT_FRAME_CLASS}`}>
                   {BLINDFOLD_LEVELS.map((level) => {
                     const needs = tierFor((a) => a.blindfold.levels, level);
                     const locked = locks.isLocked(needs);
@@ -573,7 +570,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
           {running && current && (
             <div className={CARD_CLASS}>
-              <SessionXp sessionKey={`blindfold-${roundStartedAtRef.current}`} />
+              <RunHead xpKey={`blindfold-${roundStartedAtRef.current}`} onEnd={backToSetup} endLabel="End round (not saved)" />
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Puzzle" value={`${index + 1}/${items.length}`} />
                 <StatTile label="Correct" value={String(correct)} tone="good" />
@@ -598,7 +595,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                     </div>
                   </div>
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {sideName} to move and mate in {current.position.mateIn}.
+                    {`${sideName} to move and mate in ${current.position.mateIn}.`}
                   </p>
                   {show === 'list' && (
                     <>
@@ -668,14 +665,16 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
                     Check answer
                   </button>
-                  {show !== 'ahead' && (
-                    <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} disabled:opacity-50`}>
-                      {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
+                  <div className="flex gap-2.5">
+                    {show !== 'ahead' && (
+                      <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight disabled:opacity-50`}>
+                        {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
+                      </button>
+                    )}
+                    <button type="button" onClick={giveUp} className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight`}>
+                      Give up and show the answer
                     </button>
-                  )}
-                  <button type="button" onClick={giveUp} className={SECONDARY_BUTTON_CLASS}>
-                    Give up and show the answer
-                  </button>
+                  </div>
                 </form>
               )}
 
@@ -715,55 +714,34 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   </button>
                 </div>
               )}
-
-              <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                End round (not saved)
-              </button>
             </div>
           )}
 
           {phase === 'finished' && result && (
-            <div className={CARD_CLASS} role="status" aria-live="polite">
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">Round complete</h2>
-                <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
-                  data-testid="final-score"
-                >
-                  {result.correct}/{result.total}
-                </div>
-                <div className="text-sm font-semibold text-white/70 mt-2">
+            <RunEnd
+              title="Round complete"
+              score={`${result.correct}/${result.total}`}
+              scoreTestId="final-score"
+              label={
+                <>
                   {longMate ? `mates in ${settings.mateIn} found` : 'checkmates found'} ({levelDescription(settings.level)})
-                </div>
-                {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                    New best!
-                  </div>
-                )}
-              </div>
-              {isGuest ? (
-                <GuestTrialEnd
-                  path="/blindfold"
-                  text="Create a free account to save your result and keep training: more rounds, up to 7 pieces, and square colour drills."
-                />
-              ) : (
-              <>
-              <div className="grid grid-cols-2 gap-2.5">
-                <StatTile label="Level" value={levelLabel(settings.level) === 'Any' ? 'Any' : `≤\u00a0${settings.level}`} />
-                <StatTile label="Best" value={`${result.best}/${ROUND_SIZE}`} tone="good" />
-              </div>
-              <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={() => void startRound()} className={PRIMARY_BUTTON_CLASS}>
-                  Play again
-                </button>
-                <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                  Change settings
-                </button>
-              </div>
-              <PremiumOffer from="blindfold" text="Premium goes on to mates in 2 and 3, full boards of 32 pieces and all 10 drills." />
-              </>
+                </>
+              }
+              isNewBest={result.isNewBest}
+              xpKey={`blindfold-${roundStartedAtRef.current}`}
+              path="/blindfold"
+              guestCta="Create a free account"
+              guestText="Create a free account to save your result and keep training: more rounds, up to 7 pieces, and square colour drills."
+              onAgain={isGuest ? undefined : () => void startRound()}
+              back={isGuest ? undefined : { label: 'Change settings', onClick: backToSetup }}
+              offer={<PremiumOffer from="blindfold" text="Premium goes on to mates in 2 and 3, full boards of 32 pieces and all 10 drills." />}
+            >
+              {!isGuest && !result.isNewBest && (
+                <p className="text-sm font-semibold text-white/75 tabular-nums">
+                  {`Your best (${longMate ? `mate in ${settings.mateIn}, ` : ''}${levelDescription(settings.level)}): ${result.best}/${ROUND_SIZE}`}
+                </p>
               )}
-            </div>
+            </RunEnd>
           )}
         </>
       }

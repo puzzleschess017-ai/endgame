@@ -44,7 +44,7 @@ function ArchiveIndex() {
           {days.map((day) => (
             <li key={day}>
               <a href={archivePath(day)} className={`${CARD} flex items-center gap-3 px-4 py-3.5 no-underline hover:border-[#39ff88]/50`}>
-                <CalendarDays className="w-4 h-4 text-[#39ff88] shrink-0" aria-hidden="true" />
+                <CalendarDays className="max-sm:hidden w-4 h-4 text-[#39ff88] shrink-0" aria-hidden="true" />
                 <span className="text-sm font-semibold text-white">{formatDay(day)}</span>
               </a>
             </li>
@@ -122,7 +122,7 @@ function ArchiveDay({ day }: { day: string }) {
         </div>
       </section>
 
-      <nav className="flex flex-wrap items-center justify-between gap-3" aria-label="Other days">
+      <nav className="grid grid-cols-2 items-center gap-x-3 sm:grid-cols-3" aria-label="Other days">
         {previous ? (
           <a href={archivePath(previous)} className={LINK}>
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {formatDay(previous)}
@@ -130,11 +130,12 @@ function ArchiveDay({ day }: { day: string }) {
         ) : (
           <span />
         )}
-        <a href={ARCHIVE_INDEX_PATH} className={LINK}>
+        {/* On a phone the two days share the first line and this link stands under them. */}
+        <a href={ARCHIVE_INDEX_PATH} className={`${LINK} max-sm:order-last max-sm:col-span-2 justify-self-center`}>
           All daily puzzles
         </a>
         {next ? (
-          <a href={archivePath(next)} className={LINK}>
+          <a href={archivePath(next)} className={`${LINK} justify-self-end`}>
             {formatDay(next)} <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         ) : (

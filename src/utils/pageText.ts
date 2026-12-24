@@ -151,7 +151,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   },
   '/coordinates': {
     h1: 'Chess Coordinates Trainer',
-    paragraphs: ['Practice the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],
+    paragraphs: ['Practise the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],
     start: { href: '/coordinates', label: 'Start the coordinates trainer' },
   },
   '/blindfold': {

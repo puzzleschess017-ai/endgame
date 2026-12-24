@@ -7,7 +7,7 @@ import type { Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowRight, Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
@@ -286,8 +286,17 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     sync();
   };
 
+  // The button stands beside Takeback and Flip: the first click only asks, the second one (within four seconds) resigns.
+  const [sureToResign, setSureToResign] = useState(false);
+  useEffect(() => {
+    if (!sureToResign) return;
+    const t = window.setTimeout(() => setSureToResign(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [sureToResign]);
   const resign = () => {
     if (!game || over) return;
+    if (!sureToResign) return setSureToResign(true);
+    setSureToResign(false);
     botRef.current?.cancel();
     setGame({ ...game, resigned: true });
   };
@@ -327,13 +336,15 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
           <Bot className="w-5 h-5 text-[#39ff88]" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-xl font-bold text-white tracking-tight">{blindfold ? 'Blindfold Chess vs Computer' : 'Play vs Computer'}</h2>
+          <h2 className={`${blindfold ? 'text-lg' : 'text-xl'} font-bold text-white tracking-tight leading-snug`}>
+            {blindfold ? 'Blindfold Chess vs Computer' : 'Play vs Computer'}
+          </h2>
           <p className="text-xs font-semibold text-white/65">Choose how strong the computer plays.</p>
         </div>
       </div>
 
       {blindfold && (
-        <p className="text-sm font-medium text-white/75 leading-relaxed" data-testid="blindfold-note">
+        <p className="text-[13px] font-medium text-white/75 leading-snug" data-testid="blindfold-note">
           The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board.
         </p>
       )}
@@ -402,7 +413,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
         href={blindfold ? '/play' : '/blindfold/play'}
         data-testid="play-other-mode"
         // A phone has no link to the game with the pieces (Sidebar leaves it out there too).
-        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-2.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2`}
+        className={`${blindfold ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 self-start py-1.5 text-sm font-semibold text-[#39ff88] hover:underline underline-offset-2`}
       >
         {blindfold ? 'Play with the pieces on the board' : 'Play blindfold: the pieces stay hidden'}
         <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -533,7 +544,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
             data-testid="play-takeback"
             onClick={takeback}
             disabled={!canTakeback}
-            className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
+            className={TRIO_BUTTON_CLASS}
           >
             <Undo2 className="w-4 h-4" aria-hidden="true" /> Takeback
           </button>
@@ -546,7 +557,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
                 setPeek((p) => !p);
                 sync();
               }}
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
+              className={TRIO_BUTTON_CLASS}
             >
               {peek ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               {peek ? 'Hide' : 'Peek'}
@@ -556,13 +567,18 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
               type="button"
               data-testid="play-flip"
               onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2`}
+              className={TRIO_BUTTON_CLASS}
             >
               <FlipVertical2 className="w-4 h-4" aria-hidden="true" /> Flip
             </button>
           )}
-          <button type="button" data-testid="play-resign" onClick={resign} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 hover:!border-[#ff7a7a] hover:text-[#ff9a9a]`}>
-            <Flag className="w-4 h-4" aria-hidden="true" /> Resign
+          <button
+            type="button"
+            data-testid="play-resign"
+            onClick={resign}
+            className={`${TRIO_BUTTON_CLASS} hover:!border-[#ff7a7a] hover:text-[#ff9a9a] ${sureToResign ? '!border-[#ff7a7a] !bg-[#8f3848]' : ''}`}
+          >
+            <Flag className="w-4 h-4" aria-hidden="true" /> {sureToResign ? 'Resign?' : 'Resign'}
           </button>
         </div>
       )}

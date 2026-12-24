@@ -127,7 +127,23 @@ export function statusAt(analysis: Analysis): Status {
   return { text: `${side} to move${chess.inCheck() ? ', in check' : ''}`, over: false };
 }
 
-export type PgnResult = { ok: true; startFen: string; moves: AnalysisMove[] } | { ok: false; error: string };
+/** `near`: the piece of the text where the reading stopped, shown as it was typed. */
+export type PgnResult = { ok: true; startFen: string; moves: AnalysisMove[] } | { ok: false; error: string; near?: string };
+
+/**
+ * Where a PGN could not be read. chess.js names an illegal move, and for a text it cannot parse it gives a list of what
+ * it expected ("Expected NAG, brace comment, ..."), which tells a player nothing: the place says more.
+ */
+function pgnMistake(text: string, error: unknown): string | undefined {
+  const illegal = /^Invalid move in PGN: (.+)$/.exec(error instanceof Error ? error.message.split('\n')[0] : '')?.[1];
+  if (illegal) return illegal.slice(0, 40);
+  const at = (error as { location?: { start?: { offset?: number } } } | null)?.location?.start?.offset;
+  if (typeof at !== 'number') return undefined;
+  // From the start of the word before the place to the end of the word at it.
+  const before = text.slice(0, at).trimEnd().lastIndexOf(' ');
+  const after = text.slice(at).search(/\s|$/);
+  return text.slice(before + 1, at + Math.max(after, 1)).replace(/\s+/g, ' ').trim().slice(-40) || undefined;
+}
 
 /** Moves of a game as analysis moves, played from `startFen`. */
 function movesFromSans(startFen: string, sans: string[]): AnalysisMove[] {
@@ -158,8 +174,8 @@ export function parsePgn(text: string): PgnResult {
     if (history.length === 0) return { ok: false, error: 'No moves were found in this PGN.' };
     return { ok: true, startFen, moves: movesFromSans(startFen, history) };
   } catch (error) {
-    const reason = error instanceof Error ? error.message.split('\n')[0] : '';
-    return { ok: false, error: `This PGN could not be read${reason ? `: ${reason}` : '.'}` };
+    const near = pgnMistake(text, error);
+    return near ? { ok: false, error: 'This PGN could not be read. The mistake is near:', near } : { ok: false, error: 'This PGN could not be read.' };
   }
 }
 

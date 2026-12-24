@@ -7,7 +7,6 @@ import {
   CalendarDays,
   BookOpen,
   Library,
-  ChartColumn,
   Crown,
   Crosshair,
   Cpu,
@@ -24,16 +23,12 @@ import {
   RotateCcw,
   Swords,
   type LucideIcon,
-  LogIn,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
-import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import { RailIcon, type RailIconName } from './RailIcons';
-import { signUpHref } from '../utils/signup';
-import { isMembersOnlyPath } from '../site';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
@@ -62,19 +57,10 @@ export const HOME_ITEM: NavItem = {
   iconClass: 'text-[#39ff88]',
 };
 
-/** A game against the computer: first in the menu, outside the groups. */
-export const PLAY_ITEM: NavItem = {
-  id: 'play',
-  href: '/play',
-  label: 'Play vs Computer',
-  icon: Bot,
-  iconClass: 'text-[#39ff88]',
-};
-
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
 
-/** What you missed in your own games: among the puzzles, right after the ones people come for. */
+/** What you missed in your own games: a place of its own in the menu, right under Home. (Play vs Computer is not in the menu: its page is still there for those who find it on a search engine.) */
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -96,7 +82,6 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Skull,
         iconClass: 'text-[#39ff88]',
       },
-      GAMES_ITEM,
       {
         id: 'streak',
         href: '/streak',
@@ -238,9 +223,9 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** The training modes (puzzles and training, not Tools or Home), in menu order. */
-export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), REVIEW_ITEM, ...groupItems('training')];
+export const MODE_ITEMS: NavItem[] = [...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, PLAY_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** The theory entries stay marked on every lesson (/endgames/<name>, /openings/<name>, /tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -305,6 +290,7 @@ const RAIL_SHORT: Record<string, Record<string, string>> = {
   Dashboard: { sr: 'Početna', fr: 'Accueil', ja: 'ホーム', hi: 'होम' },
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
   Home: { tr: 'Ana sayfa' },
+  'Your Games': { de: 'Partien' },
 };
 
 /** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
@@ -324,7 +310,7 @@ function railItemState(active: boolean, open = false, frame = false): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Play and Premium
+ * The menu of big screens: a narrow rail of big icons. Home (the "Dashboard" of someone signed in), Your Games and Premium
  * are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
@@ -441,7 +427,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
         {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
-        {link('/play', 'Play', 'play', path === '/play')}
+        {link('/games', 'Your Games', 'games', path === '/games')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -500,7 +486,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
           }}
           onMouseLeave={scheduleClose}
           style={{ top: Math.max(8, open.top - 6) }}
-          className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
+          className="fixed left-[112px] z-[300] w-[290px] bg-[#16233b] border border-white/12 rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] p-2.5 flex flex-col gap-1"
         >
           {openGroup.items.map((item) => (
             <NavLink key={item.id} item={item} active={isActive(item, path)} />
@@ -588,17 +574,19 @@ export function AccountControls() {
 }
 
 /**
- * The tabs of the phone and tablet menu: Puzzles, Blindfold and Library open a list of their pages under the bar,
- * and so does Tools (with Play vs Computer first, except on a phone); Premium opens its page.
+ * The tabs of the phone and tablet menu: Puzzles, Blindfold, Tools and Library open a list of their pages under the bar;
+ * Your Games and Premium open their page.
  */
-const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items: NavItem[] }[] = [
+const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavItem[]; href?: string }[] = [
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
+  { id: 'games', label: 'Games', icon: 'games', href: '/games' },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
-  { id: 'tools', label: 'Tools', icon: 'tools', items: [PLAY_ITEM, ...groupItems('tools')] },
+  { id: 'tools', label: 'Tools', icon: 'tools', items: groupItems('tools') },
   { id: 'library', label: 'Library', icon: 'library', items: groupItems('library') },
+  { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
 
-/** Shorter words for the five narrow tabs of a phone. */
+/** Shorter words for the six narrow tabs of a phone. */
 const TAB_SHORT: Record<string, Record<string, string>> = {
   Tools: { ru: 'Утилиты', es: 'Útiles', pt: 'Recursos', de: 'Extras' },
   Library: { fr: 'Biblio', ru: 'Книги' },
@@ -612,8 +600,9 @@ function groupItems(id: string): NavItem[] {
   return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
 }
 
+/** Every tab as wide as its word asks for, so a long one does not have to shrink beside a short one. */
 const TAB_CLASS =
-  'flex-1 min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'flex-auto min-w-0 flex flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-bold leading-none border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 function MobileTabs({ path }: { path: string }) {
   const [open, setOpen] = useState<string | null>(null);
@@ -636,13 +625,32 @@ function MobileTabs({ path }: { path: string }) {
   }, [open]);
 
   const openTab = MOBILE_TABS.find((tab) => tab.id === open);
-  const premiumActive = path === '/pricing';
   return (
     <nav ref={ref} aria-label="Main menu" data-testid="mobile-tabs" className="relative w-full pb-2">
-      <div className="flex gap-1">
+      {/* A little wider than the row above, so six words fit side by side on a phone. */}
+      <div className="flex gap-0.5 sm:gap-1 max-sm:-mx-2.5">
         {MOBILE_TABS.map((tab) => {
-          const active = tab.items.some((item) => isActive(item, path));
+          const active = tab.items ? tab.items.some((item) => isActive(item, path)) : path === tab.href;
           const isOpen = open === tab.id;
+          const inside = (
+            <>
+              <RailIcon name={tab.icon} active={active || isOpen} />
+              <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
+            </>
+          );
+          if (!tab.items) {
+            return (
+              <a
+                key={tab.id}
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                data-testid={`mobile-tab-${tab.id}`}
+                className={`${TAB_CLASS} no-underline ${railItemState(active)}`}
+              >
+                {inside}
+              </a>
+            );
+          }
           return (
             <button
               key={tab.id}
@@ -653,34 +661,21 @@ function MobileTabs({ path }: { path: string }) {
               onClick={() => setOpen(isOpen ? null : tab.id)}
               className={`${TAB_CLASS} ${railItemState(active, isOpen)}`}
             >
-              <RailIcon name={tab.icon} active={active || isOpen} />
-              <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tabLabel(tab.label)}</span>
+              {inside}
             </button>
           );
         })}
-        <a
-          href="/pricing"
-          aria-current={premiumActive ? 'page' : undefined}
-          data-testid="mobile-tab-premium"
-          className={`${TAB_CLASS} no-underline ${railItemState(premiumActive)}`}
-        >
-          <RailIcon name="premium" active={premiumActive} />
-          <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden leading-tight">{tr('Premium')}</span>
-        </a>
       </div>
-      {openTab && (
+      {openTab?.items && (
         <div
           id={`mobile-panel-${openTab.id}`}
           role="group"
           aria-label={tr(openTab.label)}
           data-testid="mobile-panel"
-          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+          className="absolute left-0 right-0 top-full z-[300] mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 rounded-2xl border border-white/12 bg-[#16233b] p-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)]"
         >
           {openTab.items.map((item) => (
-            // The game against the computer is not offered on a phone; tablets and small laptops have it here.
-            <div key={item.id} className={item.id === PLAY_ITEM.id ? 'max-sm:hidden' : 'contents'}>
-              <NavLink item={item} active={isActive(item, path)} />
-            </div>
+            <NavLink key={item.id} item={item} active={isActive(item, path)} />
           ))}
         </div>
       )}
@@ -698,9 +693,7 @@ interface SidebarProps {
  */
 export default function Sidebar({ username: savedName }: SidebarProps) {
   const path = currentPath();
-  const { session, name: accountName } = useAuth();
-  // Someone signed in is greeted by the account name; a guest by the name saved in this browser.
-  const username = session ? accountName : savedName;
+  const { session } = useAuth();
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} />

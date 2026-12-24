@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ActivityLog } from './activity.ts';
-import { dayKey } from './activity.ts';
 import { DEFAULT_GOAL, celebrationDue, celebrationKey, goalProgress, goalStreak, parseGoal } from './goal.ts';
 
 // Noon on 2026-11-25 (local time), so the day keys are the same in every time zone.

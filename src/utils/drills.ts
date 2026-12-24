@@ -62,7 +62,7 @@ export function isDrillKind(value: unknown): value is DrillKind {
 export function drillLabel(kind: DrillKind): string {
   switch (kind) {
     case 'color':
-      return 'Square color';
+      return 'Square colour';
     case 'check':
       return 'Check or not';
     case 'attack':

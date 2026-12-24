@@ -33,7 +33,7 @@ export function PhoneTask({ side, text, right }: { side?: 'white' | 'black'; tex
 export function PhoneMemorize({ seconds, onReady }: { seconds: number; onReady: () => void }) {
   return (
     <div className={BAR_CLASS} data-testid="phone-memorize">
-      <span className="w-7 shrink-0 text-center text-2xl leading-none tabular-nums text-[#39ff88]" aria-hidden="true">{seconds}</span>
+      <span className="min-w-7 shrink-0 text-center text-2xl leading-none tabular-nums text-[#39ff88]" aria-hidden="true">{seconds}</span>
       <span className="flex-1 min-w-0 leading-tight">Memorize the position</span>
       <button
         type="button"

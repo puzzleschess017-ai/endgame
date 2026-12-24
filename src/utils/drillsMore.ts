@@ -69,10 +69,6 @@ const YES_NO: DrillOption[] = [
 
 // ---- Attacks -------------------------------------------------------------------------------------------------
 
-const STEP_KING: Array<[number, number]> = [
-  [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1],
-];
-
 /**
  * True when `piece` of colour `side` on `from` attacks `target` (the square may be empty or hold anything). `blockers`
  * are squares of other pieces: a bishop, rook or queen cannot see past them (it does attack the blocker's own

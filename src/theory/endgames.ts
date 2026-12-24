@@ -435,7 +435,7 @@ export const LESSONS: Lesson[] = [
   {
     slug: 'bishop-and-knight-mate',
     title: 'Checkmate With Bishop and Knight',
-    summary: "The hardest basic mate: drive the king to a corner of your bishop's color and use the knight to close the net.",
+    summary: "The hardest basic mate: drive the king to a corner of your bishop's colour and use the knight to close the net.",
     group: 'Basic checkmates',
     kind: 'Technique',
     intro: [
@@ -445,7 +445,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'Know the right corner',
         paragraphs: [
-          "A bishop and a knight can only give mate in a corner that has the color of the bishop. With a light-squared bishop that is a8 or h1, with a dark-squared bishop it is a1 or h8. In the other two corners the king is safe, so you have to drive it across the board.",
+          "A bishop and a knight can only give mate in a corner that has the colour of the bishop. With a light-squared bishop that is a8 or h1, with a dark-squared bishop it is a1 or h8. In the other two corners the king is safe, so you have to drive it across the board.",
         ],
         diagram: {
           fen: '7k/5K2/8/8/8/8/4B3/6N1 b - - 0 1',
@@ -456,7 +456,7 @@ export const LESSONS: Lesson[] = [
         heading: 'The plan',
         bullets: [
           'Drive the king to the edge, with your king and both pieces working together as a net.',
-          'Steer it along the edge to the corner of the bishop\'s color. If it runs into the wrong corner, push it out again.',
+          'Steer it along the edge to the corner of the bishop\'s colour. If it runs into the wrong corner, push it out again.',
           'Bring the knight along a zig-zag route shaped like a W, so that each jump takes away a square the king needs. The details are easier to learn by playing the ending against the engine than from a diagram.',
           'Finish with a check from the bishop or the knight, while your king covers the squares next to the corner.',
         ],
@@ -487,11 +487,11 @@ export const LESSONS: Lesson[] = [
   {
     slug: 'two-bishops-mate',
     title: 'Checkmate With Two Bishops',
-    summary: 'Two bishops of opposite colors can mate with the help of the king: build a wall and push the king to the edge.',
+    summary: 'Two bishops of opposite colours can mate with the help of the king: build a wall and push the king to the edge.',
     group: 'Basic checkmates',
     kind: 'Technique',
     intro: [
-      'A king and two bishops can force checkmate against a lone king, but only when the bishops are of opposite colors, one light-squared and one dark-squared. Two bishops of the same color cannot do it, because they never control squares of the other color. The mate takes at most 19 moves.',
+      'A king and two bishops can force checkmate against a lone king, but only when the bishops are of opposite colours, one light-squared and one dark-squared. Two bishops of the same colour cannot do it, because they never control squares of the other colour. The mate takes at most 19 moves.',
     ],
     sections: [
       {

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowRight,
-  Bot,
   Brain,
   Flame,
   Heart,
@@ -18,7 +17,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
-import GamesSearchCard from './GamesSearchCard';
+import GamesSearch from './GamesSearch';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
@@ -121,13 +120,9 @@ const CYCLES = [
 
 const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
 
-/**
- * The other modes, as links. A phone has no game against the computer (the menu leaves it out there too): it gets the
- * Opening Trainer in that place, so the tiles still fill their rows.
- */
+/** The other modes, as links. */
 const MORE = [
-  { href: '/play', label: 'Play vs Computer', text: 'Pick a level and play', icon: Bot, tint: 'text-[#39ff88]', show: 'max-sm:hidden' },
-  { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200', show: 'sm:hidden' },
+  { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200' },
   { href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: Skull, tint: 'text-[#39ff88]' },
   { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-orange-400' },
   { href: '/survival', label: 'Puzzle Survival', text: 'Three lives', icon: Heart, tint: 'text-rose-400' },
@@ -143,25 +138,30 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
   const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
   return (
     <div className="flex flex-col gap-12 sm:gap-20" data-testid="welcome">
-      <section className="grid gap-8 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.08fr_1fr] items-center pt-1 sm:pt-6">
-        {/* On a phone the board comes straight after the heading: most visitors arrive from a puzzle on Instagram. */}
+      <section className="grid gap-8 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.08fr_1fr] items-start pt-1">
+        {/* On a phone the board comes straight after the heading: most visitors arrive from a puzzle on Instagram. The
+            visitor's own games come right after it, and on a big screen they are on the first screen too. */}
         <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <h1 className="max-lg:order-1 max-lg:-mb-3 text-[2.35rem] sm:text-6xl font-bold text-white tracking-tight leading-[1.04]">
+          <h1 className="max-lg:order-1 max-lg:-mb-3 hero-title text-[2.35rem] sm:text-6xl font-bold text-white tracking-tight leading-[1.04]">
             Spot tactics faster. <span className="block text-[#39ff88]">See the board in your head.</span>
           </h1>
-          <div className="max-lg:order-3 flex flex-col gap-5">
-          <p className="max-w-[46ch] text-base sm:text-xl font-medium text-white/75 leading-relaxed">
-            Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 pt-1">
-            <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
-              Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
-            <a href="/blindfold" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
-              <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
-            </a>
+          <div className="max-lg:order-4 flex flex-col gap-5">
+            <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/75 leading-relaxed">
+              Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
+                Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a href="/blindfold" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
+                <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
+              </a>
+            </div>
           </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm font-semibold text-white/65">
+          <div className="max-lg:order-3">
+            <GamesSearch />
+          </div>
+          <ul className="max-lg:order-5 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
             {HERO_POINTS.map((point) => (
               <li key={point} className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" />
@@ -169,12 +169,9 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               </li>
             ))}
           </ul>
-          </div>
         </div>
         <div className="max-lg:order-2 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
-
-      <GamesSearchCard />
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
         <article className="rounded-3xl border border-red-400/25 bg-gradient-to-b from-red-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">

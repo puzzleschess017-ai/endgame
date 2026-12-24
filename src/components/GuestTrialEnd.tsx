@@ -5,12 +5,12 @@ import { afterSignIn } from '../utils/signup';
 /** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
 export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-4" data-testid="guest-trial-end">
-      <p className="text-sm font-semibold text-white leading-relaxed">{text}</p>
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-testid="guest-trial-end">
+      <p className="text-sm font-semibold text-white leading-snug">{text}</p>
       <a
         href={signUpLink(path)}
         data-testid="guest-trial-signup"
-        className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+        className={`${START_BUTTON_CLASS} !px-3 max-sm:!text-[15px] flex items-center justify-center gap-2 text-center no-underline`}
       >
         {cta}
       </a>

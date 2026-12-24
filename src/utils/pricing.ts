@@ -53,6 +53,7 @@ export function pricingGroups(): PricingGroup[] {
       title: 'Your account',
       rows: [
         row('Results saved to your account on every device', (tier) => tier !== 'guest'),
+        row('Mistakes that come back for review', (tier) => (ACCESS[tier].review === Infinity ? 'All of them' : `The ${ACCESS[tier].review} newest`)),
       ],
     },
     {

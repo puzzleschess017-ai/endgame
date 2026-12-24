@@ -1,5 +1,6 @@
-import { Component, lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { startFitText } from './utils/fitText';
+import { startPageFiles } from './utils/pageFiles';
 import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
@@ -74,28 +75,6 @@ function currentLocation() {
   return { path: normalizePath(appPathname()), search: window.location.search };
 }
 
-/**
- * The files of the other pages (the server lists them, server/preload.ts) are fetched once this page is loaded and the
- * browser has nothing to do, so they never slow down the first page; not at all when the visitor saves data.
- */
-function prefetchPages(): void {
-  const list = document.querySelector<HTMLMetaElement>('meta[name="ctg-prefetch"]')?.content;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (!list || connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
-  const run = () => {
-    for (const file of list.split(' ')) {
-      const link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.crossOrigin = '';
-      link.href = `/${file}`;
-      document.head.append(link);
-    }
-  };
-  const later = () => window.setTimeout(run, 2500);
-  if (document.readyState === 'complete') later();
-  else window.addEventListener('load', later, { once: true });
-}
-
 const RELOADED_KEY = 'ctg_chunk_reload';
 
 /**
@@ -126,8 +105,9 @@ class ReloadOnChunkError extends Component<{ children: ReactNode }, { failed: bo
 /**
  * Shows the page of the address and changes it without loading the site again when the visitor clicks a link to
  * another page (see src/utils/navigation.ts). The change is a transition, so the old page stays on the screen until
- * the new one (and its files) is ready: no blank screen between two tabs. The new page is mounted from scratch, as if
- * it had been loaded, so no page has to know it was reached by a click.
+ * the new one (and its files) is ready: no blank screen between two tabs, only a thin line at the top when it takes a
+ * moment (index.css, .page-wait). The new page is mounted from scratch, as if it had been loaded, so no page has to know
+ * it was reached by a click.
  */
 /**
  * After the first move to another page inside the app, each new page's content fades in (index.css, html[data-navigated]).
@@ -140,9 +120,10 @@ function markNavigated(): void {
 function App() {
   const [where, setWhere] = useState(currentLocation);
   const first = useRef(true);
+  const [moving, startMove] = useTransition();
 
   useEffect(() => {
-    const show = () => startTransition(() => setWhere(currentLocation()));
+    const show = () => startMove(() => setWhere(currentLocation()));
     const pages = Object.keys(PAGES);
     const onClick = (event: MouseEvent) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
@@ -180,12 +161,15 @@ function App() {
     markNavigated();
   }, [where.path, where.search]);
 
-  const Page = pageFor(where.path);
+  // The same element until the address changes, so showing the line does not draw the page again.
+  const page = useMemo(() => {
+    const Page = pageFor(where.path);
+    return <Page key={where.path + where.search} />;
+  }, [where.path, where.search]);
   return (
     <ReloadOnChunkError>
-      <Suspense fallback={null}>
-        <Page key={where.path + where.search} />
-      </Suspense>
+      {moving && <div className="page-wait" aria-hidden="true" />}
+      <Suspense fallback={null}>{page}</Suspense>
       <Suspense fallback={null}>
         <BadgeToaster />
       </Suspense>
@@ -211,7 +195,7 @@ if (currentLang === 'en') {
   window.setTimeout(start, 6000);
   startDomTranslation().then(start, start);
 }
-prefetchPages();
+startPageFiles();
 
 // The logo shown while the app loads (index.html) goes once a page has drawn something of its own in #root (the
 // text the server wrote there is hidden and does not count), and after 10 seconds in any case.

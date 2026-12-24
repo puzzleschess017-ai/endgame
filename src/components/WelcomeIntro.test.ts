@@ -68,8 +68,8 @@ test('the times of the cycles are marked as an example', () => {
   assert.match(html, /Example: the same 50 puzzles, 4 cycles/);
 });
 
-test('a phone has no link to the game against the computer: the Opening Trainer takes its place', () => {
+test('the visitor\'s own games are in the introduction, and the game against the computer is not on the page', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
-  assert.match(html, /<li class="max-sm:hidden"><a href="\/play"/);
-  assert.match(html, /<li class="sm:hidden"><a href="\/opening-trainer"/);
+  assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-aside"'));
+  assert.ok(html.includes('href="/opening-trainer"') && !html.includes('href="/play"'));
 });

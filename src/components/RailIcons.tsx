@@ -1,22 +1,20 @@
 // The big icons of the menu rail on big screens (src/components/Sidebar.tsx): one per group, all in one style.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'home' | 'play' | 'puzzles' | 'training' | 'tools' | 'library' | 'premium';
+export type RailIconName = 'home' | 'games' | 'puzzles' | 'training' | 'tools' | 'library' | 'premium';
 
 const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode }> = {
   home: { top: '#2dd4bf', bottom: '#0f766e', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
-  play: {
-    top: '#86efac',
-    bottom: '#16a34a',
+  // A pawn under a magnifying glass: what you missed in your own games.
+  games: {
+    top: '#ddd6fe',
+    bottom: '#a78bfa',
     body: (
       <>
-        <rect x="4" y="7" width="16" height="12" rx="4" />
-        <rect x="11" y="2.5" width="2" height="4" rx="1" />
-        <circle cx="12" cy="2.5" r="1.6" />
-        <circle cx="9" cy="13" r="1.8" fill="#060c17" />
-        <circle cx="15" cy="13" r="1.8" fill="#060c17" />
-        <rect x="1.5" y="11" width="2" height="5" rx="1" />
-        <rect x="20.5" y="11" width="2" height="5" rx="1" />
+        <path fillRule="evenodd" d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zm0 2.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12z" />
+        <path d="m15 16.8 1.8-1.8 5.6 5.6a1.27 1.27 0 0 1-1.8 1.8z" />
+        <circle cx="10" cy="7.4" r="1.75" />
+        <path d="M8.9 9h2.2c.1 1.5.6 2.4 1.7 3.2v1.3H7.2v-1.3C8.3 11.4 8.8 10.5 8.9 9z" />
       </>
     ),
   },
@@ -57,16 +55,18 @@ const ICONS: Record<RailIconName, { top: string; bottom: string; body: ReactNode
   premium: { top: '#fde047', bottom: '#ca8a04', body: <path d="M2.5 8.5 7.5 12l4.5-7 4.5 7 5-3.5-2 11h-15z" /> },
 };
 
+/** Two entries keep a colour of their own, so they stand out: the crown of Premium is gold, Your Games is violet. */
+const OWN_COLOUR: Partial<Record<RailIconName, string>> = { premium: '#fbbf24', games: '#c4b5fd' };
+
 /**
  * One style for the whole menu: a solid grey icon that turns green when you point at it (index.css, .rail-item:hover)
- * and stays green for the page you are on. Premium is the exception: its crown is always gold.
+ * and stays green for the page you are on, except for the two with their own colour.
  */
 export function RailIcon({ name, size = 32, active = false }: { name: RailIconName; size?: number; active?: boolean }) {
-  // Premium keeps its gold crown, the colour of Premium everywhere on the site.
-  const premium = name === 'premium';
-  const colour = premium ? '#fbbf24' : active ? '#39ff88' : 'currentColor';
+  const own = OWN_COLOUR[name];
+  const colour = own ?? (active ? '#39ff88' : 'currentColor');
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined} data-premium={premium || undefined}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0" data-active={active || undefined} data-own={own ? true : undefined}>
       <g fill={colour}>{ICONS[name].body}</g>
     </svg>
   );

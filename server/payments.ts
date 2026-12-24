@@ -450,7 +450,8 @@ export async function createCheckout(request: CheckoutRequest): Promise<string> 
     body: JSON.stringify({
       product_cart: [{ product_id: request.productId, quantity: 1 }],
       ...(request.email ? { customer: { email: request.email } } : {}),
-      ...(request.trialDays ? { subscription_data: { trial_period_days: request.trialDays } } : {}),
+      // Said also when it is 0: it goes over the trial set on the product at Dodo, so nobody gets free days twice.
+      ...(request.trialDays === undefined ? {} : { subscription_data: { trial_period_days: request.trialDays } }),
       metadata: { user_id: request.userId, offer: request.offer },
       return_url: request.returnUrl,
       cancel_url: request.cancelUrl,

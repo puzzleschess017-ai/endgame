@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { describe, it } from 'node:test';
-import { ROUTE_SOURCES, chunkFiles, preloadTags, readManifest, routeSource, type Manifest } from './preload.ts';
+import { ROUTE_SOURCES, chunkFiles, pageList, preloadTags, readManifest, routeSource, type Manifest } from './preload.ts';
+import { pageEntry, parsePageFiles } from '../src/utils/pageFiles.ts';
 import { renderPage } from './seo.ts';
 
 // A small manifest in the shape Vite writes: the page files import shared files, and every page imports the main bundle.
@@ -31,23 +32,34 @@ describe('the files of a page', () => {
 });
 
 describe('preload links', () => {
-  it('the page asked for is preloaded, the others are prefetched, and no file is listed twice', () => {
+  it('the page asked for is preloaded, and the files of every page are listed', () => {
     const tags = preloadTags(MANIFEST, '/streak');
     const lines = tags.split('\n').map((l) => l.trim());
     for (const file of ['StreakPage-DDDD4444', 'deep-CCCC3333', 'shared-BBBB2222']) {
       assert.ok(lines.includes(`<link rel="modulepreload" crossorigin href="/assets/${file}.js" />`), file);
     }
-    const ahead = lines.find((l) => l.startsWith('<meta name="ctg-prefetch"')) ?? '';
-    assert.ok(ahead.includes('assets/SurvivalPage-EEEE5555.js'));
-    assert.ok(ahead.includes('assets/EndgameTheoryPage-FFFF6666.js'));
-    assert.ok(!ahead.includes('shared-BBBB2222'), 'a shared file is already preloaded');
+    const list = /<meta name="ctg-pages" content="([^"]*)" \/>/.exec(tags)?.[1];
+    const pages = parsePageFiles(list);
+    assert.deepEqual(new Set(pageEntry(pages, '/survival')?.files), new Set(['assets/SurvivalPage-EEEE5555.js', 'assets/shared-BBBB2222.js']));
+    assert.deepEqual(pageEntry(pages, '/endgames/lucena-position')?.files, ['assets/EndgameTheoryPage-FFFF6666.js']);
     assert.equal(new Set(lines).size, lines.length);
     assert.ok(!tags.includes('index-AAAA1111'));
   });
-  it('Home prefetches every page and preloads none', () => {
+  it('Home preloads no page, and lists them', () => {
     const tags = preloadTags(MANIFEST, '/');
     assert.ok(!tags.includes('modulepreload'));
     assert.ok(tags.includes('StreakPage-DDDD4444'));
+  });
+  it('what the main bundle brings along is not listed again, and big or legal pages wait until they are pointed at', () => {
+    const manifest: Manifest = {
+      'index.html': { file: 'assets/index-AAAA1111.js', isEntry: true, imports: ['_react-RRRR1111.js'] },
+      '_react-RRRR1111.js': { file: 'assets/react-RRRR1111.js' },
+      'src/pages/StreakPage.tsx': { file: 'assets/StreakPage-DDDD4444.js', imports: ['index.html', '_react-RRRR1111.js'] },
+      'src/pages/LegendsPage.tsx': { file: 'assets/LegendsPage-LLLL1111.js', imports: ['_react-RRRR1111.js'] },
+    };
+    assert.equal(pageList(manifest), 'assets/StreakPage-DDDD4444.js assets/LegendsPage-LLLL1111.js|/streak 0|!/world-champions 1');
+    assert.ok(!preloadTags(manifest, '/streak').includes('react-RRRR1111'));
+    assert.equal(pageList({}), '');
   });
   it('a page in another language preloads the texts of that language', () => {
     const manifest: Manifest = { ...MANIFEST, 'src/i18n/lang/ru.json?core': { file: 'assets/ru-GGGG7777.js' }, 'src/i18n/lang/ru.json?more': { file: 'assets/ru-MMMM8888.js' } };
@@ -81,7 +93,7 @@ describe('the table of pages', () => {
   it('lists exactly the pages that src/main.tsx loads, with the same file', () => {
     const main = fs.readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
     const fromMain: Record<string, string> = {};
-    for (const m of main.matchAll(/'(\/[a-z0-9-]+)': (?:membersOnly\('[^']+', )?lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
+    for (const m of main.matchAll(/'(\/[a-z0-9-]+)': lazy\(\(\) => import\('\.\/(.+?)'\)\)/g)) fromMain[m[1]] = `src/${m[2].replace(/^\.\//, '')}`;
     assert.ok(Object.keys(fromMain).length >= 15, 'the pattern no longer finds the pages of main.tsx');
     assert.deepEqual(ROUTE_SOURCES, fromMain);
   });

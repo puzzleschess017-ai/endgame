@@ -269,7 +269,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgames/wrong-colored-bishop',
     title: 'Wrong-Colored Bishop: A Draw With an Extra Piece | Chess Tactics Guide',
     description:
-      'Why a bishop and a rook pawn can only draw when the bishop is the wrong color, and how the right bishop wins the same position.',
+      'Why a bishop and a rook pawn can only draw when the bishop is the wrong colour, and how the right bishop wins the same position.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -296,7 +296,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgames/bishop-and-knight-mate',
     title: 'Checkmate With Bishop and Knight | Chess Tactics Guide',
     description:
-      'How to checkmate with a bishop and a knight: drive the king to the corner of the bishop\'s color and finish with the knight. With diagrams.',
+      'How to checkmate with a bishop and a knight: drive the king to the corner of the bishop\'s colour and finish with the knight. With diagrams.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -305,7 +305,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgames/two-bishops-mate',
     title: 'Checkmate With Two Bishops | Chess Tactics Guide',
     description:
-      'How to checkmate with two bishops of opposite colors: build a wall, push the king to the edge and finish with the king\'s help. With diagrams.',
+      'How to checkmate with two bishops of opposite colours: build a wall, push the king to the edge and finish with the king\'s help. With diagrams.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
@@ -876,16 +876,36 @@ export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** What the structured data of a page needs to be in the page's language: its texts, the names and addresses of pages. */
+interface DataWords {
+  lang: SiteLang;
+  text: (english: string) => string;
+  name: (page: PageMeta) => string;
+  url: (page: PageMeta) => string;
+}
+
+/** The structured data of /de/... is in German, like the page: the question of a FAQ must stand on the page word for word. */
+function dataWords(page: PageMeta, siteUrl: string, language?: PageLanguage): DataWords {
+  const local = language && language.lang !== 'en' && isLocalized(page) ? language : undefined;
+  const lang: SiteLang = local?.lang ?? 'en';
+  return {
+    lang,
+    text: (english) => local?.translate(english) ?? english,
+    name: (p) => translatedTitle(p.title, local).split(' | ')[0],
+    url: (p) => absolute(siteUrl, isLocalized(p) ? lang : 'en', p.path),
+  };
+}
+
 /** "Home > Tactics > The Chess Fork" for a lesson, "Home > Tactics" for an index: Google shows it in the results. */
-function breadcrumb(page: PageMeta, siteUrl: string): Record<string, unknown> | null {
+function breadcrumb(page: PageMeta, siteUrl: string, words: DataWords): Record<string, unknown> | null {
   const parts = page.path.split('/').filter(Boolean);
   if (parts.length === 0 || !THEORY_LASTMOD['/' + parts[0]]) return null;
-  const trail: Array<{ name: string; url: string }> = [{ name: SITE_NAME, url: siteUrl + '/' }];
+  const trail: Array<{ name: string; url: string }> = [{ name: SITE_NAME, url: absolute(siteUrl, words.lang, '/') }];
   // Every level of the path that is a page of its own: Home > Chess Legends > Mikhail Tal > one game.
   for (let i = 1; i <= parts.length; i++) {
     const path = '/' + parts.slice(0, i).join('/');
     const level = i === parts.length ? page : PAGES.find((p) => p.path === path);
-    if (level) trail.push({ name: level.title.split(' | ')[0], url: siteUrl + level.path });
+    if (level) trail.push({ name: words.name(level), url: words.url(level) });
   }
   return {
     '@type': 'BreadcrumbList',
@@ -893,23 +913,26 @@ function breadcrumb(page: PageMeta, siteUrl: string): Record<string, unknown> | 
   };
 }
 
-function jsonLd(page: PageMeta, siteUrl: string): string {
-  const url = siteUrl + (page.path === '/' ? '/' : page.path);
+function jsonLd(page: PageMeta, siteUrl: string, language?: PageLanguage): string {
+  const words = dataWords(page, siteUrl, language);
+  const url = words.url(page);
+  const description = words.text(page.description);
   const data: Record<string, unknown> =
     page.kind === 'website'
-      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url, description: page.description, publisher: { '@id': `${siteUrl}/#organization` } }
+      ? // The site itself: one, with one address, in every language.
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: siteUrl + '/', description, publisher: { '@id': `${siteUrl}/#organization` } }
       : page.kind === 'article'
         ? {
             '@context': 'https://schema.org',
             '@type': 'Article',
-            headline: page.title.split(' | ')[0],
+            headline: words.name(page),
             url,
             mainEntityOfPage: url,
-            description: page.description,
+            description,
             image: siteUrl + SHARE_IMAGE_PATH,
             ...(page.lastmod ? { dateModified: page.lastmod } : {}),
-            ...(page.person ? { about: { '@type': 'Person', ...page.person, jobTitle: 'Chess player' } } : {}),
-            inLanguage: 'en',
+            ...(page.person ? { about: { '@type': 'Person', ...page.person, name: words.text(page.person.name), jobTitle: 'Chess player' } } : {}),
+            inLanguage: words.lang,
             author: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
             publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
             isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: siteUrl },
@@ -918,24 +941,25 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
         ? {
             '@context': 'https://schema.org',
             '@type': page.path === '/about' ? 'AboutPage' : page.path === '/contact' ? 'ContactPage' : 'WebPage',
-            name: page.title.split(' | ')[0],
+            name: words.name(page),
             url,
-            description: page.description,
+            description,
             isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: siteUrl },
           }
         : {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: page.title.split(' | ')[0],
+          name: words.name(page),
           url,
-          description: page.description,
+          description,
+          inLanguage: words.lang,
           applicationCategory: 'GameApplication',
           operatingSystem: 'Any',
           isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
         };
-  const crumbs = breadcrumb(page, siteUrl);
+  const crumbs = breadcrumb(page, siteUrl, words);
   // Home also says who is behind the site: its name, logo and accounts elsewhere, so Google can tie them together.
   const organization =
     page.path === '/'
@@ -956,7 +980,7 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
           '@id': `${siteUrl}/#app`,
           name: SITE_NAME,
           url: siteUrl + '/',
-          description: page.description,
+          description,
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Any',
           publisher: { '@id': `${siteUrl}/#organization` },
@@ -973,8 +997,8 @@ function jsonLd(page: PageMeta, siteUrl: string): string {
         '@type': 'FAQPage',
         mainEntity: FAQ[page.path].items.map((item) => ({
           '@type': 'Question',
-          name: item.q,
-          acceptedAnswer: { '@type': 'Answer', text: item.a },
+          name: words.text(item.q),
+          acceptedAnswer: { '@type': 'Answer', text: words.text(item.a) },
         })),
       }
     : null;
@@ -1077,7 +1101,7 @@ export function renderPage(
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${image}" />`,
-    page && page.indexable ? `<script type="application/ld+json">${jsonLd(page, siteUrl)}</script>` : '',
+    page && page.indexable ? `<script type="application/ld+json">${jsonLd(page, siteUrl, language)}</script>` : '',
     head ?? '',
   ]
     .filter(Boolean)

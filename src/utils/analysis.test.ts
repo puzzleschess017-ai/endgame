@@ -170,6 +170,19 @@ test('parsePgn reports problems', () => {
   }
 });
 
+test('parsePgn says where the mistake is, not what the parser expected', () => {
+  const near = (pgn: string) => {
+    const result = parsePgn(pgn);
+    return result.ok ? null : result.near;
+  };
+  assert.equal(near('1. e4 e5 2. Nf9 Nc6'), 'Nf9');
+  assert.equal(near('1. e4 e5 2. Ke3'), 'Ke3');
+  assert.equal(near('hello world'), 'hello');
+  assert.equal(near('1. e4 e5 {no end'), 'e5 {no');
+  const result = parsePgn('1. e4 e5 2. Nf9');
+  assert.ok(!result.ok && !/Expected|NAG/.test(result.error));
+});
+
 test('exportPgn then parsePgn gives the same game back', () => {
   const a = play(createAnalysis(), 'e2e4', 'e7e5', 'g1f3', 'b8c6');
   const pgn = exportPgn(a);

@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PremiumOffer from '../../components/PremiumOffer';
-import SessionXp from '../../components/SessionXp';
+import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
 import {
   CARD_CLASS,
-  COMPACT_CARD_CLASS,
   SEGMENT_FRAME_CLASS,
   SETUP_CARD_CLASS,
   SETUP_TEXT_CLASS,
   SettingRow,
   START_BUTTON_CLASS,
   PRIMARY_BUTTON_CLASS,
-  SECONDARY_BUTTON_CLASS,
   StatTile,
   segmentClass,
 } from '../../components/panelUi';
@@ -101,7 +99,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Chess visualization drills with no board to look at: square colors, check and attack questions, diagonals, knight routes, piece distances, counting squares, king and pawn endgames and following moves.',
+        'Chess visualization drills with no board to look at: square colours, check and attack questions, diagonals, knight routes, piece distances, counting squares, king and pawn endgames and following moves.',
       );
   }, []);
 
@@ -357,7 +355,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
 
           {phase === 'running' && question && (
             <div className={CARD_CLASS}>
-              <SessionXp sessionKey={`drills-${startedAtRef.current}`} />
+              <RunHead xpKey={`drills-${startedAtRef.current}`} onEnd={backToSetup} endLabel="End drill (not saved)" />
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-semibold text-white">{endless ? 'Time' : 'Time left'}</span>
                 <span
@@ -416,10 +414,10 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                       key={option.value}
                       type="button"
                       onClick={() => answer(option.value)}
+                      aria-keyshortcuts={option.key.toUpperCase()}
                       className="py-4 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                     >
                       {option.label}
-                      <span className="sr-only"> (key {option.key.toUpperCase()})</span>
                     </button>
                   ))}
                 </div>
@@ -433,7 +431,13 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                 {last
                   ? last.ok
                     ? '✓ Correct'
-                    : `✗ ${last.text}`
+                    : (
+                      // The sign stands apart: with it in the same text no language knew the sentence.
+                      <>
+                        <span aria-hidden="true">✗ </span>
+                        <span>{last.text}</span>
+                      </>
+                    )
                   : question.entry === 'number'
                     ? 'Type the number, then press Enter'
                     : question.entry === 'square'
@@ -446,31 +450,22 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                   Finish and save
                 </button>
               )}
-              <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                End drill (not saved)
-              </button>
             </div>
           )}
 
           {phase === 'finished' && result && (
-            <div className={CARD_CLASS} role="status" aria-live="polite">
-              <div className="text-center">
-                <h2 className="text-xl font-bold text-white tracking-tight">
-                  {result.endless ? 'Drill finished' : 'Time’s up!'}
-                </h2>
-                <div
-                  className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums"
-                  data-testid="final-correct"
-                >
-                  {result.correct}
-                </div>
-                <div className="text-sm font-semibold text-white/70 mt-2">correct answers ({drillLabel(kind)})</div>
-                {result.isNewBest && (
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                    New best!
-                  </div>
-                )}
-              </div>
+            <RunEnd
+              title={result.endless ? 'Drill finished' : 'Time’s up!'}
+              score={result.correct}
+              scoreTestId="final-correct"
+              label={<>correct answers ({drillLabel(kind)})</>}
+              isNewBest={result.isNewBest}
+              xpKey={`drills-${startedAtRef.current}`}
+              path="/blindfold"
+              onAgain={start}
+              back={{ label: 'Change drill', onClick: backToSetup }}
+              offer={<PremiumOffer from="drills" text="Premium has all 10 drills, with or without a clock." />}
+            >
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Accuracy" value={`${result.accuracy}%`} />
                 <StatTile label="Wrong" value={String(result.wrong)} tone="bad" />
@@ -484,20 +479,11 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                 )}
               </div>
               {result.endless && (
-                <p className="text-center text-sm font-semibold text-white/70" data-testid="endless-time">
+                <p className="text-sm font-semibold text-white/70" data-testid="endless-time">
                   {formatClock(result.ms)} in total. Practice runs keep no record.
                 </p>
               )}
-              <div className="flex flex-col gap-2.5">
-                <button type="button" onClick={start} className={PRIMARY_BUTTON_CLASS}>
-                  Play again
-                </button>
-                <button type="button" onClick={backToSetup} className={SECONDARY_BUTTON_CLASS}>
-                  Change drill
-                </button>
-              </div>
-              <PremiumOffer from="drills" text="Premium has all 10 drills, with or without a clock." />
-            </div>
+            </RunEnd>
           )}
         </>
       }

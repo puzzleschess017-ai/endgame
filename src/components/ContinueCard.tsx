@@ -10,11 +10,11 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
   const color = item?.mode === 'streak' ? '#fb7185' : '#a3e635';
   return (
     <section
-      aria-label="Continue training"
+      aria-labelledby="continue-card-title"
       data-testid="continue-card"
       className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"
     >
-      <h3 className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
+      <h3 id="continue-card-title" className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
       <div className="flex items-center gap-3">
         <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl shrink-0" style={{ background: `${color}26` }} aria-hidden="true">
           <Icon className="w-6 h-6" style={{ color }} />

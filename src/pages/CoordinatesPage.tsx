@@ -2,6 +2,8 @@ import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import { CARD_CLASS, StatTile, segmentClass } from '../components/panelUi';
+import { RunEnd } from '../components/RunPanels';
+import { startSessionXp } from '../components/SessionXp';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
@@ -93,7 +95,7 @@ export default function CoordinatesPage() {
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Practice chess board coordinates against the clock: click the named square as fast as you can.',
+        'Practise chess board coordinates against the clock: click the named square as fast as you can.',
       );
   }, []);
 
@@ -134,6 +136,7 @@ export default function CoordinatesPage() {
     rowRef.current = 0;
     bestRowRef.current = 0;
     startAtRef.current = performance.now();
+    startSessionXp(`coordinates-${startAtRef.current}`);
     endAtRef.current = s.duration === 'infinite' ? 0 : startAtRef.current + s.duration * 1000;
     phaseRef.current = 'running';
     setOrientation(side);
@@ -335,22 +338,17 @@ export default function CoordinatesPage() {
       )}
 
       {phase === 'finished' && result && (
-        <div className={CARD_CLASS} role="status" aria-live="polite">
-          <div className="text-center">
-            <h2 className="text-xl font-bold text-white tracking-tight">{result.infinite ? 'Run finished' : 'Time’s up!'}</h2>
-            <div className="text-7xl font-bold text-[#39ff88] leading-none mt-4 tabular-nums" data-testid="final-score">
-              {result.correct}
-            </div>
-            <div className="text-sm font-semibold text-white/70 mt-2">
-              {result.correct === 1 ? 'point' : 'points'}
-            </div>
-            {result.isNewBest && (
-              <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
-                New best!
-              </div>
-            )}
-          </div>
-
+        <RunEnd
+          title={result.infinite ? 'Run finished' : 'Time’s up!'}
+          score={result.correct}
+          scoreTestId="final-score"
+          label={result.correct === 1 ? 'point' : 'points'}
+          isNewBest={result.isNewBest}
+          xpKey={`coordinates-${startAtRef.current}`}
+          path="/coordinates"
+          onAgain={startRun}
+          back={{ label: 'Change settings', onClick: quitRun }}
+        >
           <div className="grid grid-cols-3 gap-2.5">
             <StatTile label="Accuracy" value={`${result.accuracy}%`} />
             <StatTile label="Misses" value={String(result.misses)} tone="bad" />
@@ -360,24 +358,7 @@ export default function CoordinatesPage() {
               <StatTile label="Best" value={String(result.best)} tone="good" />
             )}
           </div>
-
-          <div className="flex flex-col gap-2.5">
-            <button
-              type="button"
-              onClick={startRun}
-              className="w-full py-3.5 px-5 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-base tracking-tight transition-all duration-150 cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
-            >
-              Play again
-            </button>
-            <button
-              type="button"
-              onClick={quitRun}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-            >
-              Change settings
-            </button>
-          </div>
-        </div>
+        </RunEnd>
       )}
         </>
       }

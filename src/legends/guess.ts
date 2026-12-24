@@ -16,9 +16,9 @@ export function guessOptions(fenBefore: string, played: string): string[] {
   const board = new Chess(fenBefore);
   const legal = board.moves({ verbose: true }).filter((m) => m.san !== played);
   const seed = hash(fenBefore + played);
-  const score = (san: string, i: number) => (san.includes('+') || san.includes('#') ? 0 : san.includes('x') ? 1 : 2) * 1000 + ((hash(san) ^ seed) % 997);
+  const score = (san: string) => (san.includes('+') || san.includes('#') ? 0 : san.includes('x') ? 1 : 2) * 1000 + ((hash(san) ^ seed) % 997);
   const others = legal
-    .map((m, i) => ({ san: m.san, s: score(m.san, i) }))
+    .map((m) => ({ san: m.san, s: score(m.san) }))
     .sort((a, b) => a.s - b.s)
     .slice(0, 2)
     .map((m) => m.san);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { activeCount, addMistake, dayKey, dueItems, isLearned, mergeReview, nextDue, parseReview, reviewResult, REVIEW_LIMIT } from './mistakeReview.ts';
+import { activeCount, addMistake, dayKey, dueItems, isLearned, mergeReview, nextDue, openReview, parseReview, reviewResult, REVIEW_KEPT, storedReview, type ReviewQueue } from './mistakeReview.ts';
 
 const P = { puzzleId: 'abc', fen: '8/8/8/8/8/8/8/8 w - - 0 1', moves: ['e2e4', 'e7e5'], rating: 1500, themes: ['fork'] };
 const day = (d: number) => new Date(2026, 11, d, 10);
@@ -57,10 +57,43 @@ describe('review queue', () => {
   });
   it('drops broken entries and keeps the queue bounded', () => {
     assert.deepEqual(parseReview({ x: { puzzle: { puzzleId: 'y' } } }), {});
-    let q = {};
-    for (let i = 0; i < REVIEW_LIMIT + 5; i++) q = addMistake(q, { ...P, puzzleId: `p${i}` }, new Date(2026, 0, 1, 0, 0, i));
-    assert.equal(Object.keys(q).length, REVIEW_LIMIT);
+    let q: ReviewQueue = {};
+    for (let i = 0; i < REVIEW_KEPT + 5; i++) q = { ...q, ...addMistake({}, { ...P, puzzleId: `p${i}` }, new Date(2026, 0, 1, 0, 0, i)) };
+    q = mergeReview(q, {});
+    assert.equal(Object.keys(q).length, REVIEW_KEPT);
     assert.equal(Object.prototype.hasOwnProperty.call(q, 'p0'), false);
+  });
+  it('a free account has the newest ones open; the next one opens when one is learned, and Premium has all', () => {
+    let q: ReviewQueue = {};
+    for (let i = 1; i <= 53; i++) q = addMistake(q, { ...P, puzzleId: `p${i}` }, new Date(2026, 0, i, 10));
+    const ids = (queue: ReviewQueue) => Object.keys(queue).length;
+    assert.equal(activeCount(openReview(q, 50)), 50);
+    assert.equal(ids(openReview(q, Infinity)), 53);
+    for (const old of ['p1', 'p2', 'p3']) assert.ok(!openReview(q, 50)[old]);
+    for (const at of [60, 64, 72]) q = reviewResult(q, 'p53', true, new Date(2026, 0, at, 10));
+    assert.ok(isLearned(q.p53));
+    assert.ok(openReview(q, 50).p3 && !openReview(q, 50).p2);
+    assert.equal(activeCount(q), 52, 'nothing is deleted');
+  });
+  it('is written down short and read back the same, also from the older way of writing', () => {
+    let q = addMistake({}, P, day(10));
+    q = addMistake(q, { ...P, puzzleId: 'mate2-7', moves: ['e2e4'].concat('e7e5', 'g1f3'), themes: [] }, day(11));
+    const lines = storedReview(q);
+    assert.equal(lines.length, 2);
+    assert.deepEqual(parseReview(JSON.parse(JSON.stringify(lines))), q);
+    assert.deepEqual(parseReview(JSON.parse(JSON.stringify(q))), q);
+    assert.deepEqual(parseReview(['', 'x|y', 7, null, 'a|8/8/8/8/8/8/8/8 w - - 0 1|e2e4 e7e5|x||0|soon|1']), {});
+  });
+  it('only the themes that are counted are kept', () => {
+    assert.deepEqual(addMistake({}, { ...P, themes: ['crushing', 'fork', 'middlegame'] }, day(10)).abc.puzzle.themes, ['fork']);
+  });
+  it('a full queue fits on the account (200 kB for each kind of result)', () => {
+    const long = { fen: 'r1bq1rk1/pp2bppp/2n1pn2/2pp4/2PP4/1PN1PN2/PB2BPPP/R2Q1RK1 b - c3 10 18', moves: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5', 'a7a6', 'b5a4', 'g8f6'], rating: 2150, themes: ['sacrifice', 'attraction', 'kingsideAttack', 'mateIn3'] };
+    const q: ReviewQueue = {};
+    for (let i = 0; i < REVIEW_KEPT; i++) Object.assign(q, addMistake({}, { ...long, puzzleId: `lichess-aBcD${1000 + i}` }, new Date(2026, 0, 1, 0, 0, i)));
+    const lines = storedReview(q);
+    assert.ok(lines.length > 800 && JSON.stringify(lines).length < 190_000, `${lines.length} lines, ${JSON.stringify(lines).length} characters`);
+    assert.ok(lines[0].startsWith(`lichess-aBcD${1000 + REVIEW_KEPT - 1}|`), 'the newest stay');
   });
   it('dayKey is the local day', () => {
     assert.equal(dayKey(new Date(2026, 0, 31, 23, 59), 1), '2026-02-01');

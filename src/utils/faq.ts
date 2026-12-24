@@ -244,7 +244,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'Is two knights vs king a draw?',
-        a: 'Yes. With correct defence it is a draw: a king and two knights can not force checkmate against a lone king. A mate only happens if the defending king walks into it.',
+        a: 'Yes. With correct defence it is a draw: a king and two knights cannot force checkmate against a lone king. A mate only happens if the defending king walks into it.',
       },
       {
         q: 'Can two knights ever checkmate a king?',
@@ -320,7 +320,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'What is a back rank mate?',
-        a: 'A checkmate on the first or the eighth rank: a rook or queen checks along the last rank, and the king can not escape because its own pawns block the squares in front of it.',
+        a: 'A checkmate on the first or the eighth rank: a rook or queen checks along the last rank, and the king cannot escape because its own pawns block the squares in front of it.',
       },
       {
         q: 'How do I avoid a back rank mate?',

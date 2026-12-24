@@ -265,12 +265,35 @@ interface ChessComGame {
   black?: { username?: string };
 }
 
+const SAN = /^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?$/;
+
+/**
+ * The moves of a PGN with one line of play, read as text. chess.js plays every move to read it, which took the server more
+ * than a second for a hundred games, and the site stood still for everybody meanwhile. The moves are played (and a wrong
+ * one ends the game) in the player's browser, by gamePositions.
+ */
+export function pgnMoves(pgn: string): string[] {
+  const text = pgn
+    .replace(/^\s*\[[^\n]*\]\s*$/gm, ' ') // the headers
+    .replace(/\{[^}]*\}/g, ' ') // the clock times and comments
+    .replace(/\d+\.(?:\.\.)?/g, ' ') // the move numbers
+    .replace(/\$\d+/g, ' ');
+  const moves: string[] = [];
+  for (const word of text.split(/\s+/)) {
+    if (!word) continue;
+    const san = word.replace(/[!?]+$/, '');
+    if (!SAN.test(san)) break; // the result, or something that is not a move
+    moves.push(san);
+  }
+  return moves;
+}
+
 /** Chess.com: the newest games of a monthly archive (JSON with PGNs), at most `limit` of them. Standard chess only. */
 export function parseChessComGames(json: unknown, user: string, limit = Infinity): OwnGame[] {
   const games = (json as { games?: unknown[] } | null)?.games;
   if (!Array.isArray(games)) return [];
   const out: OwnGame[] = [];
-  // A month can hold hundreds of games, and reading a PGN takes time: the newest first, and only as many as are needed.
+  // A month can hold hundreds of games: the newest first, and only as many as are needed.
   const newest = (games.filter((g) => g !== null && typeof g === 'object') as ChessComGame[]).sort((a, b) => (b.end_time ?? 0) - (a.end_time ?? 0));
   for (const g of newest) {
     if (out.length >= limit) break;
@@ -279,13 +302,7 @@ export function parseChessComGames(json: unknown, user: string, limit = Infinity
     const black = g.black?.username ?? '';
     const color = white.toLowerCase() === user.toLowerCase() ? 'white' : black.toLowerCase() === user.toLowerCase() ? 'black' : null;
     if (!color) continue;
-    const chess = new Chess();
-    try {
-      chess.loadPgn(g.pgn);
-    } catch {
-      continue;
-    }
-    const moves = chess.history();
+    const moves = pgnMoves(g.pgn);
     if (moves.length < 2) continue;
     const id = (g.url ?? '').split('/').pop() || String(g.end_time ?? out.length);
     out.push({

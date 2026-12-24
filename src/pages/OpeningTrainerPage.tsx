@@ -6,6 +6,7 @@ import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, Check, Lock, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
+import GuestTrialEnd from '../components/GuestTrialEnd';
 import PremiumOffer from '../components/PremiumOffer';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
@@ -520,6 +521,8 @@ export default function OpeningTrainerPage() {
                 )}
               </div>
 
+              {/* The date of the next review is the reason to have an account: without one only this browser knows it. */}
+              {tier === 'guest' && <GuestTrialEnd path="/opening-trainer" text="A free account remembers this line and when to repeat it, on every device." />}
               {(() => {
                 const next = nextLine(run.line);
                 return next ? (

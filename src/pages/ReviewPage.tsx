@@ -2,6 +2,10 @@ import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
+import PremiumOffer from '../components/PremiumOffer';
+import { useAuth } from '../auth';
+import { dateLocale } from '../i18n';
+import { ACCESS } from '../utils/access';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
@@ -9,7 +13,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import { recordActivity, recordSolvedPuzzle } from '../utils/activity';
-import { activeCount, dueItems, loadReview, nextDue, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
+import { activeCount, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
 /** How long "Solved" shows before the next puzzle comes by itself. */
@@ -31,8 +35,9 @@ function asPuzzle(item: ReviewItem): Puzzle {
   };
 }
 
+/** "Friday 25 December", written the way the language of the page writes it. */
 function niceDay(day: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**
@@ -64,9 +69,13 @@ export default function ReviewPage() {
   const startedAt = useRef(0);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const queue = useMemo(() => loadReview(), [version, phase]);
+  const all = useMemo(() => loadReview(), [version, phase]);
+  // A free account has its newest mistakes open; the older ones wait (nothing is deleted) and Premium opens them all.
+  const limit = ACCESS[useAuth().tier].review;
+  const queue = useMemo(() => openReview(all, limit), [all, limit]);
   const due = useMemo(() => dueItems(queue, new Date()), [queue]);
   const total = activeCount(queue);
+  const locked = activeCount(all) - total;
   const next = nextDue(queue, new Date());
 
   const finishOne = useCallback((puzzle: Puzzle, solved: boolean) => {
@@ -152,14 +161,19 @@ export default function ReviewPage() {
               ) : (
                 <p className="flex items-start gap-2 text-sm font-medium text-white/75" data-testid="review-empty">
                   <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#39ff88]" aria-hidden="true" />
-                  {total === 0
-                    ? 'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
-                    : `Nothing due today. Next review: ${niceDay(next ?? '')}.`}
+                  {total === 0 ? (
+                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Survival and the daily puzzle will come back here.'
+                  ) : (
+                    <span>
+                      Nothing due today. Next review: <span translate="no">{niceDay(next ?? '')}</span>.
+                    </span>
+                  )}
                 </p>
               )}
               <a href="/streak" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
                 Train new puzzles
               </a>
+              {locked > 0 && <PremiumOffer from="review" text={`Your ${total} newest mistakes are open. ${locked} older ones wait: one opens when you learn one, and Premium opens them all.`} />}
             </>
           )}
 
@@ -208,7 +222,13 @@ export default function ReviewPage() {
                 <StatTile label="Missed" value={String(score.missed)} />
               </div>
               <p className="text-sm font-medium text-white/70">
-                {next ? `Next review: ${niceDay(next)}.` : 'The queue is empty: every puzzle is learned.'}
+                {next ? (
+                  <>
+                    Next review: <span translate="no">{niceDay(next)}</span>.
+                  </>
+                ) : (
+                  'The queue is empty: every puzzle is learned.'
+                )}
               </p>
               <a href="/" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
                 Back to the Dashboard

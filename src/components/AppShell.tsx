@@ -6,7 +6,6 @@ import AccessGate, { useGateOpen } from './AccessGate';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
-import SignUpPrompt, { useShowsSignUp } from './SignUpPrompt';
 import ProfileMenu, { PremiumCrown } from './ProfileMenu';
 import SoundMenu from './SoundMenu';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -15,10 +14,6 @@ interface AppShellProps {
   username?: string;
   /** A heading for the top of the page; on big screens it shares the row with the account buttons. */
   heading?: ReactNode;
-  /** Leave out the row of account buttons on big screens. */
-  hideAccountBar?: boolean;
-  /** A Login button at the top right on big screens, for a guest (Home); on small screens it is in the top bar. */
-  showLogin?: boolean;
   children: ReactNode;
 }
 
@@ -27,7 +22,7 @@ interface AppShellProps {
  * for its clock, and the menu and these buttons then need not render with it, which keeps the board smooth on a slow
  * device.
  */
-const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path: string; username?: string; showLogin: boolean; showsSignUp: boolean }) {
+const TopRight = memo(function TopRight({ username }: { username?: string }) {
   const { session } = useAuth();
   return (
     // The same buttons in the same order on every page: for someone signed in Review, Level, language, sound and the
@@ -47,27 +42,23 @@ const TopRight = memo(function TopRight({ path, username, showsSignUp }: { path:
 const MemoSidebar = memo(Sidebar);
 const MemoSiteLinks = memo(SiteLinks);
 
-/**
- * Frame of every page: the menu panel on the left (a bar on top on small screens) and the page
- * content next to it. Home, Statistics and all training modes use it, so the menu never moves.
- */
 /** Left side of the bar on big screens: the site's name, or "Hello, name!" for someone signed in; the same on every page. */
 const BarGreeting = memo(function BarGreeting({ username }: { username?: string }) {
   const { session, name, tier, status } = useAuth();
   // The sign-in page leaves this place empty, so the site's name is never seen turning into the greeting: the
   // greeting is simply there on the next page.
-  if (currentPath() === '/login') return <span className="mr-auto" />;
+  if (currentPath() === '/login') return <span className="me-auto" />;
   if (!session) {
     return (
-      <p className="brand-name mr-auto min-w-0 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
+      <p className="brand-name me-auto min-w-0 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
         Chess Tactics Guide
       </p>
     );
   }
   // The account's name is still on its way: keep the place empty rather than show one name and then another.
-  if (status === 'loading') return <span className="mr-auto" />;
+  if (status === 'loading') return <span className="me-auto" />;
   return (
-    <h2 className="brand-name mr-auto min-w-0 flex items-center gap-2.5 text-2xl text-white truncate" data-testid="bar-greeting">
+    <h2 className="brand-name me-auto min-w-0 flex items-center gap-2.5 text-2xl text-white truncate" data-testid="bar-greeting">
       {'Hello, '}
       {name || username || 'Guest'}
       {'!'}
@@ -76,10 +67,12 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
   );
 });
 
-export default function AppShell({ username, heading, hideAccountBar = false, showLogin = false, children }: AppShellProps) {
+/**
+ * Frame of every page: the menu on the left (a bar on top on small screens) and the page
+ * content next to it. Home, Statistics and all training modes use it, so the menu never moves.
+ */
+export default function AppShell({ username, heading, children }: AppShellProps) {
   const gateOpen = useGateOpen();
-  const path = currentPath();
-  const showsSignUp = useShowsSignUp(path);
   return (
     <div className="min-h-screen text-white xl:flex">
       {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
@@ -95,11 +88,11 @@ export default function AppShell({ username, heading, hideAccountBar = false, sh
           data-testid="topright"
         >
           <BarGreeting username={username} />
-          <TopRight path={path} username={username} showLogin={showLogin} showsSignUp={showsSignUp} />
+          <TopRight username={username} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade px-4 sm:px-6 py-5 xl:py-7">
-                    {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
+          {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
           {heading && <div className="mb-6 xl:hidden">{heading}</div>}
           {children}
           <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />

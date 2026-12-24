@@ -50,7 +50,7 @@ const GAMES: LegendGame[] = [
       { ply: 24, san: "Ne5", text: "13.Ne5: the knight lands on a strong square." },
       { ply: 36, san: "Qxf6+", key: true, text: "19.Qxf6+!! The queen sacrifice. The king has to take it." },
       { ply: 38, san: "Be5+", text: "20.Be5+: the king is driven forward." },
-      { ply: 40, san: "Bg7", key: true, text: "21.Bg7! A quiet move, and mate can not be stopped. Pachman resigned." },
+      { ply: 40, san: "Bg7", key: true, text: "21.Bg7! A quiet move, and mate cannot be stopped. Pachman resigned." },
     ],
     featuredPly: 36,
   },

@@ -106,14 +106,14 @@ export default function TrainingSidebar({
   const totalPuzzles = session.puzzles.length;
   const attemptedCount = session.cycleCorrect + session.cycleIncorrect;
   const accuracyPct =
-    attemptedCount > 0 ? ((session.cycleCorrect / attemptedCount) * 100).toFixed(1) : '0.0';
+    attemptedCount > 0 ? ((session.cycleCorrect / attemptedCount) * 100).toFixed(1) : null;
 
   if (session.status === 'cycle_complete') {
     const latestResult: CycleResult | undefined =
       session.cycleResults[session.cycleResults.length - 1];
     const nextCycleNum = session.currentCycle + 1;
     const correct = latestResult?.correct ?? session.cycleCorrect;
-    const accuracy = latestResult?.accuracy ?? Number(accuracyPct);
+    const accuracy = latestResult?.accuracy ?? Number(accuracyPct ?? 0);
     const share = woodpeckerShare(session.cycleResults, session.config.totalCycles, totalPuzzles);
     const previous = session.cycleResults.length > 1 ? session.cycleResults[session.cycleResults.length - 2] : undefined;
     const faster = previous && latestResult ? previous.totalTimeMs - latestResult.totalTimeMs : 0;
@@ -150,7 +150,7 @@ export default function TrainingSidebar({
             <div className="text-xs font-semibold text-white/60 mt-0.5">Time</div>
           </div>
         </div>
-        {faster > 0 && (
+        {faster >= 1000 && (
           <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums" data-testid="faster">
             {`${formatDuration(faster)} faster than the last cycle`}
           </p>
@@ -210,10 +210,9 @@ export default function TrainingSidebar({
           </h2>
           {parent && (
             <p className="text-sm font-medium text-white/80 mt-1.5">
-              This review is not one of your {parent.config.totalCycles} cycles
               {parent.status === 'cycle_complete'
-                ? ` (${parent.cycleResults.length} done).`
-                : ' (they are all done).'}
+                ? `This review is not one of your ${parent.config.totalCycles} cycles (${parent.cycleResults.length} done).`
+                : `This review is not one of your ${parent.config.totalCycles} cycles (they are all done).`}
             </p>
           )}
         </div>
@@ -272,7 +271,7 @@ export default function TrainingSidebar({
           <Trophy className="w-8 h-8 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Training Complete</div>
-            <h2 className="text-xl font-bold text-white">All {session.config.totalCycles} Cycles Finished</h2>
+            <h2 className="text-xl font-bold text-white">{`All ${session.config.totalCycles} Cycles Finished`}</h2>
           </div>
           <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
@@ -293,11 +292,12 @@ export default function TrainingSidebar({
             </div>
           </div>
         )}
-        {faster > 0 && (
+        {faster >= 1000 && (
           <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
         )}
 
-        <div className="flex flex-col gap-2">
+        {/* Side by side, so that the offer and the review under them fit on the screen too. */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onRepeatSameSet}
@@ -313,7 +313,7 @@ export default function TrainingSidebar({
             New Settings
           </button>
           {session.own && (
-            <a href="/games" data-testid="back-to-games" className="self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
+            <a href="/games" data-testid="back-to-games" className="col-span-2 justify-self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
               Back to your games
             </a>
           )}
@@ -326,7 +326,8 @@ export default function TrainingSidebar({
 
         <ReviewBox result={last} onStart={onStartReview} />
 
-        <CycleHistoryTable results={session.cycleResults} />
+        {/* Of two cycles the times stand above already. */}
+        {session.cycleResults.length > 2 && <CycleHistoryTable results={session.cycleResults} />}
 
         {share && <ShareButton text={share.text} card={share.card} compact />}
       </div>
@@ -490,7 +491,7 @@ export default function TrainingSidebar({
         <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5">
           <div className="text-[11px] font-semibold text-white/70">Accuracy</div>
           <div className="text-lg font-bold text-white tabular-nums mt-0.5">
-            {accuracyPct}%
+            {accuracyPct === null ? '–' : `${accuracyPct}%`}
           </div>
         </div>
       </div>
@@ -588,8 +589,8 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
     review.slow > 0 ? `${review.slow} slowest (up to ${formatDuration(slowest)})` : '',
   ].filter(Boolean);
   return (
-    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex items-center gap-3">
-      <div className="flex-1 min-w-0">
+    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex max-sm:flex-wrap items-center gap-x-3 gap-y-2.5">
+      <div className="flex-1 min-w-0 max-sm:basis-40">
         <div className="text-sm font-bold text-white">Review</div>
         <p className="text-xs font-medium text-white/75 leading-snug tabular-nums">{parts.join(' · ')}</p>
         {midRun && <p className="text-xs font-medium text-white/55">One cycle, then you go on with your cycles.</p>}
@@ -598,10 +599,9 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
         type="button"
         data-testid="review-start"
         onClick={() => onStart(review.items)}
-        className="shrink-0 py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
+        className="shrink-0 max-sm:grow py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
       >
-        Practise these {review.items.length}
-        {midRun ? ' now' : ''}
+        {`Practise these ${review.items.length}${midRun ? ' now' : ''}`}
       </button>
     </div>
   );

@@ -8,7 +8,7 @@ import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
 import { mergeXp, parseXp, XP_STORAGE_KEY } from '../utils/xp.ts';
 import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts';
 import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/motifStats.ts';
-import { mergeReview, parseReview, REVIEW_KEY } from '../utils/mistakeReview.ts';
+import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { ACCESS } from '../utils/access.ts';
@@ -134,7 +134,7 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
     case 'motifs':
       return mergeMotifStats(a, b, mode);
     case 'review':
-      return mergeReview(a, b);
+      return storedReview(mergeReview(a, b));
     case 'openings':
       return mergeOpeningProgress(a, b) as unknown as Json;
     case 'games':

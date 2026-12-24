@@ -54,8 +54,6 @@ export function placementMap(placement: string): Map<string, string> | null {
   return map;
 }
 
-const NAME: Record<string, string> = { p: '', n: 'N', b: 'B', r: 'R', q: 'Q', k: 'K' };
-
 /** "Nf3" for a white knight on f3 (black pieces get the same letter: the colour is told apart in the text). */
 function describe(piece: string, square: string): string {
   const color = piece === piece.toUpperCase() ? 'white' : 'black';

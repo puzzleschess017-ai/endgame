@@ -3,7 +3,7 @@
 // which page file it needs, and only after that which shared files that page needs: a chain of three requests, with
 // a blank dark screen all the time. The server knows the path that was asked for, so it writes the files of that
 // page into the HTML (modulepreload: fetched together with the main bundle), and lists the files of
-// the other pages, which src/main.tsx fetches once the page has loaded, so the next tab is already in the cache. The names of the files
+// every other page, so src/utils/pageFiles.ts can have a page ready before it is opened. The names of the files
 // come from the Vite manifest of the build (dist/.vite/manifest.json).
 
 import fs from 'node:fs';
@@ -17,33 +17,36 @@ export interface ManifestEntry {
 }
 export type Manifest = Record<string, ManifestEntry>;
 
-/** The source file of the page each path loads: the same table as PAGES in src/main.tsx (a test compares the two). */
+/**
+ * The source file of the page each path loads: the same table as PAGES in src/main.tsx (a test compares the two). The pages
+ * people open most stand first: in that order they are fetched in the background.
+ */
 export const ROUTE_SOURCES: Record<string, string> = {
-  '/play': 'src/pages/PlayPage.tsx',
   '/woodpecker': 'src/App.tsx',
-  '/coordinates': 'src/pages/CoordinatesPage.tsx',
-  '/daily': 'src/pages/DailyPage.tsx',
-  '/mate-in-2': 'src/pages/MateInTwoPage.tsx',
-  '/streak': 'src/pages/StreakPage.tsx',
-  '/review': 'src/pages/ReviewPage.tsx',
   '/games': 'src/pages/OwnGamesPage.tsx',
+  '/mate-in-2': 'src/pages/MateInTwoPage.tsx',
+  '/daily': 'src/pages/DailyPage.tsx',
+  '/streak': 'src/pages/StreakPage.tsx',
   '/survival': 'src/pages/SurvivalPage.tsx',
   '/sprint': 'src/pages/SprintPage.tsx',
-  '/opening-trainer': 'src/pages/OpeningTrainerPage.tsx',
   '/blindfold': 'src/pages/BlindfoldPage.tsx',
+  '/login': 'src/pages/LoginPage.tsx',
+  '/pricing': 'src/pages/PricingPage.tsx',
+  '/coordinates': 'src/pages/CoordinatesPage.tsx',
+  '/review': 'src/pages/ReviewPage.tsx',
+  '/opening-trainer': 'src/pages/OpeningTrainerPage.tsx',
+  '/analysis': 'src/pages/AnalysisPage.tsx',
+  '/tablebase': 'src/pages/AnalysisPage.tsx',
+  '/editor': 'src/pages/EditorPage.tsx',
   '/statistics': 'src/pages/StatisticsPage.tsx',
   '/badges': 'src/pages/BadgesPage.tsx',
   '/levels': 'src/pages/LevelsPage.tsx',
-  '/editor': 'src/pages/EditorPage.tsx',
-  '/analysis': 'src/pages/AnalysisPage.tsx',
-  '/tablebase': 'src/pages/AnalysisPage.tsx',
-  '/login': 'src/pages/LoginPage.tsx',
   '/endgames': 'src/pages/theory/EndgameTheoryPage.tsx',
   '/openings': 'src/pages/theory/OpeningTheoryPage.tsx',
   '/tactics': 'src/pages/theory/TacticsTheoryPage.tsx',
   '/guides': 'src/pages/theory/GuidesPage.tsx',
   '/world-champions': 'src/pages/LegendsPage.tsx',
-  '/pricing': 'src/pages/PricingPage.tsx',
+  '/play': 'src/pages/PlayPage.tsx',
   '/about': 'src/pages/legal/AboutPage.tsx',
   '/privacy': 'src/pages/legal/PrivacyPage.tsx',
   '/terms': 'src/pages/legal/TermsPage.tsx',
@@ -92,12 +95,35 @@ const SAFE_FILE = /^[A-Za-z0-9_./-]+\.js$/;
 /** Pages made of the lesson texts (the same list is in src/i18n/dom.ts). */
 const CONTENT_PAGES = /^\/(?:endgames|openings|tactics|guides|world-champions|opening-trainer)(?:\/|$)/;
 
-/** Big pages few people open from another page: loaded when they are opened, not ahead of time. */
-const NOT_AHEAD = new Set(['src/pages/LegendsPage.tsx']);
+/** Big pages few people open from another page, and the legal ones: fetched only when somebody points at a link to them. */
+const NOT_AHEAD = /^\/(?:world-champions|play|about|privacy|terms|refunds|contact)$/;
+
+/** The files the main bundle brings along by itself (index.html lists them): every page has them already. */
+function entryFiles(manifest: Manifest): Set<string> {
+  const entry = Object.values(manifest).find((e) => e.isEntry);
+  return new Set((entry?.imports ?? []).flatMap((key) => chunkFiles(manifest, key)));
+}
+
+/**
+ * What every page is made of, for src/utils/pageFiles.ts: the names of the files, then each path with the numbers of its
+ * files ("assets/a.js assets/b.js|/streak 0 1"). "!" before a path: not in the background.
+ */
+export function pageList(manifest: Manifest): string {
+  const base = entryFiles(manifest);
+  const files: string[] = [];
+  const pages: string[] = [];
+  for (const [route, source] of Object.entries(ROUTE_SOURCES)) {
+    const own = chunkFiles(manifest, source).filter((file) => SAFE_FILE.test(file) && !base.has(file));
+    if (own.length === 0 || route === '/tablebase') continue;
+    for (const file of own) if (!files.includes(file)) files.push(file);
+    pages.push(`${NOT_AHEAD.test(route) ? '!' : ''}${route} ${own.map((file) => files.indexOf(file)).join(' ')}`);
+  }
+  return pages.length ? [files.join(' '), ...pages].join('|') : '';
+}
 
 /**
  * The tags for the head of the page at this path: its own files, the texts of its language and the font are preloaded;
- * the files of the other pages are listed for src/main.tsx, which fetches them after the page has loaded.
+ * the files of all pages are listed.
  */
 export function preloadTags(manifest: Manifest | undefined, pathname: string, lang = 'en'): string {
   if (!manifest) return '';
@@ -107,22 +133,12 @@ export function preloadTags(manifest: Manifest | undefined, pathname: string, la
     ownFiles.push(...chunkFiles(manifest, `src/i18n/lang/${lang}.json?core`));
     if (CONTENT_PAGES.test(pathname)) ownFiles.push(...chunkFiles(manifest, `src/i18n/lang/${lang}.json?more`));
   }
-  const taken = new Set(ownFiles);
-  const otherFiles: string[] = [];
-  for (const source of new Set(Object.values(ROUTE_SOURCES))) {
-    if (source === own || NOT_AHEAD.has(source)) continue;
-    for (const file of chunkFiles(manifest, source)) {
-      if (!taken.has(file)) {
-        taken.add(file);
-        otherFiles.push(file);
-      }
-    }
-  }
+  const base = entryFiles(manifest);
   const font = Object.values(manifest).flatMap((entry) => entry.assets ?? []).find((file) => /inter-latin-wght-normal[^/]*\.woff2$/.test(file));
-  const others = otherFiles.filter((file) => SAFE_FILE.test(file));
+  const list = pageList(manifest);
   return [
     font && /^[A-Za-z0-9_./-]+$/.test(font) ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}" />` : '',
-    ...ownFiles.filter((file) => SAFE_FILE.test(file)).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
-    others.length ? `<meta name="ctg-prefetch" content="${others.join(' ')}" />` : '',
+    ...[...new Set(ownFiles)].filter((file) => SAFE_FILE.test(file) && !base.has(file)).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    list ? `<meta name="ctg-pages" content="${list}" />` : '',
   ].filter(Boolean).join('\n    ');
 }

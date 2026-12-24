@@ -55,7 +55,7 @@ describe('pricing table', () => {
       assert.equal(typeof r.free, 'string', String(label));
       assert.equal(typeof r.premium, 'string', String(label));
     }
-    assert.equal(find(/^Drills/).free, 'Square color');
+    assert.equal(find(/^Drills/).free, 'Square colour');
     assert.equal(find(/^Drills/).premium, 'All 10 drills');
     assert.equal(find(/Mate positions/).free, 'Up to 7 pieces');
     assert.equal(find(/Mate positions/).premium, 'Any number of pieces');

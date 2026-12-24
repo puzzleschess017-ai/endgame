@@ -70,9 +70,13 @@ interface DiagramBoardProps {
   className?: string;
 }
 
+/** Every diagram of a page needs its own names for the arrow heads: two elements may not share an id. */
+let diagrams = 0;
+
 export default function DiagramBoard({ fen, arrows = [], highlight = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
   // The board colours and pieces chosen in the board settings, like every other board of the site.
   const [{ boardTheme, pieceSet }] = useState(() => loadAppearanceSettings());
+  const [head] = useState(() => `arrowhead-${++diagrams}`);
   const palette = BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.green;
   const flipped = orientation === 'black';
   const size = MARGIN + SQUARE * 8;
@@ -86,14 +90,16 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
       aria-label={label ?? describeFen(fen)}
       data-testid="diagram"
     >
-      <defs>
-        <marker id="arrowhead" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill="#15781b" />
-        </marker>
-        <marker id="arrowhead-miss" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
-          <path d="M0,0 L4,2 L0,4 z" fill="#c62f45" />
-        </marker>
-      </defs>
+      {arrows.length > 0 && (
+        <defs>
+          <marker id={head} markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
+            <path d="M0,0 L4,2 L0,4 z" fill="#15781b" />
+          </marker>
+          <marker id={`${head}-miss`} markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto">
+            <path d="M0,0 L4,2 L0,4 z" fill="#c62f45" />
+          </marker>
+        </defs>
+      )}
       {Array.from({ length: 64 }, (_, i) => {
         const row = Math.floor(i / 8);
         const col = i % 8;
@@ -157,7 +163,7 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
             strokeOpacity="0.85"
             strokeWidth="1.6"
             strokeLinecap="round"
-            markerEnd={kind === 'miss' ? 'url(#arrowhead-miss)' : 'url(#arrowhead)'}
+            markerEnd={kind === 'miss' ? `url(#${head}-miss)` : `url(#${head})`}
             data-testid={kind === 'miss' ? 'arrow-miss' : 'arrow'}
           />
         );

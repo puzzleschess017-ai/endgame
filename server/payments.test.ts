@@ -496,7 +496,7 @@ describe('createCheckout', () => {
       cancel_url: 'https://s.example/pricing',
     });
   });
-  it('asks for the free days when there are any, and does not mention them otherwise', async () => {
+  it('asks for the free days, and for none when they have been used up', async () => {
     const bodies: Array<Record<string, unknown>> = [];
     const fetchImpl = (async (_url: string, init: RequestInit) => {
       bodies.push(JSON.parse(String(init.body)));
@@ -505,7 +505,7 @@ describe('createCheckout', () => {
     await createCheckout({ ...request, trialDays: 7, fetchImpl });
     await createCheckout({ ...request, trialDays: 0, fetchImpl });
     assert.deepEqual(bodies[0].subscription_data, { trial_period_days: 7 });
-    assert.equal('subscription_data' in bodies[1], false);
+    assert.deepEqual(bodies[1].subscription_data, { trial_period_days: 0 });
   });
   it('without an email the customer is left out (Dodo asks for it on its page)', async () => {
     let body: Record<string, unknown> = {};
