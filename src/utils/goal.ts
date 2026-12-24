@@ -6,8 +6,6 @@ export const GOAL_STORAGE_KEY = 'ctg_daily_goal_v1';
 export const GOAL_OPTIONS = [10, 20, 30, 50, 100] as const;
 export const DEFAULT_GOAL = 10;
 export const MAX_GOAL = 1000;
-/** Another goal was chosen: the streak in the menu counts again. */
-export const GOAL_EVENT = 'ctg:goal';
 
 /** A saved goal is a whole number from 1 to 1000; anything else is the default. */
 export function parseGoal(raw: string | null): number {
@@ -27,7 +25,6 @@ export function loadGoal(): number {
 export function saveGoal(goal: number): void {
   try {
     localStorage.setItem(GOAL_STORAGE_KEY, String(Math.min(MAX_GOAL, Math.max(1, Math.round(goal)))));
-    if (typeof window !== 'undefined') window.dispatchEvent(new Event(GOAL_EVENT));
   } catch {
     // storage blocked: the goal lasts until the page is closed
   }

@@ -600,18 +600,16 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
-/* Eight entries and the streak in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
+/* Nine entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
 @media (max-height: 740px) {
   .rail-nav { padding-block: 8px; }
   .rail-item { padding-block: 4px; gap: 3px; }
-  .rail-icon > svg { width: 31px; height: 31px; }
+  .rail-item svg { width: 31px; height: 31px; }
 }
 @media (max-height: 650px) {
   .rail-nav { padding-block: 6px; gap: 0; }
   .rail-item { padding-block: 3px; gap: 1px; }
-  .rail-icon > svg { width: 27px; height: 27px; }
-  .rail-line { margin-block: 2px; }
-  .rail-streak { height: 26px; }
+  .rail-item svg { width: 27px; height: 27px; }
 }
 /* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
 @media (hover: hover) {
