@@ -61,12 +61,12 @@ function PanelItems({ items, path, colour }: { items: NavItem[]; path: string; c
 }
 
 const RAIL_ITEM_CLASS =
-  'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'rail-item w-[102px] px-px py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
-  'Your Games': { de: 'Partien' },
+  'Your Games': { de: 'Partien', sr: 'Partije', es: 'Partidas', pt: 'Partidas' },
   'Mate in 2': { tr: 'Mat 2' },
 };
 
@@ -76,7 +76,7 @@ function menuWord(label: string): string {
 
 /** A rail label on one line in every language: a long word gets smaller instead of breaking (src/utils/fitText.ts). */
 function RailLabel({ label }: { label: string }) {
-  return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
+  return <span className="rail-word fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
 function railItemState(active: boolean, open = false): string {
