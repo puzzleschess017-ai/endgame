@@ -1,7 +1,7 @@
 // The big icons of the menu (src/components/Sidebar.tsx): one per entry, all in one style, each with a colour of its own.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'home' | 'games' | 'mate' | 'woodpecker' | 'openings' | 'puzzles' | 'training' | 'learn' | 'premium';
+export type RailIconName = 'home' | 'games' | 'mate' | 'woodpecker' | 'openings' | 'tactics' | 'endgames' | 'puzzles' | 'training' | 'learn' | 'premium';
 
 const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
   home: { colour: '#39ff88', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
@@ -72,6 +72,19 @@ const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
         />
         <path d="M6 19.7h12a1.2 1.2 0 0 1 1.2 1.2v1.6H4.8v-1.6A1.2 1.2 0 0 1 6 19.7z" />
       </>
+    ),
+  },
+  // A bolt and a king: with the knight of the openings, the three parts of the theory (not in the menu, src/utils/theoryParts.ts).
+  tactics: { colour: '#fdba74', body: <path d="M14.2 1.2 4.4 13.4h6.1L9 22.8l10.6-13.2h-6.5z" /> },
+  endgames: {
+    colour: '#a5b4fc',
+    body: (
+      <g transform="translate(3 .4)">
+        <path d="M8.1 1h1.8v1.5h1.6v1.7H9.9v1.5H8.1V4.2H6.5V2.5h1.6z" />
+        <path d="M9 7.6c1.7-2 6.8-1.8 6.8 2.1 0 2.3-1.7 3.9-2.8 6H5c-1.1-2.1-2.8-3.7-2.8-6C2.2 5.8 7.3 5.6 9 7.6z" />
+        <path d="M4.3 16.8h9.4v1.7H4.3z" />
+        <path d="M3.3 19.6h11.4a.9.9 0 0 1 .9.9v1.6H2.4v-1.6a.9.9 0 0 1 .9-.9z" />
+      </g>
     ),
   },
   // Books: the lessons, and the board to try things on.

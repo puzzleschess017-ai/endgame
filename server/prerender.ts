@@ -11,6 +11,7 @@ import { TACTICS } from '../src/theory/tactics.ts';
 import { GUIDES } from '../src/theory/guides.ts';
 import type { Lesson, Section, TheoryCollection } from '../src/theory/types.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
+import { isTheoryPart, THEORY_PARTS } from '../src/utils/theoryParts.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
@@ -70,6 +71,10 @@ function lessonHtml(collection: TheoryCollection, lesson: Lesson): string {
 
 function indexHtml(collection: TheoryCollection): string {
   const parts = [`<h1>${escapeHtml(collection.index.heading)}</h1>`, `<p>${escapeHtml(collection.index.intro)}</p>`];
+  // The three buttons over the lessons of the theory.
+  if (isTheoryPart(collection.base)) {
+    parts.push(`<ul>${THEORY_PARTS.map((part) => `<li><a href="${part.base}">${escapeHtml(part.label)}</a></li>`).join('')}</ul>`);
+  }
   for (const group of collection.groups) {
     const lessons = collection.lessons.filter((lesson) => lesson.group === group);
     if (lessons.length) parts.push(`<h2>${escapeHtml(group)}</h2>`, linkList(collection, lessons));
