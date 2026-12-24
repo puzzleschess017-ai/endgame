@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { RailIcon } from './RailIcons.tsx';
+import { MenuIcon } from './menuItems.tsx';
 import WelcomeIntro from './WelcomeIntro.tsx';
 
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
@@ -72,4 +74,18 @@ test('the visitor\'s own games are in the introduction, and the game against the
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
   assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-aside"'));
   assert.ok(html.includes('href="/opening-trainer"') && !html.includes('href="/play"'));
+});
+
+test('the cards of the other trainings fill their rows and have the icons of the menu', () => {
+  const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: true, heroAside: null }));
+  const section = html.slice(html.indexOf('data-testid="welcome-more"')).split('</section>')[0];
+  const cards = section.split(/<li[ >]/).slice(1);
+  assert.equal(cards.length, 9, 'three rows of three');
+  assert.equal(cards.filter((card) => !card.includes('max-sm:hidden')).length, 8, 'four rows of two on a phone');
+  cards.forEach((card) => assert.match(card, /<svg /));
+  const card = (href: string) => cards.find((c) => c.includes(`href="${href}"`))!;
+  for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['opening-trainer', '/opening-trainer'], ['streak', '/streak'], ['theory', '/openings']]) {
+    assert.ok(card(href).includes(renderToStaticMarkup(createElement(MenuIcon, { id }))), id);
+  }
+  assert.ok(card('/mate-in-2').includes(renderToStaticMarkup(createElement(RailIcon, { name: 'mate', size: 30 }))));
 });

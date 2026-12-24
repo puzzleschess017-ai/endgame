@@ -2,21 +2,10 @@
 // trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import {
-  ArrowRight,
-  Brain,
-  Flame,
-  Skull,
-  Timer,
-  Crosshair,
-  Cpu,
-  Crown,
-  BookOpen,
-  Check,
-  EyeOff,
-} from 'lucide-react';
+import { ArrowRight, Check, EyeOff } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import GamesSearch from './GamesSearch';
+import { MenuIcon } from './menuItems';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
@@ -119,16 +108,17 @@ const CYCLES = [
 
 const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
 
-/** The other modes, as links. */
+/** The other modes, as links; `id` is the entry of the menu whose icon the card has. A phone shows two in a row, so there one is left out. */
 const MORE = [
-  { href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines', icon: Brain, tint: 'text-orange-200' },
-  { href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: Skull, tint: 'text-[#39ff88]' },
-  { href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: Flame, tint: 'text-orange-400' },
-  { href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: Timer, tint: 'text-yellow-300' },
-  { href: '/coordinates', label: 'Coordinates', text: 'Know every square', icon: Crosshair, tint: 'text-violet-400' },
-  { href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', icon: Cpu, tint: 'text-cyan-300' },
-  { href: '/openings', label: 'Theory', text: 'Openings, endgames, tactics', icon: BookOpen, tint: 'text-sky-300' },
-  { href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: Crown, tint: 'text-amber-300', show: 'max-sm:hidden' },
+  { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines' },
+  { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels' },
+  { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it' },
+  { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock' },
+  { id: 'coordinates', href: '/coordinates', label: 'Coordinates', text: 'Know every square' },
+  { id: 'blindfold-play', href: '/blindfold/play', label: 'Blindfold vs Computer', text: 'The pieces are hidden' },
+  { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'With Stockfish' },
+  { id: 'theory', href: '/openings', label: 'Theory', text: 'Openings, endgames, tactics' },
+  { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', show: 'max-sm:hidden' },
 ];
 
 export default function WelcomeIntro({ premium, heroAside }: { premium: boolean; /** Beside the introduction: the daily puzzle. */ heroAside: ReactNode }) {
@@ -225,10 +215,10 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
       <section className="flex flex-col gap-5 sm:gap-7" aria-label="More ways to train" data-testid="welcome-more">
         <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">More ways to train</h2>
         <ul className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
-          {MORE.map(({ href, label, text, icon: Icon, tint, show }) => (
+          {MORE.map(({ id, href, label, text, show }) => (
             <li key={href} className={show}>
               <a href={href} className="h-full rounded-2xl bg-[#16233b] border border-white/10 hover:border-[#39ff88]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
-                <Icon className={`w-7 h-7 ${tint}`} aria-hidden="true" />
+                <MenuIcon id={id} />
                 <span className="flex flex-col gap-1">
                   <span className="text-[15px] sm:text-lg font-bold text-white leading-tight hyphens-auto [overflow-wrap:anywhere]">{label}</span>
                   <span className="text-sm font-medium text-white/60 leading-snug">{text}</span>
