@@ -50,10 +50,10 @@ test('the solution has a mate for every defence', () => {
   }
 });
 
-test('a guest plays the first 40 puzzles, an account opens the rest', () => {
-  assert.equal(FREE_PUZZLES, 40);
-  assert.equal(needsAccount(39, true), false);
-  assert.equal(needsAccount(40, true), true);
+test('a guest plays the first 10 puzzles, an account opens the rest', () => {
+  assert.equal(FREE_PUZZLES, 10);
+  assert.equal(needsAccount(9, true), false);
+  assert.equal(needsAccount(10, true), true);
   assert.equal(needsAccount(165, false), false);
 });
 

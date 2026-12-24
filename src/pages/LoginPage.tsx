@@ -21,7 +21,7 @@ const INPUT_CLASS =
 
 /** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
-  'bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3.5 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
 
 const PLAN_NAME = { free: 'Free', premium: 'Premium' } as const;
 
@@ -326,7 +326,7 @@ export default function LoginPage() {
               )}
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
                 {mode === 'signup'
-                  ? 'Only an email and a password. Your puzzles, streak and XP are saved on every device.'
+                  ? 'Your puzzles, streak and XP are saved on every device.'
                   : 'Log in to keep your results on every device and unlock more training options.'}
               </p>
             </div>
@@ -338,6 +338,28 @@ export default function LoginPage() {
               <button type="button" data-testid="tab-signup" aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setError(null); setNotice(null); }} className={tabClass(mode === 'signup', 'green')}>
                 Sign up
               </button>
+            </div>
+
+            {/* One click first: no password to think up, and none to forget. */}
+            {showGoogle && (
+              <a
+                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/')}
+                data-testid="google-signin"
+                className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
+              >
+                <GoogleMark /> Continue with Google
+              </a>
+            )}
+            <a
+              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/')}
+              data-testid="lichess-signin"
+              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+            >
+              <span aria-hidden="true">♞</span> Continue with Lichess
+            </a>
+
+            <div className="flex items-center gap-3 text-xs font-semibold text-white/50" aria-hidden="true">
+              <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />
             </div>
 
             <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
@@ -395,27 +417,6 @@ export default function LoginPage() {
                 </p>
               )}
             </form>
-
-            <div className="flex items-center gap-3 text-xs font-semibold text-white/50" aria-hidden="true">
-              <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />
-            </div>
-
-            <a
-              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/')}
-              data-testid="lichess-signin"
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
-            >
-              <span aria-hidden="true">♞</span> Continue with Lichess
-            </a>
-            {showGoogle && (
-              <a
-                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/')}
-                data-testid="google-signin"
-                className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
-              >
-                <GoogleMark /> Continue with Google
-              </a>
-            )}
 
             <p className="text-xs font-medium text-white/60 leading-snug">
               You can try most of the training without an account. A free account keeps your results and opens the rest.

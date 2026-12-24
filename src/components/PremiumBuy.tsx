@@ -2,7 +2,7 @@
 // the server (GET /api/premium), which says which of the two products are set up; the Pricing page asks once and hands
 // the answer to both cards.
 import { useEffect, useState } from 'react';
-import { LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { auth, authHeaders, useAuth } from '../auth';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, type PremiumPlan } from '../utils/premium';
 
@@ -102,11 +102,12 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
   // Said next to the button, before the payment page: when the first payment comes, how much it is, and how to pay nothing.
   const terms =
     trialDays > 0 ? (
-      <p data-testid={`premium-terms-${plan}`} className="text-[13px] font-medium text-white/70 leading-snug text-center">
+      <p data-testid={`premium-terms-${plan}`} className="text-xs font-medium text-white/70 leading-snug text-center">
         {`Free for ${trialDays} days, then ${price} a ${plan === 'monthly' ? 'month' : 'year'}. Cancel before that and you pay nothing.`}
       </p>
     ) : null;
-  const buttonClass = plan === 'yearly' ? PRIMARY_BUTTON_CLASS : SECONDARY_BUTTON_CLASS;
+  // The same colours as on Home: green for the plan we recommend.
+  const buttonClass = plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`;
   return (
     <div data-testid={`premium-buy-${plan}`} className="flex flex-col gap-2">
       {unlocking ? (
@@ -118,7 +119,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
           <a
             href={`/login?tab=signup&next=${encodeURIComponent(returnTo)}`}
             data-testid={`premium-signup-${plan}`}
-            className={`${LOGIN_BUTTON_CLASS} flex items-center justify-center text-center no-underline`}
+            className={`${buttonClass} flex items-center justify-center text-center no-underline`}
           >
             {trialDays > 0 ? `Sign up and try ${trialDays} days free` : 'Sign up to get Premium'}
           </a>

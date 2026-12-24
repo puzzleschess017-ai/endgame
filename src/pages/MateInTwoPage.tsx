@@ -354,9 +354,9 @@ export default function MateInTwoPage() {
                 </button>
               ))}
             </div>
-            {/* With a locked puzzle open, its numbers are left out: the way to an account is what counts there. */}
+            {/* With a locked puzzle open, only the open numbers stay: the way to an account is what counts there. */}
             <div className={`grid grid-cols-8 gap-1.5 ${locked && needsAccount(group * GROUP, guest) ? 'hidden' : ''}`} data-testid="mate2-list">
-              {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).map((item, at) => {
+              {MATE_POSITIONS.slice(group * GROUP, locked ? Math.max(group * GROUP, Math.min((group + 1) * GROUP, FREE_PUZZLES)) : (group + 1) * GROUP).map((item, at) => {
                 const i = group * GROUP + at;
                 const result = progress[item.setup];
                 return (
