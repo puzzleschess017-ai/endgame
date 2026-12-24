@@ -140,10 +140,10 @@ Build the panel of a run from `RunHead` and `RunEnd` (`src/components/RunPanels.
 everywhere: the result, the invitation for a guest, "Play again" and the way back.
 
 The menu (`Sidebar.tsx`) is a narrow rail of big icons on the left from 1280 px width: Home (the Dashboard of someone
-signed in), Your Games, Mate in 2, Woodpecker, Puzzles, Blindfold, Tools, Library and Premium. Your Games, Mate in 2,
-Woodpecker and Premium are links; Puzzles, Blindfold, Tools and Library open a panel beside the rail when pointed at (or with
-Enter). Every icon has a colour of its own (`RailIcons.tsx`), and so have the small icons in the panel it opens. On smaller screens it is a bar on top of the page with the same entries as tabs (seven
-of them on a phone, with Woodpecker under Puzzles: `TAB_SHORT` has the shorter words some languages need there). Every page sits inside
+signed in), Your Games, Mate in 2, Woodpecker, Openings (the Opening Trainer), Puzzles, Blindfold, Learn and Premium. Puzzles,
+Blindfold and Learn (the lessons, and under a line Board Analysis and the Board Editor) open a panel beside the rail when pointed
+at (or with Enter); the others are links. Every icon has a colour of its own (`RailIcons.tsx`), and so have the small icons in the panel it opens. On smaller screens it is a bar on top of the page with the same entries as tabs in the same order:
+on a phone the row scrolls sideways (with a finger, or with the arrow at its edge) and opens with the tab of the page in the middle. Every page sits inside
 `AppShell.tsx`, so the menu never moves.
 
 A guest has **Log in** and **Sign up** in the top bar of every page (`TopLogin` in `Sidebar.tsx`), and at the end of a run,

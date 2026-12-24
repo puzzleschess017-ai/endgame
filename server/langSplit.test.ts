@@ -13,7 +13,7 @@ describe('the two files of a language', () => {
     assert.equal(Object.keys(core).length + Object.keys(more).length, Object.keys(dict).length);
   });
   it('the words of the menu and the training pages are in the first one, the lessons are not', () => {
-    for (const key of ['Puzzles', 'Library', 'Log in', 'Sign up', 'Start', 'Page not found', 'Memorize the position']) assert.ok(core[key], key);
+    for (const key of ['Puzzles', 'Learn', 'Log in', 'Sign up', 'Start', 'Page not found', 'Memorize the position']) assert.ok(core[key], key);
     const size = (d: Record<string, string>) => Object.entries(d).reduce((n, [k, v]) => n + k.length + v.length, 0);
     assert.ok(size(more) > size(dict) * 0.4, 'the lessons are a big part of the texts');
   });

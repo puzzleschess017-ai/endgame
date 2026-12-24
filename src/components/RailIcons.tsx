@@ -1,7 +1,7 @@
 // The big icons of the menu (src/components/Sidebar.tsx): one per entry, all in one style, each with a colour of its own.
 import type { ReactNode } from 'react';
 
-export type RailIconName = 'home' | 'games' | 'mate' | 'woodpecker' | 'puzzles' | 'training' | 'tools' | 'library' | 'premium';
+export type RailIconName = 'home' | 'games' | 'mate' | 'woodpecker' | 'openings' | 'puzzles' | 'training' | 'learn' | 'premium';
 
 const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
   home: { colour: '#39ff88', body: <path d="M12 3 2.5 11h2.5v9.5h5.5v-6h3v6H19V11h2.5z" /> },
@@ -61,11 +61,21 @@ const ICONS: Record<RailIconName, { colour: string; body: ReactNode }> = {
       </>
     ),
   },
-  tools: {
+  // A knight, the piece that comes out first: the Opening Trainer.
+  openings: {
     colour: '#5eead4',
-    body: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />,
+    body: (
+      <>
+        <path
+          fillRule="evenodd"
+          d="M7 18.5c0-3.2 2.7-4.4 4.3-6.9l-3.3 1.7c-.9.4-1.9.1-2.4-.7l-1-1.6c-.4-.7-.3-1.5.3-2L9 5.3 9.1 1.9l3 2.2c4.6.5 7.1 4 7.1 8.9 0 2.1-.4 3.9-1 5.5zM10.6 6.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"
+        />
+        <path d="M6 19.7h12a1.2 1.2 0 0 1 1.2 1.2v1.6H4.8v-1.6A1.2 1.2 0 0 1 6 19.7z" />
+      </>
+    ),
   },
-  library: {
+  // Books: the lessons, and the board to try things on.
+  learn: {
     colour: '#bef264',
     body: (
       <>
