@@ -41,6 +41,8 @@ export interface SavedStreakRun {
   skipsLeft: number;
   /** How many puzzles of the ladder were handed out (solved, skipped and the current one). */
   rung: number;
+  /** The seed of the run's puzzles, for "Challenge a friend" (missing in a run saved before there were challenges). */
+  seed?: number;
   /** The puzzle on the board, or null between two puzzles. */
   puzzle: Puzzle | null;
   /** Time actually spent in this run so far. */
@@ -91,6 +93,7 @@ export function loadStreakRun(now = Date.now()): SavedStreakRun | null {
       streak: v.streak as number,
       skipsLeft: Math.min(v.skipsLeft as number, STREAK_SKIPS_ALLOWED),
       rung: v.rung as number,
+      ...(whole(v.seed, 1) ? { seed: v.seed } : {}),
       puzzle: (v.puzzle as Puzzle | null) ?? null,
       activeMs: v.activeMs,
       savedAt: v.savedAt,

@@ -24,6 +24,8 @@ import {
   saveStreakRun,
 } from '../utils/streak';
 import { setPageTitle } from '../utils/pageTitle';
+import { ChallengeIntro, ChallengeResult, challengeTitle } from '../components/Challenge';
+import { challengeFromAddress, newSeed, savePlayedRun, type Challenge } from '../utils/challenge';
 
 type Phase = 'setup' | 'loading' | 'running' | 'finished';
 type EndReason = 'wrong' | 'ended' | 'cleared';
@@ -68,6 +70,12 @@ export default function StreakPage() {
   const [error, setError] = useState<string | null>(null);
   const [needsRetry, setNeedsRetry] = useState(false);
 
+  /** The challenge of a friend, from the link (/streak?vs=...). */
+  const [challenge, setChallenge] = useState<Challenge | null>(() => challengeFromAddress('streak'));
+  const challengeRef = useRef(challenge);
+  /** 0: a run saved before runs had a seed; it can not be sent to a friend. */
+  const seedRef = useRef(0);
+
   const phaseRef = useRef<Phase>('setup');
   const runIdRef = useRef(0);
   const feedRef = useRef<LadderFeed | null>(null);
@@ -86,11 +94,13 @@ export default function StreakPage() {
 
   /** Remembers the run in progress, so leaving the page and coming back does not lose the streak. */
   const persistRun = () => {
-    if (phaseRef.current !== 'running') return;
+    // A challenge is not kept: a run of one's own that is still going stays where it was.
+    if (phaseRef.current !== 'running' || challengeRef.current) return;
     saveStreakRun({
       streak: streakRef.current,
       skipsLeft: skipsRef.current,
       rung: rungRef.current,
+      ...(seedRef.current ? { seed: seedRef.current } : {}),
       puzzle: puzzleRef.current,
       activeMs: Date.now() - runStartedAtRef.current,
     });
@@ -111,7 +121,8 @@ export default function StreakPage() {
     window.clearTimeout(advanceTimerRef.current);
     runIdRef.current += 1; // anything still loading belongs to a finished run
     advancingRef.current = false;
-    clearStreakRun();
+    if (!challengeRef.current) clearStreakRun();
+    if (seedRef.current) savePlayedRun({ mode: 'streak', seed: seedRef.current }, streakRef.current, challengeRef.current !== null);
     const { best, isNewBest } = saveBestStreak(streakRef.current);
     // The solved puzzles were counted one by one (handleSolved); the end of the run adds the session.
     recordRunEnd('streak', reason === 'wrong' ? 1 : 0);
@@ -188,12 +199,14 @@ export default function StreakPage() {
     window.clearTimeout(advanceTimerRef.current);
     runIdRef.current += 1;
     const runId = runIdRef.current;
-    const feed = new LadderFeed({ ...STREAK_LADDER });
+    // Every run has a seed, so its puzzles can be sent to a friend afterwards.
+    seedRef.current = challengeRef.current?.seed ?? newSeed();
+    const feed = new LadderFeed({ ...STREAK_LADDER, seed: seedRef.current });
     feedRef.current = feed;
     streakRef.current = 0;
     rungRef.current = 0;
     puzzleRef.current = null;
-    clearStreakRun();
+    if (!challengeRef.current) clearStreakRun();
     skipsRef.current = STREAK_SKIPS_ALLOWED;
     setStreak(0);
     setSkipsLeft(STREAK_SKIPS_ALLOWED);
@@ -252,13 +265,16 @@ export default function StreakPage() {
   useEffect(() => {
     if (resumedRef.current) return;
     resumedRef.current = true;
+    if (challengeRef.current) return;
     const saved = loadStreakRun();
     if (!saved) return;
     runIdRef.current += 1;
     feedRef.current = new LadderFeed({
       ...STREAK_LADDER,
       start: STREAK_LADDER.start + STREAK_LADDER.step * saved.rung,
+      seed: saved.seed,
     });
+    seedRef.current = saved.seed ?? 0;
     streakRef.current = saved.streak;
     skipsRef.current = saved.skipsLeft;
     rungRef.current = saved.rung;
@@ -277,6 +293,18 @@ export default function StreakPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Out of the challenge, to puzzles of one's own. A run of one's own that is still going is taken up again. */
+  const leaveChallenge = (start: boolean) => {
+    if (loadStreakRun()) {
+      window.location.assign(window.location.pathname);
+      return;
+    }
+    challengeRef.current = null;
+    setChallenge(null);
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    if (start) void startRun();
+  };
 
   const best = loadBestStreak();
   const sideName = solver.playerColor === 'white' ? 'White' : 'Black';
@@ -304,13 +332,18 @@ export default function StreakPage() {
       }
       panel={
         <>
-          {(phase === 'setup' || phase === 'loading') && (
+          {(phase === 'setup' || phase === 'loading') && challenge && (
+            <ChallengeIntro challenge={challenge} name="Puzzle Streak" loading={phase === 'loading'} error={error} onStart={() => void startRun()} onLeave={() => leaveChallenge(false)} />
+          )}
+
+          {(phase === 'setup' || phase === 'loading') && !challenge && (
             <div className={CARD_CLASS}>
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Puzzle Streak</h2>
                 <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
                   Puzzles start easy and get harder with every one you solve. How long can your streak last?
                 </p>
+                <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">After the run you can challenge a friend to the same puzzles.</p>
               </div>
 
               {error && (
@@ -349,7 +382,7 @@ export default function StreakPage() {
                   {streak}
                 </div>
                 <div className="text-xs font-semibold text-white/60 mt-2 tabular-nums">
-                  {best > 0 ? `Best: ${best}` : 'No record yet'}
+                  {challenge ? `To beat: ${challenge.score}` : best > 0 ? `Best: ${best}` : 'No record yet'}
                 </div>
               </div>
 
@@ -396,17 +429,19 @@ export default function StreakPage() {
 
           {phase === 'finished' && result && (
             <RunEnd
-              title={result.reason === 'wrong' ? 'Streak over' : result.reason === 'cleared' ? 'You solved them all!' : 'Run ended'}
+              title={challenge ? challengeTitle(result.streak, challenge.score) : result.reason === 'wrong' ? 'Streak over' : result.reason === 'cleared' ? 'You solved them all!' : 'Run ended'}
               score={result.streak}
               scoreTestId="final-streak"
               label={result.streak === 1 ? 'puzzle in a row' : 'puzzles in a row'}
               isNewBest={result.isNewBest}
               xpKey={`streak-${runStartedAtRef.current}`}
               path="/streak"
-              onAgain={() => void startRun()}
-              back={{ label: 'Back', onClick: backToStart }}
+              onAgain={() => (challenge ? leaveChallenge(true) : void startRun())}
+              againLabel={challenge ? 'Play new puzzles' : undefined}
+              back={challenge ? undefined : { label: 'Back', onClick: backToStart }}
+              challenge={!challenge && result.streak > 0 && seedRef.current ? { mode: 'streak', seed: seedRef.current, score: result.streak } : undefined}
               share={
-                result.streak > 0
+                result.streak > 0 && !challenge
                   ? {
                       text: `I solved ${result.streak} ${result.streak === 1 ? 'puzzle' : 'puzzles'} in a row in Puzzle Streak. Can you beat it? https://www.chesstacticsguide.com/streak`,
                       card: streakCard(result.streak, result.best, result.isNewBest),
@@ -414,7 +449,8 @@ export default function StreakPage() {
                   : undefined
               }
             >
-              {!result.isNewBest && <p className="text-sm font-semibold text-white/75 tabular-nums">{`Your best streak: ${result.best}`}</p>}
+              {challenge && <ChallengeResult challenge={challenge} mine={result.streak} />}
+              {!result.isNewBest && !challenge && <p className="text-sm font-semibold text-white/75 tabular-nums">{`Your best streak: ${result.best}`}</p>}
               {result.expectedSan && (
                 <p className="text-sm font-semibold text-white/80" data-testid="expected-move">
                   The best move was <span className="text-[#39ff88]">{result.expectedSan}</span> (shown on the board).

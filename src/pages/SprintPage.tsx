@@ -33,6 +33,8 @@ import {
   runAccuracy,
 } from '../utils/sprint';
 import { setPageTitle } from '../utils/pageTitle';
+import { ChallengeIntro, ChallengeResult, challengeTitle } from '../components/Challenge';
+import { challengeFromAddress, newSeed, savePlayedRun, type Challenge } from '../utils/challenge';
 
 type Phase = 'setup' | 'loading' | 'running' | 'finished';
 
@@ -79,12 +81,17 @@ export default function SprintPage() {
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsRetry, setNeedsRetry] = useState(false);
-  const [minutes, setMinutes] = useState<SprintMinutes>(3);
+  const [minutes, setMinutes] = useState<SprintMinutes>(() => challengeFromAddress('sprint')?.minutes ?? 3);
   const [leftMs, setLeftMs] = useState(0);
   const [combo, setCombo] = useState(0);
   const [bestCombo, setBestCombo] = useState(0);
   /** "+5 s" for a moment after a combo step, "−10 s" after a mistake. */
   const [timeFlash, setTimeFlash] = useState<{ text: string; good: boolean; id: number } | null>(null);
+
+  /** The challenge of a friend, from the link (/sprint?vs=...). */
+  const [challenge, setChallenge] = useState<Challenge | null>(() => challengeFromAddress('sprint'));
+  const challengeRef = useRef(challenge);
+  const seedRef = useRef(0);
 
   const phaseRef = useRef<Phase>('setup');
   const runIdRef = useRef(0);
@@ -95,7 +102,7 @@ export default function SprintPage() {
   const nextTimerRef = useRef<number | undefined>(undefined);
   const clockTimerRef = useRef<number | undefined>(undefined);
   const endsAtRef = useRef(0);
-  const minutesRef = useRef<SprintMinutes>(3);
+  const minutesRef = useRef<SprintMinutes>(minutes);
   const comboRef = useRef(0);
   const bestComboRef = useRef(0);
 
@@ -136,6 +143,7 @@ export default function SprintPage() {
     const wrongCount = wrongRef.current;
     const runMinutes = minutesRef.current;
     const { best, isNewBest } = saveSprintBest(runMinutes, solvedCount);
+    savePlayedRun({ mode: 'sprint', seed: seedRef.current, minutes: runMinutes }, solvedCount, challengeRef.current !== null);
     setLeftMs(Math.max(0, endsAtRef.current - Date.now()));
     recordActivity({
       mode: 'sprint',
@@ -237,7 +245,9 @@ export default function SprintPage() {
     clearTimers();
     runIdRef.current += 1;
     const runId = runIdRef.current;
-    const feed = new LadderFeed({ ...SPRINT_LADDER });
+    // Every run has a seed, so its puzzles can be sent to a friend afterwards.
+    seedRef.current = challengeRef.current?.seed ?? newSeed();
+    const feed = new LadderFeed({ ...SPRINT_LADDER, seed: seedRef.current });
     feedRef.current = feed;
     solvedRef.current = 0;
     wrongRef.current = 0;
@@ -288,6 +298,13 @@ export default function SprintPage() {
     setPhaseBoth('setup');
   }, [clearTimers, solver]);
 
+  /** Out of the challenge, to puzzles of one's own; the address loses it too. */
+  const leaveChallenge = () => {
+    challengeRef.current = null;
+    setChallenge(null);
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  };
+
   const bests = loadSprintBests();
   const best = bests[minutes] ?? 0;
   const pickMinutes = (m: SprintMinutes) => {
@@ -320,7 +337,11 @@ export default function SprintPage() {
       }
       panel={
         <>
-          {(phase === 'setup' || phase === 'loading') && (
+          {(phase === 'setup' || phase === 'loading') && challenge && (
+            <ChallengeIntro challenge={challenge} name="Puzzle Sprint" loading={phase === 'loading'} error={error} onStart={() => void startRun()} onLeave={leaveChallenge} />
+          )}
+
+          {(phase === 'setup' || phase === 'loading') && !challenge && (
             <div className={CARD_CLASS}>
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Puzzle Sprint</h2>
@@ -332,6 +353,7 @@ export default function SprintPage() {
               <p className="text-sm font-medium text-white/80 leading-relaxed">
                 {'There are no lives: every wrong move costs 10 seconds and resets the combo. Solve puzzles in a row to fill the combo bar and win time back. Your score is the number of puzzles you solved.'}
               </p>
+              <p className="text-sm font-medium text-white/80 leading-relaxed">After the run you can challenge a friend to the same puzzles.</p>
 
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-semibold text-white">Time</span>
@@ -382,7 +404,7 @@ export default function SprintPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <RunHead xpKey={`sprint-${runStartedAtRef.current}`} onEnd={backToSetup} endLabel="End run (not saved)" />
+              <RunHead xpKey={`sprint-${runStartedAtRef.current}`} onEnd={challenge ? () => finishRun('time') : backToSetup} endLabel={challenge ? 'End run' : 'End run (not saved)'} />
               <div
                 className={`text-center text-5xl font-bold tabular-nums leading-none ${leftMs <= 10_000 ? 'text-[#ff7a7a]' : 'text-white'}`}
                 data-testid="sprint-clock"
@@ -426,7 +448,11 @@ export default function SprintPage() {
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Solved" value={String(solved)} tone="good" />
                 <StatTile label="Wrong" value={String(wrong)} tone="bad" />
-                <StatTile label="Puzzle rating" value={puzzle ? String(puzzle.rating) : '–'} />
+                {challenge ? (
+                  <StatTile label="To beat" value={String(challenge.score)} />
+                ) : (
+                  <StatTile label="Puzzle rating" value={puzzle ? String(puzzle.rating) : '–'} />
+                )}
               </div>
 
               <p
@@ -457,7 +483,7 @@ export default function SprintPage() {
 
           {phase === 'finished' && result && (
             <RunEnd
-              title="Time!"
+              title={challenge ? challengeTitle(result.solved, challenge.score) : 'Time!'}
               subtitle={`Puzzle Sprint · ${result.minutes} min`}
               score={result.solved}
               scoreTestId="final-solved"
@@ -465,10 +491,15 @@ export default function SprintPage() {
               isNewBest={result.isNewBest}
               xpKey={`sprint-${runStartedAtRef.current}`}
               path="/sprint"
-              onAgain={() => void startRun()}
-              back={{ label: 'Change the time', onClick: backToSetup }}
+              onAgain={() => {
+                if (challenge) leaveChallenge();
+                void startRun();
+              }}
+              againLabel={challenge ? 'Play new puzzles' : undefined}
+              back={challenge ? undefined : { label: 'Change the time', onClick: backToSetup }}
+              challenge={!challenge && result.solved > 0 ? { mode: 'sprint', seed: seedRef.current, minutes: result.minutes, score: result.solved } : undefined}
               share={
-                result.solved > 0
+                result.solved > 0 && !challenge
                   ? {
                       text: `I solved ${result.solved} ${result.solved === 1 ? 'puzzle' : 'puzzles'} in ${result.minutes} minutes in Puzzle Sprint. Can you beat it? https://www.chesstacticsguide.com/sprint`,
                       card: sprintCard(result.minutes, result.solved, result.accuracy, result.best, result.isNewBest),
@@ -476,11 +507,15 @@ export default function SprintPage() {
                   : undefined
               }
             >
-              <div className="grid grid-cols-3 gap-2.5">
-                <StatTile label="Accuracy" value={`${result.accuracy}%`} />
-                <StatTile label="Best combo" value={String(bestCombo)} />
-                <StatTile label="Best" value={String(result.best)} tone="good" />
-              </div>
+              {challenge ? (
+                <ChallengeResult challenge={challenge} mine={result.solved} />
+              ) : (
+                <div className="grid grid-cols-3 gap-2.5">
+                  <StatTile label="Accuracy" value={`${result.accuracy}%`} />
+                  <StatTile label="Best combo" value={String(bestCombo)} />
+                  <StatTile label="Best" value={String(result.best)} tone="good" />
+                </div>
+              )}
             </RunEnd>
           )}
         </>

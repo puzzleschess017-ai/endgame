@@ -20,8 +20,8 @@ Contact: igor@chesstacticsguide.com
 - [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): repeated puzzle sets, tactics or endgames, timed cycles
 - [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): mates without seeing the pieces and visualization drills
 - [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
-- [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run
-- [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes
+- [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run; a link challenges a friend to the same puzzles
+- [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes; a link challenges a friend to the same puzzles
 - [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 972 mate in 2 puzzles, checked by computer, with every defence (the first 5 without an account, 50 with a free one, all with Premium)
 - [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
 - [Opening Trainer](https://www.chesstacticsguide.com/opening-trainer): learn opening lines move by move with spaced repetition

@@ -121,6 +121,12 @@ database. `src/utils/ladderFeed.ts` asks for the next batch before the current o
 `src/hooks/usePuzzleSolver.ts` plays a puzzle on the board (opponent's replies, promotion, first
 wrong move reported to the page).
 
+**Challenge a friend** (`src/utils/challenge.ts`, `src/components/Challenge.tsx`): every run of Streak and Sprint has a seed, sent to
+the ladder as `&seed=…`, and the same seed always gives the same puzzles. At the end of a run the button copies or shares a link such as
+`/sprint?vs=k3f9a2-3-14` (seed, minutes, score to beat; Streak has no minutes). Everything is in the link: nothing is stored on the
+server and no account is needed. Only the first try of a challenge counts (`ctg_challenge_runs_v1` in the browser), and the preview of
+the link names the score to beat (`challengePreview`, used in `server.ts`).
+
 ### Adding a new mode
 
 Every mode must look the same as Woodpecker: build the page with `TrainerLayout`

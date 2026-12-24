@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Share2, type LucideIcon } from 'lucide-react';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { renderShareCard, shareFileName, type ShareCardSpec } from '../utils/shareCard';
 
@@ -55,7 +55,7 @@ function download(blob: Blob, name: string): void {
  * With a `card`, a picture of the result goes along on a phone (for an Instagram story), and "Save picture"
  * downloads it anywhere.
  */
-export default function ShareButton({ text, label = 'Share result', card, compact = false }: { text: string; label?: string; card?: ShareCardSpec; compact?: boolean }) {
+export default function ShareButton({ text, label = 'Share result', card, compact = false, icon: Icon = Share2, testId = 'share-result' }: { text: string; label?: string; card?: ShareCardSpec; compact?: boolean; icon?: LucideIcon; testId?: string }) {
   const [copied, setCopied] = useState(false);
   const [showText, setShowText] = useState(false);
   const timer = useRef<number | null>(null);
@@ -126,8 +126,8 @@ export default function ShareButton({ text, label = 'Share result', card, compac
     <div className="flex flex-col gap-2">
       {compact && (
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <button type="button" onClick={() => void share()} data-testid="share-result" className={linkClass}>
-            {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+          <button type="button" onClick={() => void share()} data-testid={testId} className={linkClass}>
+            {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Icon className="w-4 h-4" aria-hidden="true" />}
             {copied ? 'Copied! Paste it anywhere' : label}
           </button>
           {card && (
@@ -141,10 +141,10 @@ export default function ShareButton({ text, label = 'Share result', card, compac
       <button
         type="button"
         onClick={() => void share()}
-        data-testid="share-result"
+        data-testid={testId}
         className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
       >
-        {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Share2 className="w-4 h-4" aria-hidden="true" />}
+        {copied ? <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> : <Icon className="w-4 h-4" aria-hidden="true" />}
         {copied ? 'Copied! Paste it anywhere' : label}
       </button>
       )}

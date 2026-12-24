@@ -1044,6 +1044,8 @@ export function renderPage(
   content?: string,
   head?: string,
   language?: PageLanguage,
+  /** What follows "?" in a link that is sent with a preview of its own (a challenge): og:url has to keep it. */
+  sharedQuery?: string,
 ): string {
   const lang: SiteLang = language?.lang ?? 'en';
   const localized = page ? lang === 'en' || isLocalized(page) : false;
@@ -1073,7 +1075,7 @@ export function renderPage(
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
-    url ? `<meta property="og:url" content="${url}" />` : '',
+    url ? `<meta property="og:url" content="${url}${sharedQuery ? `?${sharedQuery}` : ''}" />` : '',
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,

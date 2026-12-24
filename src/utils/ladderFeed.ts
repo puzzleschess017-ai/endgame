@@ -7,6 +7,8 @@ export interface LadderBatchRequest {
   start: number;
   step: number;
   count: number;
+  /** The same seed gives the same puzzles (utils/challenge.ts). */
+  seed?: number;
 }
 
 export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]>;
@@ -14,8 +16,8 @@ export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]
 /** Same limit as the server (server/ladder.ts). */
 export const LADDER_MAX_START = 3200;
 
-export async function fetchLadderBatch({ start, step, count }: LadderBatchRequest): Promise<Puzzle[]> {
-  const response = await fetch(`/api/puzzles/ladder?start=${start}&step=${step}&count=${count}`);
+export async function fetchLadderBatch({ start, step, count, seed }: LadderBatchRequest): Promise<Puzzle[]> {
+  const response = await fetch(`/api/puzzles/ladder?start=${start}&step=${step}&count=${count}${seed ? `&seed=${seed}` : ''}`);
   if (!response.ok) {
     let message = `Could not load puzzles (${response.status})`;
     try {
@@ -37,6 +39,7 @@ export interface LadderFeedOptions {
   step: number;
   /** Puzzles per request. */
   batchSize?: number;
+  seed?: number;
   /** Ask for more when this many or fewer are left in the queue. */
   prefetchBelow?: number;
   fetchBatch?: FetchLadderBatch;
@@ -44,6 +47,7 @@ export interface LadderFeedOptions {
 
 export class LadderFeed {
   private readonly step: number;
+  private readonly seed: number | undefined;
   private readonly batchSize: number;
   private readonly prefetchBelow: number;
   private readonly fetchBatch: FetchLadderBatch;
@@ -56,6 +60,7 @@ export class LadderFeed {
   constructor(options: LadderFeedOptions) {
     this.nextStart = options.start;
     this.step = options.step;
+    this.seed = options.seed;
     this.batchSize = options.batchSize ?? 30;
     this.prefetchBelow = options.prefetchBelow ?? 8;
     this.fetchBatch = options.fetchBatch ?? fetchLadderBatch;
@@ -90,6 +95,7 @@ export class LadderFeed {
       start: Math.min(this.nextStart, LADDER_MAX_START),
       step: this.step,
       count: this.batchSize,
+      ...(this.seed ? { seed: this.seed } : {}),
     };
     const run = async () => {
       const batch = await this.fetchBatch(request);
