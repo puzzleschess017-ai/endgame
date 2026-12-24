@@ -127,7 +127,7 @@ Every mode must look the same as Woodpecker: build the page with `TrainerLayout`
 (`src/components/TrainerLayout.tsx`: the menu on the left, then the board column and the
 right-hand panel in fixed places), draw the board inside an element that uses `BOARD_FRAME_CLASS`
 and whose side comes from `snapBoardSize` (both in `src/utils/appearance.ts`), add the page to
-`NAV_GROUPS` in `src/components/Sidebar.tsx` (pick a group, an icon and its colour) and to `PAGES`
+`NAV_GROUPS` in `src/components/menuItems.tsx` (pick a group, an icon and its colour) and to `PAGES`
 in `src/main.tsx`. That keeps the board size, corners and panel position identical on every page.
 Get the board size, colours and pieces from `useAppearance()` (`src/hooks/useAppearance.ts`) and pass
 them to `TrainerLayout` as `appearance` / `onAppearanceChange`: the layout then shows the board size

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '../components/AppShell';
-import { MODE_ITEMS } from '../components/Sidebar';
+import { MODE_ITEMS } from '../components/menuItems';
 import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';

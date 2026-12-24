@@ -1,194 +1,17 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import LevelBadge from './LevelBadge';
 import ReviewButton from './ReviewButton';
-import {
-  Bot,
-  Brain,
-  CalendarDays,
-  BookOpen,
-  Crown,
-  Crosshair,
-  Cpu,
-  EyeOff,
-  Flame,
-  GraduationCap,
-  Timer,
-  House,
-  LogOut,
-  PencilLine,
-  Repeat,
-  Skull,
-  RotateCcw,
-  Swords,
-  type LucideIcon,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import { isTheoryPath } from '../utils/theoryParts';
 import SoundMenu from './SoundMenu';
 import { RailIcon, railColour, type RailIconName } from './RailIcons';
+import { NAV_GROUPS, RAIL_ICONS, groupItems, type NavItem } from './menuItems';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
 import { appPathname } from '../i18n/paths.ts';
-
-export interface NavItem {
-  id: string;
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  /** Colour of the icon on the Statistics page (the menu itself draws every icon in one style). */
-  iconClass: string;
-  /** A thin line stands above it in the panel of its group: other kinds of pages begin here. */
-  newBlock?: boolean;
-}
-
-export interface NavGroup {
-  id: string;
-  label: string;
-  items: NavItem[];
-}
-
-// Every page is a normal link (full page load); the server serves the same app for all paths.
-export const HOME_ITEM: NavItem = {
-  id: 'home',
-  href: '/',
-  label: 'Home',
-  icon: House,
-  iconClass: 'text-[#39ff88]',
-};
-
-/** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
-export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
-
-/** What you missed in your own games: a place of its own in the menu, right under Home. */
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
-
-/** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
-const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
-const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
-/** The Opening Trainer has one too, "Openings"; the lessons about openings are under Learn. */
-const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' };
-
-export const NAV_GROUPS: NavGroup[] = [
-  {
-    id: 'puzzles',
-    label: 'Puzzles',
-    items: [
-      {
-        id: 'streak',
-        href: '/streak',
-        label: 'Puzzle Streak',
-        icon: Flame,
-        iconClass: 'text-orange-400',
-      },
-      {
-        id: 'sprint',
-        href: '/sprint',
-        label: 'Puzzle Sprint',
-        icon: Timer,
-        iconClass: 'text-yellow-300',
-      },
-    ],
-  },
-  {
-    id: 'training',
-    label: 'Blindfold',
-    items: [
-      {
-        id: 'coordinates',
-        href: '/coordinates',
-        label: 'Coordinate Training',
-        icon: Crosshair,
-        iconClass: 'text-violet-400',
-      },
-      {
-        id: 'blindfold',
-        href: '/blindfold',
-        label: 'Blindfold Training',
-        icon: EyeOff,
-        iconClass: 'text-pink-400',
-      },
-      {
-        id: 'blindfold-play',
-        href: '/blindfold/play',
-        label: 'Blindfold vs Computer',
-        icon: Bot,
-        iconClass: 'text-pink-300',
-      },
-      {
-        id: 'blindfold-daily',
-        href: '/blindfold/daily',
-        label: 'Daily Blindfold Puzzle',
-        icon: CalendarDays,
-        iconClass: 'text-pink-300',
-      },
-    ],
-  },
-  {
-    id: 'learn',
-    label: 'Learn',
-    items: [
-      {
-        // One entry for the three parts: the page has a button for each (utils/theoryParts.ts).
-        id: 'theory',
-        href: '/openings',
-        label: 'Theory',
-        icon: BookOpen,
-        iconClass: 'text-yellow-300',
-      },
-      {
-        id: 'guides',
-        href: '/guides',
-        label: 'Training Guides',
-        icon: GraduationCap,
-        iconClass: 'text-sky-300',
-      },
-      {
-        id: 'legends',
-        href: '/world-champions',
-        label: 'World Champions',
-        icon: Crown,
-        iconClass: 'text-amber-300',
-      },
-      {
-        id: 'analysis',
-        href: '/analysis',
-        label: 'Board Analysis',
-        icon: Cpu,
-        iconClass: 'text-cyan-300',
-        newBlock: true,
-      },
-      {
-        id: 'editor',
-        href: '/editor',
-        label: 'Board Editor',
-        icon: PencilLine,
-        iconClass: 'text-lime-300',
-      },
-    ],
-  },
-  {
-    id: 'premium',
-    label: 'Premium',
-    items: [
-      {
-        id: 'pricing',
-        href: '/pricing',
-        label: 'Pricing',
-        icon: Crown,
-        iconClass: 'text-amber-300',
-      },
-    ],
-  },
-];
-
-/** The training modes with results on the Statistics page, in menu order. */
-export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
-
-export const NAV_ITEMS: NavItem[] = [HOME_ITEM, GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 /** An entry with lessons stays marked on every one of them (/tactics/<name>, /guides/<name>). */
 function isActive(item: NavItem, path: string): boolean {
@@ -236,13 +59,6 @@ function PanelItems({ items, path, colour }: { items: NavItem[]; path: string; c
     </Fragment>
   ));
 }
-
-/** The icon of each group on the rail. */
-const RAIL_ICONS: Record<string, RailIconName> = {
-  puzzles: 'puzzles',
-  training: 'training',
-  learn: 'learn',
-};
 
 const RAIL_ITEM_CLASS =
   'rail-item w-[84px] px-0.5 py-1.5 rounded-2xl flex flex-col items-center text-center gap-1 text-[12.5px] font-bold leading-[1.1] border cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -558,10 +374,6 @@ const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavI
   { id: 'learn', label: 'Learn', icon: 'learn', items: groupItems('learn') },
   { id: 'premium', label: 'Premium', icon: 'premium', href: '/pricing' },
 ];
-
-function groupItems(id: string): NavItem[] {
-  return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
-}
 
 const TAB_CLASS =
   'flex-auto shrink-0 min-w-[76px] flex flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-[13px] font-bold leading-tight whitespace-nowrap border transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]';
