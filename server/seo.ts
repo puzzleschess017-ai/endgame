@@ -733,7 +733,7 @@ export const PAGES: PageMeta[] = [
   {
     path: '/refunds',
     title: 'Refund and Cancellation Policy | Chess Tactics Guide',
-    description: 'How to cancel a Chess Tactics Guide Premium subscription and how to ask for a refund.',
+    description: 'How to cancel a Chess Tactics Guide Premium subscription, how the free days work, and which payments are refunded.',
     indexable: true,
     kind: 'info',
     priority: 0.3,

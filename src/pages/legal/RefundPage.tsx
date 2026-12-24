@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, REFUND_DAYS, REFUND_UPDATED } from '../../site';
+import { CONTACT_EMAIL, REFUND_UPDATED } from '../../site';
 import { PREMIUM_TRIAL_DAYS } from '../../utils/premium';
 import LegalLayout from './LegalLayout';
 
@@ -28,15 +28,11 @@ export default function RefundPage() {
       <h2>Refunds</h2>
       <ul>
         <li>
-          You can ask for a full refund within {REFUND_DAYS} days of your <strong>first payment</strong> for Premium
-          (monthly or yearly), without giving a reason.
+          The free days are there so that you can try Premium before you pay. After that, payments are not refunded:
+          neither the first one, nor a renewal, nor the unused part of a period.
         </li>
-        <li>
-          Renewal payments are not refunded. To avoid being charged again, cancel before the renewal date. Your receipt
-          shows when it is.
-        </li>
-        <li>After {REFUND_DAYS} days we do not refund the period you have already paid for, but you can still cancel the next one.</li>
         <li>If you were charged by mistake, or twice, write to us and we will put it right.</li>
+        <li>If the law of your country gives you a right to a refund, you keep that right.</li>
         <li>An approved refund is paid back to the card or method you paid with. It can take a few business days to show up.</li>
       </ul>
 

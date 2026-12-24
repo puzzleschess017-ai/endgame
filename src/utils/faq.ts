@@ -46,7 +46,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Can I cancel, or get my money back?',
-        a: `The first ${PREMIUM_TRIAL_DAYS} days are free: cancel before they end and you pay nothing. After that you can cancel at any time and keep Premium until the end of the period you paid for. Your first payment can be refunded in full within 7 days, with no reason needed; renewals are not refunded.`,
+        a: `The first ${PREMIUM_TRIAL_DAYS} days are free: cancel before they end and you pay nothing. After that you can cancel at any time and keep Premium until the end of the period you paid for. Payments already taken are not refunded, so use the free days to try everything.`,
       },
     ],
   },
