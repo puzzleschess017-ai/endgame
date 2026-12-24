@@ -42,21 +42,24 @@ type Phase = 'loading' | 'error' | 'playing' | 'solved' | 'failed' | 'done' | 'p
 /**
  * "Mate in 2" and, beside it, who plays: a small chip with a dot in the colour of the side to play. After a miss the
  * chip turns red for a moment ("Wrong move, try again"); the chip keeps its size, so nothing around it moves.
+ * `oneLine`: the row above the board on a phone, where the red chip needs the whole width in most languages.
  */
-function TaskLine({ side, wrong }: { side: 'White' | 'Black'; wrong: boolean }) {
+function TaskLine({ side, wrong, oneLine = false }: { side: 'White' | 'Black'; wrong: boolean; oneLine?: boolean }) {
   return (
     <>
-      <span className="text-lg lg:text-xl font-bold text-white tracking-tight">Mate in 2</span>
+      <span className={`text-lg lg:text-xl font-bold text-white tracking-tight whitespace-nowrap ${oneLine && wrong ? 'hidden sm:inline' : ''}`}>
+        Mate in 2
+      </span>
       {wrong ? (
         <span
-          className="inline-flex items-center gap-1.5 h-[30px] rounded-full px-3 text-sm font-bold bg-rose-500/15 border border-rose-400/45 text-rose-200"
+          className="inline-flex items-center gap-1.5 h-[30px] rounded-full px-3 text-sm font-bold whitespace-nowrap bg-rose-500/15 border border-rose-400/45 text-rose-200"
           role="status"
           data-testid="daily-wrong"
         >
           <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" /> Wrong move, try again
         </span>
       ) : (
-        <span className="inline-flex items-center gap-2 h-[30px] rounded-full px-3 text-sm font-bold bg-white/[0.08] border border-white/15 text-white/90">
+        <span className="inline-flex items-center gap-2 h-[30px] rounded-full px-3 text-sm font-bold whitespace-nowrap bg-white/[0.08] border border-white/15 text-white/90">
           <span
             className={`w-3 h-3 rounded-full shrink-0 ${side === 'White' ? 'bg-white' : 'bg-[#0b0f17] ring-1 ring-white/70'}`}
             aria-hidden="true"
@@ -243,7 +246,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
               after the mate: taking it away moved the page up a line just before the result slid into view. */}
           {/* Shown from the start (empty until the puzzle is known), so the board never moves down under a finger. */}
           <div ref={taskRef} className="scroll-mt-3 lg:hidden flex items-center justify-center gap-2.5 min-h-[34px] -mb-1" data-testid="daily-task-mobile">
-            {side && <TaskLine side={side} wrong={wrongShown} />}
+            {side && <TaskLine side={side} wrong={wrongShown} oneLine />}
           </div>
           <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
         </>

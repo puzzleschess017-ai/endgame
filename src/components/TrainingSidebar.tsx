@@ -210,10 +210,9 @@ export default function TrainingSidebar({
           </h2>
           {parent && (
             <p className="text-sm font-medium text-white/80 mt-1.5">
-              This review is not one of your {parent.config.totalCycles} cycles
               {parent.status === 'cycle_complete'
-                ? ` (${parent.cycleResults.length} done).`
-                : ' (they are all done).'}
+                ? `This review is not one of your ${parent.config.totalCycles} cycles (${parent.cycleResults.length} done).`
+                : `This review is not one of your ${parent.config.totalCycles} cycles (they are all done).`}
             </p>
           )}
         </div>
@@ -272,7 +271,7 @@ export default function TrainingSidebar({
           <Trophy className="w-8 h-8 text-amber-300 shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Training Complete</div>
-            <h2 className="text-xl font-bold text-white">All {session.config.totalCycles} Cycles Finished</h2>
+            <h2 className="text-xl font-bold text-white">{`All ${session.config.totalCycles} Cycles Finished`}</h2>
           </div>
           <SessionXp sessionKey={`woodpecker-${session.id}`} />
         </div>
@@ -590,8 +589,8 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
     review.slow > 0 ? `${review.slow} slowest (up to ${formatDuration(slowest)})` : '',
   ].filter(Boolean);
   return (
-    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex items-center gap-3">
-      <div className="flex-1 min-w-0">
+    <div data-testid="review-box" className="rounded-xl border border-white/10 bg-[#101b2f] p-3 flex max-sm:flex-wrap items-center gap-x-3 gap-y-2.5">
+      <div className="flex-1 min-w-0 max-sm:basis-40">
         <div className="text-sm font-bold text-white">Review</div>
         <p className="text-xs font-medium text-white/75 leading-snug tabular-nums">{parts.join(' · ')}</p>
         {midRun && <p className="text-xs font-medium text-white/55">One cycle, then you go on with your cycles.</p>}
@@ -600,7 +599,7 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
         type="button"
         data-testid="review-start"
         onClick={() => onStart(review.items)}
-        className="shrink-0 py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
+        className="shrink-0 max-sm:grow py-2 px-3 rounded-xl bg-[#16233b] border border-[#39ff88]/60 hover:border-[#39ff88] text-white text-sm font-bold cursor-pointer min-h-[40px] whitespace-nowrap"
       >
         {`Practise these ${review.items.length}${midRun ? ' now' : ''}`}
       </button>

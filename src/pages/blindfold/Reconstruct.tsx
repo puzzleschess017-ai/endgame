@@ -449,7 +449,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
                     </div>
                   </div>
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {piecesToPlace} pieces. Remember where each one stands.
+                    {`${piecesToPlace} pieces. Remember where each one stands.`}
                   </p>
                   <button type="button" onClick={hidePieces} className={SECONDARY_BUTTON_CLASS}>
                     I’m ready, empty the board
@@ -460,7 +460,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
               {phase === 'build' && (
                 <div className="flex flex-col gap-3">
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    Put the {piecesToPlace} pieces back. Placed: {placed}.
+                    {`Put the ${piecesToPlace} pieces back. Placed: ${placed}.`}
                   </p>
                   <div className="flex flex-col gap-1.5" role="group" aria-label="Pieces">
                     {[WHITE_PIECES, BLACK_PIECES].map((row) => (

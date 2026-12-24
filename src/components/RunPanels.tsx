@@ -68,11 +68,11 @@ export function RunEnd(p: RunEndProps) {
         {p.xpKey && <SessionXp sessionKey={p.xpKey} />}
       </div>
 
-      <div className="flex items-end gap-3">
+      <div className="flex max-sm:flex-wrap items-end gap-x-3 gap-y-1">
         <span className="text-6xl font-bold text-[#39ff88] leading-none tabular-nums" data-testid={p.scoreTestId}>
           {p.score}
         </span>
-        <span className="min-w-0 pb-1 text-sm font-semibold text-white/70 leading-snug">{p.label}</span>
+        <span className="min-w-0 max-sm:flex-1 max-sm:basis-28 pb-1 text-sm font-semibold text-white/70 leading-snug">{p.label}</span>
         {p.isNewBest && (
           <span className="ms-auto shrink-0 mb-1 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
             New best!

@@ -58,7 +58,7 @@ function initialPosition(): EditorPosition {
   return startPosition();
 }
 
-const ROW_BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1 !px-1 !py-1.5 !min-h-[36px] !text-xs`;
+const ROW_BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1 !px-1 !py-1.5 !min-h-[36px] !text-xs max-sm:[&_svg]:hidden`;
 
 export default function EditorPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -222,7 +222,7 @@ export default function EditorPage() {
                 data-testid="tool-pointer"
                 aria-pressed={tool === 'pointer'}
                 onClick={() => setTool('pointer')}
-                className={`${segmentClass(tool === 'pointer')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
+                className={`${segmentClass(tool === 'pointer')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10 max-sm:[&_svg]:hidden`}
               >
                 <Hand className="w-4 h-4" aria-hidden="true" /> Move pieces
               </button>
@@ -231,7 +231,7 @@ export default function EditorPage() {
                 data-testid="tool-trash"
                 aria-pressed={tool === 'trash'}
                 onClick={() => setTool('trash')}
-                className={`${segmentClass(tool === 'trash')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
+                className={`${segmentClass(tool === 'trash')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10 max-sm:[&_svg]:hidden`}
               >
                 <Eraser className="w-4 h-4" aria-hidden="true" /> Delete pieces
               </button>

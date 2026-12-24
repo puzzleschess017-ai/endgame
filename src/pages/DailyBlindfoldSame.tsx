@@ -220,7 +220,7 @@ export default function DailyBlindfoldSame() {
               <p className="text-sm font-semibold text-white">
                 {`${sideName} to move. Move ${step + 1} of ${position.mateIn}: ${isLast ? 'type the checkmate.' : 'type your move.'}`}
               </p>
-              <div className="flex gap-2">
+              <div className="flex gap-2 max-sm:flex-col">
                 <input
                   value={text}
                   onChange={(event) => {
@@ -236,7 +236,7 @@ export default function DailyBlindfoldSame() {
                   data-testid="daily-blind-same-input"
                   className={INPUT_CLASS}
                 />
-                <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} !w-auto px-4`}>
+                <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} !w-auto max-sm:!w-full px-4`}>
                   Check answer
                 </button>
               </div>

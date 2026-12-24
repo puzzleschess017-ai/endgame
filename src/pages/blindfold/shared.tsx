@@ -176,7 +176,7 @@ export function OrientationNote({ color, plain = false }: { color: 'white' | 'bl
         className={`h-5 w-5 shrink-0 rounded-full border-2 ${white ? 'bg-white border-white' : 'bg-[#111] border-white/70'}`}
       />
       <p className="text-sm font-semibold text-white leading-snug">
-        {!plain && <>You play {white ? 'White' : 'Black'}</>}
+        {!plain && (white ? 'You play White' : 'You play Black')}
         <span className="block text-xs font-medium text-white/70">
           {white ? 'White at the bottom (rank 1 at the bottom, a-file on the left)' : 'Black at the bottom: the board is turned (rank 8 at the bottom, h-file on the left)'}
         </span>

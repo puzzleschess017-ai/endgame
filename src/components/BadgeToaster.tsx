@@ -141,7 +141,7 @@ export default function BadgeToaster() {
       role="status"
       aria-live="polite"
       data-testid="badge-toast"
-      className="badge-toast fixed z-[70] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] p-4 xl:bottom-auto xl:top-1 xl:start-auto xl:end-[540px] xl:mx-0 xl:w-[330px] xl:p-2.5 bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] flex items-center gap-3.5"
+      className="badge-toast fixed z-[70] inset-x-0 mx-auto bottom-5 w-[min(92vw,380px)] p-4 xl:bottom-auto xl:top-1 xl:start-auto xl:end-[530px] xl:mx-0 xl:w-[308px] min-[1360px]:w-[340px] xl:p-2 bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_18px_50px_rgba(0,0,0,0.55)] flex items-center gap-3.5 xl:gap-3"
     >
       <BadgeIcon group={current.group} earned size={52} />
       <div className="min-w-0 flex-1">

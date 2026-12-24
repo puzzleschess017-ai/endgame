@@ -478,7 +478,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               </SettingRow>
 
               <SettingRow label="Pieces">
-                <div className={`grid grid-cols-5 ${SEGMENT_FRAME_CLASS}`}>
+                <div className={`grid grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] ${SEGMENT_FRAME_CLASS}`}>
                   {BLINDFOLD_LEVELS.map((level) => {
                     const needs = tierFor((a) => a.blindfold.levels, level);
                     const locked = locks.isLocked(needs);
@@ -595,7 +595,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                     </div>
                   </div>
                   <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {sideName} to move and mate in {current.position.mateIn}.
+                    {`${sideName} to move and mate in ${current.position.mateIn}.`}
                   </p>
                   {show === 'list' && (
                     <>

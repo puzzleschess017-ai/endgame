@@ -16,13 +16,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import EnginePanel, { bestEngineMove } from '../components/EnginePanel';
 import { useEngine } from '../hooks/useEngine';
 import EvalBar from '../components/EvalBar';
 import { useAuth } from '../auth';
 import { canUseEngine } from '../utils/access';
 import TrainerLayout from '../components/TrainerLayout';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppearance } from '../hooks/useAppearance';
 import {
   back,
@@ -107,6 +108,7 @@ export default function AnalysisPage() {
   const [syncToken, setSyncToken] = useState(0);
   const [hoverUci, setHoverUci] = useState<string | null>(null);
   const [fenDraft, setFenDraft] = useState<string | null>(null);
+  const narrow = useMediaQuery('(max-width: 1023px)');
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
@@ -432,7 +434,7 @@ export default function AnalysisPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      belowBoard={sharePanel}
+      belowBoard={narrow ? undefined : sharePanel}
       board={
         <div className="flex items-stretch gap-1.5 sm:gap-2">
           {/* The evaluation bar while the engine is on. */}
@@ -462,6 +464,7 @@ export default function AnalysisPage() {
         </div>
       }
       panel={
+        <div className="flex flex-col gap-4">
         <div className={COMPACT_CARD_CLASS} data-testid="analysis-panel">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">Board Analysis</h2>
@@ -535,22 +538,24 @@ export default function AnalysisPage() {
               type="button"
               data-testid="btn-flip"
               onClick={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 !min-h-[36px] !py-1.5`}
+              className={`${TRIO_BUTTON_CLASS} !min-h-[36px] !py-1.5`}
             >
               <FlipVertical2 className="w-4 h-4" aria-hidden="true" /> Flip
             </button>
-            <button type="button" data-testid="btn-reset" onClick={() => startFrom(analysis.startFen)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 !min-h-[36px] !py-1.5`}>
+            <button type="button" data-testid="btn-reset" onClick={() => startFrom(analysis.startFen)} className={`${TRIO_BUTTON_CLASS} !min-h-[36px] !py-1.5`}>
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Reset
             </button>
             <a
               href={editorHref}
               data-testid="btn-edit"
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 no-underline`}
+              className={`${TRIO_BUTTON_CLASS} !min-h-[36px] !py-1.5 no-underline`}
             >
               <PencilLine className="w-4 h-4" aria-hidden="true" /> Edit
             </a>
           </div>
-
+        </div>
+        {/* On a phone the moves and the engine come right under the board, and loading a position after them. */}
+        {narrow && sharePanel}
         </div>
       }
     />

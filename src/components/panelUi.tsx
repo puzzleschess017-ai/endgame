@@ -30,9 +30,12 @@ export const LOGIN_BUTTON_CLASS =
 export const SECONDARY_BUTTON_CLASS =
   'w-full py-2.5 px-3.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-white/20 text-white text-sm font-semibold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
+/** A button in a row of three: on a phone the icon stands over the word, so a long word has the whole width. */
+export const TRIO_BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 !px-2 max-sm:flex-col max-sm:gap-0.5 max-sm:!px-1 max-sm:!py-1.5 max-sm:!text-xs`;
+
 /** Button inside a segmented control (time, side...). `dense` is the lowest one, for setup panels that must fit on a screen. */
 export function segmentClass(active: boolean, compact = false, dense = false): string {
-  return `${dense ? 'py-1 px-2 min-h-[32px]' : compact ? 'py-1.5 px-2 min-h-[36px]' : 'py-2 px-2 min-h-[40px]'} rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+  return `${dense ? 'py-1 px-1 min-h-[32px]' : compact ? 'py-1.5 px-2 min-h-[36px]' : 'py-2 px-2 min-h-[40px]'} rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
     active ? 'bg-[#39ff88] text-[#101b2f] shadow-sm' : 'text-white/85 hover:text-white hover:bg-white/10'
   }`;
 }
@@ -48,9 +51,9 @@ export function StatTile({
 }) {
   const color = tone === 'good' ? 'text-[#39ff88]' : tone === 'bad' ? 'text-[#ff7a7a]' : 'text-white';
   return (
-    <div className="bg-[#101b2f] border border-white/10 rounded-xl px-3 py-2.5 flex flex-col gap-0.5">
-      <span className="text-[11px] font-semibold text-white/65">{label}</span>
-      <span className={`text-xl font-bold tabular-nums ${color}`}>{value}</span>
+    <div className="min-w-0 bg-[#101b2f] border border-white/10 rounded-xl px-2.5 sm:px-3 py-2.5 flex flex-col gap-0.5">
+      <span className="text-[11px] font-semibold text-white/65 [overflow-wrap:anywhere]">{label}</span>
+      <span className={`fit-text block whitespace-nowrap overflow-hidden text-xl font-bold tabular-nums ${color}`}>{value}</span>
     </div>
   );
 }

@@ -45,6 +45,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* An icon beside a long word keeps its size: in a narrow button the word goes onto a second line instead. */
+  .lucide {
+    flex-shrink: 0;
+  }
+
   html,
   body {
     font-family: var(--font-sans);
