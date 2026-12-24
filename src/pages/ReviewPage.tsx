@@ -12,7 +12,7 @@ import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
-import { markTrainingStart, recordActivity, recordSolvedPuzzle, takeTrainingTime } from '../utils/activity';
+import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { activeCount, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
@@ -66,7 +66,6 @@ export default function ReviewPage() {
   const [lastSolved, setLastSolved] = useState<boolean | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [score, setScore] = useState({ solved: 0, missed: 0 });
-  const startedAt = useRef(0);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => loadReview(), [version, phase]);
@@ -105,7 +104,6 @@ export default function ReviewPage() {
   };
   const start = () => {
     if (due.length === 0) return;
-    startedAt.current = Date.now();
     markTrainingStart();
     setScore({ solved: 0, missed: 0 });
     setList(due);
@@ -116,7 +114,7 @@ export default function ReviewPage() {
       play(list, index + 1);
       return;
     }
-    recordActivity({ mode: 'review', ms: takeTrainingTime(), correct: score.solved, wrong: score.missed, puzzles: 0 });
+    recordRunEnd('review', score.missed);
     setPhase('done');
   };
 

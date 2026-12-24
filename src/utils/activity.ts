@@ -121,7 +121,7 @@ export function takeTrainingTime(now: number = Date.now()): number {
 
 /**
  * Counts one solved puzzle on today's totals at once, without adding a session. Modes that count each puzzle
- * this way (the streak, the daily puzzle) add their session at the end with puzzles and correct at 0, so a run
+ * this way (the streak, your own games, Review Mistakes) add their session at the end with recordRunEnd, so a run
  * that is left before it ends still has its puzzles counted (and synced to the account).
  */
 export function recordSolvedPuzzle(now: number = Date.now()): void {
@@ -140,6 +140,14 @@ export function recordSolvedPuzzle(now: number = Date.now()): void {
   } catch {
     // ignore storage errors
   }
+}
+
+/**
+ * The end of a run whose solved puzzles were counted one by one (recordSolvedPuzzle): adds the session, the time since the
+ * last solved puzzle and the wrong answers. The right answers are on today's totals already and are not added again.
+ */
+export function recordRunEnd(mode: ActivityMode, wrong: number, now: number = Date.now()): void {
+  recordActivity({ mode, ms: takeTrainingTime(now), correct: 0, wrong, puzzles: 0, now });
 }
 
 export interface ActivityTotals {
