@@ -78,7 +78,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], puzzles: 3, training: false },
-    mate2: 100,
+    mate2: 50,
     openingLines: 'first',
     review: 50,
   },

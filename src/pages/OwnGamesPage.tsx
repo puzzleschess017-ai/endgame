@@ -88,15 +88,15 @@ interface SearchState {
 /** How a search ended: how many games it went through, null when it was stopped before that was known, false when it failed. */
 type Searched = number | null | false;
 
+/** What it was: a mate, a fork, a capture… Said only when it is solved: before that it would tell the player what to look for. */
 function missedLabel(p: OwnPuzzle): string {
   if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
-  // What kind of winning move it was (a fork, a capture…), so the list says more than "a tactic".
   return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
 }
 
-/** The task while solving. */
-function taskOf(p: OwnPuzzle): string {
-  return p.kind === 'mate' ? `You missed a mate in ${p.mateIn} here. Find it.` : 'There was a winning move here. Find it.';
+/** The task while solving, the same for a mate and for any other winning move, as in a real game. */
+function taskOf(side: 'white' | 'black'): string {
+  return `Find the best move for ${side === 'white' ? 'White' : 'Black'}`;
 }
 
 /** The position of a puzzle as the player had it, for looking at (not playable). */
@@ -454,7 +454,7 @@ export default function OwnGamesPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={phase === 'training' && current ? <PhoneTask side={solver.playerColor} text={taskOf(current)} right={`${index + 1}/${queue.length}`} /> : undefined}
+      phoneBar={phase === 'training' && current ? <PhoneTask side={solver.playerColor} text={taskOf(solver.playerColor)} right={`${index + 1}/${queue.length}`} /> : undefined}
       footer={phase === 'form' && !busy ? <PageFaq path="/games" collapsible /> : undefined}
       board={<ChessboardPanel {...board} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
@@ -668,7 +668,7 @@ export default function OwnGamesPage() {
               </p>
               {phase === 'training' && (
                 <p className="text-base font-bold text-white" aria-live="polite">
-                  {taskOf(current)}
+                  {taskOf(solver.playerColor)}
                 </p>
               )}
               {phase === 'result' && outcome && (
@@ -762,7 +762,7 @@ function NewGames({ search, onStop }: { search: SearchState; onStop: () => void 
   );
 }
 
-/** One missed chance. Pressing it shows the position; one that may be solved starts at once. */
+/** One missed chance: the move and the game, and what it was once it is solved. Pressing it shows the position; one that may be solved starts at once. */
 function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzzle; open: boolean; selected: boolean; onSelect: () => void; onSolve: () => void }) {
   const Icon = p.solved ? CheckCircle2 : open ? Swords : Lock;
   return (
@@ -778,9 +778,18 @@ function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzz
         }`}
       >
         <Icon className={`w-4 h-4 shrink-0 ${p.solved || open ? 'text-[#39ff88]' : 'text-white/45'}`} aria-hidden="true" />
-        <span className={`font-bold whitespace-nowrap ${open ? 'text-white' : 'text-white/75'}`}>{missedLabel(p)}</span>
-        {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
-        <span className="ml-auto min-w-0 truncate text-xs font-semibold text-white/50 notranslate">{p.opponent}</span>
+        {p.solved ? (
+          <>
+            <span className="font-bold whitespace-nowrap text-white">{missedLabel(p)}</span>
+            {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{`+${(p.gain / 100).toFixed(1)}`}</span>}
+            <span className="ml-auto min-w-0 truncate text-xs font-semibold text-white/50 notranslate">{p.opponent}</span>
+          </>
+        ) : (
+          <>
+            <span className={`font-bold whitespace-nowrap ${open ? 'text-white' : 'text-white/75'}`}>{`Move ${p.moveNumber} against`}</span>
+            <span className={`min-w-0 truncate font-semibold notranslate ${open ? 'text-white/75' : 'text-white/60'}`}>{p.opponent}</span>
+          </>
+        )}
       </button>
     </li>
   );

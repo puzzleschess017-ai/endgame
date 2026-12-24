@@ -37,9 +37,9 @@ describe('pricing table', () => {
     assert.deepEqual(cells(/Missed chances/), [false, 'The 3 best', 'All of them']);
     for (const label of [/New games/, /Woodpecker cycles with/, /Weekly report/]) assert.deepEqual(cells(label), [false, false, true], String(label));
   });
-  it('Mate in 2: 5 puzzles for a guest, 100 with a free account, all of them with Premium', () => {
+  it('Mate in 2: 5 puzzles for a guest, 50 with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
-    assert.deepEqual([r.guest, r.free, r.premium], ['The first 5', 'The first 100', 'All 972 puzzles']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['The first 5', 'The first 50', 'All 972 puzzles']);
   });
   it('the Opening Trainer: the numbers are those of the trainer', () => {
     assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);
