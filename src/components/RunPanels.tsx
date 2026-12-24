@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useAuth } from '../auth';
 import type { ShareCardSpec } from '../utils/shareCard';
+import type { Challenge } from '../utils/challenge';
+import { ChallengeButton } from './Challenge';
 import GuestTrialEnd from './GuestTrialEnd';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import SessionXp from './SessionXp';
@@ -50,8 +52,11 @@ interface RunEndProps {
   guestCta?: string;
   /** Left out when there is no next run (a guest's one trial round). */
   onAgain?: () => void;
+  againLabel?: string;
   back?: { label: string; onClick: () => void };
   offer?: ReactNode;
+  /** This run as a challenge for a friend (Sprint and Streak). */
+  challenge?: Challenge;
   share?: { text: string; card: ShareCardSpec };
 }
 
@@ -90,7 +95,7 @@ export function RunEnd(p: RunEndProps) {
         <div className="flex gap-2.5">
           {p.onAgain && (
             <button type="button" onClick={p.onAgain} className={guest ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}>
-              Play again
+              {p.againLabel ?? 'Play again'}
             </button>
           )}
           {p.back && (
@@ -101,6 +106,7 @@ export function RunEnd(p: RunEndProps) {
         </div>
       )}
 
+      {p.challenge && <ChallengeButton challenge={p.challenge} />}
       {p.offer}
       {p.share && <ShareButton text={p.share.text} card={p.share.card} compact />}
     </div>

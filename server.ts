@@ -4,6 +4,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { parseBlindfoldParams, pickBlindfoldPuzzles, pickDailyBlindfoldPuzzle } from './server/blindfold.ts';
 import { dayHash, dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
+import { challengePreview, decodeChallenge, encodeChallenge } from './src/utils/challenge.ts';
 import { parseLadderParams, pickLadderPuzzles } from './server/ladder.ts';
 import {
   actionFor,
@@ -1196,7 +1197,10 @@ async function startServer() {
     app.get('*', (req, res) => {
       // /ru/woodpecker is the Woodpecker page in Russian: the same page, its text and head in that language.
       const { lang, path: pagePath } = splitLangPath(req.path);
-      const page = pageFor(pagePath);
+      const found = pageFor(pagePath);
+      // The link of a challenge says in its preview what there is to beat (WhatsApp, Instagram...).
+      const challenge = pagePath === '/sprint' ? decodeChallenge('sprint', req.query.vs) : pagePath === '/streak' ? decodeChallenge('streak', req.query.vs) : null;
+      const page = found && challenge ? { ...found, ...challengePreview(challenge) } : found;
       // A page that exists only in English (pricing, legal pages, the archive, login...) has no /sr/... version:
       // send it to the English address for good, so search engines do not find hundreds of noindex copies.
       if (page && lang !== 'en' && !isLocalized(page)) {
@@ -1210,7 +1214,7 @@ async function startServer() {
         .status(page ? 200 : 404)
         .set('Cache-Control', 'no-cache')
         .type('html')
-        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath, lang), language));
+        .send(renderPage(template, page, siteUrl, content, preloadTags(manifest, pagePath, lang), language, challenge ? `vs=${encodeChallenge(challenge)}` : undefined));
     });
   }
 

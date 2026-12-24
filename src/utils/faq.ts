@@ -112,6 +112,10 @@ export const FAQ: Record<string, PageFaqData> = {
         a: 'The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 40 rating points harder. After 20 solved puzzles you are around 1300, after 40 around 2100.',
       },
       {
+        q: 'Can I play against a friend?',
+        a: 'Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.',
+      },
+      {
         q: 'What happens after a wrong move?',
         a: 'One wrong move ends the streak. You may skip one puzzle per run, so use the skip on a puzzle you really cannot see. Your best streak is saved, and a free account keeps it on every device.',
       },
@@ -165,6 +169,10 @@ export const FAQ: Record<string, PageFaqData> = {
       {
         q: 'How does Puzzle Sprint work?',
         a: 'Choose 3 or 5 minutes and solve as many puzzles as you can before the clock runs out. The puzzles start easy and get harder one by one. There are no lives: every wrong move costs 10 seconds. Puzzles solved in a row fill the combo bar: 3 in a row give 3 seconds back, 6 give 5, 10 give 7 and 15 give 10. A mistake resets the combo to 0.',
+      },
+      {
+        q: 'Can I play against a friend?',
+        a: 'Yes. At the end of a run press “Challenge a friend” and send the link. Your friend gets the same puzzles in the same order and has to beat your score. No account is needed.',
       },
       {
         q: 'How is it different from Puzzle Streak?',

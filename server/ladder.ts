@@ -16,6 +16,8 @@ export interface LadderParams {
   start: number;
   step: number;
   count: number;
+  /** With a seed the same request always gives the same puzzles (a challenge between friends, src/utils/challenge.ts). */
+  seed?: number;
 }
 
 export const LADDER_LIMITS = {
@@ -44,7 +46,25 @@ export function parseLadderParams(query: Record<string, unknown>): LadderParams 
   if (!Number.isInteger(start) || start < L.minStart || start > L.maxStart) return null;
   if (!Number.isInteger(step) || step < L.minStep || step > L.maxStep) return null;
   if (!Number.isInteger(count) || count < 1 || count > L.maxCount) return null;
-  return { start, step, count };
+  if (query.seed === undefined) return { start, step, count };
+  const seed = Number(query.seed);
+  if (!Number.isInteger(seed) || seed < 1 || seed > MAX_RAND_KEY) return null;
+  return { start, step, count, seed };
+}
+
+/**
+ * Random numbers that depend only on the seed and the rung (mulberry32), not on the request: a run that is taken up again
+ * asks for other batches, and still gets the same puzzles.
+ */
+function rungRandom(seed: number, target: number): () => number {
+  let state = (Math.imul(seed, 0x9e3779b1) ^ Math.imul(target + 1, 0x85ebca6b)) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 /**
@@ -56,6 +76,7 @@ function pickNear(
   target: number,
   halfWindow: number,
   usedIds: Set<string>,
+  random: () => number,
 ): LadderRow | null {
   const sql = `
     SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
@@ -68,7 +89,7 @@ function pickNear(
   `;
   const sqlWrap = sql.replace('rand_key >= ?', 'rand_key < ?');
   for (let window = Math.max(5, halfWindow); window <= 400; window *= 2) {
-    const pivot = 1 + Math.floor(Math.random() * (MAX_RAND_KEY - 1));
+    const pivot = 1 + Math.floor(random() * (MAX_RAND_KEY - 1));
     const lo = target - window;
     const hi = target + window;
     const rows = [
@@ -76,7 +97,7 @@ function pickNear(
       ...(database.prepare(sqlWrap).all(lo, hi, pivot) as LadderRow[]),
     ];
     const fresh = rows.filter((r) => !usedIds.has(r.puzzle_id));
-    if (fresh.length > 0) return fresh[Math.floor(Math.random() * fresh.length)];
+    if (fresh.length > 0) return fresh[Math.floor(random() * fresh.length)];
   }
   return null;
 }
@@ -85,7 +106,7 @@ export function pickLadderPuzzles(database: Database.Database, params: LadderPar
   const used = new Set<string>();
   const out: LadderRow[] = [];
   for (const target of ladderTargets(params)) {
-    const row = pickNear(database, target, Math.ceil(params.step / 2), used);
+    const row = pickNear(database, target, Math.ceil(params.step / 2), used, params.seed ? rungRandom(params.seed, target) : Math.random);
     if (!row) continue;
     used.add(row.puzzle_id);
     out.push(row);
