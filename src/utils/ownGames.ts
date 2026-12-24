@@ -404,6 +404,12 @@ export interface OwnPlayer {
   user: string;
   /** When the newest games were last looked at (ms). */
   checkedAt: number;
+  /**
+   * When this name was typed (ms). It decides between two copies with different players: the name typed last stays. (The time of
+   * the last look can not: a new player has none until the search is over, and the account's copy won meanwhile and took away
+   * everything found so far.) Missing in what was kept before 24 December 2026.
+   */
+  chosenAt?: number;
 }
 
 export interface SearchedGame {
@@ -530,13 +536,13 @@ export function searchOpensAt(store: OwnGamesStore | null, everyDays: number, no
 }
 
 /** The store ready for the games of this player: another name on the same site starts afresh there. */
-export function withPlayer(store: OwnGamesStore, site: GameSite, user: string): OwnGamesStore {
+export function withPlayer(store: OwnGamesStore, site: GameSite, user: string, now = Date.now()): OwnGamesStore {
   const known = store.players[site];
   if (known && known.user.toLowerCase() === user.toLowerCase()) return store;
   const rest = withoutSite(store, site);
-  const removedAt = store.removed?.[site];
-  // Later than the player removed here before, if there was one: else the next sync would take the new one for that one.
-  return { ...rest, players: { ...rest.players, [site]: { user, checkedAt: removedAt ? removedAt + 1 : 0 } } };
+  // Later than the one before and than a removal, also when the clock of another device was ahead.
+  const chosenAt = Math.max(now, (known?.chosenAt ?? 0) + 1, (store.removed?.[site] ?? 0) + 1);
+  return { ...rest, players: { ...rest.players, [site]: { user, checkedAt: 0, chosenAt } } };
 }
 
 function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
@@ -553,7 +559,8 @@ function withoutSite(store: OwnGamesStore, site: GameSite): OwnGamesStore {
 
 /** Takes a player away with all the games and puzzles, on every device. The free search of the week stays used. */
 export function removePlayer(store: OwnGamesStore, site: GameSite, now: number): OwnGamesStore {
-  const at = Math.max(now, (store.players[site]?.checkedAt ?? 0) + 1);
+  const player = store.players[site];
+  const at = Math.max(now, (player?.checkedAt ?? 0) + 1, (player?.chosenAt ?? 0) + 1);
   return { ...withoutSite(store, site), removed: { ...store.removed, [site]: at } };
 }
 
@@ -617,9 +624,14 @@ export function newestGame(store: OwnGamesStore, site: GameSite): number {
   return Object.entries(store.games).reduce((max, [k, g]) => (k.startsWith(`${site}-`) ? Math.max(max, g.at) : max), 0);
 }
 
+/** Since when a player is there, to compare with a removal: 0 for none. */
+function since(player: OwnPlayer | undefined): number {
+  return player ? (player.chosenAt ?? player.checkedAt) : 0;
+}
+
 /**
  * Two copies put together (this browser's and the account's, or a guest's and the account's): the games and puzzles of
- * both. When they are of different players on the same site, the one looked at last stays. Merging twice changes nothing.
+ * both. When they are of different players on the same site, the name typed last stays. Merging twice changes nothing.
  */
 export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
   let x = parseOwnGames(a) ?? EMPTY_STORE;
@@ -629,8 +641,8 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
     const at = Math.max(x.removed?.[site] ?? 0, y.removed?.[site] ?? 0);
     if (at === 0) continue;
     removed[site] = at;
-    if ((x.players[site]?.checkedAt ?? 0) <= at) x = withoutSite(x, site);
-    if ((y.players[site]?.checkedAt ?? 0) <= at) y = withoutSite(y, site);
+    if (since(x.players[site]) <= at) x = withoutSite(x, site);
+    if (since(y.players[site]) <= at) y = withoutSite(y, site);
   }
   const players: OwnGamesStore['players'] = {};
   for (const site of ['lichess', 'chesscom'] as const) {
@@ -642,13 +654,17 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
       continue;
     }
     if (p.user.toLowerCase() !== q.user.toLowerCase()) {
-      const keepsX = p.checkedAt > q.checkedAt || (p.checkedAt === q.checkedAt && p.user.toLowerCase() < q.user.toLowerCase());
+      // The name typed last. One without the time of it was typed before that was written down, so earlier.
+      const order = (p.chosenAt ?? 0) - (q.chosenAt ?? 0) || p.checkedAt - q.checkedAt;
+      const keepsX = order > 0 || (order === 0 && p.user.toLowerCase() < q.user.toLowerCase());
       if (keepsX) y = withoutSite(y, site);
       else x = withoutSite(x, site);
       players[site] = keepsX ? p : q;
       continue;
     }
-    players[site] = p.checkedAt > q.checkedAt || (p.checkedAt === q.checkedAt && p.user < q.user) ? p : q;
+    const later = p.checkedAt > q.checkedAt || (p.checkedAt === q.checkedAt && p.user < q.user) ? p : q;
+    const chosenAt = Math.max(p.chosenAt ?? 0, q.chosenAt ?? 0);
+    players[site] = { ...later, ...(chosenAt > 0 ? { chosenAt } : {}) };
   }
   const puzzles = new Map<string, OwnPuzzle>();
   for (const p of [...x.puzzles, ...y.puzzles]) {
@@ -769,7 +785,10 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
   const players: OwnGamesStore['players'] = {};
   for (const site of ['lichess', 'chesscom'] as const) {
     const p = (v.players as Record<string, unknown> | null | undefined)?.[site] as Partial<OwnPlayer> | undefined;
-    if (p && isUsername(p.user)) players[site] = { user: p.user, checkedAt: typeof p.checkedAt === 'number' && p.checkedAt > 0 ? p.checkedAt : 0 };
+    if (p && isUsername(p.user)) {
+      const chosenAt = typeof p.chosenAt === 'number' && Number.isFinite(p.chosenAt) && p.chosenAt > 0 ? p.chosenAt : 0;
+      players[site] = { user: p.user, checkedAt: typeof p.checkedAt === 'number' && p.checkedAt > 0 ? p.checkedAt : 0, ...(chosenAt > 0 ? { chosenAt } : {}) };
+    }
   }
   const removed: NonNullable<OwnGamesStore['removed']> = {};
   for (const site of ['lichess', 'chesscom'] as const) {
