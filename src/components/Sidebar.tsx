@@ -79,19 +79,18 @@ function RailLabel({ label }: { label: string }) {
   return <span className="fit-text block w-full whitespace-nowrap overflow-hidden">{menuWord(label)}</span>;
 }
 
-function railItemState(active: boolean, open = false, frame = false): string {
+function railItemState(active: boolean, open = false): string {
   // No frame and no fade: the item under the mouse (or with its panel open) keeps its background
   // and its word turns white, at once.
   // The icon of the current page keeps its light background, also while its panel is open.
-  // On the big-screen rail the current page also has a green frame; the phone tabs keep their look.
-  if (active) return frame ? 'bg-[#16233b] border-[#39ff88] text-white' : 'bg-[#16233b] border-transparent text-white';
+  if (active) return 'bg-[#16233b] border-transparent text-white';
   if (open) return 'border-transparent text-white';
   return 'border-transparent text-[#b3bccb] hover:text-white';
 }
 
 /**
  * The menu of big screens: a narrow rail of big icons. Home has none, the logo above them leads there. Your Games, Mate in 2,
- * Woodpecker, Openings and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
+ * Woodpecker and Premium are links (the statistics are in the profile menu, "My statistics"); every other icon is a
  * group, and pointing at it (or clicking, or Enter) opens a panel beside it with only the entries of that group.
  */
 function Rail({ path }: { path: string }) {
@@ -189,7 +188,7 @@ function Rail({ path }: { path: string }) {
     if (panel && open) panel.style.top = `${Math.max(8, Math.min(open.top - 6, window.innerHeight - panel.offsetHeight - 8))}px`;
   };
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
-    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active, false, true)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
+    <a href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} ${railItemState(active)}`} onMouseEnter={() => hover(() => setOpen(null))} onMouseMove={restartSwitch} onMouseLeave={cancelSwitch}>
       <RailIcon name={icon} size={34} />
       <RailLabel label={label} />
     </a>
@@ -210,11 +209,10 @@ function Rail({ path }: { path: string }) {
           <img src="/assets/aistudio/chess-tactics-guide-logo.png" alt="Chess Tactics Guide logo" className="w-12 h-12 object-contain select-none" draggable={false} />
         </span>
       </a>
-      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
+      <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center pt-3 pb-3 [scrollbar-width:none]">
         {link('/games', 'Your Games', 'games', path === '/games')}
         {link('/mate-in-2', 'Mate in 2', 'mate', path === '/mate-in-2')}
         {link('/woodpecker', 'Woodpecker', 'woodpecker', path === '/woodpecker')}
-        {link('/opening-trainer', 'Openings', 'openings', path === '/opening-trainer')}
         {NAV_GROUPS.filter((group) => group.id !== 'premium').map((group) => {
           const active = group.items.some((item) => isActive(item, path));
           const isOpen = open?.id === group.id;
@@ -248,7 +246,7 @@ function Rail({ path }: { path: string }) {
               onFocus={() => {
                 if (open && open.id !== group.id) setOpen(null);
               }}
-              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen, true)}`}
+              className={`${RAIL_ITEM_CLASS} ${railItemState(active, isOpen)}`}
             >
               <RailIcon name={RAIL_ICONS[group.id] ?? 'puzzles'} size={34} />
               <RailLabel label={group.label} />
@@ -365,7 +363,6 @@ const MOBILE_TABS: { id: string; label: string; icon: RailIconName; items?: NavI
   { id: 'games', label: 'Your Games', icon: 'games', href: '/games' },
   { id: 'mate', label: 'Mate in 2', icon: 'mate', href: '/mate-in-2' },
   { id: 'woodpecker', label: 'Woodpecker', icon: 'woodpecker', href: '/woodpecker' },
-  { id: 'openings', label: 'Openings', icon: 'openings', href: '/opening-trainer' },
   { id: 'puzzles', label: 'Puzzles', icon: 'puzzles', items: groupItems('puzzles') },
   { id: 'training', label: 'Blindfold', icon: 'training', items: groupItems('training') },
   { id: 'learn', label: 'Learn', icon: 'learn', items: groupItems('learn') },

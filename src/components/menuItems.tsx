@@ -30,8 +30,6 @@ const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Gam
 /** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
-/** The Opening Trainer has one too, "Openings"; the lessons about openings are under Learn. */
-const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -92,6 +90,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'learn',
     label: 'Learn',
     items: [
+      { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' },
       {
         // One entry for the three parts: the page has a button for each (utils/theoryParts.ts).
         id: 'theory',
@@ -149,7 +148,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** The training modes with results on the Statistics page, in menu order. */
 export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
 
-export const NAV_ITEMS: NavItem[] = [GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+export const NAV_ITEMS: NavItem[] = [GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
 
 export function groupItems(id: string): NavItem[] {
   return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
@@ -167,7 +166,6 @@ const LINK_ICONS: Record<string, RailIconName> = {
   games: 'games',
   'mate-in-2': 'mate',
   woodpecker: 'woodpecker',
-  'opening-trainer': 'openings',
   pricing: 'premium',
 };
 

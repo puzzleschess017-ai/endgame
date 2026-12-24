@@ -600,14 +600,16 @@
   .nav-item:hover .nav-chip { background-color: rgba(57, 255, 136, 0.15); }
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
-/* Nine entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
+/* The icons of the menu on big screens stand a little apart; in a low window they are smaller, so the last one, Premium, is not
+   below the screen. */
+.rail-nav { gap: 13.3px; }
 @media (max-height: 740px) {
-  .rail-nav { padding-block: 8px; }
+  .rail-nav { padding-block: 8px; gap: 12px; }
   .rail-item { padding-block: 4px; gap: 3px; }
   .rail-item svg { width: 31px; height: 31px; }
 }
 @media (max-height: 650px) {
-  .rail-nav { padding-block: 6px; gap: 0; }
+  .rail-nav { padding-block: 6px; gap: 8.3px; }
   .rail-item { padding-block: 3px; gap: 1px; }
   .rail-item svg { width: 27px; height: 27px; }
 }
