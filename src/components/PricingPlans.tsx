@@ -97,6 +97,10 @@ function PlanCard({ plan, columns, onPick, className, children }: { plan: PlanId
   );
 }
 
+/** Both paid plans open the same Premium: only Yearly lists it all, and each says what it is better for. */
+const YEARLY_POINTS = [`Save ${priceLabel(PREMIUM_MONTHLY_CENTS * 12 - PREMIUM_YEARLY_CENTS)} a year`, ...PREMIUM_POINTS];
+const MONTHLY_POINTS = ['Everything in Premium, the same as Yearly', 'Pay month by month', 'Cancel any time'];
+
 /**
  * `trialDays`: the free days a new subscription of this visitor starts with (0 when the account has had them, or for a
  * Premium player): shown on both paid cards.
@@ -142,7 +146,7 @@ export default function PricingPlans({ action, trialDays = 0 }: { action: (plan:
           </p>
         </div>
         <div data-plan-action>{action('yearly')}</div>
-        <Points items={PREMIUM_POINTS} tick="bg-[#39ff88]/20 text-[#39ff88]" />
+        <Points items={YEARLY_POINTS} tick="bg-[#39ff88]/20 text-[#39ff88]" />
       </PlanCard>
 
       <PlanCard plan="monthly" columns={columns} onPick={pick} className="border-transparent p-4 sm:p-5 order-2 md:order-3">
@@ -159,7 +163,7 @@ export default function PricingPlans({ action, trialDays = 0 }: { action: (plan:
           </p>
         </div>
         <div data-plan-action>{action('monthly')}</div>
-        <Points items={PREMIUM_POINTS} tick="bg-white/10 text-white/70" />
+        <Points items={MONTHLY_POINTS} tick="bg-white/10 text-white/70" />
       </PlanCard>
     </div>
   );
