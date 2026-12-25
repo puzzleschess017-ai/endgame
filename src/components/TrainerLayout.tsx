@@ -93,7 +93,7 @@ export default function TrainerLayout({
 
   return (
     <>
-      <AppShell username={username}>
+      <AppShell username={username} calm>
         {/* The board is the page, so the heading is for screen readers and search engines; the text under the trainer repeats it. */}
         {text && <h1 className="sr-only">{text.h1}</h1>}
         <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 pt-1 xl:pt-0">

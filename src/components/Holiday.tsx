@@ -1,7 +1,7 @@
-// The holiday look, from 1 December to 14 January (src/utils/season.ts): snow behind the page, lights under the bar at the top, and
+// The holiday look, from 1 December to 14 January (src/utils/season.ts): snow behind the pages without a board, lights under the bar at the top, and
 // a tree and Santa on the line at the bottom. Nothing of it takes a click or stands over a board. A link at the bottom of the
 // page turns it off. The movement is in index.css (.snow, .lights), and stops for people who asked for less motion.
-import { memo, useSyncExternalStore, type CSSProperties } from 'react';
+import { memo, useSyncExternalStore } from 'react';
 import { tr } from '../i18n';
 import { holidayLookOn, isChristmasTime, onHolidayLook, setHolidayLook } from '../utils/season';
 
@@ -10,38 +10,22 @@ export function useHoliday(): boolean {
   return useSyncExternalStore(onHolidayLook, holidayLookOn, () => false);
 }
 
-const FLAKES = Array.from({ length: 44 }, (_, i) => {
-  // Spread evenly, but not in rows: steps of the golden ratio.
-  const spread = (i * 0.618034) % 1;
-  const other = (i * 0.754878) % 1;
-  const size = 3 + other * 5;
-  return {
-    left: `${(spread * 100).toFixed(1)}%`,
-    width: `${size.toFixed(1)}px`,
-    height: `${size.toFixed(1)}px`,
-    opacity: Number((0.35 + other * 0.5).toFixed(2)),
-    animationDuration: `${(10 + (1 - other) * 12).toFixed(1)}s`,
-    animationDelay: `${(-((i * 0.5698) % 1) * 22).toFixed(1)}s`,
-    '--drift': `${Math.round((spread - 0.5) * 120)}px`,
-  } as CSSProperties;
-});
-
+/** Not on a page with a board: the movement made those slow on a weak laptop. */
 export const Snow = memo(function Snow() {
   if (!useHoliday()) return null;
   return (
     <div className="snow" aria-hidden="true" data-testid="snow">
-      {FLAKES.map((style, i) => (
-        <i key={i} style={style} />
-      ))}
+      <i />
+      <i />
     </div>
   );
 });
 
-/** A string of lights that hangs from the edge above it. */
-export const Lights = memo(function Lights() {
+/** A string of lights that hangs from the edge above it. `still`: they do not blink. */
+export const Lights = memo(function Lights({ still }: { still: boolean }) {
   if (!useHoliday()) return null;
   return (
-    <div className="lights" aria-hidden="true" data-testid="lights">
+    <div className={still ? 'lights lights-still' : 'lights'} aria-hidden="true" data-testid="lights">
       <i />
       <i />
     </div>

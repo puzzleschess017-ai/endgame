@@ -719,7 +719,10 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
   display: none;
 }
 
-/* The holiday look (src/components/Holiday.tsx). Only transform and opacity move, so it costs a training page nothing. */
+/* The holiday look (src/components/Holiday.tsx). The snow is two sheets of flakes that slide down by the height of their tile and
+   start again, not a moving element for each flake: that took four times the work of the page itself, and a slow laptop felt it.
+   Both move at the same moments, 15 times a second, a pixel or two: a slow fall looks no different and costs a quarter.
+   Pages with a board have no snow at all, and their lights do not blink. */
 .snow {
   position: fixed;
   inset: 0;
@@ -729,19 +732,17 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
 }
 .snow i {
   position: absolute;
-  top: -12px;
-  border-radius: 50%;
-  background: #fff;
-  animation: snow-fall linear infinite;
+  inset: -480px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' fill='%23fff'%3E%3Ccircle cx='158' cy='78' r='2.1' opacity='0.37'/%3E%3Ccircle cx='257' cy='178' r='1.5' opacity='0.48'/%3E%3Ccircle cx='25' cy='209' r='1.5' opacity='0.37'/%3E%3Ccircle cx='205' cy='392' r='1.5' opacity='0.41'/%3E%3Ccircle cx='299' cy='448' r='2.0' opacity='0.45'/%3E%3Ccircle cx='461' cy='30' r='2.3' opacity='0.42'/%3E%3Ccircle cx='75' cy='63' r='1.7' opacity='0.55'/%3E%3Ccircle cx='92' cy='278' r='2.0' opacity='0.44'/%3E%3Ccircle cx='262' cy='37' r='1.5' opacity='0.40'/%3E%3Ccircle cx='324' cy='206' r='1.7' opacity='0.50'/%3E%3Ccircle cx='218' cy='147' r='2.2' opacity='0.52'/%3E%3C/svg%3E");
+  animation: snow-fall 32s steps(480) infinite;
 }
-@media (max-width: 767px) {
-  .snow i:nth-child(n + 25) {
-    display: none;
-  }
+.snow i:last-child {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' fill='%23fff'%3E%3Ccircle cx='121' cy='275' r='3.1' opacity='0.81'/%3E%3Ccircle cx='346' cy='142' r='3.8' opacity='0.59'/%3E%3Ccircle cx='202' cy='359' r='2.6' opacity='0.70'/%3E%3Ccircle cx='26' cy='318' r='3.5' opacity='0.72'/%3E%3Ccircle cx='414' cy='154' r='3.4' opacity='0.73'/%3E%3Ccircle cx='277' cy='220' r='3.6' opacity='0.83'/%3E%3Ccircle cx='228' cy='316' r='2.5' opacity='0.76'/%3E%3C/svg%3E");
+  animation: snow-fall 16s steps(240) infinite;
 }
 @keyframes snow-fall {
   to {
-    transform: translate3d(var(--drift, 0), calc(100vh + 24px), 0);
+    transform: translate3d(0, 480px, 0);
   }
 }
 .lights {
@@ -755,7 +756,7 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
 .lights i {
   position: absolute;
   inset: 0;
-  animation: lights-blink 2.4s ease-in-out infinite;
+  animation: lights-blink 2.4s steps(1) infinite;
 }
 .lights i:first-child {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='30'%3E%3Ccircle cx='20' cy='14' r='9' fill='%23f87171' opacity='.28'/%3E%3Cellipse cx='20' cy='14' rx='3.4' ry='4.8' fill='%23f87171'/%3E%3Cellipse cx='19' cy='12.4' rx='1' ry='1.5' fill='%23fff' opacity='.8'/%3E%3Ccircle cx='100' cy='18.5' r='9' fill='%2334d399' opacity='.28'/%3E%3Cellipse cx='100' cy='18.5' rx='3.4' ry='4.8' fill='%2334d399'/%3E%3Cellipse cx='99' cy='16.9' rx='1' ry='1.5' fill='%23fff' opacity='.8'/%3E%3C/svg%3E") repeat-x;
@@ -768,6 +769,9 @@ html[data-navigated='part'] #main .page-part { animation: page-in 220ms ease-out
   50% {
     opacity: 0.15;
   }
+}
+.lights-still i {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .snow {

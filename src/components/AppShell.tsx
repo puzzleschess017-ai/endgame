@@ -17,6 +17,8 @@ interface AppShellProps {
   /** A heading for the top of the page; on big screens it shares the row with the account buttons. */
   heading?: ReactNode;
   children: ReactNode;
+  /** A page with a board: nothing moves around it (the holiday look). */
+  calm?: boolean;
 }
 
 /**
@@ -75,7 +77,7 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
  * Frame of every page: the menu on the left (a bar on top on small screens) and the page
  * content next to it. Home, Statistics and all training modes use it, so the menu never moves.
  */
-export default function AppShell({ username, heading, children }: AppShellProps) {
+export default function AppShell({ username, heading, children, calm = false }: AppShellProps) {
   const gateOpen = useGateOpen();
   const holiday = useHoliday();
   return (
@@ -84,7 +86,7 @@ export default function AppShell({ username, heading, children }: AppShellProps)
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900">
         Skip to content
       </a>
-      <Snow />
+      {!calm && <Snow />}
       <MemoSidebar username={username} />
       <main id="main" className="flex-1 min-w-0 flex flex-col">
         <CookieBanner hidden={gateOpen} />
@@ -94,12 +96,12 @@ export default function AppShell({ username, heading, children }: AppShellProps)
           data-testid="topright"
         >
           {/* Before the buttons, so that their menus open over it. */}
-          <Lights />
+          <Lights still={calm} />
           <BarGreeting username={username} />
           <TopRight username={username} />
         </div>
         <div className="relative xl:hidden">
-          <Lights />
+          <Lights still={calm} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
