@@ -2,7 +2,7 @@
 // trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, EyeOff } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import GamesSearch from './GamesSearch';
 import { MenuIcon } from './menuItems';
@@ -138,11 +138,8 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <a href="/woodpecker" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
+              <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
                 Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-              <a href="/blindfold" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
-                <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
               </a>
             </div>
           </div>
@@ -182,7 +179,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               );
             })}
           </div>
-          <a href="/woodpecker" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
+          <a href="/woodpecker?start=1" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
             Start a Woodpecker set <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </article>

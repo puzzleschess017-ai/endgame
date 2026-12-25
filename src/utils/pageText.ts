@@ -20,7 +20,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     h1: 'Woodpecker Method Online: Free Chess Puzzles',
     paragraphs: [
       'Train the Woodpecker method online, for free: choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
-      'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 10 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
+      'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 5 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
     ],
     sections: [
       {

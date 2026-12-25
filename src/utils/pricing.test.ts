@@ -23,9 +23,9 @@ describe('pricing table', () => {
   });
   it('follows the access rules: what a plan can pick is what the row says', () => {
     const cycles = find(/Cycles/);
-    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['1 (trial set)', 'Up to 4', 'Up to 9']);
+    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['2 (trial set)', 'Up to 4', 'Up to 9']);
     const counts = find(/Puzzles in a set/);
-    assert.deepEqual([counts.guest, counts.free, counts.premium], ['10 (trial set)', 'Up to 100', 'Up to 500']);
+    assert.deepEqual([counts.guest, counts.free, counts.premium], ['5 (trial set)', 'Up to 100', 'Up to 500']);
     assert.equal(ACCESS.premium.woodpecker.counts.at(-1), 500);
     assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard');
     assert.equal(find(/Puzzle types/).free, 'Classic');

@@ -95,7 +95,7 @@ export const GUIDES_LESSONS: Lesson[] = [
       {
         heading: 'How to train it on Chess Tactics Guide',
         paragraphs: [
-          'The Woodpecker page builds a set for you from the open Lichess puzzle database. Choose the number of puzzles, the number of cycles, the difficulty and the type of puzzle (tactics from every phase of the game, or endgames only). The site keeps the set, times every cycle and shows your time and accuracy per cycle, so you can see how much faster you get. You can try a set of 10 puzzles without an account.',
+          'The Woodpecker page builds a set for you from the open Lichess puzzle database. Choose the number of puzzles, the number of cycles, the difficulty and the type of puzzle (tactics from every phase of the game, or endgames only). The site keeps the set, times every cycle and shows your time and accuracy per cycle, so you can see how much faster you get. You can try a set of 5 puzzles without an account.',
         ],
       },
     ],

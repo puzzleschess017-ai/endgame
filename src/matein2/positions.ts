@@ -10,6 +10,11 @@ export interface MatePosition {
   key: string;
   /** Views of the reel with this position on Instagram, in thousands (only for the ones already posted). */
   views?: number;
+  /**
+   * The id of the YouTube Short that shows this position (youtube.com/shorts/<id>). Such a puzzle is open to everybody,
+   * so the link in the Short's comment (/mate-in-2?p=93) opens a puzzle to play and not a padlock.
+   */
+  short?: string;
 }
 
 export const MATE_POSITIONS: readonly MatePosition[] = [
@@ -74,7 +79,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '6Bk/7r/5K2/4B3/8/8/8/Q7', key: 'Qh1' },
   { setup: '6qk/6pp/6QR/6R1/8/8/7K/8', key: 'Kg1' },
   { setup: 'kr5R/rp6/8/8/4Q1K1/8/8/8', key: 'Qe8' },
-  { setup: 'k1q5/NRB5/K1P5/8/8/8/8/8', key: 'Nb5' },
+  { setup: 'k1q5/NRB5/K1P5/8/8/8/8/8', key: 'Nb5', short: '332_dBqme0Q' },
   { setup: 'qk6/Rp1Q4/8/1K6/3N4/8/8/8', key: 'Qe7' },
   { setup: '4k3/2K2b2/3B1Rn1/8/8/8/7Q/8', key: 'Qh5' },
   { setup: 'k7/Pr6/2K5/8/8/8/5Q2/7B', key: 'Qb6' },
@@ -105,7 +110,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '2K1kr2/4pq2/4N3/4b2B/3p4/B7/8/5R2', key: 'Rf6' },
   { setup: '5k2/8/5K2/8/8/8/2p5/5Q2', key: 'Qc4' },
   { setup: 'K7/1R6/2R5/8/8/8/p1Q3qk/r6N', key: 'Rg7' },
-  { setup: 'k7/1p6/1Kb5/8/2R5/8/7P/7Q', key: 'Qd5' },
+  { setup: 'k7/1p6/1Kb5/8/2R5/8/7P/7Q', key: 'Qd5', short: 'V-oDntPusWM' },
   { setup: 'R4K1k/5P2/6B1/4q3/7N/8/8/B3r1rR', key: 'Be4' },
   { setup: '4K1k1/6rr/8/8/8/8/7R/6RQ', key: 'Qb7' },
   { setup: 'r1rq4/kp1Pp3/2Q5/N1KP4/2P5/8/8/R7', key: 'Qc7' },
@@ -174,7 +179,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '8/8/8/8/4Q3/8/6N1/3K1k2', key: 'Nh4' },
   { setup: '5k2/8/4K3/3R4/8/8/8/8', key: 'Rg5' },
   { setup: '8/k3P3/8/K7/8/8/8/7Q', key: 'Qh7' },
-  { setup: '8/2k1K2P/Q7/8/8/8/8/8', key: 'h8=B' },
+  { setup: '8/2k1K2P/Q7/8/8/8/8/8', key: 'h8=B', short: '3dLhCTqtrow' },
   { setup: '3k4/3P4/4Q3/8/8/K7/8/8', key: 'Qd5' },
   { setup: '5k2/8/Q7/2K4B/8/8/8/8', key: 'Qg6' },
   { setup: '8/kP1P4/P7/1P6/1K6/8/8/8', key: 'd8=R' },
@@ -418,7 +423,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '8/8/8/8/1Nb5/p7/3R4/k1K5', key: 'Ra2+' },
   { setup: '3B4/8/pb6/kp6/8/PK6/1P6/2R5', key: 'Rc7' },
   { setup: 'k1r5/p1p5/1p2b3/3N4/8/5B2/8/1K6', key: 'Nxc7+' },
-  { setup: 'kr6/1r1N4/2Q5/8/8/8/8/K7', key: 'Nc5' },
+  { setup: 'kr6/1r1N4/2Q5/8/8/8/8/K7', key: 'Nc5', short: 'vFZz6YG-JdI' },
   { setup: '8/1p6/kp6/N2Q4/8/3p4/3Bp3/4K3', key: 'Qa2' },
   { setup: '1b1k4/pKp5/PpP5/1P6/8/8/8/4R3', key: 'Ka8' },
   { setup: 'kb5Q/p6R/Pp6/1Pp5/2Pp4/3P4/6p1/6K1', key: 'Rh1' },
@@ -529,7 +534,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '6r1/3R2qk/8/8/8/4Q1R1/8/7K', key: 'Qd4' },
   { setup: '7Q/8/8/8/8/8/pp6/k6K', key: 'Qd4' },
   { setup: '5B1k/5P2/5K1N/8/8/8/8/8', key: 'Bg7+' },
-  { setup: '8/8/8/8/8/8/k1K5/2b3Q1', key: 'Qb6' },
+  { setup: '8/8/8/8/8/8/k1K5/2b3Q1', key: 'Qb6', short: 'yaXss11mOYg' },
   { setup: '6bk/5p2/5K2/6P1/8/2B5/8/8', key: 'g6' },
   { setup: '4Qr2/5P1k/5B2/5KP1/8/8/8/8', key: 'Qe7' },
   { setup: 'Rrk5/8/R1K5/8/8/8/8/8', key: 'R6a7' },

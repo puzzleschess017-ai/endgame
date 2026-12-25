@@ -5,7 +5,7 @@ import type {
   PuzzleMode,
   TrainingConfig,
 } from '../types';
-import { tierFor, unlockHint, type Tier } from '../utils/access';
+import { ACCESS, tierFor, unlockHint, type Tier } from '../utils/access';
 import GuestTrialEnd from './GuestTrialEnd';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
 import { SETUP_CARD_CLASS, START_BUTTON_CLASS } from './panelUi';
@@ -58,6 +58,9 @@ export default function SettingsPanel({
 }: SettingsPanelProps) {
   const puzzleMode: PuzzleMode = config.puzzleMode ?? 'endgame';
   const locks = useLocks(tier);
+  // A guest has one small trial set, so there is nothing to set up but the level: a page of padlocks is not a welcome.
+  const guest = tier === 'guest';
+  const levels = [...DIFFICULTIES, MIXED].filter((d) => !guest || ACCESS.guest.woodpecker.difficulties.includes(d.value));
   return (
     <div className={SETUP_CARD_CLASS}>
       <div>
@@ -67,9 +70,17 @@ export default function SettingsPanel({
         <WoodpeckerExplainer />
       </div>
 
+      {guest && !trialUsed && (
+        <p className="text-sm font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
+          {`Solve ${config.puzzleCount} puzzles, then the same ${config.puzzleCount} again, and see how much faster you get. No account needed.`}
+        </p>
+      )}
+
       {/* Label on the left, choices on the right, one line per setting: the labels share one column as wide as the
           longest of them (in any language), so nothing breaks into two lines and the whole setup fits beside the board. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2">
+      {!guest && (
+      <>
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Puzzles</span>
         <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
@@ -159,10 +170,13 @@ export default function SettingsPanel({
         </div>
       </div>
 
+      </>
+      )}
+
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Level</span>
         <div className="min-w-0 flex flex-wrap gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
-          {[...DIFFICULTIES, MIXED].map((d) => {
+          {levels.map((d) => {
             const active = config.difficulty === d.value;
             const needs = tierFor((a) => a.woodpecker.difficulties, d.value);
             const locked = locks.isLocked(needs);
@@ -190,6 +204,7 @@ export default function SettingsPanel({
         </div>
       </div>
 
+      {!guest && (
       <div className="contents" title={'One tactic, again and again'}>
         <label htmlFor="woodpecker-motif" className={ROW_LABEL_CLASS}>Motif</label>
         {/* One tactical motif for the whole set (fork, pin...), or every motif. */}
@@ -208,6 +223,7 @@ export default function SettingsPanel({
           ))}
         </select>
       </div>
+      )}
       </div>
 
       <UnlockNotice notice={locks.notice} />
@@ -225,15 +241,10 @@ export default function SettingsPanel({
       {tier === 'guest' && trialUsed ? (
         <GuestTrialEnd
           path="/woodpecker"
-          text="You played your free trial set. Create a free account to keep your results, go on to cycle 2 and train with bigger sets."
+          text="You played your free trial set. Create a free account to keep your results and train with bigger sets."
         />
       ) : (
         <>
-          {tier === 'guest' && (
-            <p className="text-[13px] font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
-              Without an account you can play the first cycle of one set of 10 puzzles. A free account keeps your results and unlocks the next cycles.
-            </p>
-          )}
           <button
             type="button"
             onClick={onStart}

@@ -33,11 +33,11 @@ import { DRILL_KINDS } from './drills.ts';
 const ok = (c: { ok: boolean }) => c.ok;
 
 describe('the three tiers', () => {
-  it('guest: a Woodpecker trial set of 10 Classic puzzles, easy or medium (its first cycle; the set has 2)', () => {
+  it('guest: a Woodpecker trial set of 5 Classic puzzles, easy or medium, solved in 2 cycles', () => {
     const w = ACCESS.guest.woodpecker;
     assert.deepEqual(w.types, ['classic']);
     assert.deepEqual(w.difficulties, ['easy', 'medium']);
-    assert.deepEqual(w.counts, [10]);
+    assert.deepEqual(w.counts, [5]);
     assert.deepEqual(w.cycles, [2]);
   });
   it('guest: a Blindfold trial of mate in 1 with up to 6 pieces, and no drills', () => {
@@ -124,9 +124,11 @@ describe('the three tiers', () => {
   it('every tier has at least what the lower tier has', () => {
     for (const [low, high] of [['guest', 'free'], ['free', 'premium']] as const) {
       const a = ACCESS[low].woodpecker, b = ACCESS[high].woodpecker;
-      for (const key of ['cycles', 'counts', 'difficulties', 'types'] as const) {
+      for (const key of ['cycles', 'difficulties', 'types'] as const) {
         for (const v of a[key] as unknown[]) assert.ok((b[key] as unknown[]).includes(v), `${high} lacks ${key} ${String(v)}`);
       }
+      // The guest's 5 is the size of the trial, not a choice: bigger sets are what an account adds.
+      assert.ok(Math.max(...b.counts) > Math.max(...a.counts));
       for (const v of ACCESS[low].blindfold.levels) assert.ok(ACCESS[high].blindfold.levels.includes(v));
       for (const v of ACCESS[low].blindfold.memorize) assert.ok(ACCESS[high].blindfold.memorize.includes(v));
       for (const v of ACCESS[low].blindfold.mateIn) assert.ok(ACCESS[high].blindfold.mateIn.includes(v));
@@ -139,24 +141,24 @@ describe('the three tiers', () => {
 describe('checkWoodpecker', () => {
   const classic = { puzzleCount: 50 as const, totalCycles: 3 as const, difficulty: 'medium' as const, puzzleMode: 'classic' as const };
   it('accepts a setup inside the limits', () => {
-    assert.ok(ok(checkWoodpecker('guest', { ...classic, puzzleCount: 10, totalCycles: 2 })));
+    assert.ok(ok(checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2 })));
     assert.ok(!ok(checkWoodpecker('guest', classic)));
     assert.ok(ok(checkWoodpecker('free', { ...classic, puzzleCount: 100, totalCycles: 4, difficulty: 'hard' })));
   });
   it('refuses each thing above the tier and says who has it', () => {
     const endgame = checkWoodpecker('free', { ...classic, puzzleMode: 'endgame' });
     assert.deepEqual([endgame.ok, !endgame.ok && endgame.needs], [false, 'premium']);
-    const hard = checkWoodpecker('guest', { ...classic, puzzleCount: 10, totalCycles: 2, difficulty: 'hard' });
+    const hard = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2, difficulty: 'hard' });
     assert.deepEqual([hard.ok, !hard.ok && hard.needs], [false, 'free']);
     const expert = checkWoodpecker('free', { ...classic, difficulty: 'expert' });
     assert.deepEqual([expert.ok, !expert.ok && expert.needs], [false, 'premium']);
     const mixed = checkWoodpecker('free', { ...classic, difficulty: 'mixed' });
     assert.equal(mixed.ok, false);
-    const hundred = checkWoodpecker('guest', { ...classic, puzzleCount: 100 });
+    const hundred = checkWoodpecker('guest', { ...classic, puzzleCount: 50 });
     assert.deepEqual([hundred.ok, !hundred.ok && hundred.needs], [false, 'free']);
     const twoHundred = checkWoodpecker('free', { ...classic, puzzleCount: 200 });
     assert.deepEqual([twoHundred.ok, !twoHundred.ok && twoHundred.needs], [false, 'premium']);
-    const cycles = checkWoodpecker('guest', { ...classic, puzzleCount: 10, totalCycles: 4 });
+    const cycles = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 4 });
     assert.deepEqual([cycles.ok, !cycles.ok && cycles.needs], [false, 'free']);
     assert.equal(checkWoodpecker('free', { ...classic, totalCycles: 5 }).ok, false);
   });
@@ -221,7 +223,7 @@ describe('the biggest Woodpecker sets are Premium only', () => {
 
 describe('checks the server can make and the clamps', () => {
   it('checkWoodpecker without cycles only checks type, difficulty and count', () => {
-    assert.ok(ok(checkWoodpecker('guest', { puzzleCount: 10, difficulty: 'medium', puzzleMode: 'classic' })));
+    assert.ok(ok(checkWoodpecker('guest', { puzzleCount: 5, difficulty: 'medium', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('guest', { puzzleCount: 50, difficulty: 'medium', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 50, difficulty: 'expert', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 50, difficulty: 'easy', puzzleMode: 'endgame' })));
