@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '../components/AppShell';
-import { MODE_ITEMS } from '../components/menuItems';
+import { MenuIcon, MODE_ITEMS } from '../components/menuItems';
 import { useAuth } from '../auth';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
@@ -58,11 +58,10 @@ export default function StatisticsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
             {MODE_ITEMS.map((item) => {
               const lines = stats.modes[item.id] ?? [];
-              const Icon = item.icon;
               return (
                 <div key={item.id} data-testid={`section-${item.id}`} className="flex flex-col gap-2">
                   <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60">
-                    <Icon className={`w-4 h-4 ${item.iconClass}`} aria-hidden="true" />
+                    <MenuIcon id={item.id} size={22} />
                     {item.label}
                   </h4>
                   {lines.length === 0 ? (
