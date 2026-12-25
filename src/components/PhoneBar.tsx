@@ -30,11 +30,11 @@ export function PhoneTask({ side, text, right }: { side?: 'white' | 'black'; tex
 }
 
 /** Blindfold, while the position shows: the seconds left and the button that hides the pieces sooner. */
-export function PhoneMemorize({ seconds, onReady }: { seconds: number; onReady: () => void }) {
+export function PhoneMemorize({ seconds, onReady, text = 'Memorize the position' }: { seconds: number; onReady: () => void; text?: string }) {
   return (
     <div className={BAR_CLASS} data-testid="phone-memorize">
       <span className="min-w-7 shrink-0 text-center text-2xl leading-none tabular-nums text-[#39ff88]" aria-hidden="true">{seconds}</span>
-      <span className="flex-1 min-w-0 leading-tight">Memorize the position</span>
+      <span className="flex-1 min-w-0 leading-tight">{text}</span>
       <button
         type="button"
         onClick={onReady}
