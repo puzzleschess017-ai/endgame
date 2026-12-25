@@ -133,11 +133,13 @@ export default function EndgameTrainerPage() {
   const last = game.current.history({ verbose: true }).at(-1);
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
   const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : 'That is only a draw. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
+  // Nothing played yet: there is nothing to start again.
+  const untouched = moves.current === 0 && !thinking;
   const count = ENDGAME_LIST.filter((e) => done[e.id] === 'solved').length;
 
   const counter = (
     <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">
-      {`${count} / ${ENDGAME_LIST.length}`}
+      {`${count} of ${ENDGAME_LIST.length} solved`}
     </span>
   );
 
@@ -221,7 +223,10 @@ export default function EndgameTrainerPage() {
                 </button>
                 {counter}
               </div>
-              <h2 className="text-xl font-bold text-white tracking-tight">{endgame.title}</h2>
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
+                {endgame.title}
+                {done[endgame.id] === 'solved' && <Check className="w-5 h-5 text-[#39ff88]" strokeWidth={3} aria-label="Done" />}
+              </h2>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -241,6 +246,10 @@ export default function EndgameTrainerPage() {
               <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
                 Next endgame <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
+            ) : state === 'failed' ? (
+              <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-testid="endgame-try-again">
+                Try again
+              </button>
             ) : error ? (
               <button type="button" onClick={() => void reply()} className={PRIMARY_BUTTON_CLASS}>
                 Try again
@@ -250,7 +259,7 @@ export default function EndgameTrainerPage() {
               <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40`}>
                 <Undo2 className="w-4 h-4" aria-hidden="true" /> Take back
               </button>
-              <button type="button" onClick={() => open(index, true)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-again">
+              <button type="button" onClick={() => open(index, true)} disabled={untouched} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40`} data-testid="endgame-again">
                 <RotateCcw className="w-4 h-4" aria-hidden="true" /> Start again
               </button>
             </div>
