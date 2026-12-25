@@ -1,5 +1,5 @@
 // The entries of the menu and their icons. Apart from Sidebar.tsx, so that a page (Home, Statistics) can use them without the menu itself.
-import { Bot, Brain, CalendarDays, BookOpen, Crown, Crosshair, Cpu, EyeOff, Flame, GraduationCap, Timer, PencilLine, Repeat, Skull, RotateCcw, Swords, type LucideIcon } from 'lucide-react';
+import { BookmarkCheck, Bot, Brain, CalendarDays, BookOpen, Crown, Crosshair, Cpu, EyeOff, Flame, GraduationCap, Timer, PencilLine, Repeat, Skull, Swords, type LucideIcon } from 'lucide-react';
 import { RailIcon, railColour, type RailIconName } from './RailIcons';
 
 export interface NavItem {
@@ -7,8 +7,6 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Colour of the icon on the Statistics page (the menu itself draws every icon in one style). */
-  iconClass: string;
   /** A thin line stands above it in the panel of its group: other kinds of pages begin here. */
   newBlock?: boolean;
 }
@@ -22,16 +20,16 @@ export interface NavGroup {
 // Every page is a normal link (full page load); the server serves the same app for all paths. Home has no entry: the logo leads there.
 
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
-export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: RotateCcw, iconClass: 'text-sky-300' };
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: BookmarkCheck };
 
 /** What you missed in your own games: a place of its own in the menu, the first one. */
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords, iconClass: 'text-violet-300' };
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords };
 
 /** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
-const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat, iconClass: 'text-amber-300' };
-const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull, iconClass: 'text-[#39ff88]' };
+const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat };
+const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull };
 /** The Opening Trainer has one too, "Openings"; the lessons about openings are under Learn. */
-const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain, iconClass: 'text-orange-200' };
+const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -43,14 +41,12 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/streak',
         label: 'Puzzle Streak',
         icon: Flame,
-        iconClass: 'text-orange-400',
       },
       {
         id: 'sprint',
         href: '/sprint',
         label: 'Puzzle Sprint',
         icon: Timer,
-        iconClass: 'text-yellow-300',
       },
     ],
   },
@@ -63,28 +59,24 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/coordinates',
         label: 'Coordinate Training',
         icon: Crosshair,
-        iconClass: 'text-violet-400',
       },
       {
         id: 'blindfold',
         href: '/blindfold',
         label: 'Blindfold Training',
         icon: EyeOff,
-        iconClass: 'text-pink-400',
       },
       {
         id: 'blindfold-play',
         href: '/blindfold/play',
         label: 'Blindfold vs Computer',
         icon: Bot,
-        iconClass: 'text-pink-300',
       },
       {
         id: 'blindfold-daily',
         href: '/blindfold/daily',
         label: 'Daily Blindfold Puzzle',
         icon: CalendarDays,
-        iconClass: 'text-pink-300',
       },
     ],
   },
@@ -98,28 +90,24 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/openings',
         label: 'Theory',
         icon: BookOpen,
-        iconClass: 'text-yellow-300',
       },
       {
         id: 'guides',
         href: '/guides',
         label: 'Training Guides',
         icon: GraduationCap,
-        iconClass: 'text-sky-300',
       },
       {
         id: 'legends',
         href: '/world-champions',
         label: 'World Champions',
         icon: Crown,
-        iconClass: 'text-amber-300',
       },
       {
         id: 'analysis',
         href: '/analysis',
         label: 'Board Analysis',
         icon: Cpu,
-        iconClass: 'text-cyan-300',
         newBlock: true,
       },
       {
@@ -127,7 +115,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/editor',
         label: 'Board Editor',
         icon: PencilLine,
-        iconClass: 'text-lime-300',
       },
     ],
   },
@@ -140,7 +127,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: '/pricing',
         label: 'Pricing',
         icon: Crown,
-        iconClass: 'text-amber-300',
       },
     ],
   },
@@ -174,6 +160,8 @@ const LINK_ICONS: Record<string, RailIconName> = {
 /** The icon of a page exactly as the menu shows it, for a card elsewhere: the rail's own, or the panel's in the colour of its group. */
 export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (LINK_ICONS[id]) return <RailIcon name={LINK_ICONS[id]} size={size} />;
+  // Review Mistakes has no place in the menu: the bookmark of its button in the top bar.
+  if (id === REVIEW_ITEM.id) return <REVIEW_ITEM.icon width={size} height={size} className="shrink-0 text-sky-300" aria-hidden="true" />;
   const group = NAV_GROUPS.find((g) => g.items.some((item) => item.id === id));
   const item = group?.items.find((entry) => entry.id === id);
   if (!group || !item) return null;

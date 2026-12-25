@@ -67,8 +67,13 @@ export default function BarChart({
   const peak = Math.max(0, ...values);
   const top = fixedMax ?? niceMax(peak);
   const hasData = peak > 0;
-  // About six labels on the x axis, always including the last (today).
-  const every = data.length <= 7 ? 1 : Math.ceil(data.length / 6);
+  // About four dates on the x axis, always including the last (today). It ends at the edge of the chart instead of
+  // standing under the middle of its bar, or half of it would hang out of the card.
+  const every = data.length <= 7 ? 1 : Math.ceil(data.length / 4);
+  // 90 bars with 3px between them leave less than a pixel for a bar, and some were not drawn at all.
+  const gap = data.length > 45 ? 1 : 3;
+  // A tooltip near an edge opens towards the middle.
+  const nearEdge = Math.max(2, Math.round(data.length / 4));
   const showLabel = (i: number) => (data.length - 1 - i) % every === 0;
 
   return (
@@ -110,7 +115,7 @@ export default function BarChart({
               />
             ))}
 
-            <div className="absolute inset-0 flex items-end gap-[3px]" aria-hidden="true">
+            <div className="absolute inset-0 flex items-end" style={{ gap }} aria-hidden="true">
               {data.map((d, i) => {
                 const value = d.value ?? 0;
                 const height = value > 0 ? Math.max(2, (value / top) * 100) : 0;
@@ -122,7 +127,7 @@ export default function BarChart({
                   >
                     {value > 0 && (
                       <div
-                        className="w-full max-w-[44px] rounded-t-[4px] transition-[height] duration-200"
+                        className={`w-full max-w-[44px] ${gap === 1 ? 'rounded-t-[1px]' : 'rounded-t-[4px]'} transition-[height] duration-200`}
                         style={{
                           height: `${height}%`,
                           backgroundColor: color,
@@ -134,7 +139,7 @@ export default function BarChart({
                     {active === i && (
                       <div
                         className={`absolute z-10 px-2.5 py-1.5 rounded-lg bg-[#0d1627] border border-white/15 text-xs font-semibold text-white whitespace-nowrap shadow-lg pointer-events-none ${
-                          i < 2 ? 'left-0' : i > data.length - 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                          i < nearEdge ? 'left-0' : i >= data.length - nearEdge ? 'right-0' : 'left-1/2 -translate-x-1/2'
                         }`}
                         style={{ bottom: `calc(${height}% + 8px)` }}
                         role="tooltip"
@@ -155,11 +160,13 @@ export default function BarChart({
             )}
           </div>
 
-          <div className="mt-2 flex gap-[3px]" aria-hidden="true">
+          <div className="mt-2 flex" style={{ gap }} aria-hidden="true">
             {data.map((d, i) => (
               <div key={d.key} className="relative flex-1 h-4">
                 {showLabel(i) && (
-                  <span className="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-white/60 whitespace-nowrap">
+                  <span
+                    className={`absolute ${data.length > 7 && i === data.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'} text-xs font-medium text-white/60 whitespace-nowrap`}
+                  >
                     {d.label}
                   </span>
                 )}
