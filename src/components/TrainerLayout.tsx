@@ -143,7 +143,8 @@ export default function TrainerLayout({
           >{panel}</aside>
         </div>
         {text && !session && <PageAbout text={text} />}
-        {footer}
+        {/* Not on a big screen: there the board, the panel and the links at the bottom fill the window without scrolling. */}
+        {footer && <div className="xl:hidden">{footer}</div>}
       </AppShell>
 
       <AppearanceSettingsModal
