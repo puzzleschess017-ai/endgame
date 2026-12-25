@@ -17,10 +17,11 @@ test('the Start training button shines, and the welcome card has no Login button
   assert.doesNotMatch(html, /welcome-signin/);
 });
 
-test('the hero has one button, Start training: Log in and Sign up are in the top bar', () => {
+test('the hero has Start training and, quieter, Try blindfold, and both start at once: Log in and Sign up are in the top bar', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
   assert.doesNotMatch(html, /data-testid="welcome-signup"/);
-  assert.match(html, /data-testid="welcome-start"/);
+  assert.match(html, /href="\/woodpecker\?start=1" data-testid="welcome-start"/);
+  assert.match(html, /href="\/blindfold\?start=1" data-testid="welcome-try-blindfold"/);
 });
 
 test('the shine is switched off for people who ask for less motion, and on a disabled or "still" button', () => {

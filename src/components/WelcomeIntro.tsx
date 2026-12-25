@@ -2,7 +2,7 @@
 // trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, EyeOff } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import GamesSearch from './GamesSearch';
 import { MenuIcon } from './menuItems';
@@ -141,6 +141,9 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
                 Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
+              <a href="/blindfold?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
+                <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
+              </a>
             </div>
           </div>
           <div className="max-lg:order-3">
@@ -203,7 +206,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <span className="text-sm font-bold text-white/75">Then only this</span>
             </div>
           </div>
-          <a href="/blindfold" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
+          <a href="/blindfold?start=1" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
             Try blindfold training <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </article>

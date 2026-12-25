@@ -1,5 +1,6 @@
 import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import GuestTrialEnd from '../../components/GuestTrialEnd';
 import PremiumOffer from '../../components/PremiumOffer';
 import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
@@ -107,6 +108,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const [settings, setSettings] = useState<BlindfoldSettings>(() => ({
     ...loadBlindfoldSettings(),
     ...clampBlindfold(tier, loadBlindfoldSettings()),
+    // A guest has no settings to change it with: the trial round shows the board.
+    ...(tier === 'guest' ? { show: 'board' as const } : {}),
   }));
   const [appearance, setAppearance] = useAppearance();
 
@@ -252,6 +255,17 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     }
   }, [beginMemorize, closed]);
 
+  // /blindfold?start=1 ("Try blindfold" on Home) starts a guest's trial round at once. Someone with an account has
+  // settings of their own, so they get the setup.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current) return;
+    autoStarted.current = true;
+    if (new URLSearchParams(window.location.search).get('start') !== '1') return;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (isGuest) void startRound();
+  }, [isGuest, startRound]);
+
   const finishRound = useCallback(() => {
     const total = itemsRef.current.length;
     // A guest's trial round is shorter than a real one, so it sets no record.
@@ -356,6 +370,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const best = loadBlindfoldBest(settings.level, settings.mateIn);
   const longMate = settings.mateIn > 1;
   const sideName = current ? (current.position.playerColor === 'white' ? 'White' : 'Black') : '';
+  // A guest may come here straight from Home: the first position says what is about to happen.
+  const memorizeText = isGuest && index === 0 ? 'Memorize it: the pieces will vanish' : 'Memorize the position';
   const running = phase === 'memorize' || phase === 'answer' || phase === 'feedback';
 
   // Before a round the board is empty, as in Coordinate Training: in blindfold chess you do not see the pieces.
@@ -389,7 +405,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       appearance={appearance}
       onAppearanceChange={setAppearance}
       footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" collapsible /> : undefined}
-      phoneBar={phase === 'memorize' && show === 'board' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} /> : undefined}
+      phoneBar={phase === 'memorize' && show === 'board' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} text={memorizeText} /> : undefined}
       board={
         <ViewBoard
           fen={boardFen}
@@ -410,7 +426,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
         <>
           {(phase === 'setup' || phase === 'loading') && (
             <div className={SETUP_CARD_CLASS}>
-              <ModeTabs mode={mode} onChange={onModeChange} />
+              {!isGuest && <ModeTabs mode={mode} onChange={onModeChange} />}
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Blindfold: mate in {settings.mateIn}</h2>
                 <p className={SETUP_TEXT_CLASS}>
@@ -429,6 +445,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </p>
               </div>
 
+              {/* A guest has one trial round, so there is nothing to set up. */}
+              {!isGuest && (
+              <>
               <SettingRow label="Position">
                 <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {SHOW_AS_OPTIONS.map((option) => (
@@ -529,9 +548,11 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
               )}
+              </>
+              )}
 
               <UnlockNotice notice={locks.notice} />
-              <UnlockLinks tier={tier} accountLink={false} />
+              {!closed && <UnlockLinks tier={tier} accountLink={isGuest} />}
 
               {error && (
                 <div
@@ -553,7 +574,11 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               )}
 
               {closed ? (
-                <GuestStart tried={isGuest && trialDone} />
+                isGuest && trialDone ? (
+                  <GuestTrialEnd path="/blindfold" text="You played your free trial round. A free account keeps your results and opens more rounds." />
+                ) : (
+                  <GuestStart />
+                )
               ) : (
                 <button
                   type="button"
@@ -582,7 +607,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 <div className="flex flex-col gap-4">
                   <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-sm font-semibold text-white">Memorize the position</span>
+                      <span className="text-sm font-semibold text-white">{memorizeText}</span>
                       <span className="text-2xl font-bold tabular-nums text-white" data-testid="memorize-clock">
                         {Math.ceil(msLeft / 1000)}
                       </span>
