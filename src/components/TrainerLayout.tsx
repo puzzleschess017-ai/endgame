@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Minus, Plus, Settings } from 'lucide-react';
 import type { AppearanceSettings } from '../types';
-import { clampBoardSize, stepBoardSize } from '../utils/appearance';
+import { boardSteps, clampBoardSize } from '../utils/appearance';
 import AppShell from './AppShell';
 import AppearanceSettingsModal from './AppearanceSettingsModal';
 import PageAbout from './PageAbout';
@@ -66,12 +66,22 @@ export default function TrainerLayout({
   // The page's own heading and, for a visitor without an account, what the mode is (src/utils/pageText.ts).
   const text = TRAINING_TEXTS[currentPath().replace(/\/+$/, '') || '/'];
 
-  const smaller = stepBoardSize(appearance.boardSize, -1);
-  const larger = stepBoardSize(appearance.boardSize, 1);
+  // How big the board can be here: as wide as its place, and on big screens no higher than the window (the class of the section).
+  const [room, setRoom] = useState(Infinity);
+  const { smaller, larger } = boardSteps(appearance.boardSize, room);
   const resize = (boardSize: number) => onAppearanceChange({ ...appearance, boardSize });
 
   // The run has just started on a phone: the board moved back above the panel, so bring it into view.
   const boardRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const width = boardRef.current?.parentElement?.clientWidth || Infinity;
+      setRoom(window.matchMedia?.('(min-width: 1280px)').matches ? Math.min(width, window.innerHeight - 228) : width);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
   const wasSetup = useRef(setupFirst);
   useEffect(() => {
     const started = wasSetup.current && !setupFirst;
@@ -101,8 +111,8 @@ export default function TrainerLayout({
               <div className="flex items-center gap-2" role="group" aria-label="Board size">
                 <button
                   type="button"
-                  onClick={() => resize(smaller)}
-                  disabled={smaller === appearance.boardSize}
+                  onClick={() => smaller && resize(smaller)}
+                  disabled={!smaller}
                   className={ROUND_BUTTON_CLASS}
                   aria-label="Decrease board size"
                   title="Decrease board size"
@@ -111,8 +121,8 @@ export default function TrainerLayout({
                 </button>
                 <button
                   type="button"
-                  onClick={() => resize(larger)}
-                  disabled={larger === appearance.boardSize}
+                  onClick={() => larger && resize(larger)}
+                  disabled={!larger}
                   className={ROUND_BUTTON_CLASS}
                   aria-label="Increase board size"
                   title="Increase board size"
