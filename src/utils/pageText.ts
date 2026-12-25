@@ -143,7 +143,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'How blindfold training works',
         bullets: [
-          'The position is shown for 5, 10 or 20 seconds.',
+          'The position stays for 5 to 20 seconds.',
           'The pieces vanish and only the empty board is left.',
           'You type the checkmating move in chess notation, for example Qh7#.',
           'Mates in 2 or 3 moves: you type your moves one at a time and see the replies.',

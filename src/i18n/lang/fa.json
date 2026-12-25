@@ -4345,5 +4345,7 @@
   "Memorize it: the pieces will vanish": "به خاطر بسپارید: مهره‌ها ناپدید می‌شوند",
   "Downloading the engine: {n}%": "در حال دانلود موتور: {n}٪",
   "Only the first time. After that the search starts at once.": "فقط بار اول. پس از آن جستجو فوراً شروع می‌شود.",
-  "The engine could not be downloaded. Check your connection and try again.": "موتور دانلود نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید."
+  "The engine could not be downloaded. Check your connection and try again.": "موتور دانلود نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید.",
+  "Find the mate in {n} for White": "مات در {n} حرکت را برای سفید پیدا کنید",
+  "Find the mate in {n} for Black": "مات در {n} حرکت را برای سیاه پیدا کنید"
 }

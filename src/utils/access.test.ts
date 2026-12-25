@@ -44,8 +44,8 @@ describe('the three tiers', () => {
     assert.equal(canOpenBlindfold('guest'), true);
     assert.equal(canPlayDrills('guest'), false);
     assert.equal(canPlayDrills('free'), true);
-    assert.equal(ok(checkBlindfoldMate('guest', { level: 6, memorize: 10 })), true);
-    assert.equal(ok(checkBlindfoldMate('guest', { level: 7, memorize: 10 })), false);
+    assert.equal(ok(checkBlindfoldMate('guest', { level: 6, memorize: 15 })), true);
+    assert.equal(ok(checkBlindfoldMate('guest', { level: 7, memorize: 15 })), false);
     for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), false, kind);
     for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), false);
   });
@@ -56,7 +56,7 @@ describe('the three tiers', () => {
     assert.deepEqual(w.counts, [10, 50, 100]);
     assert.deepEqual(w.cycles, [2, 3, 4]);
   });
-  it('signed in: Blindfold mate in 1 with up to 6 or 7 pieces and only 10 seconds', () => {
+  it('signed in: Blindfold mate in 1 with up to 6 or 7 pieces and only 10 or 15 seconds', () => {
     assert.equal(canOpenBlindfold('free'), true);
     assert.ok(ok(checkBlindfoldMate('free', { level: 6, memorize: 10 })));
     assert.ok(ok(checkBlindfoldMate('free', { level: 7, memorize: 10 })));
@@ -264,10 +264,10 @@ describe('checks the server can make and the clamps', () => {
   });
   it('clampBlindfold keeps allowed settings and moves the others to the nearest allowed ones', () => {
     assert.deepEqual(clampBlindfold('free', { level: 7, memorize: 10 }), { level: 7, memorize: 10 });
-    assert.deepEqual(clampBlindfold('free', { level: 10, memorize: 20 }), { level: 7, memorize: 10 });
+    assert.deepEqual(clampBlindfold('free', { level: 10, memorize: 20 }), { level: 7, memorize: 15 });
     assert.deepEqual(clampBlindfold('free', { level: 32, memorize: 5 }), { level: 7, memorize: 10 });
     assert.deepEqual(clampBlindfold('premium', { level: 32, memorize: 5 }), { level: 32, memorize: 5 });
-    assert.deepEqual(clampBlindfold('guest', { level: 32, memorize: 5 }), { level: 6, memorize: 10 });
+    assert.deepEqual(clampBlindfold('guest', { level: 32, memorize: 5 }), { level: 6, memorize: 15 });
   });
   it('clampDrillLimit: free is taken back to the 1 minute run, Premium keeps its choice', () => {
     assert.equal(clampDrillLimit('free', 'minute'), 'minute');

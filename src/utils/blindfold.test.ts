@@ -91,16 +91,16 @@ test('preparePosition plays the opponent move and finds the mate', () => {
 });
 
 test('settings: defaults, saving, junk in storage', () => {
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
   saveBlindfoldSettings({ level: 6, memorize: 20, mateIn: 3, show: 'list' });
   assert.deepEqual(loadBlindfoldSettings(), { level: 6, memorize: 20, mateIn: 3, show: 'list' });
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 9, memorize: 3, mateIn: 4, show: 'grid' }));
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
   // saved before mate in 2 and 3 (and the ways of showing the position) existed
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 7, memorize: 5 }));
   assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 5, mateIn: 1, show: 'board' });
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, 'not json');
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 10, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
 });
 
 test('best score is kept per level and only improves', () => {
