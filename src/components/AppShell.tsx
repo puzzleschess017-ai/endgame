@@ -91,10 +91,10 @@ export default function AppShell({ username, heading, children }: AppShellProps)
           <TopRight username={username} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
-        <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-7">
+        <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
           {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
           {heading && <div className="mb-6 xl:hidden">{heading}</div>}
-          <div className="min-w-0 pb-10">{children}</div>
+          <div className="min-w-0 pb-10 xl:pb-5">{children}</div>
           {/* On a short page the links stand at the bottom of the window, not right under the content. */}
           <MemoSiteLinks className="flex mt-auto pt-3 border-t border-white/10" />
         </div>

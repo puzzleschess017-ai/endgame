@@ -8,7 +8,7 @@ import { appPathname } from '../i18n/paths';
 // Phones and tablets only: on a big screen the panel beside the board already says how the mode works, and the common questions
 // are under it. (Search engines read the page as a phone does, and the server writes this text into it too.)
 
-const BOX_CLASS = 'lg:hidden mx-auto mt-10 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7';
+const BOX_CLASS = 'lg:hidden mx-auto mt-10 xl:mt-5 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10 p-5 sm:p-7';
 
 export default function PageAbout({ text }: { text: PageText }) {
   // The trainer is right above, so a link to the page itself ("Start the coordinates trainer") is left out.

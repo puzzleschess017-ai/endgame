@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowRight, BookOpen, Check, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
 import TrainerLayout from '../components/TrainerLayout';
 import { ChessBot } from '../engine/bot';
@@ -21,6 +21,10 @@ import { addXp } from '../utils/xp';
 
 type Promotion = 'q' | 'r' | 'b' | 'n';
 const BOT_LEVEL = 8;
+const GROUPS = [
+  { goal: 'win', label: 'Win' },
+  { goal: 'draw', label: 'Hold the draw' },
+] as const;
 
 export default function EndgameTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -131,6 +135,12 @@ export default function EndgameTrainerPage() {
   const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : 'That is only a draw. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
   const count = ENDGAME_LIST.filter((e) => done[e.id] === 'solved').length;
 
+  const counter = (
+    <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">
+      {`${count} / ${ENDGAME_LIST.length}`}
+    </span>
+  );
+
   return (
     <TrainerLayout
       username={username}
@@ -165,41 +175,77 @@ export default function EndgameTrainerPage() {
         />
       }
       panel={
-        <section className={CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-bold text-white tracking-tight">Endgame Trainer</h2>
-            <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">{`${count} / ${ENDGAME_LIST.length}`}</span>
-          </div>
+        !started ? (
+          <section className={COMPACT_CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-xl font-bold text-white tracking-tight">Endgame Trainer</h2>
+                {counter}
+              </div>
+              <p className="mt-1 text-sm font-medium text-white/70 leading-snug">Pick an endgame and play it against Stockfish.</p>
+            </div>
+            <div className="flex flex-col gap-3" data-testid="endgame-list">
+              {GROUPS.map(({ goal: kind, label }) => (
+                <div key={kind} className="flex flex-col gap-1.5">
+                  <h3 className="text-xs font-bold tracking-wide text-white/50">{label}</h3>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {ENDGAME_LIST.map((item, at) =>
+                      item.goal !== kind ? null : (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => open(at, true)}
+                          data-testid={`endgame-${item.id}`}
+                          className="flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                        >
+                          <span className="text-[13px] font-semibold leading-tight text-white">{item.title}</span>
+                          {done[item.id] === 'solved' && (
+                            <span className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center bg-[#39ff88] text-[#0b1424]">
+                              <Check className="w-3 h-3" strokeWidth={3} aria-label="Done" />
+                            </span>
+                          )}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className={CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <button type="button" onClick={() => open(index, false)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#39ff88] cursor-pointer" data-testid="endgame-back">
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All endgames
+                </button>
+                {counter}
+              </div>
+              <h2 className="text-xl font-bold text-white tracking-tight">{endgame.title}</h2>
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white" data-testid="endgame-goal">
-              <SideDisc side={endgame.player} />
-              <span>{goal}</span>
-            </p>
-            <p className="text-sm font-medium leading-snug text-white/75">{endgame.tip}</p>
-            {endgame.goal === 'draw' && <p className="text-[13px] font-medium text-white/60">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
-          </div>
+            <div className="flex flex-col gap-2">
+              <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white" data-testid="endgame-goal">
+                <SideDisc side={endgame.player} />
+                <span>{goal}</span>
+              </p>
+              <p className="text-sm font-medium leading-snug text-white/75">{endgame.tip}</p>
+              {endgame.goal === 'draw' && <p className="text-[13px] font-medium text-white/60">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
+            </div>
 
-          {started && (
             <p role="status" data-testid="endgame-status" className={`text-base font-bold ${state === 'done' ? 'text-[#39ff88]' : state === 'failed' ? 'text-[#ff9a9a]' : 'text-white/85'}`}>
               {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
             </p>
-          )}
 
-          {!started ? (
-            <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-testid="endgame-start">
-              Start
-            </button>
-          ) : state === 'done' && index < ENDGAME_LIST.length - 1 ? (
-            <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
-              Next endgame <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          ) : error ? (
-            <button type="button" onClick={() => void reply()} className={PRIMARY_BUTTON_CLASS}>
-              Try again
-            </button>
-          ) : null}
-          {started && (
+            {state === 'done' && index < ENDGAME_LIST.length - 1 ? (
+              <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
+                Next endgame <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            ) : error ? (
+              <button type="button" onClick={() => void reply()} className={PRIMARY_BUTTON_CLASS}>
+                Try again
+              </button>
+            ) : null}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40`}>
                 <Undo2 className="w-4 h-4" aria-hidden="true" /> Take back
@@ -208,30 +254,11 @@ export default function EndgameTrainerPage() {
                 <RotateCcw className="w-4 h-4" aria-hidden="true" /> Start again
               </button>
             </div>
-          )}
-          <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
-            <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson
-          </a>
-
-          <ul className="flex flex-col gap-1 border-t border-white/10 pt-3" data-testid="endgame-list">
-            {ENDGAME_LIST.map((item, at) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => open(at, false)}
-                  aria-pressed={at === index}
-                  className={`w-full flex items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${at === index ? 'bg-white/10 text-white' : 'text-white/75 hover:bg-white/5 hover:text-white'}`}
-                >
-                  <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold tabular-nums ${done[item.id] === 'solved' ? 'bg-[#39ff88] text-[#0b1424]' : 'border border-white/20 text-white/60'}`}>
-                    {done[item.id] === 'solved' ? <Check className="w-3.5 h-3.5" strokeWidth={3} aria-label="Done" /> : at + 1}
-                  </span>
-                  <span className="flex-1">{item.title}</span>
-                  <span className="text-xs font-semibold text-white/50">{item.goal === 'win' ? 'Win' : 'Draw'}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+            <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
+              <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson
+            </a>
+          </section>
+        )
       }
     />
   );

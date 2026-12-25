@@ -4427,5 +4427,14 @@
   "Chess Endgame Trainer: Play Against Stockfish": "مربی آخر بازی: در برابر Stockfish بازی کنید",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "تاکتیک کور: پوزیسیون را به خاطر بسپارید، مهره‌ها ناپدید می‌شوند، سپس مات در ۱، ۲ یا ۳ را در ذهن پیدا کنید. یک دور رایگان بدون حساب.",
   "The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 25 rating points harder. After 20 solved puzzles you are around 1000, after 40 around 1500.": "معمای اول آسان است، با ریتینگ حدود ۵۰۰، و هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۵ امتیاز سخت‌تر می‌کند. پس از حل ۲۰ معما حدود ۱۰۰۰ هستید؛ پس از ۴۰، حدود ۱۵۰۰.",
-  "Every puzzle you solve makes the next one about 20 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۰ امتیاز ریتینگ سخت‌تر می‌کند."
+  "Every puzzle you solve makes the next one about 20 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۰ امتیاز ریتینگ سخت‌تر می‌کند.",
+  "Check any position, and train openings and endgames.": "هر پوزیسیونی را بررسی کنید و گشایش و آخر بازی تمرین کنید.",
+  "Short lessons and the best games of the champions.": "درس‌های کوتاه و بهترین بازی‌های قهرمانان.",
+  "Free chess tools: a board editor, an analysis board with the Stockfish engine, and trainers for openings and endgames.": "ابزارهای رایگان شطرنج: ویرایشگر صفحه، صفحه تحلیل با موتور Stockfish و مربی‌های گشایش و آخر بازی.",
+  "Free chess lessons with diagrams: openings, endgames, tactical motifs and the best games of the world champions.": "درس‌های رایگان شطرنج با نمودار: گشایش‌ها، آخر بازی‌ها، موتیف‌های تاکتیکی و بهترین بازی‌های قهرمانان جهان.",
+  "Icons": "آیکون‌ها",
+  "Icons by Lorc, Delapouite and others from": "آیکون‌ها از Lorc، Delapouite و دیگران، از",
+  "All endgames": "همه آخر بازی‌ها",
+  "Pick an endgame and play it against Stockfish.": "یک آخر بازی انتخاب کنید و در برابر Stockfish بازی کنید.",
+  "Hold the draw": "مساوی را حفظ کنید"
 }
