@@ -3,6 +3,7 @@ import { useAuth } from '../auth';
 import LevelBadge from './LevelBadge';
 import ReviewButton from './ReviewButton';
 import AccessGate, { useGateOpen } from './AccessGate';
+import ChristmasTree from './ChristmasTree';
 import CookieBanner from './CookieBanner';
 import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
@@ -50,8 +51,9 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
   if (currentPath() === '/login') return <span className="me-auto" />;
   if (!session) {
     return (
-      <p className="brand-name me-auto min-w-0 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
+      <p className="brand-name me-auto min-w-0 flex items-center gap-2.5 text-2xl text-white truncate" data-testid="bar-brand" translate="no">
         Chess Tactics Guide
+        <ChristmasTree />
       </p>
     );
   }
@@ -63,6 +65,7 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
       {name || username || 'Guest'}
       {'!'}
       {tier === 'premium' && <PremiumCrown className="w-6 h-6" />}
+      <ChristmasTree />
     </h2>
   );
 });
