@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { FAQ } from '../utils/faq';
 
-const BOX_CLASS = 'mx-auto mt-10 mb-6 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10';
+const BOX_CLASS = 'mx-auto mt-10 xl:mt-5 mb-6 xl:mb-0 w-full max-w-[960px] rounded-2xl bg-[#101b2f] border border-white/10';
 
 /**
  * The common questions of a page (see utils/faq.ts). `collapsible`: only the heading shows, and a click on it opens

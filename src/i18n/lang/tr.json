@@ -4427,5 +4427,14 @@
   "Chess Endgame Trainer: Play Against Stockfish": "Oyun Sonu Antrenörü: Stockfish'e Karşı Oynayın",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "Kör taktik: konumu ezberleyin, taşlar kaybolsun, sonra 1, 2 veya 3 hamlede matı kafanızda bulun. Hesap açmadan ücretsiz bir tur deneyin.",
   "The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 25 rating points harder. After 20 solved puzzles you are around 1000, after 40 around 1500.": "İlk bulmaca kolaydır, yaklaşık 500 reytingli, ve çözdüğünüz her bulmaca bir sonrakini yaklaşık 25 reyting puanı zorlaştırır. 20 bulmaca çözdükten sonra yaklaşık 1000'de, 40'tan sonra yaklaşık 1500'de olursunuz.",
-  "Every puzzle you solve makes the next one about 20 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 20 reyting puanı zorlaştırır."
+  "Every puzzle you solve makes the next one about 20 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 20 reyting puanı zorlaştırır.",
+  "Check any position, and train openings and endgames.": "İstediğiniz konumu kontrol edin, açılış ve oyun sonu çalışın.",
+  "Short lessons and the best games of the champions.": "Kısa dersler ve şampiyonların en iyi oyunları.",
+  "Free chess tools: a board editor, an analysis board with the Stockfish engine, and trainers for openings and endgames.": "Ücretsiz satranç araçları: tahta editörü, Stockfish motorlu analiz tahtası, açılış ve oyun sonu antrenörleri.",
+  "Free chess lessons with diagrams: openings, endgames, tactical motifs and the best games of the world champions.": "Diyagramlı ücretsiz satranç dersleri: açılışlar, oyun sonları, taktik motifler ve dünya şampiyonlarının en iyi oyunları.",
+  "Icons": "Simgeler",
+  "Icons by Lorc, Delapouite and others from": "Simgeler: Lorc, Delapouite ve diğerleri, kaynak:",
+  "All endgames": "Tüm oyun sonları",
+  "Pick an endgame and play it against Stockfish.": "Bir oyun sonu seçin ve Stockfish'e karşı oynayın.",
+  "Hold the draw": "Beraberliği koruyun"
 }

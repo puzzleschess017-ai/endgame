@@ -223,7 +223,12 @@ function MobileTabs({ path }: { path: string }) {
   }, [path, look]);
   const push = (way: 1 | -1) => {
     moved.current = true;
-    rowRef.current?.scrollBy({ left: way * rowRef.current.clientWidth * 0.7, behavior: 'smooth' });
+    const row = rowRef.current;
+    if (!row) return;
+    // Never past an end of the row: an iPhone can then stop there with empty space beside the first or the last tab. (Right to left, the places are below zero.)
+    const end = row.scrollWidth - row.clientWidth;
+    const [from, to] = getComputedStyle(row).direction === 'rtl' ? [-end, 0] : [0, end];
+    row.scrollTo({ left: Math.min(to, Math.max(from, row.scrollLeft + way * row.clientWidth * 0.7)), behavior: 'smooth' });
   };
 
   return (
@@ -236,7 +241,7 @@ function MobileTabs({ path }: { path: string }) {
         onWheel={() => (moved.current = true)}
         onFocus={() => (moved.current = true)}
         data-testid="mobile-tab-row"
-        className="tab-row flex gap-1 -mx-4 px-3"
+        className="tab-row flex gap-1 -mx-4 px-1"
         style={{ '--fade-left': more.left ? '48px' : '0px', '--fade-right': more.right ? '48px' : '0px' } as CSSProperties}
       >
         {MENU.map((tab) => {

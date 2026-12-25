@@ -91,7 +91,7 @@ export default function TrainerLayout({
             ref={boardRef}
             // On big screens the board (with its buttons under it) never runs below the screen, whatever size was chosen.
             style={{ ['--board-max' as string]: `${clampBoardSize(appearance.boardSize)}px` }}
-            className="scroll-mt-3 w-full max-w-[var(--board-max)] xl:max-w-[min(var(--board-max),calc(100dvh-190px))] transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0"
+            className="scroll-mt-3 w-full max-w-[var(--board-max)] xl:max-w-[min(var(--board-max),calc(100dvh-228px))] transition-[max-width] duration-200 ease-out flex flex-col gap-3 shrink-0"
           >
             {phoneBar && <div className="lg:hidden">{phoneBar}</div>}
             {board}

@@ -74,13 +74,13 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
 export default function AppShell({ username, heading, children }: AppShellProps) {
   const gateOpen = useGateOpen();
   return (
-    <div className="min-h-screen text-white xl:flex">
+    <div className="min-h-screen text-white flex flex-col xl:flex-row">
       {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900">
         Skip to content
       </a>
       <MemoSidebar username={username} />
-      <main id="main" className="flex-1 min-w-0">
+      <main id="main" className="flex-1 min-w-0 flex flex-col">
         <CookieBanner hidden={gateOpen} />
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
@@ -91,11 +91,12 @@ export default function AppShell({ username, heading, children }: AppShellProps)
           <TopRight username={username} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
-        <div className="page-fade px-4 sm:px-6 py-5 xl:py-7">
+        <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
           {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
           {heading && <div className="mb-6 xl:hidden">{heading}</div>}
-          {children}
-          <MemoSiteLinks className="flex mt-10 pt-3 border-t border-white/10" />
+          <div className="min-w-0 pb-10 xl:pb-5">{children}</div>
+          {/* On a short page the links stand at the bottom of the window, not right under the content. */}
+          <MemoSiteLinks className="flex mt-auto pt-3 border-t border-white/10" />
         </div>
       </main>
       <AccessGate />

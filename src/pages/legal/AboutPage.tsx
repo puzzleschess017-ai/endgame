@@ -64,6 +64,10 @@ export default function AboutPage() {
         which is released under the CC0 licence. Thank
         you to Lichess and its community for making this possible.
       </p>
+      <h2>Icons</h2>
+      <p>
+        Icons by Lorc, Delapouite and others from <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+      </p>
       <h2>Accounts</h2>
       <p>
         Most of the site works without an account, and you can try Woodpecker and Blindfold Training once as a guest;
