@@ -156,7 +156,8 @@ export default function App() {
     };
   }, []);
 
-  // A guest's trial is one set: once its first cycle is done, the next set or cycle needs a free account.
+  // A guest's trial is one set: once its first cycle is done no new set can be started, but this one goes on to its
+  // second cycle. Seeing the time drop is what the method is about; the free account is asked for after that.
   const [trialDone, setTrialDone] = useState(() => trialUsed('woodpecker'));
   useEffect(() => {
     if (tier === 'guest' && session && session.cycleResults.length > 0 && !trialDone) {
@@ -716,7 +717,8 @@ export default function App() {
    * run it started from waits (as it is) and comes back afterwards; a review started from a review keeps
    * pointing at that same run.
    */
-  // /woodpecker?motif=fork&start=1 (the Dashboard's motif drills) starts the set at once, unless a set is running.
+  // /woodpecker?motif=fork&start=1 (the Dashboard's motif drills) starts the set at once, unless a set is running. For a
+  // guest ?start=1 alone does it too: "Start training" on Home opens the first puzzle, not a page of settings.
   const autoStarted = useRef(false);
   useEffect(() => {
     if (autoStarted.current || typeof window === 'undefined') return;
@@ -724,8 +726,8 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     if (query.get('start') !== '1') return;
     window.history.replaceState(null, '', window.location.pathname);
-    if (!sessionRef.current && config.motif) void handleStartTraining();
-  }, [config.motif, handleStartTraining]);
+    if (!sessionRef.current && (config.motif || tier === 'guest')) void handleStartTraining();
+  }, [config.motif, tier, handleStartTraining]);
 
   const handleStartReview = useCallback(
     (items: ReviewItem[]) => {

@@ -6,9 +6,12 @@ export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 /** How many puzzles there are (positions.ts is too big to load for its length; a test compares the two). */
 export const MATE2_COUNT = 972;
 
-/** True when the puzzle at this place of the list is not open to the visitor: the first ones are (src/utils/access.ts). */
-export function isLocked(index: number, tier: Tier): boolean {
-  return index >= ACCESS[tier].mate2;
+/**
+ * True when the puzzle at this place of the list is not open to the visitor: the first ones are (src/utils/access.ts),
+ * and so is every puzzle of a YouTube Short (`short` in positions.ts).
+ */
+export function isLocked(index: number, tier: Tier, short?: string): boolean {
+  return !short && index >= ACCESS[tier].mate2;
 }
 
 /** The XP of a problem solved without opening the solution. */

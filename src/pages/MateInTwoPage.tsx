@@ -6,7 +6,7 @@ import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lock, Swords, XCircle } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import FollowInstagram from '../components/FollowInstagram';
+import FollowInstagram, { SubscribeYouTube } from '../components/FollowInstagram';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
@@ -95,7 +95,7 @@ export default function MateInTwoPage() {
   useEffect(() => markTrainingStart(), [index]);
   const { tier } = useAuth();
   // The position is shown, but it can not be played or solved without an account (or, further on, without Premium).
-  const locked = isLocked(index, tier);
+  const locked = isLocked(index, tier, MATE_POSITIONS[index].short);
   const start = useMemo(() => startFen(position), [position]);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
@@ -336,7 +336,12 @@ export default function MateInTwoPage() {
                 </button>
               </div>
             )}
-            {finished && <FollowInstagram />}
+            {finished && (
+              <div className="grid grid-cols-2 gap-2">
+                <FollowInstagram />
+                <SubscribeYouTube />
+              </div>
+            )}
           </div>
 
           {/* On a big screen the solution takes the place of the numbers, so the panel always fits without scrolling. */}
@@ -383,7 +388,7 @@ export default function MateInTwoPage() {
                     type="button"
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
-                    data-locked={isLocked(i, tier) || undefined}
+                    data-locked={isLocked(i, tier, item.short) || undefined}
                     onClick={() => open(i)}
                     className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
@@ -392,7 +397,7 @@ export default function MateInTwoPage() {
                           ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
                           : result === 'shown'
                             ? 'bg-white/[0.08] border-white/20 text-white/60'
-                            : isLocked(i, tier)
+                            : isLocked(i, tier, item.short)
                               ? 'bg-[#101b2f] border-white/5 text-white/35 hover:border-white/30'
                               : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
                     }`}

@@ -76,7 +76,7 @@ interface TrainingSidebarProps {
   onStartReview: (items: ReviewItem[]) => void;
   /** Leaves a review for the run it came from: straight into its next cycle (true) or as it was left (false). */
   onResumeAfterReview: (startNext: boolean) => void;
-  /** A guest's trial set: after the first cycle, a free account is needed to go on. */
+  /** A guest's trial set: both cycles are played, then a free account is needed to go on. */
   guest?: boolean;
 }
 
@@ -156,7 +156,7 @@ export default function TrainingSidebar({
           </p>
         )}
 
-        {!guest && nextGoal !== null && (
+        {nextGoal !== null && (
           <div className="-mt-1 rounded-xl border border-white/10 bg-[#101b2f] px-3 py-2 flex items-center justify-between gap-3" data-testid="next-goal">
             <span className="text-xs font-semibold text-white/75">
               {goal !== null && latestResult && latestResult.totalTimeMs <= goal && <span className="block text-[#39ff88]">Goal reached</span>}
@@ -166,26 +166,21 @@ export default function TrainingSidebar({
           </div>
         )}
 
-        {guest ? (
-          <GuestTrialEnd
-            path="/woodpecker"
-            cta={`Create a free account for cycle ${nextCycleNum}`}
-            text={`That was your free trial. The Woodpecker Method works by solving the same set again, faster: create a free account to keep this set and your times, and start cycle ${nextCycleNum}.`}
-          />
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={onStartNextCycleNow}
-              data-testid="start-next-cycle"
-              className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
-            >
-              <span>{`Start Cycle ${nextCycleNum}`}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <ReviewBox result={latestResult} onStart={onStartReview} midRun />
-          </>
+        {guest && (
+          <p className="text-sm font-semibold text-white/80 leading-snug" data-testid="guest-next-cycle">
+            {`Now the same ${totalPuzzles} puzzles again. Try to beat your time.`}
+          </p>
         )}
+        <button
+          type="button"
+          onClick={onStartNextCycleNow}
+          data-testid="start-next-cycle"
+          className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
+        >
+          <span>{`Start Cycle ${nextCycleNum}`}</span>
+          <ArrowRight className="w-4 h-4" />
+        </button>
+        {!guest && <ReviewBox result={latestResult} onStart={onStartReview} midRun />}
 
         {session.cycleResults.length > 1 && <CycleHistoryTable results={session.cycleResults} />}
 
@@ -296,35 +291,45 @@ export default function TrainingSidebar({
           <p className="-mt-1.5 text-sm font-semibold text-[#39ff88] text-center tabular-nums">{`${formatDuration(faster)} faster than cycle 1`}</p>
         )}
 
-        {/* Side by side, so that the offer and the review under them fit on the screen too. */}
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={onRepeatSameSet}
-            className="w-full py-2.5 px-3 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
-          >
-            Repeat Same Puzzle Set
-          </button>
-          <button
-            type="button"
-            onClick={onResetSession}
-            className="w-full py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
-          >
-            New Settings
-          </button>
-          {session.own && (
-            <a href="/games" data-testid="back-to-games" className="col-span-2 justify-self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
-              Back to your games
-            </a>
-          )}
-        </div>
+        {/* A guest has now seen their own time drop: the moment to keep it. */}
+        {guest ? (
+          <GuestTrialEnd
+            path="/woodpecker"
+            text={`That is the Woodpecker Method. Create a free account to keep your times and train with sets of up to ${Math.max(...ACCESS.free.woodpecker.counts)} puzzles and ${Math.max(...ACCESS.free.woodpecker.cycles)} cycles.`}
+          />
+        ) : (
+          <>
+            {/* Side by side, so that the offer and the review under them fit on the screen too. */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onRepeatSameSet}
+                className="w-full py-2.5 px-3 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-sm transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
+              >
+                Repeat Same Puzzle Set
+              </button>
+              <button
+                type="button"
+                onClick={onResetSession}
+                className="w-full py-2.5 px-3 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold transition-all duration-150 cursor-pointer min-h-[44px]"
+              >
+                New Settings
+              </button>
+              {session.own && (
+                <a href="/games" data-testid="back-to-games" className="col-span-2 justify-self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
+                  Back to your games
+                </a>
+              )}
+            </div>
 
-        <PremiumOffer
-          from="woodpecker"
-          text={`Premium has sets of up to ${Math.max(...ACCESS.premium.woodpecker.counts)} puzzles, up to ${Math.max(...ACCESS.premium.woodpecker.cycles)} cycles, and sets made from the chances you missed in your own games.`}
-        />
+            <PremiumOffer
+              from="woodpecker"
+              text={`Premium has sets of up to ${Math.max(...ACCESS.premium.woodpecker.counts)} puzzles, up to ${Math.max(...ACCESS.premium.woodpecker.cycles)} cycles, and sets made from the chances you missed in your own games.`}
+            />
 
-        <ReviewBox result={last} onStart={onStartReview} />
+            <ReviewBox result={last} onStart={onStartReview} />
+          </>
+        )}
 
         {/* Of two cycles the times stand above already. */}
         {session.cycleResults.length > 2 && <CycleHistoryTable results={session.cycleResults} />}

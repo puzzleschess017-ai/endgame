@@ -67,9 +67,10 @@ export interface Access {
 }
 
 export const ACCESS: Record<Tier, Access> = {
-  // A guest gets a trial (utils/guestTrial.ts): one Woodpecker set of 10 puzzles and one short Blindfold round.
+  // A guest gets a trial (utils/guestTrial.ts): one Woodpecker set of 5 puzzles, solved twice, and one short Blindfold
+  // round. 5 is the size of the trial only: it is not a choice of an account.
   guest: {
-    woodpecker: { cycles: [2], counts: [10], difficulties: ['easy', 'medium'], types: ['classic'] },
+    woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: 5,

@@ -797,7 +797,7 @@ async function startServer() {
     }
     const { count: rawCount, difficulty, mode, motif } = query;
 
-    // A guest gets the trial set only (10 puzzles, see ACCESS.guest); an account gets what its plan allows.
+    // A guest gets the trial set only (5 puzzles, see ACCESS.guest); an account gets what its plan allows.
     const visitor = await tierOf(req.headers.authorization);
     if (!visitor.ok) {
       res.status(visitor.status).json({ error: visitor.error });

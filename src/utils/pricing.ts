@@ -80,8 +80,8 @@ export function pricingGroups(): PricingGroup[] {
       id: 'woodpecker',
       title: 'Woodpecker Method',
       rows: [
-        // A guest's set is a trial: its first cycle only (utils/guestTrial.ts).
-        row('Cycles per set', (tier) => (tier === 'guest' ? '1 (trial set)' : upTo(ACCESS[tier].woodpecker.cycles))),
+        // A guest's set is a trial: one small set, solved twice (utils/guestTrial.ts).
+        row('Cycles per set', (tier) => (tier === 'guest' ? `${upTo(ACCESS.guest.woodpecker.cycles)} (trial set)` : upTo(ACCESS[tier].woodpecker.cycles))),
         row('Puzzles in a set', (tier) => (tier === 'guest' ? `${upTo(ACCESS.guest.woodpecker.counts)} (trial set)` : upTo(ACCESS[tier].woodpecker.counts))),
         row('Difficulty', (tier) => names(ACCESS[tier].woodpecker.difficulties)),
         row('Puzzle types', (tier) => names(ACCESS[tier].woodpecker.types)),
