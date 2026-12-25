@@ -16,7 +16,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
+import { SEGMENT_FRAME_CLASS, segmentClass, COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import EnginePanel, { bestEngineMove } from '../components/EnginePanel';
 import { useEngine } from '../hooks/useEngine';
 import EvalBar from '../components/EvalBar';
@@ -109,6 +109,8 @@ export default function AnalysisPage() {
   const [hoverUci, setHoverUci] = useState<string | null>(null);
   const [fenDraft, setFenDraft] = useState<string | null>(null);
   const narrow = useMediaQuery('(max-width: 1023px)');
+  /** Beside the board there is room for one card: the moves and the engine, or loading a position. A phone shows both. */
+  const [loading, setLoading] = useState(false);
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
@@ -279,6 +281,7 @@ export default function AnalysisPage() {
       return;
     }
     startFrom(read.fen);
+    setLoading(false);
   };
 
   const importPgn = () => {
@@ -291,6 +294,7 @@ export default function AnalysisPage() {
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
     setPlaying(autoplayOnImport && result.moves.length > 0);
     setPgnError(null);
+    setLoading(false);
     setPgnDraft('');
     setFenDraft(null);
     setFenError(null);
@@ -434,7 +438,6 @@ export default function AnalysisPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      belowBoard={narrow ? undefined : sharePanel}
       board={
         <div className="flex items-stretch gap-1.5 sm:gap-2">
           {/* The evaluation bar while the engine is on. */}
@@ -464,9 +467,21 @@ export default function AnalysisPage() {
         </div>
       }
       panel={
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:gap-2.5">
+        {!narrow && (
+          <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Board Analysis">
+            <button type="button" aria-pressed={!loading} onClick={() => setLoading(false)} className={segmentClass(!loading, true)} data-testid="tab-analysis">
+              Analysis
+            </button>
+            <button type="button" aria-pressed={loading} onClick={() => setLoading(true)} className={segmentClass(loading, true)} data-testid="tab-load" translate="no">
+              FEN / PGN
+            </button>
+          </div>
+        )}
+        {(narrow || !loading) && (
         <div className={COMPACT_CARD_CLASS} data-testid="analysis-panel">
-          <div>
+          {/* Beside the board the two tabs above stand for the heading. */}
+          <div className="lg:sr-only">
             <h2 className="text-xl font-bold text-white tracking-tight">Board Analysis</h2>
           </div>
 
@@ -516,7 +531,7 @@ export default function AnalysisPage() {
           <div
             ref={listRef}
             data-testid="move-list"
-            className="relative max-h-[84px] min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5"
+            className="relative max-h-[84px] lg:max-h-[clamp(84px,calc(100dvh-620px),320px)] min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5"
           >
             {rows.length === 0 ? (
               <p className="px-2 py-1 text-sm font-medium text-white/60">Moves you play appear here.</p>
@@ -554,8 +569,9 @@ export default function AnalysisPage() {
             </a>
           </div>
         </div>
+        )}
         {/* On a phone the moves and the engine come right under the board, and loading a position after them. */}
-        {narrow && sharePanel}
+        {(narrow || loading) && sharePanel}
         </div>
       }
     />

@@ -177,10 +177,10 @@ export default function EditorPage() {
         />
       }
       panel={
-        <div className={COMPACT_CARD_CLASS} data-testid="editor-panel">
+        <div className={`${COMPACT_CARD_CLASS} xl:!gap-2.5`} data-testid="editor-panel">
           <div>
             <h2 className="text-xl font-bold text-white tracking-tight">Board Editor</h2>
-            <p className="mt-0.5 text-xs font-medium text-white/70 leading-snug">
+            <p className="xl:hidden mt-0.5 text-xs font-medium text-white/70 leading-snug">
               Drag a piece onto the board, or pick one and tap squares. Drag a piece off to remove it.
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function EditorPage() {
                     onTouchStart={(e) => startDragFromPalette(code, e)}
                     onClick={() => setTool(code)}
                     style={{ touchAction: 'none' }}
-                    className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    className={`h-10 xl:h-9 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       tool === code
                         ? 'bg-[#39ff88]/20 border-[#39ff88]'
                         : `${row === BLACK_PIECES ? 'bg-[#64748f]' : 'bg-[#101b2f]'} border-white/15 hover:border-white/60`
