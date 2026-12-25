@@ -1,4 +1,5 @@
 import { GUIDES_LINK, LEGAL_LINKS, SOCIAL_LINKS } from '../site';
+import { HolidayToggle } from './Holiday';
 import { tr } from '../i18n';
 import { setConsent } from '../utils/consent';
 
@@ -33,6 +34,7 @@ export default function SiteLinks({ className = '', cookies = true }: { classNam
           {tr('Cookies')}
         </button>
       )}
+      <HolidayToggle className="py-2.5 sm:py-1.5 text-white/70 hover:text-[#39ff88] cursor-pointer" />
     </footer>
   );
 }

@@ -9,6 +9,7 @@ import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
 import ProfileMenu, { PremiumCrown } from './ProfileMenu';
 import SoundMenu from './SoundMenu';
+import { HolidayScene, Lights, Snow, useHoliday } from './Holiday';
 import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppShellProps {
@@ -76,12 +77,14 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
  */
 export default function AppShell({ username, heading, children }: AppShellProps) {
   const gateOpen = useGateOpen();
+  const holiday = useHoliday();
   return (
-    <div className="min-h-screen text-white flex flex-col xl:flex-row">
+    <div className="relative isolate min-h-screen text-white flex flex-col xl:flex-row">
       {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-900">
         Skip to content
       </a>
+      <Snow />
       <MemoSidebar username={username} />
       <main id="main" className="flex-1 min-w-0 flex flex-col">
         <CookieBanner hidden={gateOpen} />
@@ -90,16 +93,24 @@ export default function AppShell({ username, heading, children }: AppShellProps)
           className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322] border-b border-white/10"
           data-testid="topright"
         >
+          {/* Before the buttons, so that their menus open over it. */}
+          <Lights />
           <BarGreeting username={username} />
           <TopRight username={username} />
+        </div>
+        <div className="relative xl:hidden">
+          <Lights />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
           {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
           {heading && <div className="mb-6 xl:hidden">{heading}</div>}
-          <div className="min-w-0 pb-10 xl:pb-5">{children}</div>
+          <div className={`min-w-0 ${holiday ? 'pb-24 sm:pb-32' : 'pb-10'} xl:pb-5`}>{children}</div>
           {/* On a short page the links stand at the bottom of the window, not right under the content. */}
-          <MemoSiteLinks className="flex mt-auto pt-3 border-t border-white/10" />
+          <div className="relative mt-auto">
+            <HolidayScene />
+            <MemoSiteLinks className="flex pt-3 border-t border-white/10" />
+          </div>
         </div>
       </main>
       <AccessGate />
