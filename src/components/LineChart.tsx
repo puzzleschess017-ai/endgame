@@ -177,23 +177,26 @@ export default function LineChart({
         </div>
       </div>
 
-      <table className="sr-only" data-testid={`table-${id}`}>
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{xTitle}</th>
-            <th scope="col">{unit}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.key}>
-              <th scope="row">{p.fullLabel}</th>
-              <td>{formatValue(p.value)}</td>
+      {/* The frame is what is hidden: a table takes no height of 1px, and its rows made the page longer than what is seen. */}
+      <div className="sr-only">
+        <table data-testid={`table-${id}`}>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{xTitle}</th>
+              <th scope="col">{unit}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.key}>
+                <th scope="row">{p.fullLabel}</th>
+                <td>{formatValue(p.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

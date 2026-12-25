@@ -176,23 +176,26 @@ export default function BarChart({
         </div>
       </div>
 
-      <table className="sr-only" data-testid={`table-${id}`}>
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Day</th>
-            <th scope="col">{unit}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((d) => (
-            <tr key={d.key}>
-              <th scope="row">{d.fullLabel}</th>
-              <td>{d.value === null ? '–' : formatValue(d.value)}</td>
+      {/* The frame is what is hidden: a table takes no height of 1px, and its rows made the page longer than what is seen. */}
+      <div className="sr-only">
+        <table data-testid={`table-${id}`}>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">{unit}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((d) => (
+              <tr key={d.key}>
+                <th scope="row">{d.fullLabel}</th>
+                <td>{d.value === null ? '–' : formatValue(d.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
