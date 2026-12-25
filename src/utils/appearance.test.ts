@@ -5,6 +5,7 @@ import {
   BOARD_SIZE_CLASS_MAP,
   DEFAULT_BOARD_SIZE,
   boardSizeClassFor,
+  boardSteps,
   stepBoardSize,
 } from './appearance.ts';
 
@@ -29,4 +30,13 @@ test('every size has a width class and unknown sizes fall back to the default', 
   for (const size of BOARD_SIZES) assert.ok(BOARD_SIZE_CLASS_MAP[size]);
   assert.equal(boardSizeClassFor(480), BOARD_SIZE_CLASS_MAP[480]);
   assert.equal(boardSizeClassFor(123), BOARD_SIZE_CLASS_MAP[DEFAULT_BOARD_SIZE]);
+});
+
+test('boardSteps stops at the room of the window and goes down from what is seen', () => {
+  assert.deepEqual(boardSteps(560, Infinity), { smaller: 520, larger: 600 });
+  assert.deepEqual(boardSteps(760, 472), { smaller: 440, larger: null });
+  assert.deepEqual(boardSteps(440, 472), { smaller: 400, larger: 480 });
+  assert.deepEqual(boardSteps(480, 472), { smaller: 440, larger: null });
+  assert.deepEqual(boardSteps(320, 900), { smaller: null, larger: 360 });
+  assert.deepEqual(boardSteps(760, 900), { smaller: 720, larger: null });
 });

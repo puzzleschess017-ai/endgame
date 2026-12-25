@@ -244,3 +244,18 @@ export const BOARD_THEME_PALETTES: Record<
     coordDark: '#f4e1e6',
   },
 };
+
+/**
+ * The sizes behind the - and + buttons where the window has `room` px for the board. A board bigger than the room is shown as
+ * big as the room, so + stops there, and - goes one step down from what is seen, not from the size that was chosen.
+ */
+export function boardSteps(size: number, room: number): { smaller: number | null; larger: number | null } {
+  const chosen = clampBoardSize(size);
+  const shown = Math.min(chosen, room);
+  // Less than this cannot be seen as a step.
+  const least = 16;
+  return {
+    smaller: BOARD_SIZES.filter((s) => s <= shown - least).at(-1) ?? null,
+    larger: room - shown < least ? null : (BOARD_SIZES.find((s) => s > chosen) ?? null),
+  };
+}
