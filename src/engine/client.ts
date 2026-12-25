@@ -39,6 +39,72 @@ interface Request {
 export interface EngineManifest {
   js: string;
   wasm: string;
+  /** The size of the .wasm file, to say how much of it has arrived. */
+  bytes?: number;
+}
+
+/** The download is given up when nothing at all arrives for this long. A slow connection that keeps going may take its time. */
+const STALLED_MS = 30_000;
+
+/** Downloads a file and says how many bytes have come so far. Fails only when the connection stands still. */
+export async function downloadFile(
+  url: string,
+  onBytes: (bytes: number) => void,
+  stalledMs = STALLED_MS,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Blob> {
+  const controller = new AbortController();
+  let timer = setTimeout(() => controller.abort(), stalledMs);
+  const alive = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), stalledMs);
+  };
+  try {
+    const response = await fetchImpl(url, { signal: controller.signal });
+    if (!response.ok || !response.body) throw new Error('The engine did not answer.');
+    const reader = response.body.getReader();
+    const chunks: BlobPart[] = [];
+    let bytes = 0;
+    for (;;) {
+      alive();
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value as BlobPart);
+      bytes += value.length;
+      onBytes(bytes);
+    }
+    return new Blob(chunks, { type: 'application/wasm' });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The .wasm file as an address in memory: downloaded once for the whole visit, whoever asks for the engine. */
+let wasmUrl: Promise<string> | null = null;
+let wasmShare = 0;
+const watchers = new Set<(share: number) => void>();
+
+/** Calls `watch` with how much of the engine has arrived (0 to 1) while it is being downloaded; returns the way to stop. */
+export function watchEngineDownload(watch: (share: number) => void): () => void {
+  watchers.add(watch);
+  if (wasmShare > 0 && wasmShare < 1) watch(wasmShare);
+  return () => watchers.delete(watch);
+}
+
+function engineWasm(manifest: EngineManifest): Promise<string> {
+  wasmUrl ??= downloadFile(`/engine/${manifest.wasm}`, (bytes) => {
+    if (!manifest.bytes) return;
+    wasmShare = Math.min(1, bytes / manifest.bytes);
+    for (const watch of watchers) watch(wasmShare);
+  })
+    .then((blob) => URL.createObjectURL(blob))
+    .catch((error) => {
+      // The next try starts again.
+      wasmUrl = null;
+      wasmShare = 0;
+      throw error;
+    });
+  return wasmUrl;
 }
 
 export async function defaultWorkerFactory(): Promise<EngineWorker> {
@@ -51,8 +117,11 @@ export async function defaultWorkerFactory(): Promise<EngineWorker> {
     throw error instanceof EngineMissingError ? error : new EngineMissingError();
   }
   if (typeof manifest.js !== 'string' || typeof manifest.wasm !== 'string') throw new EngineMissingError();
-  // The page of the worker names its own .wasm file after a "#".
-  return new Worker(`/engine/${manifest.js}#${manifest.wasm}`) as unknown as EngineWorker;
+  // The 1.8 MB file comes first, for as long as it takes: the engine's own time limit (waitFor) starts after it. On a
+  // slow connection the limit used to run out during the download, and the engine "could not start".
+  const wasm = await engineWasm(manifest);
+  // The address of the worker names its .wasm file after a "#".
+  return new Worker(`/engine/${manifest.js}#${encodeURIComponent(wasm)}`) as unknown as EngineWorker;
 }
 
 export class UciEngine {
@@ -80,6 +149,8 @@ export class UciEngine {
     if (!this.ready) {
       this.ready = this.boot().catch((error) => {
         this.ready = null;
+        this.worker?.terminate();
+        this.worker = null;
         throw error;
       });
     }

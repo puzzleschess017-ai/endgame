@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { UciEngine, type SearchUpdate } from './client.ts';
+import { downloadFile, UciEngine, type SearchUpdate } from './client.ts';
 import { createFakeEngine } from './fakeEngine.ts';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -107,4 +107,34 @@ test('after dispose nothing is searched', async () => {
   engine.dispose();
   engine.analyse(START, 5, () => assert.fail('searched after dispose'));
   await new Promise((r) => setTimeout(r, 30));
+});
+
+/** A server that sends the parts of a file with a pause before each one. */
+const slowServer = (parts: number[], pauseMs: number, hang = false) =>
+  (async (_url: string, init?: RequestInit) =>
+    new Response(
+      new ReadableStream({
+        async start(controller) {
+          init?.signal?.addEventListener('abort', () => controller.error(new Error('aborted')));
+          for (const size of parts) {
+            await new Promise((r) => setTimeout(r, pauseMs));
+            if (init?.signal?.aborted) return;
+            controller.enqueue(new Uint8Array(size));
+          }
+          if (!hang) controller.close();
+        },
+      }),
+    )) as unknown as typeof fetch;
+
+test('a slow download of the engine is waited for as long as something arrives', async () => {
+  const seen: number[] = [];
+  // 6 parts, 30 ms each: far longer in all than the 100 ms after which a silent connection is given up.
+  const blob = await downloadFile('/engine/x.wasm', (bytes) => seen.push(bytes), 100, slowServer([10, 10, 10, 10, 10, 10], 30));
+  assert.equal(blob.size, 60);
+  assert.equal(blob.type, 'application/wasm');
+  assert.deepEqual(seen, [10, 20, 30, 40, 50, 60]);
+});
+
+test('a download that stands still is given up', async () => {
+  await assert.rejects(downloadFile('/engine/x.wasm', () => {}, 60, slowServer([10], 5, true)));
 });
