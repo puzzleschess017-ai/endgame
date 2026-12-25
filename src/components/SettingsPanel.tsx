@@ -44,6 +44,13 @@ interface SettingsPanelProps {
   trialUsed?: boolean;
 }
 
+/** What a guest can still play once the trial set is done. */
+const STILL_OPEN = [
+  { href: '/streak', label: 'Puzzle Streak' },
+  { href: '/sprint', label: 'Puzzle Sprint' },
+  { href: '/daily', label: 'Daily puzzle' },
+];
+
 /** The name of a setting, on the left of its choices. */
 const ROW_LABEL_CLASS = 'text-[13px] font-semibold text-white leading-tight whitespace-nowrap';
 
@@ -60,17 +67,19 @@ export default function SettingsPanel({
   const locks = useLocks(tier);
   // A guest has one small trial set, so there is nothing to set up but the level: a page of padlocks is not a welcome.
   const guest = tier === 'guest';
+  // The trial is played: there is nothing left to choose, only the account and what stays open without one.
+  const trialOver = guest && trialUsed;
   const levels = [...DIFFICULTIES, MIXED].filter((d) => !guest || ACCESS.guest.woodpecker.difficulties.includes(d.value));
   return (
     <div className={SETUP_CARD_CLASS}>
       <div>
         <h2 className="text-lg font-bold text-white tracking-tight">
-          Woodpecker Setup
+          {trialOver ? 'Woodpecker Method' : 'Woodpecker Setup'}
         </h2>
         <WoodpeckerExplainer />
       </div>
 
-      {guest && !trialUsed && (
+      {guest && !trialOver && (
         <p className="text-sm font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
           {`Solve ${config.puzzleCount} puzzles, then the same ${config.puzzleCount} again, and see how much faster you get. No account needed.`}
         </p>
@@ -78,6 +87,7 @@ export default function SettingsPanel({
 
       {/* Label on the left, choices on the right, one line per setting: the labels share one column as wide as the
           longest of them (in any language), so nothing breaks into two lines and the whole setup fits beside the board. */}
+      {!trialOver && (
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2">
       {!guest && (
       <>
@@ -225,9 +235,10 @@ export default function SettingsPanel({
       </div>
       )}
       </div>
+      )}
 
       <UnlockNotice notice={locks.notice} />
-      <UnlockLinks tier={tier} />
+      {!trialOver && <UnlockLinks tier={tier} />}
 
       {error && (
         <div
@@ -238,11 +249,27 @@ export default function SettingsPanel({
         </div>
       )}
 
-      {tier === 'guest' && trialUsed ? (
+      {trialOver ? (
+        <>
         <GuestTrialEnd
           path="/woodpecker"
           text="You played your free trial set. Create a free account to keep your results and train with bigger sets."
         />
+        <div className="flex flex-col gap-2" data-testid="still-open">
+          <p className="text-[13px] font-semibold text-white/75">Open without an account:</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {STILL_OPEN.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                className="min-h-[44px] rounded-xl bg-[#101b2f] border border-white/20 hover:border-white px-1.5 py-1.5 flex items-center justify-center text-center text-[13px] font-semibold leading-tight text-white no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </div>
+        </>
       ) : (
         <>
           <button
