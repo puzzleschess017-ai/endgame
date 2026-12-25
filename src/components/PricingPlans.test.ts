@@ -9,7 +9,11 @@ test('Yearly is the featured plan, priced per month and billed once a year', () 
   const card = (id: string) => html.split(`data-testid="plan-${id}"`)[1].split('</section>')[0];
   const monthly = card('monthly');
   const yearly = card('yearly');
-  assert.match(monthly, /up to 500 puzzles, 9 cycles/);
+  // The two paid plans open the same: Yearly lists it all, Monthly says so instead of repeating the list.
+  assert.match(yearly, /up to 500 puzzles, 9 cycles/);
+  assert.match(yearly, /Save \$22\.89 a year/);
+  assert.match(monthly, /the same as Yearly/);
+  assert.doesNotMatch(monthly, /up to 500 puzzles/);
   assert.match(yearly, /\$2\.08/);
   assert.match(yearly, /Billed yearly at \$24\.99/);
   assert.match(yearly, /Best value/);

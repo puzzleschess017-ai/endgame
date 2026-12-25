@@ -4438,5 +4438,9 @@
   "Pick an endgame and play it against Stockfish.": "Bir oyun sonu seçin ve Stockfish'e karşı oynayın.",
   "Hold the draw": "Beraberliği koruyun",
   "Snow off": "Karı kapat",
-  "Snow on": "Karı aç"
+  "Snow on": "Karı aç",
+  "Save ${n}.{n} a year": "Yılda ${n}.{n} tasarruf edin",
+  "Everything in Premium, the same as Yearly": "Premium'un tamamı, Yıllık ile aynı",
+  "Pay month by month": "Aydan aya ödeyin",
+  "Cancel any time": "İstediğiniz zaman iptal edin"
 }

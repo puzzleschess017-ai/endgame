@@ -4438,5 +4438,9 @@
   "Pick an endgame and play it against Stockfish.": "یک آخر بازی انتخاب کنید و در برابر Stockfish بازی کنید.",
   "Hold the draw": "مساوی را حفظ کنید",
   "Snow off": "خاموش کردن برف",
-  "Snow on": "روشن کردن برف"
+  "Snow on": "روشن کردن برف",
+  "Save ${n}.{n} a year": "سالانه ${n}.{n} صرفه‌جویی کنید",
+  "Everything in Premium, the same as Yearly": "همه امکانات پریمیوم، مانند سالانه",
+  "Pay month by month": "ماه به ماه بپردازید",
+  "Cancel any time": "هر زمان لغو کنید"
 }
