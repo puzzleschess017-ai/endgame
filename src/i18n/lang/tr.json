@@ -4342,5 +4342,8 @@
   "You played your free trial set. Create a free account to keep your results and train with bigger sets.": "Ücretsiz deneme setinizi oynadınız. Sonuçlarınızı saklamak ve daha büyük setlerle çalışmak için ücretsiz hesap oluşturun.",
   "Subscribe on YouTube": "YouTube'da abone ol",
   "Open without an account:": "Hesap olmadan açık:",
-  "Memorize it: the pieces will vanish": "Ezberle: taşlar kaybolacak"
+  "Memorize it: the pieces will vanish": "Ezberle: taşlar kaybolacak",
+  "Downloading the engine: {n}%": "Motor indiriliyor: %{n}",
+  "Only the first time. After that the search starts at once.": "Yalnızca ilk seferde. Sonrasında arama hemen başlar.",
+  "The engine could not be downloaded. Check your connection and try again.": "Motor indirilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 }

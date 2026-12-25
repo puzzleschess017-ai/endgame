@@ -21,7 +21,7 @@ import {
 import TrainerLayout from '../components/TrainerLayout';
 import { authHeaders, useAuth } from '../auth';
 import { dateLocale } from '../i18n';
-import { UciEngine, EngineMissingError } from '../engine/client';
+import { UciEngine, EngineMissingError, watchEngineDownload } from '../engine/client';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import { useSyncVersion } from '../sync';
@@ -94,6 +94,8 @@ interface SearchState {
   game: number;
   /** How much of this game is done, 0-1. */
   part: number;
+  /** How much of the engine has arrived (0-1), while it is being downloaded. */
+  engine?: number;
   /** The page looks for new games by itself: what was found before stays on the screen, ready to be solved. */
   quiet: boolean;
 }
@@ -240,6 +242,7 @@ export default function OwnGamesPage() {
       let searched = 0;
       const controller = new AbortController();
       loading.current = controller;
+      const stopped = new Promise<void>((resolve) => controller.signal.addEventListener('abort', () => resolve(), { once: true }));
       const load = async (max: number, until: number): Promise<OwnGame[]> => {
         const from = newerThan > 0 ? `&since=${newerThan}` : '';
         const to = until > 0 ? `&until=${until}` : '';
@@ -298,11 +301,20 @@ export default function OwnGamesPage() {
           if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
           if (fresh.length === 0) continue;
           engineRef.current ??= new UciEngine(undefined, 3);
+          // The engine is downloaded once; on a slow connection that takes a while, so the page says how far it is.
+          const unwatch = watchEngineDownload((loaded) => {
+            if (!stop.current) setSearch({ site: where, games: 0, game: 0, part: 0, quiet, engine: loaded });
+          });
           try {
-            await engineRef.current.start();
+            // "Stop here" does not wait for the download, which goes on for the next search.
+            await Promise.race([engineRef.current.start(), stopped]);
           } catch (err) {
-            return fail(err instanceof EngineMissingError ? 'The engine is not available here right now.' : 'The engine could not start.');
+            if (stop.current) return null;
+            return fail(err instanceof EngineMissingError ? 'The engine is not available here right now.' : 'The engine could not be downloaded. Check your connection and try again.');
+          } finally {
+            unwatch();
           }
+          if (stop.current) break;
           const evaluate = evaluator(engineRef.current);
           // How many there will be in all: those here, and those still to come.
           const total = searched + fresh.length + parts.slice(part + 1).reduce((sum, n) => sum + (coming ? n : 0), 0);
@@ -995,27 +1007,37 @@ function Rows({ puzzles, className, testId, open, shownId, onSelect, onSolve }: 
 const SLOW_MS = 9_000;
 
 function Progress({ search, found, onStop }: { search: SearchState; found: number; onStop: () => void }) {
+  const downloading = search.engine !== undefined;
   const loading = search.games === 0;
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     setSlow(false);
-    if (!loading) return;
+    if (!loading || downloading) return;
     const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
     return () => window.clearTimeout(timer);
-  }, [loading]);
-  const share = loading ? 0 : (search.game - 1 + search.part) / search.games;
+  }, [loading, downloading]);
+  const share = downloading ? search.engine! : loading ? 0 : (search.game - 1 + search.part) / search.games;
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm font-bold text-white">
           {loading && <span className="w-3.5 h-3.5 shrink-0 rounded-full border-2 border-white/25 border-t-[#39ff88] animate-spin" aria-hidden="true" />}
-          {loading ? LOOKING : `Game ${search.game} of ${search.games}`}
+          {downloading ? `Downloading the engine: ${Math.round(search.engine! * 100)}%` : loading ? LOOKING : `Game ${search.game} of ${search.games}`}
         </span>
         <button type="button" onClick={onStop} className="text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
           Stop here
         </button>
       </div>
-      {loading ? (
+      {downloading ? (
+        <>
+          <div className="h-2 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+            <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${Math.round(share * 100)}%` }} />
+          </div>
+          <p className="text-[13px] font-medium text-white/70" data-testid="own-engine-download">
+            Only the first time. After that the search starts at once.
+          </p>
+        </>
+      ) : loading ? (
         slow && (
           <p className="text-[13px] font-medium text-white/70" data-testid="own-slow">
             {search.site === 'lichess' ? 'Lichess is slow right now. This can take up to a minute.' : 'Chess.com is slow right now. This can take up to a minute.'}

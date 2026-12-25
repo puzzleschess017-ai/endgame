@@ -37,7 +37,7 @@ try {
       const wasm = path.basename(picked.wasm);
       fs.copyFileSync(path.join(source, picked.js), path.join(target, js));
       fs.copyFileSync(path.join(source, picked.wasm), path.join(target, wasm));
-      fs.writeFileSync(path.join(target, 'manifest.json'), JSON.stringify({ js, wasm }));
+      fs.writeFileSync(path.join(target, 'manifest.json'), JSON.stringify({ js, wasm, bytes: fs.statSync(path.join(target, wasm)).size }));
       const mb = (fs.statSync(path.join(target, wasm)).size / 1e6).toFixed(1);
       console.log(`[engine] serving ${js} (${mb} MB of WebAssembly)`);
     }
