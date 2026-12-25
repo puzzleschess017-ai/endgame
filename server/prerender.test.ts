@@ -83,11 +83,11 @@ describe('training pages written into the HTML', () => {
       seen.add(h1);
     }
   });
-  it('each page links to the other pages of the site, and no page links to the old Race, Survival or Play vs Computer', () => {
+  it('each page links to the other pages of the site, and no page links to the old Race or Play vs Computer', () => {
     for (const path of PATHS) {
       const html = contentFor(path)!;
       assert.ok(html.includes('href="/streak"') || path === '/streak', path);
-      assert.ok(!html.includes('href="/survival"') && !html.includes('href="/play"'), path);
+      assert.ok(!html.includes('href="/play"'), path);
       assert.ok(!html.includes('/race'), path);
       assert.ok(!html.includes('Puzzle Race'), path);
     }
@@ -130,7 +130,7 @@ describe('more text for the main pages', () => {
   });
   it('explains the Woodpecker method and Blindfold training under their own headings', () => {
     assert.match(contentFor('/woodpecker')!, /<h2>What is the Woodpecker method\?<\/h2>/);
-    assert.match(contentFor('/blindfold')!, /<h2>How blindfold training works<\/h2>/);
+    assert.match(contentFor('/blindfold/tactics')!, /<h2>How blindfold training works<\/h2>/);
     assert.match(contentFor('/about')!, /<h1>About Chess Tactics Guide<\/h1>/);
   });
   it('explains how Puzzle Streak works', () => {

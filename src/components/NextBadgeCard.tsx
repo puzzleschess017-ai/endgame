@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Award, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import BadgeIcon from './BadgeIcon';
 import type { Badge } from '../utils/badges';
-import { badgeHref } from '../utils/resume';
 
 /** The badges page (it used to be in the profile menu). */
 function MyBadgesLink() {
@@ -38,7 +37,7 @@ function savePicked(id: string | null): void {
 }
 
 /**
- * Home: a badge still to earn, how far it is, and where to earn it. It starts on the closest one; the arrows go through
+ * Home: a badge still to earn, and how far it is. It starts on the closest one; the arrows go through
  * all the others (the choice is remembered until that badge is earned).
  */
 export default function NextBadgeCard({ badges }: { badges: Badge[] }) {
@@ -108,12 +107,6 @@ export default function NextBadgeCard({ badges }: { badges: Badge[] }) {
             </div>
           )}
           <div className="mt-auto flex flex-wrap gap-2">
-            <a
-              href={badgeHref(badge)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 hover:border-white px-4 py-2.5 text-sm font-bold text-white no-underline"
-            >
-              Train now <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
             <MyBadgesLink />
           </div>
         </>

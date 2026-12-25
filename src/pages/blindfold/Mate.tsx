@@ -47,11 +47,10 @@ import {
   type ShowAs,
 } from '../../utils/blindfold';
 
-const SHOW_AS_LABEL: Record<ShowAs, string> = { board: 'Board', list: 'Piece list', ahead: 'Moves ahead' };
+const SHOW_AS_LABEL: Record<ShowAs, string> = { board: 'Board', list: 'Piece list' };
 const SHOW_AS_HINT: Record<ShowAs, string> = {
   board: 'See the position, then the pieces vanish',
   list: 'Only a list of the pieces, no board',
-  ahead: 'The board before the opponent’s move; the move is only text',
 };
 
 /** The pieces of a position as two lines of text (for "Piece list"). */
@@ -72,7 +71,7 @@ function PieceListView({ fen }: { fen: string }) {
 }
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
-import { BlindfoldMore, GuestStart, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { GuestStart, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 import TapBoard from '../../components/TapBoard';
 import SpeakToggle from '../../components/SpeakToggle';
@@ -102,7 +101,7 @@ const PEEK_MS = 2000;
 /** Focusing the answer box opens the keyboard over the board on a phone, where moves can be tapped instead. */
 const hasKeyboard = () => window.matchMedia('(pointer: fine)').matches;
 
-export default function Mate({ username, mode, onModeChange }: BlindfoldModeProps) {
+export default function Mate({ username }: BlindfoldModeProps) {
   const { tier } = useAuth();
   const locks = useLocks(tier);
   const [settings, setSettings] = useState<BlindfoldSettings>(() => ({
@@ -150,12 +149,12 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   };
 
   useEffect(() => {
-    setPageTitle('Blindfold Chess Training: Visualization Drills | Chess Tactics Guide');
+    setPageTitle('Blindfold Chess Tactics: Find the Mate | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills for squares and checks.',
+        'Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.',
       );
   }, []);
 
@@ -191,11 +190,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     // The opponent's move, said aloud when reading aloud is on.
     const item = itemsRef.current[nextIndex];
     if (item) speakMove(opponentMoveSan(item.puzzle), currentLang);
-    // Moves ahead: the old position stays on the board the whole time, so there is nothing to memorize first.
-    if ((settingsRef.current.show ?? 'board') === 'ahead') {
-      go('answer');
-      return;
-    }
     const ms = settingsRef.current.memorize * 1000;
     endAtRef.current = performance.now() + ms;
     setMsLeft(ms);
@@ -255,7 +249,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
     }
   }, [beginMemorize, closed]);
 
-  // /blindfold?start=1 ("Try blindfold" on Home) starts a guest's trial round at once. Someone with an account has
+  // /blindfold/tactics?start=1 ("Try blindfold" on Home) starts a guest's trial round at once. Someone with an account has
   // settings of their own, so they get the setup.
   // Until the first position is there, the page does not show the setup: it would only flash by.
   const [autoStarting, setAutoStarting] = useState(
@@ -388,10 +382,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const show: ShowAs = settings.show ?? 'board';
   if (current && running) {
     orientation = current.position.playerColor;
-    if (phase === 'answer' && show === 'ahead') {
-      // The position before the opponent's move stays; everything after it is text.
-      boardFen = current.puzzle.fen;
-    } else if ((phase === 'answer' && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
+    if ((phase === 'answer' && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
       boardFen = EMPTY_FEN;
     } else {
       // While memorizing (step 0) and at the end: the position the player faced, with the wanted move.
@@ -410,7 +401,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      footer={settingUp ? <PageFaq path="/blindfold" collapsible /> : undefined}
+      footer={settingUp ? <PageFaq path="/blindfold/tactics" collapsible /> : undefined}
       phoneBar={
         phase === 'memorize' && show === 'board' ? (
           <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} task={task} side={current?.position.playerColor} text={memorizeText} />
@@ -445,9 +436,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
           )}
           {settingUp && (
             <div className={SETUP_CARD_CLASS}>
-              {!isGuest && <ModeTabs mode={mode} onChange={onModeChange} />}
               <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">Blindfold: mate in {settings.mateIn}</h2>
+                <h2 className="text-xl font-bold text-white tracking-tight">{`Blindfold Tactics: mate in ${settings.mateIn}`}</h2>
                 <p className={SETUP_TEXT_CLASS}>
                   {longMate ? (
                     <>
@@ -478,7 +468,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       title={SHOW_AS_HINT[option]}
                       disabled={phase === 'loading'}
                       onClick={() => setSettings({ ...settings, show: option })}
-                      // Longer words ("Moves ahead", and more so in other languages) wrap instead of spilling out.
+                      // Longer words (more so in other languages) wrap instead of spilling out.
                       className={`${segmentClass(show === option, true, true)} !whitespace-normal !text-[13px] leading-tight text-center [hyphens:auto] [overflow-wrap:anywhere]`}
                     >
                       {SHOW_AS_LABEL[option]}
@@ -541,7 +531,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                 </div>
               </SettingRow>
 
-              {show !== 'ahead' && (
               <SettingRow label="Memorize">
                 <div className={`grid grid-cols-4 ${SEGMENT_FRAME_CLASS}`}>
                   {MEMORIZE_OPTIONS.map((seconds) => {
@@ -566,7 +555,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                   })}
                 </div>
               </SettingRow>
-              )}
               </>
               )}
 
@@ -594,7 +582,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
               {closed ? (
                 isGuest && trialDone ? (
-                  <GuestTrialEnd path="/blindfold" text="You played your free trial round. A free account keeps your results and opens more rounds." />
+                  <GuestTrialEnd path="/blindfold/tactics" text="You played your free trial round. A free account keeps your results and opens more rounds." />
                 ) : (
                   <GuestStart />
                 )
@@ -610,7 +598,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               )}
             </div>
           )}
-          {settingUp && <BlindfoldMore />}
 
           {running && current && (
             <div className={CARD_CLASS}>
@@ -672,11 +659,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       ? `${sideName} to move. Move ${step + 1} of ${current.position.mateIn}: type your move.`
                       : `${sideName} to move. Type the checkmate.`}
                   </p>
-                  {show === 'ahead' && (
-                    <p className="text-sm font-medium text-white/80 rounded-xl border border-sky-300/30 bg-sky-300/[0.07] px-3.5 py-2.5" data-testid="ahead-note">
-                      {`The board shows the position before the opponent’s move. The opponent plays ${opponentMoveSan(current.puzzle)}: see it in your head and find the mate from there.`}
-                    </p>
-                  )}
                   {played.length > 0 && (
                     <p className="text-sm font-medium text-white/75" data-testid="played">
                       Moves so far: <span className="font-bold text-white">{played.join(' ')}</span>. The opponent
@@ -714,11 +696,9 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                     Check answer
                   </button>
                   <div className="flex gap-2.5">
-                    {show !== 'ahead' && (
-                      <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight disabled:opacity-50`}>
-                        {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
-                      </button>
-                    )}
+                    <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight disabled:opacity-50`}>
+                      {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
+                    </button>
                     <button type="button" onClick={giveUp} className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight`}>
                       Give up and show the answer
                     </button>
@@ -777,7 +757,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               }
               isNewBest={result.isNewBest}
               xpKey={`blindfold-${roundStartedAtRef.current}`}
-              path="/blindfold"
+              path="/blindfold/tactics"
               guestCta="Create a free account"
               guestText="Create a free account to save your result and keep training: more rounds, up to 7 pieces, and square colour drills."
               onAgain={isGuest ? undefined : () => void startRound()}

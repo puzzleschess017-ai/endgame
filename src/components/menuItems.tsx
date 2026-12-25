@@ -1,170 +1,126 @@
-// The entries of the menu and their icons. Apart from Sidebar.tsx, so that a page (Home, Statistics) can use them without the menu itself.
-import { BookmarkCheck, Bot, Brain, CalendarDays, BookOpen, Crown, Crosshair, Cpu, EyeOff, Flame, GraduationCap, Timer, PencilLine, Repeat, Skull, Swords, type LucideIcon } from 'lucide-react';
-import { RailIcon, railColour, type RailIconName } from './RailIcons';
+// The entries of the menu, the pages that list them (src/pages/HubPage.tsx) and their icons. Apart from Sidebar.tsx, so that a page
+// (Home, Statistics) can use them without the menu itself.
+import { Glyph, RailIcon, railColour, type GlyphName, type RailIconName } from './RailIcons';
 
 export interface NavItem {
   id: string;
   href: string;
   label: string;
-  icon: LucideIcon;
-  /** A thin line stands above it in the panel of its group: other kinds of pages begin here. */
-  newBlock?: boolean;
+  /** One line on the card of the page: what you do there. */
+  text: string;
+  icon: GlyphName;
 }
 
+/** An entry of the menu that opens a page with cards, one for each of its trainings. */
 export interface NavGroup {
   id: string;
+  /** The page with the cards. */
+  href: string;
   label: string;
+  /** Under the heading of that page. */
+  intro: string;
+  icon: RailIconName;
   items: NavItem[];
 }
 
-// Every page is a normal link (full page load); the server serves the same app for all paths. Home has no entry: the logo leads there.
+// Every page is a normal link; the server serves the same app for all paths. Home has no entry: the logo leads there.
 
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
-export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', icon: BookmarkCheck };
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'The puzzles you missed come back', icon: 'review' };
 
-/** What you missed in your own games: a place of its own in the menu, the first one. */
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', icon: Swords };
+/** Two entries that are pages themselves: the puzzles of the reels and what you missed in your own games. */
+const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: 'mate' };
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'The chances you missed, as puzzles', icon: 'games' };
 
-/** The Woodpecker Method and Mate in 2 - Extreme (the puzzles of the Instagram reels) have an icon of their own under Your Games. */
-const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', icon: Repeat };
-const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', icon: Skull };
-/** The Opening Trainer has one too, "Openings"; the lessons about openings are under Learn. */
-const OPENINGS_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', icon: Brain };
-
+/** The groups in the order of the menu. The first card of Puzzles is the one to learn with. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
+    href: '/puzzles',
     label: 'Puzzles',
+    intro: 'Learn the patterns with Woodpecker, then test them.',
+    icon: 'puzzles',
     items: [
-      {
-        id: 'streak',
-        href: '/streak',
-        label: 'Puzzle Streak',
-        icon: Flame,
-      },
-      {
-        id: 'sprint',
-        href: '/sprint',
-        label: 'Puzzle Sprint',
-        icon: Timer,
-      },
+      { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' },
+      { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: 'streak' },
+      { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
+      { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
     ],
   },
   {
     id: 'training',
+    href: '/blindfold',
     label: 'Blindfold',
+    intro: 'Learn to see the board in your head, one step at a time.',
+    icon: 'training',
     items: [
-      {
-        id: 'coordinates',
-        href: '/coordinates',
-        label: 'Coordinate Training',
-        icon: Crosshair,
-      },
-      {
-        id: 'blindfold',
-        href: '/blindfold',
-        label: 'Blindfold Training',
-        icon: EyeOff,
-      },
-      {
-        id: 'blindfold-play',
-        href: '/blindfold/play',
-        label: 'Blindfold vs Computer',
-        icon: Bot,
-      },
-      {
-        id: 'blindfold-daily',
-        href: '/blindfold/daily',
-        label: 'Daily Blindfold Puzzle',
-        icon: CalendarDays,
-      },
+      { id: 'coordinates', href: '/coordinates', label: 'Coordinate Training', text: 'Know every square', icon: 'coordinates' },
+      { id: 'blindfold', href: '/blindfold/tactics', label: 'Blindfold Tactics', text: 'Memorize the position. The pieces vanish. Find the mate.', icon: 'blindfold' },
+      { id: 'blindfold-drills', href: '/blindfold/drills', label: 'Blindfold Drills', text: 'Short exercises for your board vision', icon: 'drills' },
+      { id: 'blindfold-play', href: '/blindfold/play', label: 'Blindfold vs Computer', text: 'A whole game, the pieces hidden', icon: 'computer' },
     ],
   },
   {
-    id: 'learn',
-    label: 'Learn',
+    id: 'tools',
+    href: '/tools',
+    label: 'Tools',
+    intro: 'Look at any position.',
+    icon: 'tools',
     items: [
-      {
-        // One entry for the three parts: the page has a button for each (utils/theoryParts.ts).
-        id: 'theory',
-        href: '/openings',
-        label: 'Theory',
-        icon: BookOpen,
-      },
-      {
-        id: 'guides',
-        href: '/guides',
-        label: 'Training Guides',
-        icon: GraduationCap,
-      },
-      {
-        id: 'legends',
-        href: '/world-champions',
-        label: 'World Champions',
-        icon: Crown,
-      },
-      {
-        id: 'analysis',
-        href: '/analysis',
-        label: 'Board Analysis',
-        icon: Cpu,
-        newBlock: true,
-      },
-      {
-        id: 'editor',
-        href: '/editor',
-        label: 'Board Editor',
-        icon: PencilLine,
-      },
+      { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
+      { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
     ],
   },
   {
-    id: 'premium',
-    label: 'Premium',
+    id: 'library',
+    href: '/library',
+    label: 'Library',
+    intro: 'Short lessons, and trainers to practise them.',
+    icon: 'learn',
     items: [
-      {
-        id: 'pricing',
-        href: '/pricing',
-        label: 'Pricing',
-        icon: Crown,
-      },
+      { id: 'openings', href: '/openings', label: 'Openings Theory', text: 'The ideas behind the openings', icon: 'openings' },
+      { id: 'opening-trainer', href: '/opening-trainer', label: 'Openings Trainer', text: 'Play your lines from memory', icon: 'openingTrainer' },
+      { id: 'endgames', href: '/endgames', label: 'Endgames Theory', text: 'The endgames you must know', icon: 'endgames' },
+      { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' },
+      { id: 'tactics', href: '/tactics', label: 'Chess Motifs', text: 'Forks, pins and the other tactics', icon: 'tactics' },
+      { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: 'legends' },
     ],
   },
 ];
 
-/** The training modes with results on the Statistics page, in menu order. */
-export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupItems('puzzles'), GAMES_ITEM, REVIEW_ITEM, ...groupItems('training')];
+export type MenuEntry = { id: string; href: string; label: string; icon: RailIconName; items?: NavItem[] };
 
-export const NAV_ITEMS: NavItem[] = [GAMES_ITEM, MATE_ITEM, WOODPECKER_ITEM, OPENINGS_ITEM, ...NAV_GROUPS.flatMap((g) => g.items), REVIEW_ITEM];
+/** The menu itself, in its order, on the rail of big screens and in the tabs of small ones. Every entry opens a page. */
+export const MENU: MenuEntry[] = [
+  { id: 'mate', href: '/mate-in-2', label: 'Mate in 2', icon: 'mate' },
+  { id: 'games', href: '/games', label: 'Your Games', icon: 'games' },
+  ...NAV_GROUPS.map(({ id, href, label, icon, items }) => ({ id, href, label, icon, items })),
+  { id: 'premium', href: '/pricing', label: 'Premium', icon: 'premium' },
+];
 
-export function groupItems(id: string): NavItem[] {
-  return NAV_GROUPS.find((group) => group.id === id)?.items ?? [];
+/** Whether the open page is the one of this entry, one of the pages on its cards, or a page under one of those (/tactics/fork). */
+export function isHere(entry: Pick<MenuEntry, 'href' | 'items'>, path: string): boolean {
+  if (path === entry.href) return true;
+  return Boolean(entry.items) && [entry.href, ...entry.items!.map((item) => item.href)].some((href) => path === href || path.startsWith(`${href}/`));
 }
 
-/** The icon of each group on the rail. */
-export const RAIL_ICONS: Record<string, RailIconName> = {
-  puzzles: 'puzzles',
-  training: 'training',
-  learn: 'learn',
-};
+export function groupById(id: string): NavGroup {
+  return NAV_GROUPS.find((group) => group.id === id)!;
+}
 
-/** The entries that stand on the rail themselves, with the big icon they have there. */
-const LINK_ICONS: Record<string, RailIconName> = {
-  games: 'games',
-  'mate-in-2': 'mate',
-  woodpecker: 'woodpecker',
-  'opening-trainer': 'openings',
-  pricing: 'premium',
-};
+/** The training modes with results on the Statistics page, in menu order. */
+export const MODE_ITEMS: NavItem[] = [MATE_ITEM, GAMES_ITEM, ...groupById('puzzles').items, REVIEW_ITEM, ...groupById('training').items];
 
-/** The icon of a page exactly as the menu shows it, for a card elsewhere: the rail's own, or the panel's in the colour of its group. */
+/** The icon of a page, the same on its card, on Home and on the Statistics page, in the colour of its entry in the menu. */
 export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
-  if (LINK_ICONS[id]) return <RailIcon name={LINK_ICONS[id]} size={size} />;
-  // Review Mistakes has no place in the menu: the bookmark of its button in the top bar.
-  if (id === REVIEW_ITEM.id) return <REVIEW_ITEM.icon width={size} height={size} className="shrink-0 text-sky-300" aria-hidden="true" />;
+  if (id === MATE_ITEM.id) return <RailIcon name="mate" size={size} />;
+  if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
+  // Review Mistakes has no place in the menu: the colour of its button in the top bar.
+  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#7dd3fc" size={size} />;
+  // A group itself (the Library card on Home).
+  const whole = NAV_GROUPS.find((g) => g.id === id);
+  if (whole) return <RailIcon name={whole.icon} size={size} />;
   const group = NAV_GROUPS.find((g) => g.items.some((item) => item.id === id));
   const item = group?.items.find((entry) => entry.id === id);
-  if (!group || !item) return null;
-  const Icon = item.icon;
-  return <Icon width={size} height={size} color={railColour(RAIL_ICONS[group.id] ?? 'puzzles')} className="shrink-0" aria-hidden="true" />;
+  return group && item ? <Glyph name={item.icon} colour={railColour(group.icon)} size={size} /> : null;
 }

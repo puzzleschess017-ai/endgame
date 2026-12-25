@@ -106,23 +106,3 @@ export function pickBlindfoldPuzzles(
 export const DAILY_BLINDFOLD_RULES = { mateIn: 1, maxPieces: 8 } as const;
 
 const dailyIds = new WeakMap<Database.Database, string[]>();
-
-/**
- * The blindfold puzzle of the given day (the same for everybody), or undefined when the database has none.
- * `hash` turns the day into a number (server/daily.ts dayHash); a suffix keeps it apart from the daily puzzle.
- */
-export function pickDailyBlindfoldPuzzle(database: Database.Database, day: string, hash: (key: string) => number): LadderRow | undefined {
-  let ids = dailyIds.get(database);
-  if (!ids) {
-    ids = loadCandidates(database, DAILY_BLINDFOLD_RULES.mateIn)
-      .filter((c) => c.pieces <= DAILY_BLINDFOLD_RULES.maxPieces)
-      .map((c) => c.id)
-      .sort();
-    dailyIds.set(database, ids);
-  }
-  if (ids.length === 0) return undefined;
-  const id = ids[hash(`${day}:blindfold`) % ids.length];
-  return database
-    .prepare('SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes FROM puzzles WHERE puzzle_id = ?')
-    .get(id) as LadderRow | undefined;
-}

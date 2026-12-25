@@ -39,8 +39,8 @@ export default function AboutPage() {
           accuracy are tracked per cycle.
         </li>
         <li>
-          <a href="/streak">Puzzle Streak</a> and <a href="/sprint">Puzzle Sprint</a>: puzzles that get harder one by
-          one, or as many as you can solve against the clock.
+          <a href="/streak">Puzzle Streak</a>, <a href="/survival">Puzzle Survival</a> and <a href="/sprint">Puzzle Sprint</a>:
+          puzzles that get harder one by one, with one life or three, or as many as you can solve against the clock.
         </li>
         <li>
           <a href="/blindfold">Blindfold</a>: memorize a position, then find the checkmate without seeing the
@@ -53,6 +53,9 @@ export default function AboutPage() {
         <li>
           Short lessons with diagrams: <a href="/endgames">endgame theory</a>, <a href="/openings">opening theory</a> and{' '}
           <a href="/tactics">tactics</a>, each with a button that opens the position in Board Analysis.
+        </li>
+        <li>
+          <a href="/guides">Training Guides</a>: why these methods work, and how to plan your training with them.
         </li>
       </ul>
       <h2>Where the puzzles come from</h2>

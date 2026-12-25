@@ -4,8 +4,8 @@ import type { Puzzle } from '../types';
 
 export const STREAK_BEST_STORAGE_KEY = 'ctg_streak_best_v1';
 
-/** Streak starts easy (about 500) and gets about 40 rating points harder with every puzzle. */
-export const STREAK_LADDER = { start: 500, step: 40, batchSize: 30 } as const;
+/** Streak starts easy (about 500) and gets about 25 rating points harder with every puzzle. */
+export const STREAK_LADDER = { start: 500, step: 25, batchSize: 30 } as const;
 
 /** One puzzle may be skipped per run. */
 export const STREAK_SKIPS_ALLOWED = 1;

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Trophy } 
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
-import { RailIcon } from '../../components/RailIcons';
+import { Glyph, railColour } from '../../components/RailIcons';
 import { START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
@@ -167,7 +167,7 @@ function Parts({ base, read }: { base: string; read: Set<string> }) {
               active ? 'border-[#39ff88] bg-[#1b2a46] text-white' : 'border-white/12 bg-[#16233b] text-white/75 hover:border-white/40 hover:text-white'
             }`}
           >
-            <RailIcon name={part.icon} size={34} />
+            <Glyph name={part.icon} colour={railColour('learn')} size={34} />
             <span className="min-w-0">
               <span className="block text-[15px] font-bold leading-tight sm:text-lg">{tr(part.label)}</span>
               <span className="block text-xs font-semibold text-white/60 tabular-nums">{`${Math.min(done, part.lessons)} / ${part.lessons} read`}</span>

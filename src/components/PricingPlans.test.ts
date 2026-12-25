@@ -20,6 +20,7 @@ test('Yearly is the featured plan, priced per month and billed once a year', () 
   // The button stands under the price, before the list of what the plan holds.
   const withButton = renderToStaticMarkup(createElement(PricingPlans, { action: (plan) => `BUY-${plan}` }));
   assert.ok(withButton.indexOf('BUY-yearly') < withButton.indexOf('every chance to train'));
-  // The featured (biggest) card is Yearly.
-  assert.match(html.split('data-testid="plan-yearly"')[0], /md:-my-6|ring-1/);
+  // The featured (biggest) card is Yearly, until another one is clicked.
+  assert.equal(html.split('data-picked="true"').length, 2);
+  assert.match(yearly, /^ data-picked="true"/);
 });

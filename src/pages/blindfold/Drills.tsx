@@ -42,7 +42,7 @@ import { formatClock } from '../../utils/clock';
 import { recordActivity } from '../../utils/activity';
 import { playMoveSound } from '../../utils/sound';
 import Reconstruct from './Reconstruct';
-import { DrillPicker, GuestStart, ModeTabs, type BlindfoldModeProps } from './shared';
+import { DrillPicker, GuestStart, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'running' | 'finished';
@@ -60,7 +60,7 @@ interface DrillResult {
 
 const TICK_MS = 100;
 
-export default function Drills({ username, mode, onModeChange }: BlindfoldModeProps) {
+export default function Drills({ username }: BlindfoldModeProps) {
   const { tier } = useAuth();
   const [kind, setKind] = useState<DrillKind>(() => clampDrill(tier, loadDrillKind()));
   const [limit, setLimit] = useState<DrillLimit>(() => clampDrillLimit(tier, loadDrillLimit()));
@@ -250,7 +250,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
   // The rebuild drill is not a run of quick questions: it has its own page (and its own picker).
   // A guest has no drills (the trial is a mate round): the drills page shows them the sign-up card instead.
   if (kind === 'reconstruct' && canPlayDrills(tier)) {
-    return <Reconstruct username={username} mode={mode} onModeChange={onModeChange} kind={kind} onKindChange={setKind} />;
+    return <Reconstruct username={username} kind={kind} onKindChange={setKind} />;
   }
 
   const best = loadDrillBest(kind);
@@ -295,9 +295,8 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
         <>
           {phase === 'setup' && (
             <div className={SETUP_CARD_CLASS}>
-              <ModeTabs mode={mode} onChange={onModeChange} />
               <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">Visualization drills</h2>
+                <h2 className="text-xl font-bold text-white tracking-tight">Blindfold Drills</h2>
                 <p className={SETUP_TEXT_CLASS}>
                   {limit === 'minute'
                     ? '60 seconds, no board: answer as many as you can.'
@@ -348,7 +347,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
                   Start
                 </button>
               ) : (
-                <GuestStart />
+                <GuestStart path="/blindfold/drills" />
               )}
             </div>
           )}
@@ -461,7 +460,7 @@ export default function Drills({ username, mode, onModeChange }: BlindfoldModePr
               label={<>correct answers ({drillLabel(kind)})</>}
               isNewBest={result.isNewBest}
               xpKey={`drills-${startedAtRef.current}`}
-              path="/blindfold"
+              path="/blindfold/drills"
               onAgain={start}
               back={{ label: 'Change drill', onClick: backToSetup }}
               offer={<PremiumOffer from="drills" text="Premium has all 10 drills, with or without a clock." />}

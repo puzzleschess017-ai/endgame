@@ -24,15 +24,13 @@ export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 15, 20];
 export const ROUND_SIZE = 10;
 
 /**
- * How the position is given: `board` (seen on the board, then the pieces vanish), `list` (a list of the pieces, no
- * board), `ahead` (the board before the opponent's move stays, the move itself is only given as text: see it in your
- * head and find the mate from there).
+ * How the position is given: `board` (seen on the board, then the pieces vanish) or `list` (a list of the pieces, no board).
  */
-export type ShowAs = 'board' | 'list' | 'ahead';
-export const SHOW_AS_OPTIONS: ShowAs[] = ['board', 'list', 'ahead'];
+export type ShowAs = 'board' | 'list';
+export const SHOW_AS_OPTIONS: ShowAs[] = ['board', 'list'];
 
 export function isShowAs(value: unknown): value is ShowAs {
-  return value === 'board' || value === 'list' || value === 'ahead';
+  return value === 'board' || value === 'list';
 }
 
 export interface BlindfoldSettings {

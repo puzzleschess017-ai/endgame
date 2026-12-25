@@ -14,7 +14,7 @@ export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level'
 export const BADGE_GROUPS: Array<{ group: BadgeGroup; title: string }> = [
   { group: 'puzzles', title: 'Puzzles' },
   { group: 'woodpecker', title: 'Woodpecker Method' },
-  { group: 'streak', title: 'Puzzle Streak' },
+  { group: 'streak', title: 'Streak and Survival' },
   { group: 'daily', title: 'Daily puzzle' },
   { group: 'training', title: 'Training' },
   { group: 'blindfold', title: 'Blindfold' },
@@ -40,6 +40,7 @@ export interface BadgeStats {
   /** The most puzzles of one Woodpecker cycle solved without a mistake (0 when no cycle was flawless). */
   woodpeckerPerfectBest: number;
   streakBest: number;
+  survivalBest: number;
   coordinatesBest: number;
   /** The most squares found in a row without a miss in Coordinate Training (with or without the clock). */
   coordinatesRowBest: number;
@@ -91,6 +92,12 @@ export const BADGES: BadgeDef[] = [
   { id: 'streak-25', group: 'streak', name: 'Unstoppable', description: 'Solve 25 puzzles in a row in Puzzle Streak', target: 25, value: (s) => s.streakBest },
   { id: 'streak-50', group: 'streak', name: 'Streak Legend', description: 'Solve 50 puzzles in a row in Puzzle Streak', target: 50, value: (s) => s.streakBest },
   { id: 'streak-100', group: 'streak', name: 'Immortal', description: 'Solve 100 puzzles in a row in Puzzle Streak', target: 100, value: (s) => s.streakBest },
+  { id: 'survival-5', group: 'streak', name: 'Survival Rookie', description: 'Solve 5 puzzles in one Survival run', target: 5, value: (s) => s.survivalBest },
+  { id: 'survival-10', group: 'streak', name: 'Still Standing', description: 'Solve 10 puzzles in one Survival run', target: 10, value: (s) => s.survivalBest },
+  { id: 'survival-20', group: 'streak', name: 'Survivor', description: 'Solve 20 puzzles in one Survival run', target: 20, value: (s) => s.survivalBest },
+  { id: 'survival-30', group: 'streak', name: 'Hard to Kill', description: 'Solve 30 puzzles in one Survival run', target: 30, value: (s) => s.survivalBest },
+  { id: 'survival-40', group: 'streak', name: 'Last One Standing', description: 'Solve 40 puzzles in one Survival run', target: 40, value: (s) => s.survivalBest },
+  { id: 'survival-60', group: 'streak', name: 'Indestructible', description: 'Solve 60 puzzles in one Survival run', target: 60, value: (s) => s.survivalBest },
 
   { id: 'daily-3', group: 'daily', name: 'Good Habit', description: 'Play the daily puzzle 3 days in a row', target: 3, value: (s) => s.dailyStreakBest },
   { id: 'daily-7', group: 'daily', name: 'One Week', description: 'Play the daily puzzle 7 days in a row', target: 7, value: (s) => s.dailyStreakBest },
@@ -206,6 +213,7 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
     ...activityStats(loadActivity(), now),
     ...woodpeckerStats(loadWoodpeckerHistory()),
     streakBest: readNumber('ctg_streak_best_v1'),
+    survivalBest: readNumber('ctg_survival_best_v1'),
     // Only the 30-second runs: the badge says "in 30 seconds".
     coordinatesBest: readMapMax('ctg_coordinates_best_v1', (k) => k.endsWith('_30')),
     coordinatesRowBest: readNumber(COORDINATES_ROW_KEY),

@@ -2,6 +2,7 @@
 // page, put into index.html by the server (the app itself is built in the browser, and not every crawler
 // runs it), plus robots.txt and sitemap.xml.
 
+import { HUB_DESCRIPTIONS, HUB_TITLES } from '../src/utils/hubText.ts';
 import { SOCIAL_LINKS } from '../src/site.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { PREMIUM_MONTHLY_CENTS, PREMIUM_YEARLY_CENTS } from '../src/utils/premium.ts';
@@ -18,7 +19,9 @@ const SHARE_IMAGE_PATH = '/assets/social-card.png';
 const MODE_IMAGES: Record<string, string> = {
   '/woodpecker': '/assets/og/woodpecker.jpg',
   '/streak': '/assets/og/streak.jpg',
+  '/survival': '/assets/og/survival.jpg',
   '/blindfold': '/assets/og/blindfold.jpg',
+  '/blindfold/tactics': '/assets/og/blindfold.jpg',
   '/daily': '/assets/og/daily.jpg',
   '/coordinates': '/assets/og/coordinates.jpg',
   '/mate-in-2': '/assets/og/mate.jpg',
@@ -86,6 +89,42 @@ export const PAGES: PageMeta[] = [
     priority: 0.6,
   },
   {
+    path: '/puzzles',
+    title: HUB_TITLES['/puzzles'],
+    description:
+      HUB_DESCRIPTIONS['/puzzles'],
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
+    path: '/blindfold',
+    title: HUB_TITLES['/blindfold'],
+    description:
+      HUB_DESCRIPTIONS['/blindfold'],
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
+    path: '/tools',
+    title: HUB_TITLES['/tools'],
+    description:
+      HUB_DESCRIPTIONS['/tools'],
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
+    path: '/library',
+    title: HUB_TITLES['/library'],
+    description:
+      HUB_DESCRIPTIONS['/library'],
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
     path: '/streak',
     title: 'Chess Puzzle Streak: How Far Can You Go? | Chess Tactics Guide',
     description:
@@ -113,10 +152,28 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
+    path: '/survival',
+    title: 'Chess Puzzle Survival: 3 Lives, No Clock | Chess Tactics Guide',
+    description:
+      'Chess puzzle survival: solve tactics puzzles that get harder one by one, with 3 lives and no clock. Every wrong move costs a life. How far can you get?',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/sprint',
     title: 'Chess Puzzle Sprint: 3 or 5 Minutes on the Clock | Chess Tactics Guide',
     description:
       'Chess puzzle sprint: solve as many tactics puzzles as you can in 3 or 5 minutes. They get harder one by one, and every mistake costs 10 seconds. Beat your best.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/endgame-trainer',
+    title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
+    description:
+      'Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw, free.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
@@ -140,10 +197,19 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
-    path: '/blindfold',
-    title: 'Blindfold Chess Training: Visualization Drills | Chess Tactics Guide',
+    path: '/blindfold/tactics',
+    title: 'Blindfold Chess Tactics: Find the Mate | Chess Tactics Guide',
     description:
-      'Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills.',
+      'Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/blindfold/drills',
+    title: 'Blindfold Chess Drills: Train Board Vision | Chess Tactics Guide',
+    description:
+      'Chess visualization drills without a board: square colours, checks and attacks, knight routes, following moves and rebuilding a position from memory.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
@@ -156,15 +222,6 @@ export const PAGES: PageMeta[] = [
     indexable: true,
     kind: 'app',
     priority: 0.8,
-  },
-  {
-    path: '/blindfold/daily',
-    title: 'Daily Blindfold Chess Puzzle | Chess Tactics Guide',
-    description:
-      'A new blindfold chess puzzle every day: memorize the position, then find the mate in 1 without seeing the pieces. Free, no account needed.',
-    indexable: true,
-    kind: 'app',
-    priority: 0.7,
   },
   {
     path: '/blindfold/guide',

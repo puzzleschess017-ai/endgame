@@ -1,5 +1,5 @@
-import { ArrowRight, Flame } from 'lucide-react';
-import { RailIcon, railColour } from './RailIcons';
+import { ArrowRight } from 'lucide-react';
+import { Glyph, railColour } from './RailIcons';
 import type { ResumeItem } from '../utils/resume';
 
 /**
@@ -8,7 +8,7 @@ import type { ResumeItem } from '../utils/resume';
  */
 export default function ContinueCard({ item }: { item: ResumeItem | null }) {
   const streak = item?.mode === 'streak';
-  const color = streak ? '#fb7185' : railColour('woodpecker');
+  const color = railColour('puzzles');
   return (
     <section
       aria-labelledby="continue-card-title"
@@ -18,7 +18,7 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
       <h3 id="continue-card-title" className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
       <div className="flex items-center gap-3">
         <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl shrink-0" style={{ background: `${color}26` }} aria-hidden="true">
-          {streak ? <Flame className="w-6 h-6" style={{ color }} /> : <RailIcon name="woodpecker" size={30} />}
+          <Glyph name={streak ? 'streak' : 'woodpecker'} colour={color} size={28} />
         </span>
         <div className="min-w-0">
           <p className="text-lg font-bold text-white leading-tight">{item ? item.title : 'Woodpecker Method'}</p>

@@ -161,7 +161,7 @@ export const LESSONS: Lesson[] = [
         },
       },
     ],
-    practice: { fen: '8/8/8/4k3/8/8/8/Q3K3 w - - 0 1', label: 'Check the queen mate in Board Analysis' },
+    practice: { fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', label: 'Check the queen mate in Board Analysis' },
     related: ['king-and-rook-vs-king', 'king-and-pawn-opposition'],
   },
   {

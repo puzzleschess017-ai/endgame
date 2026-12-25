@@ -110,14 +110,14 @@ const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
 
 /** The other modes, as links; `id` is the entry of the menu whose icon the card has. A phone shows two in a row, so there one is left out. */
 const MORE = [
-  { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Learn your lines' },
   { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels' },
   { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it' },
+  { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock' },
   { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock' },
   { id: 'coordinates', href: '/coordinates', label: 'Coordinates', text: 'Know every square' },
   { id: 'blindfold-play', href: '/blindfold/play', label: 'Blindfold vs Computer', text: 'The pieces are hidden' },
   { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'With Stockfish' },
-  { id: 'theory', href: '/openings', label: 'Theory', text: 'Openings, endgames, tactics' },
+  { id: 'library', href: '/library', label: 'Library', text: 'Openings, endgames, tactics' },
   { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', show: 'max-sm:hidden' },
 ];
 
@@ -141,7 +141,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
                 Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
-              <a href="/blindfold?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
+              <a href="/blindfold/tactics?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
                 <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
               </a>
             </div>
@@ -206,7 +206,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <span className="text-sm font-bold text-white/75">Then only this</span>
             </div>
           </div>
-          <a href="/blindfold?start=1" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
+          <a href="/blindfold/tactics?start=1" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}>
             Try blindfold training <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </article>

@@ -21,7 +21,7 @@ test('the hero has Start training and, quieter, Try blindfold, and both start at
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
   assert.doesNotMatch(html, /data-testid="welcome-signup"/);
   assert.match(html, /href="\/woodpecker\?start=1" data-testid="welcome-start"/);
-  assert.match(html, /href="\/blindfold\?start=1" data-testid="welcome-try-blindfold"/);
+  assert.match(html, /href="\/blindfold\/tactics\?start=1" data-testid="welcome-try-blindfold"/);
 });
 
 test('the shine is switched off for people who ask for less motion, and on a disabled or "still" button', () => {
@@ -74,7 +74,7 @@ test('the times of the cycles are marked as an example', () => {
 test('the visitor\'s own games are in the introduction, and the game against the computer is not on the page', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
   assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-aside"'));
-  assert.ok(html.includes('href="/opening-trainer"') && !html.includes('href="/play"'));
+  assert.ok(html.includes('href="/library"') && !html.includes('href="/play"'));
 });
 
 test('the cards of the other trainings fill their rows and have the icons of the menu', () => {
@@ -85,7 +85,7 @@ test('the cards of the other trainings fill their rows and have the icons of the
   assert.equal(cards.filter((card) => !card.includes('max-sm:hidden')).length, 8, 'four rows of two on a phone');
   cards.forEach((card) => assert.match(card, /<svg /));
   const card = (href: string) => cards.find((c) => c.includes(`href="${href}"`))!;
-  for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['opening-trainer', '/opening-trainer'], ['streak', '/streak'], ['theory', '/openings']]) {
+  for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['survival', '/survival'], ['streak', '/streak'], ['library', '/library']]) {
     assert.ok(card(href).includes(renderToStaticMarkup(createElement(MenuIcon, { id }))), id);
   }
   assert.ok(card('/mate-in-2').includes(renderToStaticMarkup(createElement(RailIcon, { name: 'mate', size: 30 }))));

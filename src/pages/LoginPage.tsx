@@ -340,28 +340,6 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {/* One click first: no password to think up, and none to forget. */}
-            {showGoogle && (
-              <a
-                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/')}
-                data-testid="google-signin"
-                className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
-              >
-                <GoogleMark /> Continue with Google
-              </a>
-            )}
-            <a
-              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/')}
-              data-testid="lichess-signin"
-              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
-            >
-              <span aria-hidden="true">♞</span> Continue with Lichess
-            </a>
-
-            <div className="flex items-center gap-3 text-xs font-semibold text-white/50" aria-hidden="true">
-              <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />
-            </div>
-
             <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
               <div className="flex flex-col gap-1">
                 <label htmlFor="auth-email" className="text-[13px] font-bold text-white">
@@ -417,6 +395,28 @@ export default function LoginPage() {
                 </p>
               )}
             </form>
+
+            <div className="flex items-center gap-3 text-xs font-semibold text-white/50" aria-hidden="true">
+              <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />
+            </div>
+
+            {/* One click, right under the button of the form: no password to think up, and none to forget. */}
+            {showGoogle && (
+              <a
+                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/')}
+                data-testid="google-signin"
+                className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
+              >
+                <GoogleMark /> Continue with Google
+              </a>
+            )}
+            <a
+              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/')}
+              data-testid="lichess-signin"
+              className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
+            >
+              <span aria-hidden="true">♞</span> Continue with Lichess
+            </a>
 
             <p className="text-xs font-medium text-white/60 leading-snug">
               You can try most of the training without an account. A free account keeps your results and opens the rest.

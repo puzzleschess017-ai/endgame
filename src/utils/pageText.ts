@@ -1,6 +1,7 @@
 // What each training page is, in plain words: shown under the trainer to visitors without an account (and so to
 // search engines, which read the page after it has run), and written into the HTML by the server (server/prerender.ts)
 // for the moment before the app starts. One text for both, so the two can not drift apart.
+import { HUB_DESCRIPTIONS } from './hubText.ts';
 import { ACCESS } from './access.ts';
 import { DAILY_RULES } from './dailyRules.ts';
 import { MATE2_COUNT } from '../matein2/progress.ts';
@@ -68,6 +69,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
       `Hard mate in 2 puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. The first ${ACCESS.guest.mate2} need no account, a free account opens ${ACCESS.free.mate2}, and Premium opens all ${MATE2_COUNT}.`,
+      'Even strong players need several minutes for one, so solve them slowly.',
       'Most of them are composed problems, not positions from games, so the first move is rarely a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
     ],
     sections: [
@@ -115,6 +117,28 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/games', label: 'See what you missed' },
   },
+  '/survival': {
+    h1: 'Puzzle Survival',
+    paragraphs: ['Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.'],
+    sections: [
+      {
+        heading: 'How Puzzle Survival works',
+        bullets: [
+          'The first puzzle is easy, rated about 500.',
+          'Every puzzle you solve makes the next one about 20 rating points harder.',
+          'A wrong move costs one of your 3 lives; the run ends when all 3 are gone.',
+          'Your best run is saved, so you can try to beat it.',
+        ],
+      },
+      {
+        heading: 'Survival or Streak?',
+        paragraphs: [
+          'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.',
+        ],
+      },
+    ],
+    start: { href: '/survival', label: 'Start a survival run' },
+  },
   '/sprint': {
     h1: 'Puzzle Sprint',
     paragraphs: [
@@ -122,6 +146,11 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       'There are no lives: a wrong move costs 10 seconds. Puzzles solved in a row fill the combo bar and win time back.',
     ],
     start: { href: '/sprint', label: 'Start a sprint' },
+  },
+  '/endgame-trainer': {
+    h1: 'Endgame Trainer',
+    paragraphs: ['Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw, free.'],
+    start: { href: '/endgame-trainer', label: 'Start training' },
   },
   '/opening-trainer': {
     h1: 'Chess Opening Trainer',
@@ -133,11 +162,11 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     paragraphs: ['Practise the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],
     start: { href: '/coordinates', label: 'Start the coordinates trainer' },
   },
-  '/blindfold': {
-    h1: 'Blindfold Chess Training: Visualization Drills',
+  '/blindfold/tactics': {
+    h1: 'Blindfold Tactics',
     paragraphs: [
       'Memorize the position, then the pieces disappear and you find the checkmate without seeing them. You choose how many pieces are on the board, how long you have to memorize and how many moves the mate takes.',
-      'There are also drills, such as naming the colour of a square. You can try a round of 5 mate-in-1 puzzles without an account; a free account gets the first levels, and Premium opens every level and every drill.',
+      'You can try a round of 5 mate-in-1 puzzles without an account. A free account opens the first levels and keeps your results; Premium opens every level and every drill.',
     ],
     sections: [
       {
@@ -156,7 +185,12 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         ],
       },
     ],
-    start: { href: '/blindfold', label: 'Start blindfold training' },
+    start: { href: '/blindfold/tactics', label: 'Start blindfold training' },
+  },
+  '/blindfold/drills': {
+    h1: 'Blindfold Drills',
+    paragraphs: ['Chess visualization drills without a board: square colours, checks and attacks, knight routes, following moves and rebuilding a position from memory.'],
+    start: { href: '/blindfold/drills', label: 'Start training' },
   },
   '/blindfold/play': {
     h1: 'Play Blindfold Chess vs Computer',
@@ -165,14 +199,6 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       'Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength. A low level is the best start, so you can concentrate on the board in your head. Free, no account needed.',
     ],
     start: { href: '/blindfold/play', label: 'Play blindfold chess' },
-  },
-  '/blindfold/daily': {
-    h1: 'Daily Blindfold Chess Puzzle',
-    paragraphs: [
-      'A new blindfold puzzle every day, the same one for everybody: look at the position for 10 seconds, then the pieces vanish and you type the checkmate in one move. Every puzzle has 8 pieces or fewer, so it fits in your head. A new one comes every day at midnight UTC.',
-      'It is free and needs no account. When you have played it, you can share your result.',
-    ],
-    start: { href: '/blindfold/daily', label: "Solve today's blindfold puzzle" },
   },
 
   '/analysis': {
@@ -192,5 +218,29 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       `Every puzzle comes from the open Lichess puzzle database and is a popular mate in 2 rated between ${DAILY_RULES.minRating} and ${DAILY_RULES.maxRating}. A new one comes every day at midnight UTC. When you have solved it, you can share your result.`,
     ],
     start: { href: '/daily/archive', label: 'See every past daily puzzle and its solution' },
+  },
+};
+
+/** The pages with a card for each training (src/pages/HubPage.tsx), for search engines. */
+export const HUB_TEXTS: Record<string, PageText> = {
+  '/puzzles': {
+    h1: 'Chess Puzzles',
+    paragraphs: [HUB_DESCRIPTIONS['/puzzles']],
+    start: { href: '/woodpecker', label: 'Start training' },
+  },
+  '/blindfold': {
+    h1: 'Blindfold Chess Training',
+    paragraphs: [HUB_DESCRIPTIONS['/blindfold']],
+    start: { href: '/blindfold/tactics', label: 'Start blindfold training' },
+  },
+  '/tools': {
+    h1: 'Tools',
+    paragraphs: [HUB_DESCRIPTIONS['/tools']],
+    start: { href: '/analysis', label: 'Open the analysis board' },
+  },
+  '/library': {
+    h1: 'Library',
+    paragraphs: [HUB_DESCRIPTIONS['/library']],
+    start: { href: '/openings', label: 'Openings Theory' },
   },
 };

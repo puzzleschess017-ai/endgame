@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowRight, Bot, CalendarDays, Lock, MapIcon } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import ChessboardPanel from '../../components/ChessboardPanel';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../../components/locks';
 import { SEGMENT_FRAME_CLASS, START_BUTTON_CLASS, segmentClass } from '../../components/panelUi';
@@ -8,38 +8,6 @@ import { useAuth } from '../../auth';
 import { tierFor, unlockHint } from '../../utils/access';
 import { DRILL_KINDS, drillDescription, drillLabel, type DrillKind } from '../../utils/drills';
 import type { BoardTheme, PieceSet } from '../../types';
-
-export type BlindfoldMode = 'mate' | 'drills';
-
-/** Checkmate / Drills switch at the top of the panel. */
-export function ModeTabs({
-  mode,
-  onChange,
-}: {
-  mode: BlindfoldMode;
-  onChange: (mode: BlindfoldMode) => void;
-}) {
-  const items: Array<{ id: BlindfoldMode; label: string }> = [
-    { id: 'mate', label: 'Checkmate' },
-    { id: 'drills', label: 'Drills' },
-  ];
-  return (
-    <div className="grid grid-cols-2 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10" role="tablist">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={mode === item.id}
-          onClick={() => onChange(item.id)}
-          className={segmentClass(mode === item.id, true)}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const NOOP = () => undefined;
 const NO_DESTS = new Map<Key, Key[]>();
@@ -122,16 +90,14 @@ export function DrillPicker({ kind, onChange, describe = true }: { kind: DrillKi
 
 export interface BlindfoldModeProps {
   username?: string;
-  mode: BlindfoldMode;
-  onModeChange: (mode: BlindfoldMode) => void;
 }
 
 /**
  * What a guest sees in place of the Start button: Blindfold looks the same as for everybody, with every
  * choice locked, and a free account opens it.
  */
-export function GuestStart() {
-  const next = encodeURIComponent('/blindfold');
+export function GuestStart({ path = '/blindfold/tactics' }: { path?: string }) {
+  const next = encodeURIComponent(path);
   return (
     <div className="flex flex-col gap-1.5" data-testid="blindfold-guest">
       <a
@@ -177,30 +143,5 @@ export function OrientationNote({ color, plain = false }: { color: 'white' | 'bl
         </span>
       </p>
     </div>
-  );
-}
-
-
-/** Links to the rest of blindfold training: the daily puzzle, a whole game vs the computer and the guide. */
-export function BlindfoldMore() {
-  const links = [
-    { href: '/blindfold/daily', label: 'Daily blindfold puzzle', icon: CalendarDays },
-    { href: '/blindfold/play', label: 'Play blindfold vs the computer', icon: Bot },
-    { href: '/blindfold/guide', label: 'How to learn blindfold chess', icon: MapIcon },
-  ];
-  return (
-    <nav aria-label="More blindfold training" className="mt-3 rounded-2xl bg-[#101b2f] border border-white/10 p-2" data-testid="blindfold-more">
-      {links.map(({ href, label, icon: Icon }) => (
-        <a
-          key={href}
-          href={href}
-          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#16233b] no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-        >
-          <Icon className="w-4 h-4 text-pink-300 shrink-0" aria-hidden="true" />
-          <span className="flex-1">{label}</span>
-          <ArrowRight className="w-4 h-4 text-white/50" aria-hidden="true" />
-        </a>
-      ))}
-    </nav>
   );
 }

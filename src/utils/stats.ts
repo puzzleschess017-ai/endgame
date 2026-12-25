@@ -7,6 +7,7 @@ import { loadBestScore } from './coordinates';
 import { QUESTION_KINDS, drillLabel, loadDrillBest } from './drills';
 import { RECONSTRUCT_LEVELS, RECONSTRUCT_ROUND, loadReconstructBest } from './reconstruct';
 import { loadBestStreak } from './streak';
+import { loadSurvivalBest } from './survival';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
 
 export interface StatLine {
@@ -67,6 +68,9 @@ export function collectHomeStats(): HomeStats {
   const bestStreak = loadBestStreak();
   const streakLines: StatLine[] = bestStreak > 0 ? [{ label: 'Best streak', value: String(bestStreak) }] : [];
 
+  const bestSurvival = loadSurvivalBest();
+  const survivalLines: StatLine[] = bestSurvival > 0 ? [{ label: 'Best run', value: `${bestSurvival} solved` }] : [];
+
   const blindfoldBests = MATE_IN_OPTIONS.flatMap((mateIn) =>
     BLINDFOLD_LEVELS.map((level) => ({ mateIn, level, best: loadBlindfoldBest(level, mateIn) })),
   );
@@ -75,6 +79,8 @@ export function collectHomeStats(): HomeStats {
     ...blindfoldBests
       .filter((b) => b.best > 0)
       .map((b) => ({ label: `Mate in ${b.mateIn}, ${levelDescription(b.level)}`, value: `${b.best}/${ROUND_SIZE}` })),
+  ];
+  const drillLines: StatLine[] = [
     ...drillBests.filter((b) => b.best > 0).map((b) => ({ label: drillLabel(b.kind), value: String(b.best) })),
     ...RECONSTRUCT_LEVELS.map((level) => ({ level, best: loadReconstructBest(level) }))
       .filter((b) => b.best > 0)
@@ -84,7 +90,9 @@ export function collectHomeStats(): HomeStats {
   const records =
     coordinateLines.length +
     streakLines.length +
+    survivalLines.length +
     blindfoldLines.length +
+    drillLines.length +
     (wood.cycles > 0 ? 1 : 0);
 
   const recentCycles: RecentCycle[] = history
@@ -102,7 +110,9 @@ export function collectHomeStats(): HomeStats {
       woodpecker: woodLines,
       coordinates: coordinateLines,
       streak: streakLines,
+      survival: survivalLines,
       blindfold: blindfoldLines,
+      'blindfold-drills': drillLines,
     },
     summary: {
       records,

@@ -1,13 +1,13 @@
 // The three parts of the theory, in the order of the buttons over the lessons (src/pages/theory/TheoryPage.tsx). The menu has
 // one entry for all of them. The numbers of lessons are written here, so a page does not load the lessons of the other two
 // parts only to count them (a test compares them with src/theory).
-import type { RailIconName } from '../components/RailIcons';
+import type { GlyphName } from '../components/RailIcons';
 
 export interface TheoryPart {
   /** The address of its lessons: every part keeps its own, search engines know them. */
   base: string;
   label: string;
-  icon: RailIconName;
+  icon: GlyphName;
   lessons: number;
 }
 

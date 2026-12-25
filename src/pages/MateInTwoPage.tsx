@@ -282,6 +282,11 @@ export default function MateInTwoPage() {
                 <span className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</span>
               )}
             </div>
+            {!finished && !note && (
+              <p className="text-sm font-medium leading-snug text-white/75" data-testid="mate2-slow">
+                <strong className="font-bold text-amber-300">{`Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
+              </p>
+            )}
           </div>
 
           {!done && note && (
