@@ -15,7 +15,7 @@ test('Yearly is the featured plan, priced per month and billed once a year', () 
   assert.match(yearly, /Best value/);
   assert.match(yearly, /the last 100, every chance to train/);
   assert.match(card('free'), /Your own games: 10 a week, every chance to solve/);
-  assert.match(card('free'), /Mate in 2: the first 50 puzzles/);
+  assert.match(card('free'), /Mate in 2: the first 200 puzzles/);
   assert.match(yearly, /Mate in 2: all 972 puzzles/);
   // The button stands under the price, before the list of what the plan holds.
   const withButton = renderToStaticMarkup(createElement(PricingPlans, { action: (plan) => `BUY-${plan}` }));

@@ -4345,5 +4345,7 @@
   "Memorize it: the pieces will vanish": "Ezberle: taşlar kaybolacak",
   "Downloading the engine: {n}%": "Motor indiriliyor: %{n}",
   "Only the first time. After that the search starts at once.": "Yalnızca ilk seferde. Sonrasında arama hemen başlar.",
-  "The engine could not be downloaded. Check your connection and try again.": "Motor indirilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+  "The engine could not be downloaded. Check your connection and try again.": "Motor indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+  "Find the mate in {n} for White": "Beyaz için {n} hamlede matı bul",
+  "Find the mate in {n} for Black": "Siyah için {n} hamlede matı bul"
 }

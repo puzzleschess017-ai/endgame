@@ -6,6 +6,8 @@ import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
 import { awardPuzzle } from './utils/xp';
 import PageFaq from './components/PageFaq';
+import { CARD_CLASS } from './components/panelUi';
+import { EMPTY_FEN } from './utils/blindfold';
 import TrainingSidebar from './components/TrainingSidebar';
 import type {
   CycleResult,
@@ -84,7 +86,13 @@ export default function App() {
   // The puzzle already written down as missed, so it is not counted twice.
   const missRecordedRef = useRef('');
 
-  const firstPreview = previewFen('woodpecker');
+  // "Start training" on Home (?start=1): until the first puzzle is there, neither the setup nor its sample position is
+  // shown, because they would only flash by.
+  const [autoStarting, setAutoStarting] = useState(
+    () =>
+      tier === 'guest' && !session && !trialUsed('woodpecker') && new URLSearchParams(window.location.search).get('start') === '1',
+  );
+  const firstPreview = autoStarting ? EMPTY_FEN : previewFen('woodpecker');
   const [boardState, setBoardState] = useState<BoardState>({
     fen: firstPreview,
     playerColor: 'white',
@@ -94,7 +102,7 @@ export default function App() {
     locked: true,
   });
 
-  const chessRef = useRef<Chess>(new Chess(firstPreview));
+  const chessRef = useRef<Chess>(new Chess(previewFen('woodpecker')));
   const moveIndexRef = useRef<number>(1);
   const timersRef = useRef<number[]>([]);
   const lastTickRef = useRef<number>(Date.now());
@@ -226,7 +234,7 @@ export default function App() {
     setSolutionStep(null);
 
     if (!session || session.status !== 'training' || !currentPuzzle) {
-      if (!session) {
+      if (!session && !autoStarting) {
         const preview = previewFen('woodpecker');
         chessRef.current = new Chess(preview);
         setBoardState({
@@ -299,6 +307,7 @@ export default function App() {
     session?.currentPuzzleIndex,
     currentPuzzle,
     clearScheduledTimeouts,
+    autoStarting,
   ]);
 
   const startNextCycle = useCallback(() => {
@@ -726,7 +735,7 @@ export default function App() {
     const query = new URLSearchParams(window.location.search);
     if (query.get('start') !== '1') return;
     window.history.replaceState(null, '', window.location.pathname);
-    if (!sessionRef.current && (config.motif || tier === 'guest')) void handleStartTraining();
+    if (!sessionRef.current && (config.motif || tier === 'guest')) void handleStartTraining().finally(() => setAutoStarting(false));
   }, [config.motif, tier, handleStartTraining]);
 
   const handleStartReview = useCallback(
@@ -756,11 +765,11 @@ export default function App() {
 
   return (
     <TrainerLayout
-      setupFirst={!session || !currentPuzzle}
+      setupFirst={(!session || !currentPuzzle) && !autoStarting}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      footer={!session || !currentPuzzle ? <PageFaq path="/woodpecker" collapsible /> : undefined}
+      footer={(!session || !currentPuzzle) && !autoStarting ? <PageFaq path="/woodpecker" collapsible /> : undefined}
       // On a phone the panel is under the board: who is to move is said above it too.
       phoneBar={
         session?.status === 'training' && currentPuzzle ? (
@@ -769,6 +778,8 @@ export default function App() {
             text={feedback.message || `Find the best move for ${boardState.playerColor === 'white' ? 'White' : 'Black'}`}
             right={`${session.currentPuzzleIndex + 1}/${session.puzzles.length}`}
           />
+        ) : autoStarting ? (
+          <PhoneTask text="Loading puzzles…" />
         ) : undefined
       }
       board={
@@ -807,7 +818,11 @@ export default function App() {
       }
       panel={
         <>
-          {!session || !currentPuzzle ? (
+          {autoStarting && (!session || !currentPuzzle) ? (
+            <div className={CARD_CLASS} role="status" data-testid="auto-start">
+              <p className="py-10 text-center text-sm font-semibold text-white/75">Loading puzzles…</p>
+            </div>
+          ) : !session || !currentPuzzle ? (
             <SettingsPanel
               config={config}
               onChange={setConfig}

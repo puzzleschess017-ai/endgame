@@ -1,4 +1,4 @@
-import { PhoneMemorize } from '../../components/PhoneBar';
+import { PhoneMemorize, PhoneTask, SideDisc } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import GuestTrialEnd from '../../components/GuestTrialEnd';
 import PremiumOffer from '../../components/PremiumOffer';
@@ -257,13 +257,17 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   // /blindfold?start=1 ("Try blindfold" on Home) starts a guest's trial round at once. Someone with an account has
   // settings of their own, so they get the setup.
+  // Until the first position is there, the page does not show the setup: it would only flash by.
+  const [autoStarting, setAutoStarting] = useState(
+    () => tier === 'guest' && !trialUsed('blindfold') && new URLSearchParams(window.location.search).get('start') === '1',
+  );
   const autoStarted = useRef(false);
   useEffect(() => {
     if (autoStarted.current) return;
     autoStarted.current = true;
     if (new URLSearchParams(window.location.search).get('start') !== '1') return;
     window.history.replaceState(null, '', window.location.pathname);
-    if (isGuest) void startRound();
+    if (isGuest) void startRound().finally(() => setAutoStarting(false));
   }, [isGuest, startRound]);
 
   const finishRound = useCallback(() => {
@@ -372,6 +376,8 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
   const sideName = current ? (current.position.playerColor === 'white' ? 'White' : 'Black') : '';
   // A guest may come here straight from Home: the first position says what is about to happen.
   const memorizeText = isGuest && index === 0 ? 'Memorize it: the pieces will vanish' : 'Memorize the position';
+  const task = current ? `Find the mate in ${current.position.mateIn} for ${sideName}` : '';
+  const settingUp = (phase === 'setup' || phase === 'loading') && !autoStarting;
   const running = phase === 'memorize' || phase === 'answer' || phase === 'feedback';
 
   // Before a round the board is empty, as in Coordinate Training: in blindfold chess you do not see the pieces.
@@ -400,12 +406,20 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
   return (
     <TrainerLayout
-      setupFirst={phase === 'setup'}
+      setupFirst={phase === 'setup' && !autoStarting}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      footer={phase === 'setup' || phase === 'loading' ? <PageFaq path="/blindfold" collapsible /> : undefined}
-      phoneBar={phase === 'memorize' && show === 'board' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} text={memorizeText} /> : undefined}
+      footer={settingUp ? <PageFaq path="/blindfold" collapsible /> : undefined}
+      phoneBar={
+        phase === 'memorize' && show === 'board' ? (
+          <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} task={task} side={current?.position.playerColor} text={memorizeText} />
+        ) : phase === 'answer' && current ? (
+          <PhoneTask side={current.position.playerColor} text={task} right={`${index + 1}/${items.length}`} tall />
+        ) : autoStarting && !running ? (
+          <PhoneTask text="Loading puzzles…" tall />
+        ) : undefined
+      }
       board={
         <ViewBoard
           fen={boardFen}
@@ -424,7 +438,12 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
       }
       panel={
         <>
-          {(phase === 'setup' || phase === 'loading') && (
+          {autoStarting && !running && (
+            <div className={CARD_CLASS} role="status" data-testid="auto-start">
+              <p className="py-10 text-center text-sm font-semibold text-white/75">Loading puzzles…</p>
+            </div>
+          )}
+          {settingUp && (
             <div className={SETUP_CARD_CLASS}>
               {!isGuest && <ModeTabs mode={mode} onChange={onModeChange} />}
               <div>
@@ -524,7 +543,7 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
 
               {show !== 'ahead' && (
               <SettingRow label="Memorize">
-                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
+                <div className={`grid grid-cols-4 ${SEGMENT_FRAME_CLASS}`}>
                   {MEMORIZE_OPTIONS.map((seconds) => {
                     const needs = tierFor((a) => a.blindfold.memorize, seconds);
                     const locked = locks.isLocked(needs);
@@ -591,11 +610,18 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
               )}
             </div>
           )}
-          {(phase === 'setup' || phase === 'loading') && <BlindfoldMore />}
+          {settingUp && <BlindfoldMore />}
 
           {running && current && (
             <div className={CARD_CLASS}>
               <RunHead xpKey={`blindfold-${roundStartedAtRef.current}`} onEnd={backToSetup} endLabel="End round (not saved)" />
+              {/* The task comes first and large: what to find has to be clear before the pieces vanish. */}
+              {(phase === 'memorize' || phase === 'answer') && (
+                <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-xl font-bold leading-tight text-white" data-testid="task">
+                  <SideDisc side={current.position.playerColor} />
+                  <span>{task}</span>
+                </p>
+              )}
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Puzzle" value={`${index + 1}/${items.length}`} />
                 <StatTile label="Correct" value={String(correct)} tone="good" />
@@ -619,9 +645,6 @@ export default function Mate({ username, mode, onModeChange }: BlindfoldModeProp
                       />
                     </div>
                   </div>
-                  <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {`${sideName} to move and mate in ${current.position.mateIn}.`}
-                  </p>
                   {show === 'list' && (
                     <>
                       <PieceListView fen={current.position.fen} />

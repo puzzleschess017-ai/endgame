@@ -17,8 +17,8 @@ export function isMateIn(value: unknown): value is MateIn {
 }
 
 /** How long the position stays visible before the pieces disappear. */
-export type MemorizeSeconds = 5 | 10 | 20;
-export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 20];
+export type MemorizeSeconds = 5 | 10 | 15 | 20;
+export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 15, 20];
 
 /** A round is this many puzzles. */
 export const ROUND_SIZE = 10;
@@ -43,7 +43,7 @@ export interface BlindfoldSettings {
   show?: ShowAs;
 }
 
-export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 10, mateIn: 1, show: 'board' };
+export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 15, mateIn: 1, show: 'board' };
 
 export const BLINDFOLD_SETTINGS_STORAGE_KEY = 'ctg_blindfold_settings_v1';
 export const BLINDFOLD_BEST_STORAGE_KEY = 'ctg_blindfold_best_v1';
@@ -55,7 +55,7 @@ export function isBlindfoldLevel(value: unknown): value is BlindfoldLevel {
 }
 
 export function isMemorizeSeconds(value: unknown): value is MemorizeSeconds {
-  return value === 5 || value === 10 || value === 20;
+  return value === 5 || value === 10 || value === 15 || value === 20;
 }
 
 export function levelLabel(level: BlindfoldLevel): string {
