@@ -8,6 +8,9 @@ import { EyeOff } from 'lucide-react';
  */
 const BAR_CLASS = 'flex items-center gap-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#16233b] px-3 py-1.5 text-sm font-bold text-white';
 
+/** The height of the bar with a task over the clock. */
+const TALL_CLASS = 'min-h-[92px]';
+
 /** A round disc in the colour of the side to move, as on the daily puzzle. */
 export function SideDisc({ side }: { side: 'white' | 'black' }) {
   return (
@@ -19,9 +22,9 @@ export function SideDisc({ side }: { side: 'white' | 'black' }) {
 }
 
 /** The task ("Find the best move for White") and, on the right, the clock, the score or the lives. The panel says the same to a screen reader. */
-export function PhoneTask({ side, text, right }: { side?: 'white' | 'black'; text: string; right?: ReactNode }) {
+export function PhoneTask({ side, text, right, tall = false }: { side?: 'white' | 'black'; text: string; right?: ReactNode; /** As high as PhoneMemorize with a task, so the board stays where it is when one takes the place of the other. */ tall?: boolean }) {
   return (
-    <div className={BAR_CLASS} aria-hidden="true" data-testid="phone-task">
+    <div className={`${BAR_CLASS} ${tall ? `${TALL_CLASS} !text-lg` : ''}`} aria-hidden="true" data-testid="phone-task">
       {side && <SideDisc side={side} />}
       <span className="flex-1 min-w-0 leading-tight">{text}</span>
       {right !== undefined && <span className="shrink-0 text-lg tabular-nums text-[#39ff88]">{right}</span>}
@@ -30,9 +33,15 @@ export function PhoneTask({ side, text, right }: { side?: 'white' | 'black'; tex
 }
 
 /** Blindfold, while the position shows: the seconds left and the button that hides the pieces sooner. */
-export function PhoneMemorize({ seconds, onReady, text = 'Memorize the position' }: { seconds: number; onReady: () => void; text?: string }) {
+export function PhoneMemorize({ seconds, onReady, task, side, text = 'Memorize the position' }: { seconds: number; onReady: () => void; /** What to find, in the first line. */ task?: string; side?: 'white' | 'black'; text?: string }) {
   return (
-    <div className={BAR_CLASS} data-testid="phone-memorize">
+    <div className={`${BAR_CLASS} ${task ? `${TALL_CLASS} flex-wrap content-center gap-y-1` : ''}`} data-testid="phone-memorize">
+      {task && (
+        <span className="basis-full flex items-center gap-2.5 text-lg leading-tight text-[#39ff88]">
+          {side && <SideDisc side={side} />}
+          {task}
+        </span>
+      )}
       <span className="min-w-7 shrink-0 text-center text-2xl leading-none tabular-nums text-[#39ff88]" aria-hidden="true">{seconds}</span>
       <span className="flex-1 min-w-0 leading-tight">{text}</span>
       <button

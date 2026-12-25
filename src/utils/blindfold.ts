@@ -17,22 +17,20 @@ export function isMateIn(value: unknown): value is MateIn {
 }
 
 /** How long the position stays visible before the pieces disappear. */
-export type MemorizeSeconds = 5 | 10 | 20;
-export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 20];
+export type MemorizeSeconds = 5 | 10 | 15 | 20;
+export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 15, 20];
 
 /** A round is this many puzzles. */
 export const ROUND_SIZE = 10;
 
 /**
- * How the position is given: `board` (seen on the board, then the pieces vanish), `list` (a list of the pieces, no
- * board), `ahead` (the board before the opponent's move stays, the move itself is only given as text: see it in your
- * head and find the mate from there).
+ * How the position is given: `board` (seen on the board, then the pieces vanish) or `list` (a list of the pieces, no board).
  */
-export type ShowAs = 'board' | 'list' | 'ahead';
-export const SHOW_AS_OPTIONS: ShowAs[] = ['board', 'list', 'ahead'];
+export type ShowAs = 'board' | 'list';
+export const SHOW_AS_OPTIONS: ShowAs[] = ['board', 'list'];
 
 export function isShowAs(value: unknown): value is ShowAs {
-  return value === 'board' || value === 'list' || value === 'ahead';
+  return value === 'board' || value === 'list';
 }
 
 export interface BlindfoldSettings {
@@ -43,7 +41,7 @@ export interface BlindfoldSettings {
   show?: ShowAs;
 }
 
-export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 10, mateIn: 1, show: 'board' };
+export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 15, mateIn: 1, show: 'board' };
 
 export const BLINDFOLD_SETTINGS_STORAGE_KEY = 'ctg_blindfold_settings_v1';
 export const BLINDFOLD_BEST_STORAGE_KEY = 'ctg_blindfold_best_v1';
@@ -55,7 +53,7 @@ export function isBlindfoldLevel(value: unknown): value is BlindfoldLevel {
 }
 
 export function isMemorizeSeconds(value: unknown): value is MemorizeSeconds {
-  return value === 5 || value === 10 || value === 20;
+  return value === 5 || value === 10 || value === 15 || value === 20;
 }
 
 export function levelLabel(level: BlindfoldLevel): string {

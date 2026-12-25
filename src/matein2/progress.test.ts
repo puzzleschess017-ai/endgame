@@ -19,6 +19,6 @@ test('the puzzle of a YouTube Short is open to a guest, wherever it stands in th
     assert.match(short!, /^[\w-]{11}$/);
     assert.equal(isLocked(index, 'guest', short), false);
   }
-  assert.equal(isLocked(4, 'guest'), false);
-  assert.equal(isLocked(5, 'guest'), true);
+  assert.equal(isLocked(19, 'guest'), false);
+  assert.equal(isLocked(20, 'guest'), true);
 });

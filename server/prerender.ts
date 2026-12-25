@@ -16,7 +16,7 @@ import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL, yearly
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
-import { TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
+import { HUB_TEXTS, TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
 import { CHAMPIONS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, describeSide, materialLine, explainSolution, puzzleThemes, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
@@ -85,7 +85,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/daily', '/mate-in-2', '/games', '/woodpecker', '/streak', '/sprint', '/opening-trainer', '/coordinates', '/blindfold', '/blindfold/play', '/blindfold/daily', '/blindfold/guide', '/analysis', '/editor', '/endgames', '/openings', '/tactics', '/pricing'];
+const SITE_LINKS = ['/daily', '/mate-in-2', '/games', '/puzzles', '/woodpecker', '/streak', '/survival', '/sprint', '/blindfold', '/blindfold/tactics', '/coordinates', '/blindfold/drills', '/blindfold/play', '/blindfold/guide', '/tools', '/analysis', '/editor', '/library', '/openings', '/opening-trainer', '/endgames', '/endgame-trainer', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -120,6 +120,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
     },
+    ...HUB_TEXTS,
     ...TRAINING_TEXTS,
     // The text of /daily, with the side to play of today's puzzle.
     '/daily': {

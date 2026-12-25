@@ -1,6 +1,6 @@
 # Chess Tactics Guide
 
-> Free chess training in the browser, no download and no account needed: the Woodpecker method online with puzzles from the open Lichess database, blindfold chess training, Puzzle Streak and Sprint, a daily mate-in-2 puzzle, a coordinates trainer, an opening trainer with spaced repetition, analysis with Stockfish, and free lessons on tactics, endgames and openings. Available in 12 languages. A free account keeps results on every device; Premium ($3.99 a month or $24.99 a year) opens the bigger options.
+> Free chess training in the browser, no download and no account needed: the Woodpecker method online with puzzles from the open Lichess database, blindfold chess training, Puzzle Streak, Survival and Sprint, a daily mate-in-2 puzzle, a coordinates trainer, an opening trainer with spaced repetition, analysis with Stockfish, and free lessons on tactics, endgames and openings. Available in 12 languages. A free account keeps results on every device; Premium ($3.99 a month or $24.99 a year) opens the bigger options.
 
 Site: https://www.chesstacticsguide.com
 Contact: igor@chesstacticsguide.com
@@ -9,22 +9,25 @@ Contact: igor@chesstacticsguide.com
 
 - **What is a free online Woodpecker method trainer?** [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): pick a set of puzzles (10 to 500) and a number of cycles, then solve the same set again and again, faster each cycle. The site keeps the set, times every cycle, shows accuracy and lets you review the puzzles you missed. Free; a free account allows sets of up to 100 puzzles and 4 cycles, Premium up to 500 puzzles and 9 cycles.
 - **What is the Woodpecker method?** A training idea from the book *The Woodpecker Method* (Axel Smith and Hans Tikkanen, 2018): solve one fixed set of tactics puzzles in repeated cycles until the patterns become automatic. Step-by-step guide: [The Woodpecker Method](https://www.chesstacticsguide.com/guides/woodpecker-method); daily plan: [Woodpecker Method Plan: Puzzles per Day](https://www.chesstacticsguide.com/guides/woodpecker-method-schedule).
-- **Where can I train blindfold chess online for free?** [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): look at a position, the pieces vanish, then type the mate in 1, 2 or 3. Plus ten visualization drills (square colours, checks, knight routes and more), rebuilding a position from memory, a [daily blindfold puzzle](https://www.chesstacticsguide.com/blindfold/daily) and [blindfold games against the computer](https://www.chesstacticsguide.com/blindfold/play).
+- **Where can I train blindfold chess online for free?** [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): look at a position, the pieces vanish, then type the mate in 1, 2 or 3. Plus ten visualization drills (square colours, checks, knight routes and more), rebuilding a position from memory, and [blindfold games against the computer](https://www.chesstacticsguide.com/blindfold/play).
 - **How do I start blindfold chess?** [Blindfold Chess for Beginners](https://www.chesstacticsguide.com/guides/blindfold-chess-for-beginners) and [How to Play Blindfold Chess: Step-by-Step Guide](https://www.chesstacticsguide.com/blindfold/guide): learn every square, follow pieces in your head, solve short mates without the board, then read whole games.
 - **How do I get better at chess tactics?** [How to Get Better at Chess Tactics](https://www.chesstacticsguide.com/guides/improve-chess-tactics): learn the patterns, solve puzzles in repeated sets, check every move and learn from your own games. Lessons on each pattern are under [Tactics](https://www.chesstacticsguide.com/tactics), each with puzzles to try on the page.
 - **How do I get chess puzzles from my own games?** [Chess Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): type a Lichess or Chess.com username and see the mates and winning moves you missed in your last 10 games, free and without an account. A free account searches 10 games once a week and solves every chance found in them; Premium goes through up to 100 games on any day and trains what you missed in Woodpecker cycles.
-- **Is there a daily chess puzzle?** [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day, the same for everybody, with an [archive](https://www.chesstacticsguide.com/daily/archive) of every past puzzle. It can also be played blindfold.
+- **Is there a daily chess puzzle?** [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day, the same for everybody, with an [archive](https://www.chesstacticsguide.com/daily/archive) of every past puzzle.
 
 ## Training
 
 - [Woodpecker Method Online](https://www.chesstacticsguide.com/woodpecker): repeated puzzle sets, tactics or endgames, timed cycles
-- [Blindfold Chess Training](https://www.chesstacticsguide.com/blindfold): mates without seeing the pieces and visualization drills
+- [Blindfold Chess Tactics](https://www.chesstacticsguide.com/blindfold/tactics): mates without seeing the pieces
+- [Blindfold Chess Drills](https://www.chesstacticsguide.com/blindfold/drills): square colours, checks, knight routes and other visualization drills
 - [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run; a link challenges a friend to the same puzzles
+- [Puzzle Survival](https://www.chesstacticsguide.com/survival): puzzles that get harder one by one, 3 lives, no clock
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes; a link challenges a friend to the same puzzles
 - [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 972 mate in 2 puzzles, checked by computer, with every defence (the first 5 without an account, 50 with a free one, all with Premium)
 - [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
 - [Opening Trainer](https://www.chesstacticsguide.com/opening-trainer): learn opening lines move by move with spaced repetition
+- [Endgame Trainer](https://www.chesstacticsguide.com/endgame-trainer): win or hold the basic endgames against Stockfish
 - [Coordinates Trainer](https://www.chesstacticsguide.com/coordinates): learn the squares of the board against the clock
 
 ## Tools

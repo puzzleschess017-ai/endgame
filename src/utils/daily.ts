@@ -159,17 +159,6 @@ export function dailyShareText(day: string, result: DailyResult, firstTry: boole
   return `♟️ Chess Tactics Guide daily puzzle, ${date}\n${line}\nCan you find it? ${DAILY_SHARE_URL}`;
 }
 
-/** The daily blindfold puzzle (/blindfold/daily) is remembered apart from the daily puzzle. */
-export const DAILY_BLINDFOLD_STORAGE_KEY = 'ctg_daily_blindfold_v1';
-export const DAILY_BLINDFOLD_SHARE_URL = 'https://www.chesstacticsguide.com/blindfold/daily';
-
-/** The text "Share" copies after the daily blindfold puzzle. */
-export function dailyBlindfoldShareText(day: string, result: DailyResult): string {
-  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const line = result === 'solved' ? '✅ Blindfold mate in 1, solved without seeing the pieces' : '❌ Blindfold mate in 1, missed it today';
-  return `♟️ Chess Tactics Guide daily blindfold puzzle, ${date}\n${line}\nCan you find it? ${DAILY_BLINDFOLD_SHARE_URL}`;
-}
-
 /** The day whose daily puzzle had its solution arrow shown: solving it afterwards does not count. */
 export const DAILY_REVEALED_KEY = 'ctg_daily_revealed_v1';
 

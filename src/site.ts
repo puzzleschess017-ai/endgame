@@ -24,6 +24,9 @@ export const LEGAL_LINKS = [
   { href: '/contact', label: 'Contact' },
 ] as const;
 
+/** The training guides are not in the menu: the footer and the About page link to them. */
+export const GUIDES_LINK = { href: '/guides', label: 'Training Guides' } as const;
+
 /**
  * The welcome window: a first-time visitor is asked to create an account, sign in or play as a guest, over a blurred page.
  * It is switched off, so everybody lands on the page they opened (as a guest until they sign in). Set to true to bring it back.

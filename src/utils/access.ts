@@ -18,7 +18,7 @@ export const ALL_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
 export const ALL_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'mixed'];
 export const ALL_TYPES: PuzzleMode[] = ['classic', 'endgame'];
 export const ALL_LEVELS: BlindfoldLevel[] = [6, 7, 8, 10, 32];
-export const ALL_MEMORIZE: MemorizeSeconds[] = [5, 10, 20];
+export const ALL_MEMORIZE: MemorizeSeconds[] = [5, 10, 15, 20];
 export const ALL_MATE_IN: MateIn[] = [1, 2, 3];
 
 export interface WoodpeckerAccess {
@@ -71,17 +71,17 @@ export const ACCESS: Record<Tier, Access> = {
   // round. 5 is the size of the trial only: it is not a choice of an account.
   guest: {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
-    blindfold: { levels: [6], memorize: [10], mateIn: [1], drills: [], drillLimits: [] },
+    blindfold: { levels: [6], memorize: [15], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
-    mate2: 5,
+    mate2: 20,
     openingLines: 'first',
     review: 50,
   },
   free: {
     woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
-    blindfold: { levels: [6, 7], memorize: [10], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
+    blindfold: { levels: [6, 7], memorize: [10, 15], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
-    mate2: 50,
+    mate2: 200,
     openingLines: 'first',
     review: 50,
   },

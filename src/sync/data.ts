@@ -12,6 +12,7 @@ import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mis
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { MATE2_STORAGE_KEY, mergeMateProgress } from '../matein2/progress.ts';
+import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 
 /** How the value of a key is merged. */
 export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2';
@@ -20,6 +21,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
   { key: WOODPECKER_HISTORY_STORAGE_KEY, kind: 'history' },
   { key: 'ctg_streak_best_v1', kind: 'best-number' },
+  { key: 'ctg_survival_best_v1', kind: 'best-number' },
   { key: 'ctg_sprint_best_v1', kind: 'best-map' },
   { key: 'ctg_coordinates_best_v1', kind: 'best-map' },
   { key: 'ctg_coordinates_row_v1', kind: 'best-number' },
@@ -33,6 +35,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: OPENING_PROGRESS_KEY, kind: 'openings' },
   { key: OWN_GAMES_KEY, kind: 'games' },
   { key: MATE2_STORAGE_KEY, kind: 'mate2' },
+  // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.
+  { key: ENDGAME_STORAGE_KEY, kind: 'mate2' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);

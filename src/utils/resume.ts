@@ -114,13 +114,14 @@ export function openBadges(badges: Badge[], today: DoneToday = { daily: false, t
 /** Where a badge is earned. */
 export function badgeHref(badge: Badge): string {
   if (badge.id.startsWith('coordinates')) return '/coordinates';
+  if (badge.id.startsWith('survival')) return '/survival';
   switch (badge.group) {
     case 'woodpecker':
       return '/woodpecker';
     case 'daily':
       return '/daily';
     case 'blindfold':
-      return '/blindfold';
+      return '/blindfold/tactics';
     case 'streak':
       return '/streak';
     default:

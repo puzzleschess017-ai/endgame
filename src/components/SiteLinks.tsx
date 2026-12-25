@@ -1,4 +1,4 @@
-import { LEGAL_LINKS, SOCIAL_LINKS } from '../site';
+import { GUIDES_LINK, LEGAL_LINKS, SOCIAL_LINKS } from '../site';
 import { tr } from '../i18n';
 import { setConsent } from '../utils/consent';
 
@@ -6,7 +6,7 @@ import { setConsent } from '../utils/consent';
 export default function SiteLinks({ className = '', cookies = true }: { className?: string; cookies?: boolean }) {
   return (
     <footer className={`flex-wrap items-center justify-center gap-x-4 gap-y-0 text-xs font-semibold text-white/60 ${className}`}>
-      {LEGAL_LINKS.map((link) => (
+      {[LEGAL_LINKS[0], GUIDES_LINK, ...LEGAL_LINKS.slice(1)].map((link) => (
         <a key={link.href} href={link.href} className="py-2.5 sm:py-1.5 text-white/70 no-underline hover:text-[#39ff88]">
           {tr(link.label)}
         </a>

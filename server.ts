@@ -2,7 +2,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { parseBlindfoldParams, pickBlindfoldPuzzles, pickDailyBlindfoldPuzzle } from './server/blindfold.ts';
+import { parseBlindfoldParams, pickBlindfoldPuzzles } from './server/blindfold.ts';
 import { dayHash, dayKey, pickDailyPuzzle, secondsUntilNextDay } from './server/daily.ts';
 import { challengePreview, decodeChallenge, encodeChallenge } from './src/utils/challenge.ts';
 import { parseLadderParams, pickLadderPuzzles } from './server/ladder.ts';
@@ -936,24 +936,6 @@ async function startServer() {
     }
   });
 
-  // The daily blindfold puzzle: the same mate in 1 (8 pieces at most) for everybody today (UTC). Free, no account needed.
-  app.get('/api/puzzles/daily-blindfold', (_req, res) => {
-    try {
-      const now = new Date();
-      const day = dayKey(now);
-      const row = pickDailyBlindfoldPuzzle(getDb(), day, dayHash);
-      if (!row) {
-        res.status(500).json({ error: 'No daily blindfold puzzle available.' });
-        return;
-      }
-      res.set('Cache-Control', `public, max-age=${Math.min(3600, secondsUntilNextDay(now))}`);
-      res.json({ day, puzzle: formatPuzzle(row) });
-    } catch (err) {
-      console.error('Failed to pick the daily blindfold puzzle:', err);
-      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to pick the daily blindfold puzzle' });
-    }
-  });
-
   // Puzzles for Blindfold: random mate in 1, 2 or 3 puzzles, limited by the number of pieces on the board.
   app.get('/api/puzzles/blindfold', async (req, res) => {
     const params = parseBlindfoldParams(req.query);
@@ -1023,10 +1005,14 @@ async function startServer() {
     res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
   });
 
-  // Puzzle Race became Puzzle Survival, and Survival is gone too: old links and bookmarks go to Puzzle Streak, in every
-  // language.
-  app.get(/^(\/[a-z]{2})?\/(?:race|survival)\/?$/, (req, res) => {
-    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/streak` + req.originalUrl.slice(req.path.length));
+  // The daily blindfold puzzle is gone from the site: old links go to Blindfold Tactics, in every language.
+  app.get(/^(\/[a-z]{2})?\/blindfold\/daily\/?$/, (req, res) => {
+    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/blindfold/tactics`);
+  });
+
+  // Puzzle Race became Puzzle Survival: old links and bookmarks go there, in every language.
+  app.get(/^(\/[a-z]{2})?\/race\/?$/, (req, res) => {
+    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/survival` + req.originalUrl.slice(req.path.length));
   });
 
   // Play vs Computer is gone from the site (Blindfold vs Computer stays): old links go to Home, in every language.

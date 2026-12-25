@@ -79,7 +79,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
-  '/blindfold': {
+  '/blindfold/tactics': {
     heading: 'Blindfold chess: common questions',
     items: [
       {
@@ -109,7 +109,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'How hard are the puzzles in Puzzle Streak?',
-        a: 'The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 40 rating points harder. After 20 solved puzzles you are around 1300, after 40 around 2100.',
+        a: 'The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 25 rating points harder. After 20 solved puzzles you are around 1000, after 40 around 1500.',
       },
       {
         q: 'Can I play against a friend?',
@@ -125,9 +125,30 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/survival': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'How is Puzzle Survival different from Puzzle Streak?',
+        a: 'In Survival you have 3 lives instead of one, and the puzzles get harder more slowly, about 20 rating points per puzzle. One mistake does not end the run, so you can reach harder puzzles.',
+      },
+      {
+        q: 'Is there a time limit?',
+        a: 'No. There is no clock in Puzzle Survival, so you can calculate every puzzle to the end before you move. That is also the best way to play it.',
+      },
+      {
+        q: 'Do I need an account?',
+        a: 'No. Puzzle Survival is free for everyone. Without an account your best run is kept in this browser; a free account keeps it on every device.',
+      },
+    ],
+  },
   '/mate-in-2': {
     heading: 'Common questions',
     items: [
+      {
+        q: 'Why are these puzzles so hard?',
+        a: 'They are composed so that the obvious moves fail. Even strong players need several minutes for one. Do not hurry: there is no clock, and one puzzle solved slowly teaches more than ten guessed.',
+      },
       {
         q: 'How do I solve a mate in 2?',
         a: "Look at the squares the black king can go to and at the moves Black has. Then look for a quiet move that covers the last free square, or one after which every move of Black makes things worse. A check on the first move usually lets the king out.",

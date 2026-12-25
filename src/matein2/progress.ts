@@ -15,7 +15,7 @@ export function isLocked(index: number, tier: Tier, short?: string): boolean {
 }
 
 /** The XP of a problem solved without opening the solution. */
-export const MATE2_XP = 25;
+export const MATE2_XP = 60;
 
 export type MateResult = 'solved' | 'shown';
 export type MateProgress = Record<string, MateResult>;

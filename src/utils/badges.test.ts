@@ -11,6 +11,7 @@ const ZERO: BadgeStats = {
   woodpeckerPerfect: false,
   woodpeckerPerfectBest: 0,
   streakBest: 0,
+  survivalBest: 0,
   coordinatesBest: 0,
   coordinatesRowBest: 0,
   blindfoldBest: 0, blindfoldMate2Best: 0, blindfoldMate3Best: 0,

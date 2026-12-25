@@ -38,14 +38,14 @@ export const BLINDFOLD_GUIDE = {
         'How many moves does a knight need from b1 to f7?',
         'Is the king in check from this rook, or is a piece in the way?',
       ],
-      link: { href: '/blindfold', label: 'Open the blindfold drills' },
+      link: { href: '/blindfold/drills', label: 'Open the blindfold drills' },
     },
     {
       heading: 'Step 3: Small positions, mate in one',
       paragraphs: [
         'Now look at a real position with just a few pieces for 10 or 20 seconds, then let the pieces vanish and find the checkmate. Start with 6 pieces and plenty of time. When you get most of them right, add pieces or shorten the time.',
       ],
-      link: { href: '/blindfold', label: 'Start blindfold mate in 1' },
+      link: { href: '/blindfold/tactics', label: 'Start blindfold mate in 1' },
     },
     {
       heading: 'Step 4: Mates in two and three moves',
@@ -75,7 +75,7 @@ export const BLINDFOLD_GUIDE = {
         'Keep the number of pieces small until it feels easy; only then add more.',
         'Use the daily blindfold puzzle as a short warm-up.',
       ],
-      link: { href: '/blindfold/daily', label: "Solve today's blindfold puzzle" },
+      link: { href: '/blindfold/tactics', label: 'Train with blindfold puzzles' },
     },
   ] satisfies GuideSection[],
 };

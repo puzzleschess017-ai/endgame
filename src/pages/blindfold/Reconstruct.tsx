@@ -40,7 +40,7 @@ import {
   type ReconstructSettings,
 } from '../../utils/reconstruct';
 import { playMoveSound } from '../../utils/sound';
-import { DrillPicker, ModeTabs, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { DrillPicker, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'build' | 'feedback' | 'finished';
@@ -92,7 +92,7 @@ interface ReconstructProps extends BlindfoldModeProps {
  * "Rebuild position": a real position is shown for a few seconds, then the board is emptied and the player
  * puts the pieces back (drag them in from the palette, or pick a piece and tap squares).
  */
-export default function Reconstruct({ username, mode, onModeChange, kind, onKindChange }: ReconstructProps) {
+export default function Reconstruct({ username, kind, onKindChange }: ReconstructProps) {
   const [appearance, setAppearance] = useAppearance();
   const [settings, setSettings] = useState<ReconstructSettings>(() => loadReconstructSettings());
   const [phase, setPhase] = useState<Phase>('setup');
@@ -348,7 +348,6 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
         <>
           {(phase === 'setup' || phase === 'loading') && (
             <div className={SETUP_CARD_CLASS}>
-              <ModeTabs mode={mode} onChange={onModeChange} />
               <div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Rebuild the position</h2>
                 <p className={SETUP_TEXT_CLASS}>
@@ -571,7 +570,7 @@ export default function Reconstruct({ username, mode, onModeChange, kind, onKind
               label={<>positions rebuilt perfectly ({levelDescription(settings.level)})</>}
               isNewBest={result.isNewBest}
               xpKey={`reconstruct-${startedAtRef.current}`}
-              path="/blindfold"
+              path="/blindfold/drills"
               onAgain={() => void startRound()}
               back={{ label: 'Change settings', onClick: backToSetup }}
             >

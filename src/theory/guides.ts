@@ -424,7 +424,7 @@ export const GUIDES_LESSONS: Lesson[] = [
     ],
     practice: { fen: GUIDE_OPERA, label: 'Look at this mate, then try to see it with your eyes closed' },
     training: {
-      links: [{ href: '/blindfold', label: 'Train with blindfold puzzles' }],
+      links: [{ href: '/blindfold/tactics', label: 'Train with blindfold puzzles' }],
       text: 'Training is learned by doing. Put the guide into practice with blindfold puzzles: memorise the position, then find the mate in your head.',
     },
     related: ['chess-visualization', 'how-to-calculate'],
@@ -509,7 +509,7 @@ export const GUIDES_LESSONS: Lesson[] = [
     ],
     practice: { fen: GUIDE_CALCULATION, label: 'See the mate in your head, then check it in Board Analysis' },
     training: {
-      links: [{ href: '/blindfold', label: 'Train with blindfold puzzles' }],
+      links: [{ href: '/blindfold/tactics', label: 'Train with blindfold puzzles' }],
       text: 'Training is learned by doing. Put the guide into practice with blindfold puzzles: memorise the position, then find the mate in your head.',
     },
     related: ['blindfold-chess-for-beginners', 'how-to-calculate'],
