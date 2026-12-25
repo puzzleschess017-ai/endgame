@@ -12,7 +12,7 @@ export interface MatePosition {
   views?: number;
   /**
    * The id of the YouTube Short that shows this position (youtube.com/shorts/<id>). Such a puzzle is open to everybody,
-   * so the link in the Short's comment (/mate-in-2?p=93) opens a puzzle to play and not a padlock.
+   * so the link in the Short's comment (/mate-in-2?p=62) opens a puzzle to play and not a padlock.
    */
   short?: string;
 }
@@ -110,7 +110,7 @@ export const MATE_POSITIONS: readonly MatePosition[] = [
   { setup: '2K1kr2/4pq2/4N3/4b2B/3p4/B7/8/5R2', key: 'Rf6' },
   { setup: '5k2/8/5K2/8/8/8/2p5/5Q2', key: 'Qc4' },
   { setup: 'K7/1R6/2R5/8/8/8/p1Q3qk/r6N', key: 'Rg7' },
-  { setup: 'k7/1p6/1Kb5/8/2R5/8/7P/7Q', key: 'Qd5', short: 'V-oDntPusWM' },
+  { setup: 'k7/1p6/1Kb5/8/2R5/8/7P/7Q', key: 'Qd5' },
   { setup: 'R4K1k/5P2/6B1/4q3/7N/8/8/B3r1rR', key: 'Be4' },
   { setup: '4K1k1/6rr/8/8/8/8/7R/6RQ', key: 'Qb7' },
   { setup: 'r1rq4/kp1Pp3/2Q5/N1KP4/2P5/8/8/R7', key: 'Qc7' },
