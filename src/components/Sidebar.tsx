@@ -6,6 +6,7 @@ import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
+import ChristmasTree from './ChristmasTree';
 import { RailIcon, railColour, type RailIconName } from './RailIcons';
 import { isHere, MENU, type MenuEntry } from './menuItems';
 import { currentLang, tr } from '../i18n';
@@ -302,6 +303,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           <span className="hidden sm:flex min-w-0" data-testid="topbar-name-text" translate="no">
             <span className="brand-name block text-lg text-white whitespace-nowrap">Chess Tactics Guide</span>
           </span>
+          <ChristmasTree className="w-6 h-6 -ms-0.5" />
         </a>
 
         <div className="xl:hidden flex items-center gap-1 sm:gap-2 shrink-0" data-testid="topbar-controls">
