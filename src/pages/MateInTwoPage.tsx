@@ -382,9 +382,9 @@ export default function MateInTwoPage() {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-            {/* With a locked puzzle open, only the open numbers stay: the way to an account or to Premium is what counts there. */}
-            <div className={`grid grid-cols-8 gap-1.5 ${locked && isLocked(group * GROUP, tier) ? 'hidden' : ''}`} data-testid="mate2-list">
-              {MATE_POSITIONS.slice(group * GROUP, locked ? Math.max(group * GROUP, Math.min((group + 1) * GROUP, ACCESS[tier].mate2)) : (group + 1) * GROUP).map((item, at) => {
+            {/* Every number of the page is there, the locked ones dimmed, also while a locked puzzle is open. */}
+            <div className="grid grid-cols-8 gap-1.5" data-testid="mate2-list">
+              {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).map((item, at) => {
                 const i = group * GROUP + at;
                 const result = progress[item.setup];
                 return (
