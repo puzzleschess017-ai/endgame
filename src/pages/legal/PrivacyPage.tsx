@@ -33,6 +33,7 @@ export default function PrivacyPage() {
         Accounts and results are stored with our service provider Supabase. The site is hosted on Render. Both
         process data on our behalf to run the site.
       </p>
+      <p>If you ask for a new password, the e-mail with the link is sent through our service provider Resend.</p>
 
       <h2>Cookies and analytics</h2>
       <p>

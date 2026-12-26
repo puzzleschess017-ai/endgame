@@ -1,7 +1,7 @@
 // "Mate in 2": the composed problems of the Instagram reels, one after another. White's first move is usually a quiet one,
 // so a wrong try is answered with the move that lets Black escape, and after the right one Black defends and the mate has
 // to be found too. The rules are in src/matein2/solve.ts.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lock, Swords, XCircle } from 'lucide-react';
@@ -97,10 +97,13 @@ export default function MateInTwoPage() {
   const { tier } = useAuth();
   // A guest may play any few puzzles: solved, missed or shown, each counts. Then the others ask for a free account.
   const [missed, setMissed] = useState(loadMissed);
-  const played = useMemo(() => new Set([...Object.keys(progress), ...missed]), [progress, missed]);
+  const played = useMemo(() => new Set([...Object.keys(progress), ...missed]).size, [progress, missed]);
   const isShut = (at: number) => isLocked(tier, at, MATE_POSITIONS[at], played);
+  // A guest's last puzzle counts from the first wrong move, but it stays open until another one is opened: it can be tried again
+  // and solved, and its solution can be read.
+  const [begun, setBegun] = useState(() => !isShut(index));
   // The position is shown, but it can not be played or solved without an account (or, further on, without Premium).
-  const locked = isShut(index);
+  const locked = isShut(index) && !(tier === 'guest' && begun);
   const start = useMemo(() => startFen(position), [position]);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
@@ -127,17 +130,18 @@ export default function MateInTwoPage() {
     setSyncToken((t) => t + 1);
   };
 
-  const open = useCallback((next: number) => {
+  const open = (next: number) => {
     const to = (next + MATE_POSITIONS.length) % MATE_POSITIONS.length;
     window.clearTimeout(timer.current);
     setIndex(to);
+    setBegun(!isShut(to));
     show({ fen: startFen(MATE_POSITIONS[to]) });
     setPhase('first');
     setNote(null);
     setSolutionOpen(false);
     // The address names the puzzle, so it can be shared and opened again.
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?p=${to + 1}`);
-  }, []);
+  };
 
   const remember = (result: MateResult) => {
     // Read again: another tab may have saved something meanwhile.
@@ -244,7 +248,7 @@ export default function MateInTwoPage() {
     : `Your account opens the first ${ACCESS.free.mate2} puzzles. Premium opens all ${MATE_POSITIONS.length}.`;
   const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
   const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={lockedText} /> : <PremiumOffer from="mate2" text={lockedText} />;
-  const guestDone = guest && played.size >= ACCESS.guest.mate2;
+  const guestDone = guest && played >= ACCESS.guest.mate2;
   const next = guestDone ? (
     wide ? (
       <>
@@ -438,23 +442,25 @@ export default function MateInTwoPage() {
               {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).map((item, at) => {
                 const i = group * GROUP + at;
                 const result = progress[item.setup];
+                const shut = isShut(i);
                 return (
                   <button
                     key={item.setup}
                     type="button"
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
-                    data-locked={isShut(i) || undefined}
+                    data-locked={shut || undefined}
                     onClick={() => open(i)}
                     className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
                         ? 'bg-[#39ff88] border-[#39ff88] text-[#0a0a0a]'
-                        : result === 'solved'
-                          ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
-                          : result === 'shown'
-                            ? 'bg-white/[0.08] border-white/20 text-white/60'
-                            : isShut(i)
-                              ? 'bg-[#0d0d0d] border-white/5 text-white/35 hover:border-white/30'
+                        : shut
+                          ? // Locked: dimmed like the others also when it was solved, only the number keeps a little green.
+                            `bg-[#0d0d0d] border-white/5 hover:border-white/30 ${result === 'solved' ? 'text-[#39ff88]/50' : 'text-white/35'}`
+                          : result === 'solved'
+                            ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
+                            : result === 'shown'
+                              ? 'bg-white/[0.08] border-white/20 text-white/60'
                               : 'bg-[#0d0d0d] border-white/10 text-white/80 hover:border-white/40'
                     }`}
                   >

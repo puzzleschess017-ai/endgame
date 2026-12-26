@@ -365,6 +365,13 @@ colours and sound stay on the device. On the server they are one row per key in 
 - Known limit: two devices that train on the same day while offline both count that day; when they meet, the
   larger day total is kept, so a few sessions of that day can be missed.
 
+## Forgot password
+
+The login page has "Forgot password?" once `RESEND_API_KEY` is set (`server/passwordReset.ts`). `POST /api/auth/reset` asks Supabase
+for a one-time recovery token and sends the link with [Resend](https://resend.com), in the language of the page; the answer is the
+same whether the address has an account or not, and one address gets one email a minute and five a day. The link opens
+`/login#reset=<token>`, where the page saves the new password (`src/auth/reset.ts`) and signs the person in.
+
 ## Sign in with Lichess
 
 The login page has "Continue with Lichess". Supabase has no Lichess provider, so `server/lichess.ts` does the OAuth 2 + PKCE

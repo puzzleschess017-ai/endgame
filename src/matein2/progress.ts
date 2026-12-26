@@ -8,12 +8,12 @@ export const MATE2_COUNT = 1167;
 
 /**
  * True when the puzzle at this place of the list is not open to the visitor. A guest may open any puzzle; once as many are
- * `played` (solved, missed or shown) as a guest may play, only those stay open and every other one asks for an account. An
- * account has the first ones of the list (src/utils/access.ts) and every puzzle of a YouTube Short (`short` in positions.ts).
+ * `played` (solved, missed or shown) as a guest may play, every one is closed, those too, and asks for an account. An account
+ * has the first ones of the list (src/utils/access.ts) and every puzzle of a YouTube Short (`short` in positions.ts).
  */
-export function isLocked(tier: Tier, index: number, { setup, short }: { setup: string; short?: string }, played: ReadonlySet<string>): boolean {
+export function isLocked(tier: Tier, index: number, { short }: { short?: string }, played: number): boolean {
   const most = ACCESS[tier].mate2;
-  return tier === 'guest' ? played.size >= most && !played.has(setup) : !short && index >= most;
+  return tier === 'guest' ? played >= most : !short && index >= most;
 }
 
 /** The puzzles a guest has missed. They count as played; in the list they have no mark, and an account does not get them. */

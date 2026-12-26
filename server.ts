@@ -48,7 +48,8 @@ import {
 } from './server/lichess.ts';
 import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
 import { translateHtml, translator } from './server/i18n.ts';
-import { splitLangPath } from './src/i18n/paths.ts';
+import { cleanEmail, createResetLimiter, loadResetSettings, RESET_FAILED, sendPasswordReset } from './server/passwordReset.ts';
+import { isLocalizedLang, splitLangPath, type SiteLang } from './src/i18n/paths.ts';
 import {
   RATING_BANDS,
   parseSampleQuery,
@@ -654,6 +655,37 @@ async function startServer() {
     const pkce = newPkce();
     res.append('Set-Cookie', flowCookieHeader(sealFlow(lichess.cookieKey, { verifier: pkce.verifier, state: pkce.state, next: '/login', link: visitor.userId }), secureCookies));
     res.json({ url: authorizeUrl(lichess, pkce) });
+  });
+
+  // "Forgot password?" (see server/passwordReset.ts). Off until RESEND_API_KEY is set: the login page asks here whether to show it.
+  const reset = loadResetSettings(process.env, siteUrl, supabaseUrl);
+  const mayAskForReset = createResetLimiter();
+  app.get('/api/auth/reset', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ on: reset !== null });
+  });
+  app.post('/api/auth/reset', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!reset) {
+      res.status(503).json({ error: RESET_FAILED });
+      return;
+    }
+    const email = cleanEmail(req.body?.email);
+    if (!email) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
+    const visitor = req.header('cf-connecting-ip') ?? req.header('x-forwarded-for')?.split(',')[0].trim() ?? req.socket.remoteAddress ?? '';
+    if (!mayAskForReset(email, visitor)) {
+      res.status(429).json({ error: 'Too many attempts. Please wait a while and try again.' });
+      return;
+    }
+    const lang = isLocalizedLang(String(req.body?.lang)) ? (req.body.lang as SiteLang) : 'en';
+    const outcome = await sendPasswordReset(email, lang, reset);
+    console.log(`[reset] ${outcome}`);
+    // The same answer for an address without an account: nobody learns from it who has one.
+    if (outcome === 'failed') res.status(502).json({ error: RESET_FAILED });
+    else res.json({ ok: true });
   });
 
   // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up), and the free

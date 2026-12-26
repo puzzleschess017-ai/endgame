@@ -93,6 +93,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The password field has an eye of its own (PasswordField.tsx): Edge must not draw a second one. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 /* Shared Chessground container & interaction styles */
 .board-shell,
 .board-shell * {

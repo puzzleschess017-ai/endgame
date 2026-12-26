@@ -1,12 +1,16 @@
 import { goTo } from '../utils/goTo';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Crown, LogOut, UserRound } from 'lucide-react';
 import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
+import PasswordField from '../components/PasswordField';
 import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { auth, supabaseConfig, useAuth } from '../auth';
+import type { AuthSession } from '../auth/client';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
+import { askForReset, parseResetHash, resetIsOn } from '../auth/reset';
+import { currentLang } from '../i18n';
 import { useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
@@ -107,6 +111,111 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
   );
 }
 
+const ERROR_CLASS = 'text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5';
+const NOTICE_CLASS = 'text-sm font-semibold text-[#d6ffe6] bg-[#12382a] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5';
+
+/** "Forgot password?": the address the link goes to. `expired`: the visitor came with a link that does not work any more. */
+function AskForLink({ email, onEmail, expired, onBack }: { email: string; onEmail: (email: string) => void; expired: string | null; onBack: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState(expired);
+
+  const send = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const problem = await askForReset(email, currentLang);
+    setBusy(false);
+    setSent(problem === null);
+    setError(problem);
+  };
+
+  return (
+    <form onSubmit={send} noValidate className={FORM_CARD_CLASS} data-testid="forgot">
+      <div>
+        <h1 className="text-xl font-bold text-white tracking-tight">Forgot password?</h1>
+        <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">Type the email of your account. We will send you a link to choose a new password.</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="forgot-email" className="text-[13px] font-bold text-white">
+          Email
+        </label>
+        <input id="forgot-email" type="email" autoComplete="email" value={email} onChange={(e) => onEmail(e.target.value)} placeholder="you@example.com" className={INPUT_CLASS} />
+      </div>
+      {error && (
+        <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
+          {error}
+        </p>
+      )}
+      {sent && (
+        <p role="status" data-testid="auth-notice" className={NOTICE_CLASS}>
+          If there is an account with this email, the link is on its way. Look in your spam folder too.
+        </p>
+      )}
+      <button type="submit" disabled={busy} data-testid="forgot-send" className={`${PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
+        {busy ? 'Please wait…' : 'Send me the link'}
+      </button>
+      <button type="button" onClick={onBack} data-testid="forgot-back" className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white cursor-pointer">
+        Back to log in
+      </button>
+    </form>
+  );
+}
+
+/** Opened from the link in the email: the new password, then the visitor is signed in. */
+function NewPassword({ token, onDone, onExpired }: { token: string; onDone: () => void; onExpired: (message: string) => void }) {
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // The token works once. The session it gave is kept, so a password that was refused can be typed again.
+  const session = useRef<AuthSession | null>(null);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (password.length < 6) {
+      setError('The password needs at least 6 characters.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    if (!session.current) {
+      const opened = await auth.openResetLink(token);
+      if (!opened.ok) {
+        setBusy(false);
+        if (opened.rejected) onExpired(opened.error);
+        else setError(opened.error);
+        return;
+      }
+      session.current = opened.value;
+    }
+    const saved = await auth.finishReset(session.current, password);
+    if (saved.ok) {
+      onDone();
+      return;
+    }
+    setBusy(false);
+    if (saved.rejected) onExpired(saved.error);
+    else setError(saved.error);
+  };
+
+  return (
+    <form onSubmit={save} noValidate className={FORM_CARD_CLASS} data-testid="new-password">
+      <h1 className="text-xl font-bold text-white tracking-tight">Choose a new password</h1>
+      <PasswordField id="new-password-field" label="New password" value={password} onChange={setPassword} autoComplete="new-password" inputClass={INPUT_CLASS} autoFocus />
+      {error && (
+        <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy} data-testid="new-password-save" className={`${PRIMARY_BUTTON_CLASS} mt-1 !min-h-[44px] !py-2.5`}>
+        {busy ? 'Please wait…' : 'Save and log in'}
+      </button>
+    </form>
+  );
+}
+
 /** The four-colour Google "G". */
 function GoogleMark() {
   return (
@@ -132,9 +241,19 @@ export default function LoginPage() {
   const [askName, setAskName] = useState<string | null>(null);
   // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
   const [leaving, setLeaving] = useState(false);
+  // "Forgot password?": shown when the server can send emails. `forgot` holds what to say first (the link has expired).
+  const [canReset, setCanReset] = useState(false);
+  const [forgot, setForgot] = useState<{ expired: string | null } | null>(null);
+  const [resetToken, setResetToken] = useState(() => parseResetHash(window.location.hash));
 
   useEffect(() => {
     setPageTitle('Sign in | Chess Tactics Guide');
+  }, []);
+
+  useEffect(() => {
+    void resetIsOn().then(setCanReset);
+    // The token is taken out of the address, so it does not stay in the history of the browser.
+    if (parseResetHash(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
 
   // Google refuses to sign in inside the Instagram (and other app) browsers, so the button shows only in a real browser,
@@ -253,6 +372,17 @@ export default function LoginPage() {
       <div className="max-w-[440px] mx-auto flex flex-col gap-5" data-testid="login">
         {leaving ? (
           <LogoLoader text="Signing you in…" />
+        ) : resetToken !== null ? (
+          <NewPassword
+            token={resetToken}
+            onDone={goNext}
+            onExpired={(message) => {
+              setResetToken(null);
+              setForgot({ expired: message });
+            }}
+          />
+        ) : forgot !== null ? (
+          <AskForLink email={email} onEmail={setEmail} expired={forgot.expired} onBack={() => setForgot(null)} />
         ) : askName !== null && signedIn ? (
           <AskName suggestion={askName} onDone={goNext} />
         ) : signedIn ? (
@@ -291,12 +421,12 @@ export default function LoginPage() {
                   : 'Saving your results on the account…'}
             </p>
             {notice && (
-              <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#d6ffe6] bg-[#12382a] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5">
+              <p role="status" data-testid="auth-notice" className={NOTICE_CLASS}>
                 {notice}
               </p>
             )}
             {error && (
-              <p role="alert" data-testid="auth-error" className="text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
+              <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
                 {error}
               </p>
             )}
@@ -356,29 +486,38 @@ export default function LoginPage() {
                   className={INPUT_CLASS}
                 />
               </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="auth-password" className="text-[13px] font-bold text-white">
-                  Password
-                </label>
-                <input
-                  id="auth-password"
-                  data-testid="auth-password"
-                  type="password"
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className={INPUT_CLASS}
-                />
-              </div>
+              <PasswordField
+                id="auth-password"
+                label="Password"
+                value={password}
+                onChange={setPassword}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                inputClass={INPUT_CLASS}
+                aside={
+                  mode === 'signin' && canReset ? (
+                    <button
+                      type="button"
+                      data-testid="forgot-open"
+                      onClick={() => {
+                        setError(null);
+                        setNotice(null);
+                        setForgot({ expired: null });
+                      }}
+                      className="text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                    >
+                      Forgot password?
+                    </button>
+                  ) : undefined
+                }
+              />
 
               {error && (
-                <p role="alert" data-testid="auth-error" className="text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5">
+                <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
                   {error}
                 </p>
               )}
               {notice && (
-                <p role="status" data-testid="auth-notice" className="text-sm font-semibold text-[#d6ffe6] bg-[#12382a] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5">
+                <p role="status" data-testid="auth-notice" className={NOTICE_CLASS}>
                   {notice}
                 </p>
               )}

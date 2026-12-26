@@ -228,6 +228,21 @@ export function createAuthStore(parts: AuthStoreParts) {
       return result;
     },
 
+    /**
+     * The link of the "Forgot password?" email. Its token works once, so the session it gives is kept by the page until the new
+     * password is saved: a password that is refused can be typed again. Nobody is signed in before that.
+     */
+    openResetLink: (tokenHash: string): Promise<AuthResult<AuthSession>> => client.signInWithTokenHash(tokenHash, 'recovery'),
+
+    /** Saves the new password and signs in with the session of the link. */
+    async finishReset(session: AuthSession, password: string): Promise<AuthResult<true>> {
+      const result = await client.updatePassword(session, password);
+      if (!result.ok) return result;
+      set(session, null);
+      await loadProfile();
+      return result;
+    },
+
     /** Signs in with the refresh token Supabase gives back after a Google sign-in. */
     async signInWithRefreshToken(refreshToken: string): Promise<AuthResult<AuthSession>> {
       const result = await client.refresh(refreshToken);

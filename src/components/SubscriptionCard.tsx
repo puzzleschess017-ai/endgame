@@ -5,11 +5,14 @@ import { useEffect, useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { authHeaders } from '../auth';
+import { errorText } from '../utils/errorText';
 import { cancelQuestion, parseSubscription, subscriptionSentence, type SubscriptionInfo } from '../utils/subscription';
 
 const CARD = 'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 const DANGER_BUTTON_CLASS =
   'py-2.5 px-4 rounded-xl bg-[#ff6b5e] hover:bg-[#ff8378] disabled:opacity-60 disabled:cursor-not-allowed text-[#2a0b08] text-sm font-bold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b5e]';
+
+const COULD_NOT_LOAD = 'Your subscription could not be loaded.';
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; info: SubscriptionInfo };
 
@@ -23,20 +26,27 @@ export default function SubscriptionCard() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by "Try again".
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let current = true;
-    fetch('/api/subscription', { headers: authHeaders() })
+    setLoad({ state: 'loading' });
+    // One quiet retry when the request itself fails (the connection dropped, the computer just woke up): that is almost always
+    // gone a moment later.
+    const ask = () => fetch('/api/subscription', { headers: authHeaders() });
+    ask()
+      .catch(() => new Promise<Response>((resolve, reject) => window.setTimeout(() => ask().then(resolve, reject), 1500)))
       .then(async (res) => {
-        if (!res.ok) throw new Error(await readError(res, 'Your subscription could not be loaded.'));
+        if (!res.ok) throw new Error(await readError(res, COULD_NOT_LOAD));
         return parseSubscription(await res.json());
       })
       .then((info) => current && setLoad({ state: 'ready', info }))
-      .catch((err: unknown) => current && setLoad({ state: 'error', message: err instanceof Error ? err.message : 'Your subscription could not be loaded.' }));
+      .catch((err: unknown) => current && setLoad({ state: 'error', message: errorText(err, COULD_NOT_LOAD) }));
     return () => {
       current = false;
     };
-  }, []);
+  }, [attempt]);
 
   const cancel = async () => {
     setBusy(true);
@@ -66,13 +76,18 @@ export default function SubscriptionCard() {
       {load.state === 'loading' && <p className="text-sm font-medium text-white/70">Checking your subscription…</p>}
 
       {load.state === 'error' && (
-        <p role="alert" data-testid="subscription-error" className="text-sm font-medium text-[#ffd2cc] leading-relaxed">
-          {load.message} You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the{' '}
-          <a href="/contact" className="underline">
-            Contact page
-          </a>
-          .
-        </p>
+        <>
+          <p role="alert" data-testid="subscription-error" className="text-sm font-medium text-[#ffd2cc] leading-relaxed">
+            {load.message} You can also cancel in Dodo’s customer portal (the link is in your receipt e-mail), or write to us on the{' '}
+            <a href="/contact" className="underline">
+              Contact page
+            </a>
+            .
+          </p>
+          <button type="button" data-testid="subscription-retry" onClick={() => setAttempt(attempt + 1)} className={`${SECONDARY_BUTTON_CLASS} sm:w-auto sm:self-start`}>
+            Try again
+          </button>
+        </>
       )}
 
       {info && !info.managed && (
