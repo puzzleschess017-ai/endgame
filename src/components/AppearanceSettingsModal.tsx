@@ -109,7 +109,7 @@ export default function AppearanceSettingsModal({
           {/* Piece Sets */}
           <section className="space-y-2.5">
             <h3 className="text-sm font-bold text-white">Piece Set</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               {PIECE_SETS.map((set) => {
                 const active = settings.pieceSet === set.id;
                 return (

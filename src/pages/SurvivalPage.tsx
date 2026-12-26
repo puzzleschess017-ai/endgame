@@ -245,6 +245,7 @@ export default function SurvivalPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      playing={phase === 'running'}
       footer={phase === 'setup' ? <PageFaq path="/survival" collapsible /> : undefined}
       username={username}
       appearance={appearance}

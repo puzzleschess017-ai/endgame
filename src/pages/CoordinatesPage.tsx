@@ -222,6 +222,7 @@ export default function CoordinatesPage() {
     <TrainerLayout
       stickyPanel
       setupFirst={phase === 'setup'}
+      playing={phase === 'running'}
       footer={phase === 'setup' ? <PageFaq path="/coordinates" collapsible /> : undefined}
       username={username}
       appearance={appearance}

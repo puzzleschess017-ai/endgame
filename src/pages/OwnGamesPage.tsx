@@ -616,6 +616,7 @@ export default function OwnGamesPage() {
   return (
     <TrainerLayout
       setupFirst={!playing}
+      playing={phase === 'training'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

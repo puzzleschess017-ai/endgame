@@ -85,7 +85,7 @@ export interface DatabaseStats {
 
 export type BoardTheme = 'green' | 'brown' | 'maple' | 'blue' | 'purple' | 'grey' | 'pink';
 
-export type PieceSet = 'merida' | 'cburnett' | 'alpha' | 'staunty' | 'chessnut' | 'neo';
+export type PieceSet = 'merida' | 'cburnett' | 'chessnut' | 'neo';
 
 export interface AppearanceSettings {
   boardSize: number;

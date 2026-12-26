@@ -260,6 +260,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      playing={phase === 'running'}
       hideBoardControls
       username={username}
       appearance={appearance}

@@ -133,6 +133,7 @@ export default function ReviewPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'start' || phase === 'done'}
+      playing={phase === 'playing'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}

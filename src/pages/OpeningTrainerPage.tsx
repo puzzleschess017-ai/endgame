@@ -295,6 +295,7 @@ export default function OpeningTrainerPage() {
   return (
     <TrainerLayout
       setupFirst={!run}
+      playing={!!run && !run.done}
       footer={!run ? <PageFaq path="/opening-trainer" collapsible /> : undefined}
       username={username}
       appearance={appearance}

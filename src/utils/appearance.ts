@@ -60,11 +60,10 @@ export const BOARD_THEMES: Array<{
   { id: 'pink', name: 'Pink', lightClass: 'bg-[#f4e1e6]', darkClass: 'bg-[#c26a85]' },
 ];
 
+/** The site sells Premium: add only a set whose licence allows commercial use (Alpha and Staunty of Lichess do not). */
 export const PIECE_SETS: Array<{ id: PieceSet; name: string }> = [
   { id: 'merida', name: 'Merida' },
   { id: 'cburnett', name: 'Cburnett' },
-  { id: 'alpha', name: 'Alpha' },
-  { id: 'staunty', name: 'Staunty' },
   { id: 'chessnut', name: 'Chessnut' },
   { id: 'neo', name: 'Neo' },
 ];
@@ -76,7 +75,8 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
 };
 
 const VALID_THEMES = new Set<BoardTheme>(['green', 'brown', 'maple', 'blue', 'purple', 'grey', 'pink']);
-const VALID_PIECES = new Set<PieceSet>(['merida', 'cburnett', 'alpha', 'staunty', 'chessnut', 'neo']);
+// A set that was taken off the site (saved in someone's browser or account) is not in the list: they get the default one.
+const VALID_PIECES = new Set<PieceSet>(PIECE_SETS.map((set) => set.id));
 
 export function clampBoardSize(size: number): number {
   let closest: number = DEFAULT_BOARD_SIZE;
