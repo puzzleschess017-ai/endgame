@@ -49,6 +49,8 @@ export interface PageMeta {
    * teaches the search engine to ignore all of them.
    */
   lastmod?: string;
+  /** The training of the page is part of Premium: its structured data must not call it free. */
+  premium?: boolean;
   /** The person a page is about (a chess legend): written into its structured data. */
   person?: { name: string; birthDate: string; deathDate?: string; alternateName?: string };
 }
@@ -173,9 +175,10 @@ export const PAGES: PageMeta[] = [
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:
-      'Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw, free.',
+      'Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw. Part of Premium.',
     indexable: true,
     kind: 'app',
+    premium: true,
     priority: 0.8,
   },
   {
@@ -951,6 +954,12 @@ function breadcrumb(page: PageMeta, siteUrl: string, words: DataWords): Record<s
   };
 }
 
+/** What Premium costs (utils/premium.ts), as structured data. */
+const PREMIUM_OFFERS = [
+  { '@type': 'Offer', name: 'Premium, monthly', price: (PREMIUM_MONTHLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
+  { '@type': 'Offer', name: 'Premium, yearly', price: (PREMIUM_YEARLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
+];
+
 function jsonLd(page: PageMeta, siteUrl: string, language?: PageLanguage): string {
   const words = dataWords(page, siteUrl, language);
   const url = words.url(page);
@@ -993,8 +1002,8 @@ function jsonLd(page: PageMeta, siteUrl: string, language?: PageLanguage): strin
           inLanguage: words.lang,
           applicationCategory: 'GameApplication',
           operatingSystem: 'Any',
-          isAccessibleForFree: true,
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          isAccessibleForFree: !page.premium,
+          offers: page.premium ? PREMIUM_OFFERS : { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
         };
   const crumbs = breadcrumb(page, siteUrl, words);
@@ -1024,8 +1033,7 @@ function jsonLd(page: PageMeta, siteUrl: string, language?: PageLanguage): strin
           publisher: { '@id': `${siteUrl}/#organization` },
           offers: [
             { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
-            { '@type': 'Offer', name: 'Premium, monthly', price: (PREMIUM_MONTHLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
-            { '@type': 'Offer', name: 'Premium, yearly', price: (PREMIUM_YEARLY_CENTS / 100).toFixed(2), priceCurrency: 'USD' },
+            ...PREMIUM_OFFERS,
           ],
         }
       : null;

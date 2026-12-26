@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ACCESS } from './access.ts';
-import { OPENING_LINES_COUNT, OPENINGS_COUNT, pricingGroups, type PricingRow } from './pricing.ts';
+import { ENDGAME_LIST } from './endgameTrainer.ts';
+import { ENDGAMES_COUNT, OPENING_LINES_COUNT, OPENINGS_COUNT, pricingGroups, type PricingRow } from './pricing.ts';
 import { TRAINER_OPENINGS } from './trainerOpenings.ts';
 
 function find(label: RegExp): PricingRow {
@@ -23,11 +24,11 @@ describe('pricing table', () => {
   });
   it('follows the access rules: what a plan can pick is what the row says', () => {
     const cycles = find(/Cycles/);
-    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['2 (trial set)', 'Up to 4', 'Up to 9']);
+    assert.deepEqual([cycles.guest, cycles.free, cycles.premium], ['2 (trial set)', 'Up to 9', 'Up to 9']);
     const counts = find(/Puzzles in a set/);
-    assert.deepEqual([counts.guest, counts.free, counts.premium], ['5 (trial set)', 'Up to 100', 'Up to 500']);
+    assert.deepEqual([counts.guest, counts.free, counts.premium], ['5 (trial set)', 'Up to 500', 'Up to 500']);
     assert.equal(ACCESS.premium.woodpecker.counts.at(-1), 500);
-    assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard');
+    assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard, Expert, Mixed');
     assert.equal(find(/Puzzle types/).free, 'Classic');
     assert.equal(find(/Puzzle types/).premium, 'Classic, Endgame');
   });
@@ -37,14 +38,24 @@ describe('pricing table', () => {
     assert.deepEqual(cells(/Missed chances/), [false, 'All of them', 'All of them']);
     for (const label of [/New games/, /Woodpecker cycles with/, /Weekly report/]) assert.deepEqual(cells(label), [false, false, true], String(label));
   });
-  it('Mate in 2: 20 puzzles for a guest, 200 with a free account, all of them with Premium', () => {
+  it('Mate in 2: 10 puzzles for a guest, 100 with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
-    assert.deepEqual([r.guest, r.free, r.premium], ['The first 20', 'The first 200', 'All 1167 puzzles']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['The first 10', 'The first 100', 'All 1167 puzzles']);
   });
   it('the Opening Trainer: the numbers are those of the trainer', () => {
     assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);
     assert.equal(TRAINER_OPENINGS.reduce((n, o) => n + o.lines.length, 0), OPENING_LINES_COUNT);
     assert.deepEqual([find(/^Lines/).free, find(/^Lines/).premium], ['The first line of all 24 openings', 'All 83']);
+  });
+  it('the Endgame Trainer is Premium, with as many endgames as it has', () => {
+    const r = find(/Endgames against/);
+    assert.equal(ENDGAME_LIST.length, ENDGAMES_COUNT);
+    assert.deepEqual([r.guest, r.free, r.premium], [false, false, 'All 10 endgames']);
+  });
+  it('the time to look at a position: seconds for the board, minutes for a piece list', () => {
+    const board = find(/Time to memorize/), list = find(/piece list/);
+    assert.deepEqual([board.guest, board.free, board.premium], ['15 seconds', '10, 15 seconds', '5, 10, 15 seconds']);
+    assert.deepEqual([list.guest, list.free, list.premium], [false, '2, 3 minutes', '1, 2, 3 minutes']);
   });
   it('a guest gets one short Blindfold trial round of mates, and no drills', () => {
     assert.equal(find(/^Rounds/).guest, '1 trial round of 5 puzzles');

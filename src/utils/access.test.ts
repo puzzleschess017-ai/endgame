@@ -6,6 +6,7 @@ import {
   ALL_CYCLES,
   ALL_DIFFICULTIES,
   ALL_LEVELS,
+  ALL_LIST_MINUTES,
   ALL_MATE_IN,
   ALL_MEMORIZE,
   canOpenBlindfold,
@@ -49,21 +50,30 @@ describe('the three tiers', () => {
     for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), false, kind);
     for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), false);
   });
-  it('signed in: Classic, easy to hard, 10 to 100 puzzles, 2 to 4 cycles', () => {
+  it('signed in: all of Woodpecker but the endgame sets', () => {
     const w = ACCESS.free.woodpecker;
     assert.deepEqual(w.types, ['classic']);
-    assert.deepEqual(w.difficulties, ['easy', 'medium', 'hard']);
-    assert.deepEqual(w.counts, [10, 50, 100]);
-    assert.deepEqual(w.cycles, [2, 3, 4]);
+    assert.deepEqual(w.difficulties, ALL_DIFFICULTIES);
+    assert.deepEqual(w.counts, ALL_COUNTS);
+    assert.deepEqual(w.cycles, ALL_CYCLES);
+    assert.equal(tierFor((a) => a.woodpecker.types, 'endgame'), 'premium');
+  });
+  it('the Endgame Trainer is Premium', () => {
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].endgames), [false, false, true]);
   });
   it('signed in: Blindfold mate in 1 with up to 6 or 7 pieces and only 10 or 15 seconds', () => {
     assert.equal(canOpenBlindfold('free'), true);
     assert.ok(ok(checkBlindfoldMate('free', { level: 6, memorize: 10 })));
     assert.ok(ok(checkBlindfoldMate('free', { level: 7, memorize: 10 })));
+    assert.ok(ok(checkBlindfoldMate('free', { level: 6, memorize: 15 })));
     assert.equal(ok(checkBlindfoldMate('free', { level: 6, memorize: 5 })), false);
-    assert.equal(ok(checkBlindfoldMate('free', { level: 6, memorize: 20 })), false);
     assert.equal(ok(checkBlindfoldMate('free', { level: 8, memorize: 10 })), false);
     assert.equal(ok(checkBlindfoldMate('free', { level: 32, memorize: 10 })), false);
+  });
+  it('a piece list stays for minutes: 2 or 3 with a free account, 1 too with Premium, and a trial has no list', () => {
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].blindfold.listMinutes), [[], [2, 3], [1, 2, 3]]);
+    assert.equal(tierFor((a) => a.blindfold.listMinutes, 1), 'premium');
+    assert.equal(tierFor((a) => a.blindfold.listMinutes, 2), 'free');
   });
   it('own games: a guest looks at the last 10, a free account solves what is in them once a week, Premium searches more, any day', () => {
     assert.deepEqual(TIERS.map((tier) => ACCESS[tier].games.solve), [false, true, true]);
@@ -103,6 +113,7 @@ describe('the three tiers', () => {
     assert.deepEqual(ACCESS.premium.woodpecker.types, ['classic', 'endgame']);
     assert.deepEqual(ACCESS.premium.blindfold.levels, ALL_LEVELS);
     assert.deepEqual(ACCESS.premium.blindfold.memorize, ALL_MEMORIZE);
+    assert.deepEqual(ACCESS.premium.blindfold.listMinutes, ALL_LIST_MINUTES);
     assert.deepEqual(ACCESS.premium.blindfold.mateIn, ALL_MATE_IN);
     for (const kind of DRILL_KINDS) assert.ok(ok(checkBlindfoldDrill('premium', kind)), kind);
     for (const limit of ['minute', 'endless'] as const) assert.ok(ok(checkBlindfoldDrillLimit('premium', limit)));
@@ -128,9 +139,10 @@ describe('the three tiers', () => {
         for (const v of a[key] as unknown[]) assert.ok((b[key] as unknown[]).includes(v), `${high} lacks ${key} ${String(v)}`);
       }
       // The guest's 5 is the size of the trial, not a choice: bigger sets are what an account adds.
-      assert.ok(Math.max(...b.counts) > Math.max(...a.counts));
+      assert.ok(Math.max(...b.counts) >= Math.max(...a.counts));
       for (const v of ACCESS[low].blindfold.levels) assert.ok(ACCESS[high].blindfold.levels.includes(v));
       for (const v of ACCESS[low].blindfold.memorize) assert.ok(ACCESS[high].blindfold.memorize.includes(v));
+      for (const v of ACCESS[low].blindfold.listMinutes) assert.ok(ACCESS[high].blindfold.listMinutes.includes(v));
       for (const v of ACCESS[low].blindfold.mateIn) assert.ok(ACCESS[high].blindfold.mateIn.includes(v));
       for (const v of ACCESS[low].blindfold.drills) assert.ok(ACCESS[high].blindfold.drills.includes(v));
       for (const v of ACCESS[low].blindfold.drillLimits) assert.ok(ACCESS[high].blindfold.drillLimits.includes(v));
@@ -143,24 +155,24 @@ describe('checkWoodpecker', () => {
   it('accepts a setup inside the limits', () => {
     assert.ok(ok(checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2 })));
     assert.ok(!ok(checkWoodpecker('guest', classic)));
-    assert.ok(ok(checkWoodpecker('free', { ...classic, puzzleCount: 100, totalCycles: 4, difficulty: 'hard' })));
+    for (const puzzleCount of ALL_COUNTS) for (const totalCycles of ALL_CYCLES) for (const difficulty of ALL_DIFFICULTIES) {
+      assert.ok(ok(checkWoodpecker('free', { puzzleCount, totalCycles, difficulty, puzzleMode: 'classic' })));
+    }
   });
   it('refuses each thing above the tier and says who has it', () => {
-    const endgame = checkWoodpecker('free', { ...classic, puzzleMode: 'endgame' });
-    assert.deepEqual([endgame.ok, !endgame.ok && endgame.needs], [false, 'premium']);
+    // At every level, Mixed too.
+    for (const difficulty of ALL_DIFFICULTIES) {
+      const endgame = checkWoodpecker('free', { ...classic, difficulty, puzzleMode: 'endgame' });
+      assert.deepEqual([endgame.ok, !endgame.ok && endgame.needs], [false, 'premium'], difficulty);
+    }
     const hard = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2, difficulty: 'hard' });
     assert.deepEqual([hard.ok, !hard.ok && hard.needs], [false, 'free']);
-    const expert = checkWoodpecker('free', { ...classic, difficulty: 'expert' });
-    assert.deepEqual([expert.ok, !expert.ok && expert.needs], [false, 'premium']);
-    const mixed = checkWoodpecker('free', { ...classic, difficulty: 'mixed' });
-    assert.equal(mixed.ok, false);
+    const expert = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2, difficulty: 'expert' });
+    assert.deepEqual([expert.ok, !expert.ok && expert.needs], [false, 'free']);
     const hundred = checkWoodpecker('guest', { ...classic, puzzleCount: 50 });
     assert.deepEqual([hundred.ok, !hundred.ok && hundred.needs], [false, 'free']);
-    const twoHundred = checkWoodpecker('free', { ...classic, puzzleCount: 200 });
-    assert.deepEqual([twoHundred.ok, !twoHundred.ok && twoHundred.needs], [false, 'premium']);
     const cycles = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 4 });
     assert.deepEqual([cycles.ok, !cycles.ok && cycles.needs], [false, 'free']);
-    assert.equal(checkWoodpecker('free', { ...classic, totalCycles: 5 }).ok, false);
   });
   it('a session saved before Classic existed counts as an endgame set', () => {
     const { puzzleMode: _unused, ...old } = classic;
@@ -178,8 +190,8 @@ describe('helpers', () => {
   it('tierFor finds the lowest tier that has a choice', () => {
     assert.equal(tierFor((a) => a.woodpecker.difficulties, 'easy'), 'guest');
     assert.equal(tierFor((a) => a.woodpecker.difficulties, 'hard'), 'free');
-    assert.equal(tierFor((a) => a.woodpecker.difficulties, 'expert'), 'premium');
-    assert.equal(tierFor((a) => a.woodpecker.counts, 200), 'premium');
+    assert.equal(tierFor((a) => a.woodpecker.difficulties, 'expert'), 'free');
+    assert.equal(tierFor((a) => a.woodpecker.counts, 200), 'free');
     assert.equal(tierFor((a) => a.woodpecker.counts, 7 as never), null);
     assert.equal(tierFor((a) => a.blindfold.drills, 'color'), 'free');
     assert.equal(tierFor((a) => a.blindfold.drills, 'check'), 'premium');
@@ -206,26 +218,11 @@ describe('helpers', () => {
   });
 });
 
-describe('the biggest Woodpecker sets are Premium only', () => {
-  it('300 and 500 puzzles, 8 and 9 cycles: only Premium', () => {
-    for (const tier of ['guest', 'free'] as const) {
-      assert.ok(!ACCESS[tier].woodpecker.counts.includes(300) && !ACCESS[tier].woodpecker.counts.includes(500), tier);
-      assert.ok(!ACCESS[tier].woodpecker.cycles.includes(8) && !ACCESS[tier].woodpecker.cycles.includes(9), tier);
-    }
-    assert.ok(ACCESS.premium.woodpecker.counts.includes(300) && ACCESS.premium.woodpecker.counts.includes(500));
-    assert.ok(ACCESS.premium.woodpecker.cycles.includes(8) && ACCESS.premium.woodpecker.cycles.includes(9));
-    assert.equal(tierFor((a) => a.woodpecker.counts, 500), 'premium');
-    assert.equal(tierFor((a) => a.woodpecker.cycles, 9), 'premium');
-    assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 300, difficulty: 'easy', puzzleMode: 'classic' })));
-    assert.ok(ok(checkWoodpecker('premium', { puzzleCount: 500, totalCycles: 9, difficulty: 'mixed', puzzleMode: 'endgame' })));
-  });
-});
-
 describe('checks the server can make and the clamps', () => {
   it('checkWoodpecker without cycles only checks type, difficulty and count', () => {
     assert.ok(ok(checkWoodpecker('guest', { puzzleCount: 5, difficulty: 'medium', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('guest', { puzzleCount: 50, difficulty: 'medium', puzzleMode: 'classic' })));
-    assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 50, difficulty: 'expert', puzzleMode: 'classic' })));
+    assert.ok(ok(checkWoodpecker('free', { puzzleCount: 500, difficulty: 'expert', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 50, difficulty: 'easy', puzzleMode: 'endgame' })));
     assert.ok(ok(checkWoodpecker('premium', { puzzleCount: 200, difficulty: 'mixed', puzzleMode: 'endgame' })));
   });
@@ -264,10 +261,14 @@ describe('checks the server can make and the clamps', () => {
   });
   it('clampBlindfold keeps allowed settings and moves the others to the nearest allowed ones', () => {
     assert.deepEqual(clampBlindfold('free', { level: 7, memorize: 10 }), { level: 7, memorize: 10 });
-    assert.deepEqual(clampBlindfold('free', { level: 10, memorize: 20 }), { level: 7, memorize: 15 });
+    assert.deepEqual(clampBlindfold('free', { level: 10, memorize: 15 }), { level: 7, memorize: 15 });
     assert.deepEqual(clampBlindfold('free', { level: 32, memorize: 5 }), { level: 7, memorize: 10 });
     assert.deepEqual(clampBlindfold('premium', { level: 32, memorize: 5 }), { level: 32, memorize: 5 });
     assert.deepEqual(clampBlindfold('guest', { level: 32, memorize: 5 }), { level: 6, memorize: 15 });
+    // The time of a piece list goes along where there is one.
+    assert.deepEqual(clampBlindfold('free', { level: 7, memorize: 10, listMinutes: 1 }), { level: 7, memorize: 10, listMinutes: 2 });
+    assert.deepEqual(clampBlindfold('premium', { level: 7, memorize: 10, listMinutes: 1 }), { level: 7, memorize: 10, listMinutes: 1 });
+    assert.deepEqual(clampBlindfold('guest', { level: 6, memorize: 15, listMinutes: 1 }), { level: 6, memorize: 15, listMinutes: 1 });
   });
   it('clampDrillLimit: free is taken back to the 1 minute run, Premium keeps its choice', () => {
     assert.equal(clampDrillLimit('free', 'minute'), 'minute');

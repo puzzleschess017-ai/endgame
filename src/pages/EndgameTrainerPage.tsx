@@ -1,16 +1,21 @@
 // /endgame-trainer: the endgames of the theory played out against Stockfish at full strength. Win them, or hold the draw
-// (src/utils/endgameTrainer.ts). Free for everybody; the endgames done are marked in the browser and on the account.
+// (src/utils/endgameTrainer.ts). Part of Premium: everybody else sees the list, with locks. The endgames done are marked in
+// the browser and on the account.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, ArrowRight, BookOpen, Check, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
+import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../components/locks';
 import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
+import PremiumOffer from '../components/PremiumOffer';
 import TrainerLayout from '../components/TrainerLayout';
+import { useAuth } from '../auth';
 import { ChessBot } from '../engine/bot';
 import { useAppearance } from '../hooks/useAppearance';
 import { useSyncVersion } from '../sync';
+import { ACCESS, unlockHint } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { ENDGAME_LIST, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type EndgameState } from '../utils/endgameTrainer';
@@ -29,6 +34,9 @@ const GROUPS = [
 export default function EndgameTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
+  const { tier } = useAuth();
+  const locks = useLocks(tier);
+  const locked = !ACCESS[tier].endgames;
   const syncVersion = useSyncVersion();
   const [version, setVersion] = useState(0);
   const done = useMemo(() => loadEndgames(), [syncVersion, version]);
@@ -37,7 +45,9 @@ export default function EndgameTrainerPage() {
     return Math.max(0, ENDGAME_LIST.findIndex((e) => saved[e.id] !== 'solved'));
   });
   const endgame = ENDGAME_LIST[index];
-  const [started, setStarted] = useState(false);
+  const [opened, setStarted] = useState(false);
+  // Signing out in the middle of an endgame goes back to the list.
+  const started = opened && !locked;
   const [state, setState] = useState<EndgameState>('playing');
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState(false);
@@ -186,8 +196,11 @@ export default function EndgameTrainerPage() {
                 <h2 className="text-xl font-bold text-white tracking-tight">Endgame Trainer</h2>
                 {counter}
               </div>
-              <p className="mt-1 text-sm font-medium text-white/70 leading-snug">Pick an endgame and play it against Stockfish.</p>
+              {!locked && <p className="mt-1 text-sm font-medium text-white/70 leading-snug">Pick an endgame and play it against Stockfish.</p>}
             </div>
+            {locked && (
+              <PremiumOffer guests from="endgames" text={`The Endgame Trainer is part of Premium: ${ENDGAME_LIST.length} basic endgames to win or hold against Stockfish.`} />
+            )}
             <div className="flex flex-col gap-3" data-testid="endgame-list">
               {GROUPS.map(({ goal: kind, label }) => (
                 <div key={kind} className="flex flex-col gap-1.5">
@@ -198,9 +211,11 @@ export default function EndgameTrainerPage() {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => open(at, true)}
+                          aria-disabled={locked || undefined}
+                          title={locked ? unlockHint(tier, 'premium') : undefined}
+                          onClick={locks.choose('The Endgame Trainer', 'premium', () => open(at, true))}
                           data-testid={`endgame-${item.id}`}
-                          className="flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                          className={`flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${locked ? LOCKED_CLASS : ''}`}
                         >
                           <span className="text-[13px] font-semibold leading-tight text-white">{item.title}</span>
                           {done[item.id] === 'solved' && (
@@ -208,6 +223,7 @@ export default function EndgameTrainerPage() {
                               <Check className="w-3 h-3" strokeWidth={3} aria-label="Done" />
                             </span>
                           )}
+                          {locked && <LockMark />}
                         </button>
                       ),
                     )}
@@ -215,6 +231,7 @@ export default function EndgameTrainerPage() {
                 </div>
               ))}
             </div>
+            <UnlockNotice notice={locks.notice} />
           </section>
         ) : (
           <section className={CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">

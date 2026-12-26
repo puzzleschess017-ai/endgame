@@ -7,7 +7,7 @@ export const CONTACT_EMAIL = 'igor@chesstacticsguide.com';
 export const PRIVACY_UPDATED = '23 December 2026';
 
 /** Shown on the Terms and Refund pages; change it whenever their text changes. */
-export const TERMS_UPDATED = '24 December 2026';
+export const TERMS_UPDATED = '26 December 2026';
 export const REFUND_UPDATED = '24 December 2026';
 
 /** The site's own accounts elsewhere: linked in the footer and named in the structured data (Organization sameAs). */

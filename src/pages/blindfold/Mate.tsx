@@ -27,6 +27,7 @@ import { useAppearance } from '../../hooks/useAppearance';
 import {
   BLINDFOLD_LEVELS,
   EMPTY_FEN,
+  LIST_MINUTES_OPTIONS,
   MATE_IN_OPTIONS,
   MEMORIZE_OPTIONS,
   ROUND_SIZE,
@@ -38,6 +39,7 @@ import {
   levelDescription,
   loadBlindfoldBest,
   loadBlindfoldSettings,
+  memorizeMs,
   saveBlindfoldBest,
   saveBlindfoldSettings,
   solutionLine,
@@ -70,6 +72,7 @@ function PieceListView({ fen }: { fen: string }) {
   );
 }
 import { recordActivity } from '../../utils/activity';
+import { formatDuration } from '../../utils/chessHelpers';
 import { playMoveSound } from '../../utils/sound';
 import { GuestStart, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
@@ -161,7 +164,12 @@ export default function Mate({ username }: BlindfoldModeProps) {
   // Settings saved earlier (or left open by signing out) may not be allowed now.
   useEffect(() => {
     const allowed = clampBlindfold(tier, settings);
-    if (allowed.level !== settings.level || allowed.memorize !== settings.memorize || allowed.mateIn !== settings.mateIn) {
+    if (
+      allowed.level !== settings.level ||
+      allowed.memorize !== settings.memorize ||
+      allowed.listMinutes !== settings.listMinutes ||
+      allowed.mateIn !== settings.mateIn
+    ) {
       setSettings({ ...settings, ...allowed });
     }
   }, [tier, settings]);
@@ -190,7 +198,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
     // The opponent's move, said aloud when reading aloud is on.
     const item = itemsRef.current[nextIndex];
     if (item) speakMove(opponentMoveSan(item.puzzle), currentLang);
-    const ms = settingsRef.current.memorize * 1000;
+    const ms = memorizeMs(settingsRef.current);
     endAtRef.current = performance.now() + ms;
     setMsLeft(ms);
     go('memorize');
@@ -380,6 +388,26 @@ export default function Mate({ username }: BlindfoldModeProps) {
   let lastMove: [Key, Key] | undefined;
   let arrow: [Key, Key] | null = null;
   const show: ShowAs = settings.show ?? 'board';
+  const clock = show === 'list' ? formatDuration(Math.ceil(msLeft / 1000) * 1000) : Math.ceil(msLeft / 1000);
+  // The times to choose from: seconds with the board, minutes with the list of the pieces.
+  const times =
+    show === 'list'
+      ? LIST_MINUTES_OPTIONS.map((minutes) => ({
+          id: `list-minutes-${minutes}`,
+          label: `${minutes} min`,
+          name: minutes === 1 ? '1 minute to memorize' : `${minutes} minutes to memorize`,
+          needs: tierFor((a) => a.blindfold.listMinutes, minutes),
+          chosen: settings.listMinutes === minutes,
+          apply: () => setSettings({ ...settings, listMinutes: minutes }),
+        }))
+      : MEMORIZE_OPTIONS.map((seconds) => ({
+          id: `memorize-${seconds}`,
+          label: `${seconds} s`,
+          name: `${seconds} seconds to memorize`,
+          needs: tierFor((a) => a.blindfold.memorize, seconds),
+          chosen: settings.memorize === seconds,
+          apply: () => setSettings({ ...settings, memorize: seconds }),
+        }));
   if (current && running) {
     orientation = current.position.playerColor;
     if ((phase === 'answer' && !(peeking && show === 'board')) || (phase === 'memorize' && show === 'list')) {
@@ -404,8 +432,11 @@ export default function Mate({ username }: BlindfoldModeProps) {
       onAppearanceChange={setAppearance}
       footer={settingUp ? <PageFaq path="/blindfold/tactics" collapsible /> : undefined}
       phoneBar={
-        phase === 'memorize' && show === 'board' ? (
-          <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} task={task} side={current?.position.playerColor} text={memorizeText} />
+        phase === 'memorize' && current ? (
+          <PhoneMemorize seconds={clock} onReady={hidePieces} task={task} side={current.position.playerColor} text={memorizeText}>
+            {/* On a phone the panel is under the empty board: the list has to be here to be seen. */}
+            {show === 'list' && <PieceListView fen={current.position.fen} />}
+          </PhoneMemorize>
         ) : phase === 'answer' && current ? (
           <PhoneTask side={current.position.playerColor} text={task} right={`${index + 1}/${items.length}`} tall />
         ) : autoStarting && !running ? (
@@ -459,7 +490,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
               {!isGuest && (
               <>
               <SettingRow label="Position">
-                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
+                <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
                   {SHOW_AS_OPTIONS.map((option) => (
                     <button
                       key={option}
@@ -468,7 +499,11 @@ export default function Mate({ username }: BlindfoldModeProps) {
                       aria-pressed={show === option}
                       title={SHOW_AS_HINT[option]}
                       disabled={phase === 'loading'}
-                      onClick={() => setSettings({ ...settings, show: option })}
+                      onClick={() => {
+                        // A note about a locked time belongs to the times that were there before.
+                        locks.clear();
+                        setSettings({ ...settings, show: option });
+                      }}
                       // Longer words (more so in other languages) wrap instead of spilling out.
                       className={`${segmentClass(show === option, true, true)} !whitespace-normal !text-[13px] leading-tight text-center [hyphens:auto] [overflow-wrap:anywhere]`}
                     >
@@ -533,23 +568,22 @@ export default function Mate({ username }: BlindfoldModeProps) {
               </SettingRow>
 
               <SettingRow label="Memorize">
-                <div className={`grid grid-cols-4 ${SEGMENT_FRAME_CLASS}`}>
-                  {MEMORIZE_OPTIONS.map((seconds) => {
-                    const needs = tierFor((a) => a.blindfold.memorize, seconds);
-                    const locked = locks.isLocked(needs);
+                <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
+                  {times.map((time) => {
+                    const locked = locks.isLocked(time.needs);
                     return (
                       <button
-                        key={seconds}
+                        key={time.id}
                         type="button"
-                        data-testid={`memorize-${seconds}`}
-                        aria-pressed={settings.memorize === seconds}
+                        data-testid={time.id}
+                        aria-pressed={time.chosen}
                         aria-disabled={locked || undefined}
-                        title={locked ? unlockHint(tier, needs) : undefined}
+                        title={locked ? unlockHint(tier, time.needs) : undefined}
                         disabled={phase === 'loading'}
-                        onClick={locks.choose(`${seconds} seconds to memorize`, needs, () => setSettings({ ...settings, memorize: seconds }))}
-                        className={`${segmentClass(settings.memorize === seconds, true, true)} ${locked ? LOCKED_CLASS : ''}`}
+                        onClick={locks.choose(time.name, time.needs, time.apply)}
+                        className={`${segmentClass(time.chosen, true, true)} ${locked ? LOCKED_CLASS : ''}`}
                       >
-                        {seconds} s
+                        {time.label}
                         {locked && <LockMark small />}
                       </button>
                     );
@@ -623,13 +657,13 @@ export default function Mate({ username }: BlindfoldModeProps) {
                     <div className="flex items-baseline justify-between">
                       <span className="text-sm font-semibold text-white">{memorizeText}</span>
                       <span className="text-2xl font-bold tabular-nums text-white" data-testid="memorize-clock">
-                        {Math.ceil(msLeft / 1000)}
+                        {clock}
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" aria-hidden="true">
                       <div
                         className="h-full bg-[#39ff88]"
-                        style={{ width: `${Math.max(0, Math.min(100, (msLeft / (settings.memorize * 1000)) * 100))}%` }}
+                        style={{ width: `${Math.max(0, Math.min(100, (msLeft / memorizeMs(settings)) * 100))}%` }}
                       />
                     </div>
                   </div>

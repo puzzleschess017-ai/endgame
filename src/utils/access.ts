@@ -4,10 +4,10 @@
 //   premium - signed in and paid (until payment exists, the tier is set by hand in the database)
 // Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Sprint, Coordinate Training
 // and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, Mate in 2, the puzzles from your own
-// games, the lines of the Opening Trainer and Review Mistakes. The same rules are used in the browser (to
+// games, the lines of the Opening Trainer, the Endgame Trainer and Review Mistakes. The same rules are used in the browser (to
 // grey out choices) and on the server (to refuse a request that asks for more than the visitor may have).
 import type { CycleCountOption, Difficulty, PuzzleCountOption, PuzzleMode, TrainingConfig } from '../types';
-import type { BlindfoldLevel, MateIn, MemorizeSeconds } from './blindfold';
+import type { BlindfoldLevel, ListMinutes, MateIn, MemorizeSeconds } from './blindfold';
 import { DRILL_KINDS, DRILL_LIMITS, drillLimitLabel, type DrillKind, type DrillLimit } from './drills.ts';
 
 export type Tier = 'guest' | 'free' | 'premium';
@@ -18,7 +18,8 @@ export const ALL_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
 export const ALL_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'mixed'];
 export const ALL_TYPES: PuzzleMode[] = ['classic', 'endgame'];
 export const ALL_LEVELS: BlindfoldLevel[] = [6, 7, 8, 10, 32];
-export const ALL_MEMORIZE: MemorizeSeconds[] = [5, 10, 15, 20];
+export const ALL_MEMORIZE: MemorizeSeconds[] = [5, 10, 15];
+export const ALL_LIST_MINUTES: ListMinutes[] = [1, 2, 3];
 export const ALL_MATE_IN: MateIn[] = [1, 2, 3];
 
 export interface WoodpeckerAccess {
@@ -32,6 +33,8 @@ export interface BlindfoldAccess {
   /** Mates: the piece limits and memorize times allowed. Empty: the mode is closed. */
   levels: BlindfoldLevel[];
   memorize: MemorizeSeconds[];
+  /** The memorize times with a list of the pieces instead of the board. Empty: a guest's trial shows the board. */
+  listMinutes: ListMinutes[];
   /** How long the mate may be: in 1, 2 or 3 moves. */
   mateIn: MateIn[];
   /** Which drills may be played: square colours are free with an account, every other drill is Premium. */
@@ -62,6 +65,8 @@ export interface Access {
   mate2: number;
   /** The lines of every opening in the Opening Trainer: the first one only, or all. */
   openingLines: 'first' | 'all';
+  /** Whether the endgames of the Endgame Trainer may be played. */
+  endgames: boolean;
   /** How many mistakes stand open in Review Mistakes at a time, the newest ones; Infinity: all of them. */
   review: number;
 }
@@ -71,26 +76,30 @@ export const ACCESS: Record<Tier, Access> = {
   // round. 5 is the size of the trial only: it is not a choice of an account.
   guest: {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
-    blindfold: { levels: [6], memorize: [15], mateIn: [1], drills: [], drillLimits: [] },
+    blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
-    mate2: 20,
+    mate2: 10,
     openingLines: 'first',
+    endgames: false,
     review: 50,
   },
+  // Woodpecker is free with an account, all of it but the endgame sets.
   free: {
-    woodpecker: { cycles: [2, 3, 4], counts: [10, 50, 100], difficulties: ['easy', 'medium', 'hard'], types: ['classic'] },
-    blindfold: { levels: [6, 7], memorize: [10, 15], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
+    woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'] },
+    blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
-    mate2: 200,
+    mate2: 100,
     openingLines: 'first',
+    endgames: false,
     review: 50,
   },
   premium: {
     woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
-    blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
+    blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, listMinutes: ALL_LIST_MINUTES, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: Infinity,
     openingLines: 'all',
+    endgames: true,
     review: Infinity,
   },
 };
@@ -184,20 +193,22 @@ export function checkBlindfoldMate(
   return { ok: true };
 }
 
+/** The value of the list that is closest to the wanted one. */
+const nearest = <T extends number>(list: T[], wanted: T): T => [...list].sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted))[0];
+
 /** The nearest settings the tier may use: the largest allowed level not above the wanted one, the closest memorize time. */
-export function clampBlindfold<S extends { level: BlindfoldLevel; memorize: MemorizeSeconds; mateIn?: MateIn }>(tier: Tier, settings: S): S {
-  const { levels, memorize, mateIn } = ACCESS[tier].blindfold;
+export function clampBlindfold<S extends { level: BlindfoldLevel; memorize: MemorizeSeconds; mateIn?: MateIn; listMinutes?: ListMinutes }>(tier: Tier, settings: S): S {
+  const { levels, memorize, mateIn, listMinutes } = ACCESS[tier].blindfold;
   if (levels.length === 0 || memorize.length === 0) return settings;
   const level = levels.includes(settings.level)
     ? settings.level
     : [...levels].sort((a, b) => a - b).filter((l) => l <= settings.level).pop() ?? levels[0];
-  const time = memorize.includes(settings.memorize)
-    ? settings.memorize
-    : [...memorize].sort((a, b) => Math.abs(a - settings.memorize) - Math.abs(b - settings.memorize))[0];
+  const time = nearest(memorize, settings.memorize);
+  const list = settings.listMinutes === undefined || listMinutes.length === 0 ? settings.listMinutes : nearest(listMinutes, settings.listMinutes);
   const length = settings.mateIn === undefined || mateIn.includes(settings.mateIn)
     ? settings.mateIn
     : [...mateIn].sort((a, b) => a - b).filter((m) => m <= settings.mateIn!).pop() ?? mateIn[0];
-  return { ...settings, level, memorize: time, ...(length === undefined ? {} : { mateIn: length }) };
+  return { ...settings, level, memorize: time, ...(length === undefined ? {} : { mateIn: length }), ...(list === undefined ? {} : { listMinutes: list }) };
 }
 
 /** The drill to show: the wanted one when allowed, else the first allowed one (or the wanted one when none is). */
