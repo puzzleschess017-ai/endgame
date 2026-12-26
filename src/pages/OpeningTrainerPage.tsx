@@ -367,7 +367,8 @@ export default function OpeningTrainerPage() {
                 ))}
               </div>
 
-              <UnlockLinks tier={tier} />
+              {/* A free account opens no more lines than a guest has, so only Premium is offered here. */}
+              <UnlockLinks tier={tier} accountLink={false} />
             </div>
           )}
 

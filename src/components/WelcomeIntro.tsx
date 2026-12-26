@@ -233,7 +233,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
             tone="text-white"
-            text="Everything is free to start. Premium trains the chances you miss in your own games and opens every option."
+            text="Training is free. Premium trains the chances you miss in your own games and opens every option."
           />
           <div data-testid="welcome-premium">
             <PricingPlans

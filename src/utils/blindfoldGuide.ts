@@ -13,7 +13,7 @@ export const BLINDFOLD_GUIDE = {
   title: 'How to Play Blindfold Chess: A Step-by-Step Guide',
   intro: [
     'Blindfold chess means playing without seeing the board: you hold the position in your head and say or type the moves. It sounds like a trick for grandmasters, but it can be learned in small steps, and it makes you better at normal chess too.',
-    'This guide goes from the first step (knowing the squares) to whole blindfold games, with an exercise for every step that you can do right here, for free.',
+    'This guide goes from the first step (knowing the squares) to whole blindfold games, with an exercise for every step that you can do right here.',
   ],
   sections: [
     {

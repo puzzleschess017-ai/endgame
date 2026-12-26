@@ -10,7 +10,7 @@ export default function BlindfoldGuidePage() {
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'How to play blindfold chess: a step-by-step guide from knowing the squares to whole blindfold games, with free exercises for every step.',
+        'How to play blindfold chess: a step-by-step guide from knowing the squares to whole blindfold games, with exercises for every step.',
       );
   }, []);
   return (

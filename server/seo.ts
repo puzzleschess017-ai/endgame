@@ -60,7 +60,7 @@ export const PAGES: PageMeta[] = [
     path: '/',
     title: 'Woodpecker & Blindfold Chess Training | Chess Tactics Guide',
     description:
-      'Free chess training: the Woodpecker method online, blindfold drills, puzzle streaks, a daily puzzle and endgame lessons. No download, no account needed.',
+      'Free chess training: the Woodpecker method online, blindfold chess, puzzle streaks, a daily puzzle and endgame lessons. No download, no account needed.',
     indexable: true,
     kind: 'website',
     priority: 1.0,
@@ -69,7 +69,7 @@ export const PAGES: PageMeta[] = [
     path: '/woodpecker',
     title: 'Woodpecker Method Online: Free Chess Puzzles | Chess Tactics Guide',
     description:
-      'Train the Woodpecker method online for free: solve the same chess puzzles again and again, faster every cycle. Tactics or endgames from Lichess.',
+      'Train the Woodpecker method online for free: solve the same chess puzzles again and again, faster every cycle. Puzzles from Lichess, from Easy to Expert.',
     indexable: true,
     kind: 'app',
     priority: 0.9,
@@ -230,7 +230,7 @@ export const PAGES: PageMeta[] = [
     path: '/blindfold/guide',
     title: 'How to Play Blindfold Chess: Step-by-Step Guide | Chess Tactics Guide',
     description:
-      'How to play blindfold chess: a step-by-step guide from knowing the squares to whole blindfold games, with free exercises for every step.',
+      'How to play blindfold chess: a step-by-step guide from knowing the squares to whole blindfold games, with exercises for every step.',
     indexable: true,
     kind: 'article',
     priority: 0.7,
