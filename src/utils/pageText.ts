@@ -5,7 +5,6 @@ import { HUB_DESCRIPTIONS } from './hubText.ts';
 import { ACCESS } from './access.ts';
 import { DAILY_RULES } from './dailyRules.ts';
 import { STREAK_LADDER } from './streak.ts';
-import { MATE2_COUNT } from '../matein2/progress.ts';
 
 export interface PageText {
   h1: string;
@@ -69,7 +68,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/mate-in-2': {
     h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
-      `Hard mate in 2 puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. The first ${ACCESS.guest.mate2} need no account, a free account opens ${ACCESS.free.mate2}, and Premium opens all ${MATE2_COUNT}.`,
+      `Hard mate in 2 puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. You can play any ${ACCESS.guest.mate2} without an account, and a free account opens more.`,
       'Even strong players need several minutes for one, so solve them slowly.',
       'Most of them are composed problems, not positions from games, so the first move is rarely a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
     ],

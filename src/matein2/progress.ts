@@ -7,11 +7,41 @@ export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 export const MATE2_COUNT = 1167;
 
 /**
- * True when the puzzle at this place of the list is not open to the visitor: the first ones are (src/utils/access.ts),
- * and so is every puzzle of a YouTube Short (`short` in positions.ts).
+ * True when the puzzle at this place of the list is not open to the visitor. A guest may open any puzzle; once as many are
+ * `played` (solved, missed or shown) as a guest may play, only those stay open and every other one asks for an account. An
+ * account has the first ones of the list (src/utils/access.ts) and every puzzle of a YouTube Short (`short` in positions.ts).
  */
-export function isLocked(index: number, tier: Tier, short?: string): boolean {
-  return !short && index >= ACCESS[tier].mate2;
+export function isLocked(tier: Tier, index: number, { setup, short }: { setup: string; short?: string }, played: ReadonlySet<string>): boolean {
+  const most = ACCESS[tier].mate2;
+  return tier === 'guest' ? played.size >= most && !played.has(setup) : !short && index >= most;
+}
+
+/** The puzzles a guest has missed. They count as played; in the list they have no mark, and an account does not get them. */
+export const MATE2_MISSED_KEY = 'ctg_mate2_missed_v1';
+
+export function parseMissed(raw: string | null): string[] {
+  try {
+    const data: unknown = JSON.parse(raw ?? '[]');
+    return Array.isArray(data) ? data.filter((setup): setup is string => typeof setup === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function loadMissed(): string[] {
+  try {
+    return parseMissed(localStorage.getItem(MATE2_MISSED_KEY));
+  } catch {
+    return [];
+  }
+}
+
+export function saveMissed(missed: string[]): void {
+  try {
+    localStorage.setItem(MATE2_MISSED_KEY, JSON.stringify(missed));
+  } catch {
+    // storage blocked: the misses count until the page is closed
+  }
 }
 
 /** The XP of a problem solved without opening the solution. */
