@@ -4,6 +4,7 @@
 import { HUB_DESCRIPTIONS } from './hubText.ts';
 import { ACCESS } from './access.ts';
 import { DAILY_RULES } from './dailyRules.ts';
+import { STREAK_LADDER } from './streak.ts';
 import { MATE2_COUNT } from '../matein2/progress.ts';
 
 export interface PageText {
@@ -51,7 +52,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         heading: 'How Puzzle Streak works',
         bullets: [
           'The first puzzle is easy, rated about 500.',
-          'Every puzzle you solve makes the next one about 40 rating points harder.',
+          `Every puzzle you solve makes the next one about ${STREAK_LADDER.step} rating points harder.`,
           'You may skip one puzzle per run.',
           'One wrong move ends the streak, and your best streak is saved.',
         ],

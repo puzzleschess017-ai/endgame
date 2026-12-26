@@ -1746,7 +1746,6 @@
  "Say the moves aloud, with the square names: “knight from g1 to f3”.": "حرکت‌ها را با نام خانه‌ها بلند بگویید: «اسب از g1 به f3».",
  "After a capture or a long series of moves, go over the whole position once again in your head.": "پس از گرفتن مهره یا یک رشته طولانی از حرکت‌ها، کل موقعیت را یک بار دیگر در ذهن مرور کنید.",
  "Keep the number of pieces small until it feels easy; only then add more.": "تا وقتی آسان شود تعداد مهره‌ها را کم نگه دارید؛ فقط آن‌وقت بیشتر اضافه کنید.",
- "Use the daily blindfold puzzle as a short warm-up.": "از معمای روزانه شطرنج کور به عنوان گرم‌کردن کوتاه استفاده کنید.",
  "Solve today's blindfold puzzle": "معمای امروز شطرنج کور را حل کنید",
  "Loading today's puzzle…": "در حال بارگذاری معمای امروز…",
  "You solved today's puzzle!": "معمای امروز را حل کردید!",
@@ -1836,7 +1835,6 @@
  "Today's puzzle: Black to play and mate in 2.": "معمای امروز: سیاه بازی می‌کند و در ۲ حرکت مات می‌کند.",
  "How Puzzle Streak works": "زنجیره معما چگونه کار می‌کند",
  "The first puzzle is easy, rated about 500.": "اولین معما آسان است، با ریتینگ حدود ۵۰۰.",
- "Every puzzle you solve makes the next one about 40 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۴۰ امتیاز ریتینگ سخت‌تر می‌کند.",
  "You may skip one puzzle per run.": "در هر دور می‌توانید از یک معما بگذرید.",
  "One wrong move ends the streak, and your best streak is saved.": "یک حرکت اشتباه زنجیره را تمام می‌کند و بهترین زنجیره شما ذخیره می‌شود.",
  "Why train with a puzzle streak?": "چرا با زنجیره معما تمرین کنیم؟",
@@ -4458,4 +4456,8 @@
 "The Endgame Trainer is part of Premium: {n} basic endgames to win or hold against Stockfish.":"مربی آخر بازی بخشی از پریمیوم است: {n} آخر بازی پایه برای بردن یا دفاع در برابر Stockfish.",
 "All {n} endgames":"هر {n} آخر بازی",
 "Get Premium: unlock endgames":"پریمیوم بگیرید: آخر بازی‌ها را باز کنید",
-"unlocks endgames":"آخر بازی‌ها را باز می‌کند"}
+"unlocks endgames":"آخر بازی‌ها را باز می‌کند",
+"Free, no account needed":"رایگان، بدون نیاز به حساب",
+"Puzzle Streak, Survival, Sprint and the daily puzzle":"زنجیره معما، بقای معما، Puzzle Sprint و معمای روز",
+"Coordinate Training and Blindfold vs Computer":"تمرین مختصات و شطرنج کور در برابر کامپیوتر",
+"Board Analysis with Stockfish and every lesson":"تحلیل صفحه با Stockfish و همهٔ درس‌ها"}

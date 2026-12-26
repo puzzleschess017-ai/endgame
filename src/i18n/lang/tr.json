@@ -1746,7 +1746,6 @@
  "Say the moves aloud, with the square names: “knight from g1 to f3”.": "Hamleleri kare adlarıyla sesli söyleyin: \"at g1'den f3'e\".",
  "After a capture or a long series of moves, go over the whole position once again in your head.": "Bir taş alımından veya uzun bir hamle dizisinden sonra tüm pozisyonu kafanızda bir kez daha gözden geçirin.",
  "Keep the number of pieces small until it feels easy; only then add more.": "Kolay gelene kadar taş sayısını az tutun; ancak o zaman daha fazlasını ekleyin.",
- "Use the daily blindfold puzzle as a short warm-up.": "Günlük kör satranç bulmacasını kısa bir ısınma olarak kullanın.",
  "Solve today's blindfold puzzle": "Bugünün kör satranç bulmacasını çözün",
  "Loading today's puzzle…": "Bugünün bulmacası yükleniyor…",
  "You solved today's puzzle!": "Bugünün bulmacasını çözdünüz!",
@@ -1836,7 +1835,6 @@
  "Today's puzzle: Black to play and mate in 2.": "Bugünün bulmacası: Siyah oynar ve 2 hamlede mat eder.",
  "How Puzzle Streak works": "Bulmaca Serisi nasıl işler",
  "The first puzzle is easy, rated about 500.": "İlk bulmaca kolaydır, yaklaşık 500 reytinglidir.",
- "Every puzzle you solve makes the next one about 40 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 40 reyting puanı zorlaştırır.",
  "You may skip one puzzle per run.": "Her turda bir bulmacayı atlayabilirsiniz.",
  "One wrong move ends the streak, and your best streak is saved.": "Tek yanlış hamle seriyi bitirir ve en iyi seriniz kaydedilir.",
  "Why train with a puzzle streak?": "Neden bulmaca serisiyle çalışmalı?",
@@ -4458,4 +4456,8 @@
 "The Endgame Trainer is part of Premium: {n} basic endgames to win or hold against Stockfish.":"Oyun Sonu Antrenörü Premium'un parçasıdır: Stockfish'e karşı kazanacağınız ya da savunacağınız {n} temel oyun sonu.",
 "All {n} endgames":"{n} oyun sonunun hepsi",
 "Get Premium: unlock endgames":"Premium alın: oyun sonlarını açın",
-"unlocks endgames":"oyun sonlarını açar"}
+"unlocks endgames":"oyun sonlarını açar",
+"Free, no account needed":"Ücretsiz, hesap gerekmez",
+"Puzzle Streak, Survival, Sprint and the daily puzzle":"Bulmaca Serisi, Bulmaca Hayatta Kalma, Puzzle Sprint ve günün bulmacası",
+"Coordinate Training and Blindfold vs Computer":"Koordinat antrenmanı ve bilgisayara karşı kör satranç",
+"Board Analysis with Stockfish and every lesson":"Stockfish ile tahta analizi ve tüm dersler"}

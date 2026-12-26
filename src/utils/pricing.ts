@@ -1,7 +1,7 @@
 // The comparison table of the Pricing page: what a guest, a free account and Premium get. Every row is worked out from
 // the same rules the browser and the server use (src/utils/access.ts), so the table cannot say something else than the
 // site does when a limit changes.
-import { ACCESS, TIERS, type Tier } from './access.ts';
+import { ACCESS, canUseEngine, TIERS, type Tier } from './access.ts';
 import { levelDescription } from './blindfold.ts';
 import { drillLabel, drillLimitLabel, DRILL_KINDS } from './drills.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
@@ -24,7 +24,7 @@ export interface PricingRow {
 }
 
 export interface PricingGroup {
-  id: 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings' | 'endgames';
+  id: 'open' | 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings' | 'endgames';
   title: string;
   rows: PricingRow[];
 }
@@ -51,6 +51,16 @@ function names(values: string[]): Cell {
 
 export function pricingGroups(): PricingGroup[] {
   return [
+    {
+      // No plan limits these (the test looks at their pages), so they stand here once and not in a row of numbers each.
+      id: 'open',
+      title: 'Free, no account needed',
+      rows: [
+        row('Puzzle Streak, Survival, Sprint and the daily puzzle', () => true),
+        row('Coordinate Training and Blindfold vs Computer', () => true),
+        row('Board Analysis with Stockfish and every lesson', canUseEngine),
+      ],
+    },
     {
       id: 'account',
       title: 'Your account',
