@@ -159,7 +159,7 @@ The panel beside the board during a run and at its end is the same in every mode
 out) and `RunEnd` (the result, what comes next) in `src/components/RunPanels.tsx`. Keep them low: at 1300x680, the window of
 a laptop, nobody should have to scroll to reach "Play again", also not a guest, who sees the invitation above it.
 
-The home page of a visitor who has not trained yet (`src/components/WelcomeIntro.tsx`) shows a short introduction with two phone screenshots (`public/welcome/`, plain files: retake them when those pages change a lot) and the three plans. The plans (`src/components/PricingPlans.tsx`) are shared with the Pricing page; Yearly is the dark, raised card. The font of the whole site is Inter (`@fontsource-variable/inter`, served from this site).
+The home page of a visitor who has not trained yet (`src/components/WelcomeIntro.tsx`) shows a short introduction with two phone screenshots (`public/welcome/`, plain files: retake them when those pages change a lot) and the three plans. The plans (`src/components/PricingPlans.tsx`) are shared with the Pricing page: a Free card and a Premium card with a switch between Yearly (chosen at first) and Monthly. The font of the whole site is Inter (`@fontsource-variable/inter`, served from this site).
 
 Home and Statistics read the browser's data only:
 `ctg_activity_v1` holds one total per day (sessions, time, answers, puzzles; the last 400 days) and
@@ -175,6 +175,10 @@ and mute are one setting for the whole site, saved in `ctg_sound_v1` and read wi
 `useSoundSettings()`. Pages just call `playMoveSound('move' | 'capture' | 'check' | 'error' |
 'success')`; nothing needs to pass a muted flag around. In the volume slider 50 % is the loudness
 the site always had and 100 % is twice that.
+
+A phone allows sound only after a tap has ended, so the first tap on a page opens it, and a sound asked for a moment
+too early (a move made with two taps is played when the finger comes down) waits for it. A new page whose board plays
+sounds goes in `SOUND_PAGES` (`src/components/Sidebar.tsx`), or its top bar on a phone has no volume button.
 
 ### Board Editor and Board Analysis
 

@@ -1,8 +1,8 @@
 // The buy button of one Premium plan (monthly or yearly), bought from Dodo's payment page. What can be bought comes from
 // the server (GET /api/premium), which says which of the two products are set up; the Pricing page asks once and hands
-// the answer to both cards.
+// the answer to the button of the chosen plan.
 import { useEffect, useState } from 'react';
-import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import { PRIMARY_BUTTON_CLASS } from './panelUi';
 import { auth, authHeaders, useAuth } from '../auth';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, type PremiumPlan } from '../utils/premium';
 
@@ -106,8 +106,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
         {`Free for ${trialDays} days, then ${price} a ${plan === 'monthly' ? 'month' : 'year'}. Cancel before that and you pay nothing.`}
       </p>
     ) : null;
-  // The same colours as on Home: green for the plan we recommend.
-  const buttonClass = plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`;
+  const buttonClass = PRIMARY_BUTTON_CLASS;
   return (
     <div data-testid={`premium-buy-${plan}`} className="flex flex-col gap-2">
       {unlocking ? (

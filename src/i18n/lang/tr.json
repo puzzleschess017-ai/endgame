@@ -4442,5 +4442,8 @@
   "Save ${n}.{n} a year": "Yılda ${n}.{n} tasarruf edin",
   "Everything in Premium, the same as Yearly": "Premium'un tamamı, Yıllık ile aynı",
   "Pay month by month": "Aydan aya ödeyin",
-  "Cancel any time": "İstediğiniz zaman iptal edin"
-}
+  "Cancel any time": "İstediğiniz zaman iptal edin",
+"Yearly, save {n}%":"Yıllık, %{n} tasarruf",
+"Free for {n} days, then billed yearly at ${n}.{n}":"{n} gün ücretsiz, sonra yılda ${n}.{n}",
+"Free for {n} days, then ${n}.{n} a month.":"{n} gün ücretsiz, sonra ayda ${n}.{n}.",
+"Billed yearly at ${n}.{n}":"Yıllık faturalandırma: ${n}.{n}"}

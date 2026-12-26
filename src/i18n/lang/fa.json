@@ -4442,5 +4442,8 @@
   "Save ${n}.{n} a year": "سالانه ${n}.{n} صرفه‌جویی کنید",
   "Everything in Premium, the same as Yearly": "همه امکانات پریمیوم، مانند سالانه",
   "Pay month by month": "ماه به ماه بپردازید",
-  "Cancel any time": "هر زمان لغو کنید"
-}
+  "Cancel any time": "هر زمان لغو کنید",
+"Yearly, save {n}%":"سالانه، {n}٪ صرفه‌جویی",
+"Free for {n} days, then billed yearly at ${n}.{n}":"{n} روز رایگان، سپس ${n}.{n} در سال",
+"Free for {n} days, then ${n}.{n} a month.":"{n} روز رایگان، سپس ${n}.{n} در ماه.",
+"Billed yearly at ${n}.{n}":"صورت‌حساب سالانه: ${n}.{n}"}
