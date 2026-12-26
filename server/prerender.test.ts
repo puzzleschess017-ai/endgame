@@ -6,7 +6,7 @@ import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
 import { contentFor } from './prerender.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../src/utils/premium.ts';
 import fs from 'node:fs';
-import { escapeHtml, pageFor, renderPage } from './seo.ts';
+import { PAGES, escapeHtml, pageFor, renderPage } from './seo.ts';
 
 const TEMPLATE = '<html><head><title>x</title></head><body><div id="root"></div></body></html>';
 
@@ -176,4 +176,11 @@ describe('daily archive pages', () => {
     assert.ok(html.includes('href="/tactics/smothered-mate"'));
     assert.ok(html.includes('href="/tactics/attraction"'));
   });
+});
+
+it('every page of the site is linked from the text of another page', () => {
+  const pages = PAGES.filter((page) => page.indexable).map((page) => page.path);
+  const linked = new Set<string>();
+  for (const path of pages) for (const match of (contentFor(path) ?? '').matchAll(/href="(\/[^"#?]*)/g)) if (match[1] !== path) linked.add(match[1]);
+  assert.deepEqual(pages.filter((path) => !linked.has(path)), []);
 });
