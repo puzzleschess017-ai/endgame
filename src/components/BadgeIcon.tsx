@@ -11,15 +11,15 @@ const ICONS = {
   blindfold: EyeOff,
 } satisfies Record<BadgeGroup, unknown>;
 
-/** Green for puzzles, yellow for levels, the others white; a badge not earned yet is grey with a small lock. */
+/** Every group has its own colour; a badge not earned yet is grey with a small lock. */
 export const BADGE_COLORS: Record<BadgeGroup, string> = {
   puzzles: '#39ff88',
-  woodpecker: '#ffffff',
-  streak: '#ffffff',
-  daily: '#ffffff',
+  woodpecker: '#f87171',
+  streak: '#fb923c',
+  daily: '#38bdf8',
   level: '#fbbf24',
-  training: '#ffffff',
-  blindfold: '#ffffff',
+  training: '#2dd4bf',
+  blindfold: '#c084fc',
 };
 
 export default function BadgeIcon({ group, earned, size = 56 }: { group: BadgeGroup; earned: boolean; size?: number }) {
