@@ -9,7 +9,7 @@ import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
 import ProfileMenu, { PremiumCrown } from './ProfileMenu';
 import SoundMenu from './SoundMenu';
-import { HolidayScene, Lights, Snow, useHoliday } from './Holiday';
+import { Lights, Snow } from './Holiday';
 import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppShellProps {
@@ -79,7 +79,6 @@ const BarGreeting = memo(function BarGreeting({ username }: { username?: string 
  */
 export default function AppShell({ username, heading, children, calm = false }: AppShellProps) {
   const gateOpen = useGateOpen();
-  const holiday = useHoliday();
   return (
     <div className="relative isolate min-h-screen text-white flex flex-col xl:flex-row">
       {/* For keyboard and screen-reader users: the first Tab jumps past the menu. Hidden until it has focus. */}
@@ -107,10 +106,9 @@ export default function AppShell({ username, heading, children, calm = false }: 
         <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
           {/* On big screens the greeting is in the bar above, so here it shows only on smaller screens. */}
           {heading && <div className="mb-6 xl:hidden">{heading}</div>}
-          <div className={`min-w-0 ${holiday ? 'pb-24 sm:pb-32' : 'pb-10'} xl:pb-5`}>{children}</div>
+          <div className="min-w-0 pb-10 xl:pb-5">{children}</div>
           {/* On a short page the links stand at the bottom of the window, not right under the content. */}
           <div className="relative mt-auto">
-            <HolidayScene />
             <MemoSiteLinks className="flex pt-3 border-t border-white/10" />
           </div>
         </div>
