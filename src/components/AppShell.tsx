@@ -9,7 +9,7 @@ import SiteLinks from './SiteLinks';
 import Sidebar, { AccountControls, TopLogin, currentPath } from './Sidebar';
 import ProfileMenu, { PremiumCrown } from './ProfileMenu';
 import SoundMenu from './SoundMenu';
-import { Lights, Snow } from './Holiday';
+import { Snow } from './Holiday';
 import LanguageSwitcher from './LanguageSwitcher';
 
 interface AppShellProps {
@@ -94,13 +94,8 @@ export default function AppShell({ username, heading, children, calm = false }: 
           className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0a0a0a] border-b border-white/10"
           data-testid="topright"
         >
-          {/* Before the buttons, so that their menus open over it. */}
-          <Lights still={calm} />
           <BarGreeting username={username} />
           <TopRight username={username} />
-        </div>
-        <div className="relative xl:hidden">
-          <Lights still={calm} />
         </div>
         {/* Only the page itself fades in on a move to another page; the bars above stay. */}
         <div className="page-fade flex-1 flex flex-col px-4 sm:px-6 pt-5 pb-3 xl:pt-6">
