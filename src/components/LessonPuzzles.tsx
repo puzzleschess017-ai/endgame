@@ -9,6 +9,8 @@ import type { Puzzle } from '../types';
 import { motifLabel, type Motif } from '../utils/motifs';
 
 const HOW_MANY = 3;
+/** The size of the set asked for: the one that is open without an account, since the request carries none. */
+export const SET_SIZE = 5;
 
 type Result = 'solved' | 'missed' | null;
 
@@ -35,7 +37,7 @@ export default function LessonPuzzles({ motif }: { motif: Motif }) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/puzzles/sample?count=10&difficulty=easy&mode=classic&motif=${motif}`)
+    fetch(`/api/puzzles/sample?count=${SET_SIZE}&difficulty=easy&mode=classic&motif=${motif}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((data: { puzzles: Puzzle[] }) => {
         if (!active) return;
