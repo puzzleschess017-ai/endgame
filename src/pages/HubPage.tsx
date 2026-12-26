@@ -1,6 +1,5 @@
 // The page behind an entry of the menu that holds more than one training: Puzzles, Blindfold, Tools and Library. A card for each,
-// with what you do there and, once there are results, your best. In Puzzles the first card is the training to
-// learn with (Woodpecker), so it stands over the others, wide.
+// with what you do there and, once there are results, your best.
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import AppShell from '../components/AppShell';
@@ -24,28 +23,7 @@ function Best({ line }: { line?: StatLine }) {
   );
 }
 
-function BigCard({ item, line }: { item: NavItem; line?: StatLine }) {
-  return (
-    <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex items-center gap-4 sm:gap-7 p-5 sm:p-7`}>
-      <span className="shrink-0 flex items-center justify-center w-[76px] h-[76px] sm:w-[120px] sm:h-[120px] rounded-2xl bg-[#101010]">
-        <span className="sm:hidden">
-          <MenuIcon id={item.id} size={52} />
-        </span>
-        <span className="hidden sm:inline">
-          <MenuIcon id={item.id} size={84} />
-        </span>
-      </span>
-      <span className="min-w-0 flex-1 flex flex-col gap-2">
-        <span className="text-xl sm:text-2xl font-bold leading-tight tracking-tight text-white">{item.label}</span>
-        <span className="text-[15px] font-medium leading-relaxed text-white/70 max-w-[52ch]">{item.text}</span>
-        <Best line={line} />
-      </span>
-      <ArrowRight className="hidden sm:block w-6 h-6 shrink-0 text-white/40 group-hover:text-[var(--card)]" aria-hidden="true" />
-    </a>
-  );
-}
-
-function SmallCard({ item, line }: { item: NavItem; line?: StatLine }) {
+function Card({ item, line }: { item: NavItem; line?: StatLine }) {
   return (
     <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5`}>
       <MenuIcon id={item.id} size={42} />
@@ -65,9 +43,6 @@ export default function HubPage({ id }: { id: string }) {
   const syncVersion = useSyncVersion();
   const modes = useMemo(() => collectHomeStats().modes, [syncVersion]);
   useEffect(() => setPageTitle(HUB_TITLES[group.href]), [group.href]);
-  const learnFirst = id === 'puzzles';
-  const [first, ...rest] = group.items;
-  const cards = learnFirst ? rest : group.items;
   return (
     <AppShell username={username}>
       <div className="w-full max-w-[960px] mx-auto flex flex-col gap-5 sm:gap-6" data-testid={`hub-page-${id}`} style={{ ['--card' as string]: railColour(group.icon) }}>
@@ -78,16 +53,13 @@ export default function HubPage({ id }: { id: string }) {
             <p className="mt-0.5 text-[15px] font-medium text-white/70">{group.intro}</p>
           </div>
         </header>
-        <div className="flex flex-col gap-3 sm:gap-4">
-          {learnFirst && <BigCard item={first} line={modes[first.id]?.[0]} />}
-          <ul className={`grid gap-3 sm:gap-4 ${cards.length % 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
-            {cards.map((item) => (
-              <li key={item.id}>
-                <SmallCard item={item} line={modes[item.id]?.[0]} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className={`grid gap-3 sm:gap-4 ${group.items.length % 3 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+          {group.items.map((item) => (
+            <li key={item.id}>
+              <Card item={item} line={modes[item.id]?.[0]} />
+            </li>
+          ))}
+        </ul>
         {id === 'training' && (
           <a href="/blindfold/guide" className="self-start inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2" data-testid="blindfold-guide-link">
             How to learn blindfold chess <ArrowRight className="w-4 h-4" aria-hidden="true" />

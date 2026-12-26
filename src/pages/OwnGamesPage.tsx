@@ -709,7 +709,7 @@ export default function OwnGamesPage() {
                 </button>
               ) : (
                 <p className="text-xs font-medium text-white/55">
-                  {tier === 'guest' ? 'Free and without an account. ' : ''}The search runs in your browser: about half a minute for 10 games.
+                  {tier === 'guest' ? 'You see what you missed without an account; to solve it, create a free one. ' : ''}The search runs in your browser: about half a minute for 10 games.
                 </p>
               )}
             </form>
