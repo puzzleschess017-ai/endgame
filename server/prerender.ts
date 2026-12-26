@@ -17,7 +17,7 @@ import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { HUB_TEXTS, TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
-import { CHAMPIONS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
+import { CHAMPIONS, LEGENDS, LEGENDS_INDEX_DESCRIPTION, gamePath, gameTitle, legendPath, legendsRoute, moveLabel, type Legend, type LegendGame } from '../src/legends/index.ts';
 import { ARCHIVE_INDEX_PATH, archiveDayOf, archiveDays, archivePath, formatDay, neighbourDays, solutionLine, describeSide, materialLine, explainSolution, puzzleThemes, type SolvedPuzzle } from '../src/utils/dailyArchive.ts';
 
 const COLLECTIONS: TheoryCollection[] = [ENDGAMES, OPENINGS, TACTICS, GUIDES];
@@ -271,8 +271,15 @@ function legendsHtml(route: NonNullable<ReturnType<typeof legendsRoute>>): strin
   const gameLink = (legend: Legend, game: LegendGame) =>
     `<li><a href="${gamePath(legend, game)}">${escapeHtml(`${gameTitle(game)}, ${game.place}`)}</a>: ${escapeHtml(game.headline)}</li>`;
   if (route.kind === 'index') {
-    const items = CHAMPIONS.map((legend) => `<li><a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a>: ${escapeHtml(legend.summary)}</li>`);
-    return ['<h1>Chess World Champions</h1>', `<p>${escapeHtml(LEGENDS_INDEX_DESCRIPTION)}</p>`, `<ul>${items.join('')}</ul>`].join('\n');
+    const list = (legends: Legend[]) =>
+      `<ul>${legends.map((legend) => `<li><a href="${legendPath(legend)}">${escapeHtml(legend.name)}</a>: ${escapeHtml(legend.summary)}</li>`).join('')}</ul>`;
+    return [
+      '<h1>Chess World Champions</h1>',
+      `<p>${escapeHtml(LEGENDS_INDEX_DESCRIPTION)}</p>`,
+      list(CHAMPIONS),
+      '<h2>Legends without the title</h2>',
+      list(LEGENDS.filter((legend) => !CHAMPIONS.includes(legend))),
+    ].join('\n');
   }
   const { legend } = route;
   if (route.kind === 'player') {
@@ -320,6 +327,29 @@ function guideHtml(): string {
   return parts.join('\n');
 }
 
+/** The menu and the links at the bottom, on every page: a search engine finds each part of the site from any lesson. */
+const SITE_NAV: Array<[string, string]> = [
+  ['/', 'Home'],
+  ['/mate-in-2', 'Mate in 2'],
+  ['/games', 'Your Games'],
+  ['/puzzles', 'Puzzles'],
+  ['/blindfold', 'Blindfold'],
+  ['/tools', 'Tools'],
+  ['/library', 'Library'],
+  ['/openings', 'Openings Theory'],
+  ['/endgames', 'Endgames Theory'],
+  ['/tactics', 'Chess Motifs'],
+  ['/world-champions', 'World Champions'],
+  ['/guides', 'Training Guides'],
+  ['/pricing', 'Pricing'],
+  ['/about', 'About'],
+  ['/contact', 'Contact'],
+  ['/privacy', 'Privacy'],
+  ['/terms', 'Terms'],
+  ['/refunds', 'Refunds'],
+];
+
 function wrap(html: string): string {
-  return `${TEXT_STYLE}<main data-prerendered style="${WRAPPER_STYLE}">\n${html}\n</main>`;
+  const nav = `<nav aria-label="Main menu"><ul>${SITE_NAV.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul></nav>`;
+  return `${TEXT_STYLE}<main data-prerendered style="${WRAPPER_STYLE}">\n${html}\n${nav}\n</main>`;
 }
