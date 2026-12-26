@@ -96,8 +96,9 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
  * a guest is first told that a free account opens some of them, and everybody without Premium gets a
  * "Get Premium" link to the Pricing tab for the rest. A Premium account sees nothing.
  * A guest sees both side by side, to keep the panel short; `accountLink` is false where the page already has its
- * own "create an account" button for guests (Blindfold), and then only the Premium link is shown. `endgames`: the
- * endgames are all that Premium adds here (Woodpecker), so the link says that and not "every option".
+ * own "create an account" button for guests (Blindfold) or where an account opens nothing more (the Opening Trainer), and
+ * then only the Premium link is shown. `endgames`: the endgames are all that Premium adds here (Woodpecker), so the link
+ * says that and not "every option".
  */
 export function UnlockLinks({ tier, accountLink = true, endgames = false }: { tier: Tier; accountLink?: boolean; endgames?: boolean }) {
   if (tier === 'premium') return null;
