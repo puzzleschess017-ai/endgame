@@ -312,6 +312,7 @@ export default function StreakPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      playing={phase === 'running'}
       footer={phase === 'setup' ? <PageFaq path="/streak" collapsible /> : undefined}
       username={username}
       appearance={appearance}

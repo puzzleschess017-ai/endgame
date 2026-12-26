@@ -139,6 +139,9 @@ Get the board size, colours and pieces from `useAppearance()` (`src/hooks/useApp
 them to `TrainerLayout` as `appearance` / `onAppearanceChange`: the layout then shows the board size
 buttons (+ / −) and the board settings button under the board, so every mode can resize its board and
 the choice is saved once for all pages (`endgame_woodpecker_appearance_v1`).
+On a phone the panel is under the board and, before a run, above it. Tell the layout which it is with `setupFirst` (the setup
+with the Start button is shown) and `playing` (the player is at the board): after "Start", "Play again", "Next puzzle" or
+"Change settings" it then brings the right part into view (`src/utils/phoneView.ts`).
 To show the mode's records on the Statistics page, add its lines to `collectHomeStats` in
 `src/utils/stats.ts`. To make its runs count in the Home dashboard, call `recordActivity` from
 `src/utils/activity.ts` when a run ends (`mode`, time spent in ms, correct and wrong answers, puzzles).

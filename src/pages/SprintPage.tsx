@@ -323,6 +323,7 @@ export default function SprintPage() {
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
+      playing={phase === 'running'}
       footer={phase === 'setup' ? <PageFaq path="/sprint" collapsible /> : undefined}
       username={username}
       appearance={appearance}

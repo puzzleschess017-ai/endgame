@@ -147,6 +147,8 @@ export default function EndgameTrainerPage() {
     <TrainerLayout
       username={username}
       setupFirst={!started}
+      // The number of the start: "Start again" is there while playing too.
+      playing={started && state === 'playing' && run.current}
       appearance={appearance}
       onAppearanceChange={setAppearance}
       phoneBar={started ? <PhoneTask side={endgame.player} text={state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}

@@ -9,6 +9,7 @@ import PageAbout from './PageAbout';
 import { currentPath } from './Sidebar';
 import { useAuth } from '../auth';
 import { TRAINING_TEXTS } from '../utils/pageText';
+import { partToShow } from '../utils/phoneView';
 
 interface TrainerLayoutProps {
   username?: string;
@@ -32,6 +33,12 @@ interface TrainerLayoutProps {
    * so Start is on the first screen; once the run starts, the board is first again and comes into view.
    */
   setupFirst?: boolean;
+  /**
+   * True while the player is at the board. "Play again" and "Next puzzle" sit in the panel, under the board on a phone, and
+   * go on without the setup: when this turns true again (or to another number, for a page that starts over while playing)
+   * the board comes back into view there.
+   */
+  playing?: boolean | number;
   /** No board size or board settings buttons (pages without a chessboard, like the blindfold drills). */
   hideBoardControls?: boolean;
   /** On a wide screen the panel stays in view while the page scrolls (for short panels with a clock, like Coordinates). */
@@ -58,6 +65,7 @@ export default function TrainerLayout({
   footer,
   children,
   setupFirst = false,
+  playing = false,
   hideBoardControls = false,
   stickyPanel = false,
 }: TrainerLayoutProps) {
@@ -71,8 +79,8 @@ export default function TrainerLayout({
   const { smaller, larger } = boardSteps(appearance.boardSize, room);
   const resize = (boardSize: number) => onAppearanceChange({ ...appearance, boardSize });
 
-  // The run has just started on a phone: the board moved back above the panel, so bring it into view.
   const boardRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const measure = () => {
       const width = boardRef.current?.parentElement?.clientWidth || Infinity;
@@ -82,14 +90,20 @@ export default function TrainerLayout({
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  const wasSetup = useRef(setupFirst);
+  // On a phone a button of the panel starts a run or goes back to the setup: bring what comes next into view.
+  const last = useRef({ setupFirst, playing });
   useEffect(() => {
-    const started = wasSetup.current && !setupFirst;
-    wasSetup.current = setupFirst;
-    if (!started || !window.matchMedia?.('(max-width: 1023px)').matches) return;
+    const before = last.current;
+    const now = { setupFirst, playing };
+    last.current = now;
+    const board = boardRef.current;
+    const panel = panelRef.current;
+    if (!board || !panel || !window.matchMedia?.('(max-width: 1023px)').matches) return;
+    const part = partToShow(before, now, board.getBoundingClientRect(), panel.getBoundingClientRect(), window.innerHeight);
+    if (!part) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    boardRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }, [setupFirst]);
+    (part === 'board' ? board : panel).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, [setupFirst, playing]);
 
   return (
     <>
@@ -147,7 +161,8 @@ export default function TrainerLayout({
           </section>
 
           <aside
-            className={`w-full max-w-[560px] lg:w-[370px] xl:w-[400px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''} ${
+            ref={panelRef}
+            className={`scroll-mt-3 w-full max-w-[560px] lg:w-[370px] xl:w-[400px] shrink-0 ${setupFirst ? 'max-lg:order-first' : ''} ${
               stickyPanel ? 'lg:sticky lg:top-3 xl:top-[92px] lg:self-start' : ''
             }`}
           >{panel}</aside>
