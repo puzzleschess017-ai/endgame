@@ -8,6 +8,7 @@ const COLOURS = {
   home: '#ffffff',
   games: '#ffffff',
   mate: '#ffffff',
+  woodpecker: '#ffffff',
   puzzles: '#ffffff',
   training: '#ffffff',
   tools: '#ffffff',
