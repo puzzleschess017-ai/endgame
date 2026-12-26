@@ -5,6 +5,7 @@ import ChessboardPanel, { type PendingPromotion } from './components/ChessboardP
 import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
 import { awardPuzzle } from './utils/xp';
+import { errorText } from './utils/errorText';
 import PageFaq from './components/PageFaq';
 import { CARD_CLASS } from './components/panelUi';
 import { EMPTY_FEN } from './utils/blindfold';
@@ -657,10 +658,10 @@ export default function App() {
       const res = await fetch(`/api/puzzles/sample?${params.toString()}`, { headers: authHeaders() });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to load puzzles');
+        throw new Error(data.error || 'Could not load puzzles. Check your connection.');
       }
       if (!Array.isArray(data.puzzles) || data.puzzles.length === 0) {
-        throw new Error('No puzzles returned from database');
+        throw new Error('Could not load puzzles. Check your connection.');
       }
 
       const newSession: TrainingSession = {
@@ -683,7 +684,7 @@ export default function App() {
       };
       setSession(newSession);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Unable to start training');
+      setLoadError(errorText(err, 'Could not load puzzles. Check your connection.'));
     } finally {
       setLoading(false);
     }

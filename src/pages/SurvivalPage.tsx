@@ -9,6 +9,7 @@ import {
 } from '../components/panelUi';
 import { RunEnd, RunHead } from '../components/RunPanels';
 import { levelFor, loadXp } from '../utils/xp';
+import { errorText } from '../utils/errorText';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
@@ -149,7 +150,7 @@ export default function SurvivalPage() {
       solver.loadPuzzle(next);
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load the next puzzle.');
+      setError(errorText(err, 'Could not load the next puzzle.'));
       setNeedsRetry(true);
     }
   }, [finishRun, solver]);
@@ -209,7 +210,7 @@ export default function SurvivalPage() {
       await feed.prepare(); // the run only starts once the first puzzles are here
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load puzzles. Check your connection.');
+      setError(errorText(err, 'Could not load puzzles. Check your connection.'));
       setPhaseBoth('setup');
       return;
     }

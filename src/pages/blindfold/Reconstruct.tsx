@@ -2,6 +2,7 @@ import { PhoneMemorize } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
+import { errorText } from '../../utils/errorText';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import type { Api } from 'chessground/api';
 import type { Key } from 'chessground/types';
@@ -188,7 +189,7 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
       beginMemorize(0);
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load positions. Check your connection.');
+      setError(errorText(err, 'Could not load positions. Check your connection.'));
       go('setup');
     }
   }, [beginMemorize]);

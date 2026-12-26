@@ -4,6 +4,7 @@ import ChessboardPanel from '../components/ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import { RunEnd, RunHead } from '../components/RunPanels';
 import { levelFor, loadXp } from '../utils/xp';
+import { errorText } from '../utils/errorText';
 import type { ShareCardSpec } from '../utils/shareCard';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
@@ -186,7 +187,7 @@ export default function StreakPage() {
       solver.loadPuzzle(next);
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load the next puzzle.');
+      setError(errorText(err, 'Could not load the next puzzle.'));
       setNeedsRetry(true);
     }
   }, [finishRun, solver]);
@@ -222,7 +223,7 @@ export default function StreakPage() {
       await feed.prepare();
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load puzzles. Check your connection.');
+      setError(errorText(err, 'Could not load puzzles. Check your connection.'));
       setPhaseBoth('setup');
       return;
     }

@@ -4,6 +4,7 @@ import GuestTrialEnd from '../../components/GuestTrialEnd';
 import PremiumOffer from '../../components/PremiumOffer';
 import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
+import { errorText } from '../../utils/errorText';
 import type { Key } from 'chessground/types';
 import {
   CARD_CLASS,
@@ -252,7 +253,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
       beginMemorize(0);
     } catch (err) {
       if (runId !== runIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Could not load puzzles. Check your connection.');
+      setError(errorText(err, 'Could not load puzzles. Check your connection.'));
       go('setup');
     }
   }, [beginMemorize, closed]);
