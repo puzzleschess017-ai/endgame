@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { groupById, isHere, MENU } from './menuItems.tsx';
 import { RailIcon } from './RailIcons.tsx';
 
-test('the order of the menu, with Woodpecker as an entry of its own that stays the first card of Puzzles', () => {
+test('the order of the menu, with Woodpecker as an entry of its own and not a card of Puzzles', () => {
   assert.deepEqual(MENU.map((entry) => entry.id), ['mate', 'woodpecker', 'training', 'puzzles', 'games', 'tools', 'library', 'premium']);
-  assert.equal(groupById('puzzles').items[0].href, '/woodpecker');
+  assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint']);
   for (const { icon } of MENU) assert.match(renderToStaticMarkup(createElement(RailIcon, { name: icon, size: 36 })), /<svg/, icon);
 });
 

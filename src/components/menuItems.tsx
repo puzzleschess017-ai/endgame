@@ -28,20 +28,20 @@ export interface NavGroup {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'The puzzles you missed come back', icon: 'review' };
 
-/** Two entries that are pages themselves: the puzzles of the reels and what you missed in your own games. */
+/** Three entries that are pages themselves: the puzzles of the reels, Woodpecker, and what you missed in your own games. */
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: 'mate' };
+const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' };
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'The chances you missed, as puzzles', icon: 'games' };
 
-/** The groups in the order of the menu. The first card of Puzzles is the one to learn with. */
+/** The pages with cards. Their order in the menu is that of MENU. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
     href: '/puzzles',
     label: 'Puzzles',
-    intro: 'Learn the patterns with Woodpecker, then test them.',
+    intro: 'They start easy and get harder one by one.',
     icon: 'puzzles',
     items: [
-      { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' },
       { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: 'streak' },
       { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
       { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
@@ -90,10 +90,10 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export type MenuEntry = { id: string; href: string; label: string; icon: RailIconName; items?: NavItem[] };
 
-/** The entry of a page with cards. Woodpecker is a card of Puzzles too, but on its page only its own entry is marked. */
+/** The entry of a page with cards. */
 function groupEntry(groupId: string): MenuEntry {
   const { id, href, label, icon, items } = groupById(groupId);
-  return { id, href, label, icon, items: items.filter((item) => item.id !== 'woodpecker') };
+  return { id, href, label, icon, items };
 }
 
 /** The menu itself, in its order, on the rail of big screens and in the tabs of small ones. Every entry opens a page. */
@@ -118,14 +118,13 @@ export function groupById(id: string): NavGroup {
   return NAV_GROUPS.find((group) => group.id === id)!;
 }
 
-const [WOODPECKER_ITEM, ...PUZZLE_ITEMS] = groupById('puzzles').items;
-
 /** The training modes with results on the Statistics page, in menu order. */
-export const MODE_ITEMS: NavItem[] = [MATE_ITEM, WOODPECKER_ITEM, ...groupById('training').items, ...PUZZLE_ITEMS, GAMES_ITEM, REVIEW_ITEM];
+export const MODE_ITEMS: NavItem[] = [MATE_ITEM, WOODPECKER_ITEM, ...groupById('training').items, ...groupById('puzzles').items, GAMES_ITEM, REVIEW_ITEM];
 
 /** The icon of a page, the same on its card, on Home and on the Statistics page, in the colour of its entry in the menu. */
 export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === MATE_ITEM.id) return <RailIcon name="mate" size={size} />;
+  if (id === WOODPECKER_ITEM.id) return <RailIcon name="woodpecker" size={size} />;
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
   // Review Mistakes has no place in the menu: the colour of its button in the top bar.
   if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#ffffff" size={size} />;

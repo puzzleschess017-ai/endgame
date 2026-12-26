@@ -13,8 +13,8 @@ import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MATE_POSITIONS } from '../matein2/positions';
-import GuestTrialEnd from '../components/GuestTrialEnd';
-import PremiumOffer from '../components/PremiumOffer';
+import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
+import PremiumOffer, { PremiumOfferButton } from '../components/PremiumOffer';
 import { useAuth } from '../auth';
 import { isLocked, loadMateProgress, loadMissed, MATE2_XP, saveMateProgress, saveMissed, startIndex, withMateResult, type MateResult } from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
@@ -233,25 +233,32 @@ export default function MateInTwoPage() {
 
   const done = phase === 'solved';
   const finished = done || solutionOpen;
-  // On a big screen the way on stands in the panel, beside the board. On a phone the panel is under the board, out of sight: there
-  // it stands under the board after a puzzle, and on the board itself when the puzzle is locked.
+  // On a big screen the way on from a locked puzzle stands in the panel, in the place of the text and the buttons of an open one, so
+  // the panel keeps its height. On a phone the panel is under the board, out of sight: there it is a box, under the board after a
+  // puzzle and on the board itself when the puzzle is locked.
   const wide = useMediaQuery('(min-width: 1024px)');
   // A guest is only asked for a free account; what each plan opens is on the Pricing page.
-  const signUp = <GuestTrialEnd path="/mate-in-2" text="To keep solving, create a free account. It also saves your progress on every device." />;
-  const guestDone = tier === 'guest' && played.size >= ACCESS.guest.mate2;
+  const guest = tier === 'guest';
+  const lockedText = guest
+    ? 'To keep solving, create a free account. It also saves your progress on every device.'
+    : `Your account opens the first ${ACCESS.free.mate2} puzzles. Premium opens all ${MATE_POSITIONS.length}.`;
+  const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
+  const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={lockedText} /> : <PremiumOffer from="mate2" text={lockedText} />;
+  const guestDone = guest && played.size >= ACCESS.guest.mate2;
   const next = guestDone ? (
-    signUp
+    wide ? (
+      <>
+        <p className="text-sm font-semibold leading-snug text-white">{lockedText}</p>
+        {lockedButtons}
+      </>
+    ) : (
+      lockedBox
+    )
   ) : (
     <button type="button" onClick={() => open(index + 1)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
       Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
     </button>
   );
-  const unlock =
-    tier === 'guest' ? (
-      signUp
-    ) : (
-      <PremiumOffer from="mate2" text={`Your account opens the first ${ACCESS.free.mate2} puzzles. Premium opens all ${MATE_POSITIONS.length}.`} />
-    );
   // After the last free puzzle the box under the board may begin below the edge of a phone: bring all of it into view.
   const underBoard = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -300,7 +307,7 @@ export default function MateInTwoPage() {
             overlay={
               locked && !wide ? (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2.5" data-testid="mate2-wall">
-                  <div className="w-full max-w-[340px] rounded-xl bg-[#101010] shadow-[0_12px_32px_rgba(0,0,0,0.6)]">{unlock}</div>
+                  <div className="w-full max-w-[340px] rounded-xl bg-[#101010] shadow-[0_12px_32px_rgba(0,0,0,0.6)]">{lockedBox}</div>
                 </div>
               ) : undefined
             }
@@ -324,10 +331,19 @@ export default function MateInTwoPage() {
                 <span className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</span>
               )}
             </div>
-            {!finished && !note && !locked && (
-              <p className="text-sm font-medium leading-snug text-white/75" data-testid="mate2-slow">
-                <strong className="font-bold text-amber-300">{`Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
-              </p>
+            {!finished && !note && (wide || !locked) && (
+              // The text of an open puzzle and that of a locked one lie in the same cell and one is hidden: whichever is longer in a
+              // language, the panel is as high for both, and the numbers under it stay where they are.
+              <div className="grid text-sm leading-snug">
+                <p className={`[grid-area:1/1] font-medium text-white/75 ${locked ? 'invisible' : ''}`} data-testid="mate2-slow">
+                  <strong className="font-bold text-amber-300">{`Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
+                </p>
+                {wide && tier !== 'premium' && (
+                  <p className={`[grid-area:1/1] font-semibold text-white ${locked ? '' : 'invisible'}`} data-testid="mate2-locked">
+                    {lockedText}
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
@@ -362,7 +378,7 @@ export default function MateInTwoPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            {wide && (finished ? next : locked ? unlock : null)}
+            {wide && (finished ? next : locked ? lockedButtons : null)}
             {!finished && !locked && (
               <div className="grid grid-cols-[44px_1fr_44px] gap-2">
                 <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-prev">

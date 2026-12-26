@@ -226,7 +226,7 @@ export const HUB_TEXTS: Record<string, PageText> = {
   '/puzzles': {
     h1: 'Chess Puzzles',
     paragraphs: [HUB_DESCRIPTIONS['/puzzles']],
-    start: { href: '/woodpecker', label: 'Start training' },
+    start: { href: '/streak', label: 'Start a streak' },
   },
   '/blindfold': {
     h1: 'Blindfold Chess Training',
