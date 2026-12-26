@@ -9,7 +9,7 @@ export default function LevelCard({ xp }: { xp: XpState }) {
     <section
       aria-label="Level"
       data-testid="level-card"
-      className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"
+      className="bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] px-5 py-4 flex flex-col gap-3"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -33,7 +33,7 @@ export default function LevelCard({ xp }: { xp: XpState }) {
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <div className="h-2.5 rounded-full bg-[#101b2f] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
+        <div className="h-2.5 rounded-full bg-[#0d0d0d] overflow-hidden" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={info.needed} aria-valuenow={info.into}>
           <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300 transition-all duration-300" style={{ width: `${Math.round(info.progress * 100)}%` }} />
         </div>
         <div className="flex justify-between text-sm font-medium text-white/60 tabular-nums">

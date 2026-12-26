@@ -80,7 +80,7 @@ const LOOKING = 'Looking for your latest games…';
 const NOTHING_NEW = 'No new games since the last search.';
 
 const INPUT_CLASS =
-  'w-full min-w-0 rounded-xl bg-[#101b2f] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
+  'w-full min-w-0 rounded-xl bg-[#0d0d0d] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
 const LINK_CLASS =
   'text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer disabled:opacity-60 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -853,7 +853,7 @@ export default function OwnGamesPage() {
                 </div>
               )}
               {!busy && removing && (
-                <div className="flex flex-col gap-2.5 rounded-xl border border-white/15 bg-[#101b2f] p-3.5" role="alertdialog" aria-label="Remove this player" data-testid="own-remove-ask">
+                <div className="flex flex-col gap-2.5 rounded-xl border border-white/15 bg-[#0d0d0d] p-3.5" role="alertdialog" aria-label="Remove this player" data-testid="own-remove-ask">
                   <p className="text-sm font-semibold text-white leading-snug">
                     <span className="notranslate">{store.players[who]?.user}</span>: <span>remove this player and the puzzles from these games? This cannot be undone.</span>
                   </p>
@@ -1018,7 +1018,7 @@ function Progress({ search, found, onStop }: { search: SearchState; found: numbe
   }, [loading, downloading]);
   const share = downloading ? search.engine! : loading ? 0 : (search.game - 1 + search.part) / search.games;
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
+    <div className="flex flex-col gap-2 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-3" role="status" data-testid="own-progress">
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm font-bold text-white">
           {loading && <span className="w-3.5 h-3.5 shrink-0 rounded-full border-2 border-white/25 border-t-[#39ff88] animate-spin" aria-hidden="true" />}
@@ -1080,7 +1080,7 @@ function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzz
         data-testid="own-row"
         data-open={open || undefined}
         className={`w-full flex items-center gap-2.5 rounded-lg border px-3 py-1.5 text-left text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-          selected && !open ? 'bg-[#1b2a46] border-white/30' : 'bg-[#101b2f] border-white/10 hover:border-white/40'
+          selected && !open ? 'bg-[#222222] border-white/30' : 'bg-[#0d0d0d] border-white/10 hover:border-white/40'
         }`}
       >
         {Icon && <Icon className={`w-4 h-4 shrink-0 ${p.solved ? 'text-[#39ff88]' : 'text-white/45'}`} aria-hidden="true" />}
@@ -1112,7 +1112,7 @@ function Report({ store }: { store: OwnGamesStore }) {
   const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.missed / w.games : 0));
   const top = Math.max(...rates, 0.01);
   return (
-    <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#101b2f] border border-white/10 px-3.5 py-2.5">
+    <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2.5">
       <div className="min-w-0 flex flex-col">
         <p className="text-sm font-bold text-white">{`This week: ${now.missed} missed in ${now.games} games`}</p>
         <p className="text-[13px] font-medium text-white/60">{`Last week: ${last.missed} missed in ${last.games} games`}</p>

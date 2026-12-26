@@ -29,7 +29,7 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
             {missed === 0 ? `Nothing missed in ${games} games. Well played!` : missed === 1 ? `You missed 1 chance in ${games} games.` : `You missed ${missed} chances in ${games} games.`}
           </h2>
           {searchAgain ? (
-            <p className="text-[13px] font-semibold text-violet-200" data-testid="games-card-again">Your free search of the week is ready.</p>
+            <p className="text-[13px] font-semibold text-white" data-testid="games-card-again">Your free search of the week is ready.</p>
           ) : (
             open > 0 && <p className="text-[13px] font-medium text-white/65">{`To solve: ${open}`}</p>
           )}

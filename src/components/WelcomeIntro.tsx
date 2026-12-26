@@ -81,7 +81,7 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
   return (
     <canvas
       ref={canvasRef}
-      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(4,9,20,0.5)] ${faded ? 'opacity-70' : ''}`}
+      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)] ${faded ? 'opacity-70' : ''}`}
       aria-hidden="true"
     />
   );
@@ -162,12 +162,12 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
       </section>
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
-        <article className="rounded-3xl border border-red-400/25 bg-gradient-to-b from-red-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
+        <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#171717] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Woodpecker Method</h2>
             <p className="text-base font-medium text-white/70 leading-relaxed">Solve one set, then solve it again, faster. Every cycle is timed.</p>
           </div>
-          <div className="rounded-2xl bg-[#101b2f] border border-white/10 p-4 sm:p-5 flex flex-col gap-3 flex-1 justify-center">
+          <div className="rounded-2xl bg-[#0d0d0d] border border-white/10 p-4 sm:p-5 flex flex-col gap-3 flex-1 justify-center">
             <span className="text-sm font-semibold text-white/60">Example: the same 50 puzzles, 4 cycles</span>
             {CYCLES.map((cycle, i) => {
               const last = i === CYCLES.length - 1;
@@ -175,7 +175,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                 <div key={cycle.label} className="grid grid-cols-[72px_minmax(0,1fr)_62px] items-center gap-3 text-sm font-bold">
                   <span className="text-white/75">{cycle.label}</span>
                   <span className="h-7 rounded-lg bg-white/[0.05] overflow-hidden" aria-hidden="true">
-                    <span className={`block h-full rounded-lg ${last ? 'bg-[#39ff88]' : 'bg-red-400'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
+                    <span className={`block h-full rounded-lg ${last ? 'bg-[#39ff88]' : 'bg-white'}`} style={{ width: `${cycle.width}%`, opacity: cycle.opacity }} />
                   </span>
                   <span className={`text-end tabular-nums whitespace-nowrap ${last ? 'text-[#39ff88]' : 'text-white'}`}>{cycle.time}</span>
                 </div>
@@ -186,12 +186,12 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             Start a Woodpecker set <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </article>
-        <article className="rounded-3xl border border-pink-400/25 bg-gradient-to-b from-pink-400/[0.10] to-[#16233b] to-60% p-5 sm:p-8 flex flex-col gap-5">
+        <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#171717] to-60% p-5 sm:p-8 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Blindfold training</h2>
             <p className="text-base font-medium text-white/70 leading-relaxed">Memorize the position. The pieces vanish. Find the mate.</p>
           </div>
-          <div className="rounded-2xl bg-[#101b2f] border border-white/10 p-4 sm:p-5 grid grid-cols-2 gap-3 sm:gap-5 flex-1 items-center">
+          <div className="rounded-2xl bg-[#0d0d0d] border border-white/10 p-4 sm:p-5 grid grid-cols-2 gap-3 sm:gap-5 flex-1 items-center">
             <div className="flex flex-col items-center gap-2.5 text-center">
               <MiniBoard fen={MINI_FEN} />
               <span className="text-sm font-bold text-white/75">You see this</span>
@@ -200,7 +200,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               <div className="relative w-full max-w-[200px]">
                 <MiniBoard fen="" faded />
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="rounded-xl bg-[#0b1424]/95 border border-[#39ff88]/50 px-3.5 py-2 text-lg sm:text-xl font-bold text-[#39ff88]">{MINI_MATE}</span>
+                  <span className="rounded-xl bg-[#0a0a0a]/95 border border-[#39ff88]/50 px-3.5 py-2 text-lg sm:text-xl font-bold text-[#39ff88]">{MINI_MATE}</span>
                 </span>
               </div>
               <span className="text-sm font-bold text-white/75">Then only this</span>
@@ -217,7 +217,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <ul className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
           {MORE.map(({ id, href, label, text, show }) => (
             <li key={href} className={show}>
-              <a href={href} className="h-full rounded-2xl bg-[#16233b] border border-white/10 hover:border-[#39ff88]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
+              <a href={href} className="h-full rounded-2xl bg-[#171717] border border-white/10 hover:border-[#39ff88]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
                 <MenuIcon id={id} />
                 <span className="flex flex-col gap-1">
                   <span className="text-[15px] sm:text-lg font-bold text-white leading-tight hyphens-auto [overflow-wrap:anywhere]">{label}</span>
@@ -234,7 +234,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           <SectionHead
             eyebrow="Pricing"
             title="Free to train, Premium to go further"
-            tone="text-sky-300"
+            tone="text-white"
             text="Everything is free to start. Premium trains the chances you miss in your own games and opens every option."
           />
           <div data-testid="welcome-premium">

@@ -12,7 +12,7 @@ function BadgeCard({ b }: { b: Badge }) {
     <li
       data-testid={`badge-${b.id}`}
       data-earned={b.earned}
-      className={`bg-[#16233b] border rounded-xl p-2.5 flex flex-col items-center text-center gap-1 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
+      className={`bg-[#171717] border rounded-xl p-2.5 flex flex-col items-center text-center gap-1 ${b.earned ? 'border-white/15' : 'border-white/5'}`}
       title={b.description}
     >
       <BadgeIcon group={b.group} earned={b.earned} size={38} />
@@ -20,7 +20,7 @@ function BadgeCard({ b }: { b: Badge }) {
       <span className="text-[11px] font-medium text-white/50 leading-snug">{b.description}</span>
       {!b.earned && b.target > 1 && b.current > 0 && (
         <span className="w-full flex flex-col gap-0.5 mt-auto pt-1">
-          <span className="h-1 rounded-full bg-[#101b2f] overflow-hidden">
+          <span className="h-1 rounded-full bg-[#0d0d0d] overflow-hidden">
             <span className="block h-full rounded-full bg-white/35" style={{ width: `${Math.round(b.progress * 100)}%` }} />
           </span>
           <span className="text-[11px] font-semibold text-white/60 tabular-nums">{`${Math.min(b.current, b.target)} / ${b.target}`}</span>

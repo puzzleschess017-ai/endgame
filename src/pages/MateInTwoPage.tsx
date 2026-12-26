@@ -305,7 +305,7 @@ export default function MateInTwoPage() {
           )}
 
           {(solutionOpen || done) && (
-            <div className="rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 text-sm font-medium text-white/80" data-testid="mate2-solution">
+            <div className="rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 text-sm font-medium text-white/80" data-testid="mate2-solution">
               <p className="font-bold text-white">
                 <span>Solution</span>: <span translate="no">1. {position.key}</span>
               </p>
@@ -364,7 +364,7 @@ export default function MateInTwoPage() {
                 aria-label="Previous page"
                 disabled={group === 0}
                 onClick={() => setGroup(group - 1)}
-                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#101b2f] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#0d0d0d] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -377,7 +377,7 @@ export default function MateInTwoPage() {
                 aria-label="Next page"
                 disabled={group === PAGES - 1}
                 onClick={() => setGroup(group + 1)}
-                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#101b2f] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="min-h-[34px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-[#0d0d0d] text-white/80 hover:border-white/40 cursor-pointer disabled:opacity-30 disabled:cursor-default disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
               >
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -397,14 +397,14 @@ export default function MateInTwoPage() {
                     onClick={() => open(i)}
                     className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
-                        ? 'bg-[#39ff88] border-[#39ff88] text-[#0b1424]'
+                        ? 'bg-[#39ff88] border-[#39ff88] text-[#0a0a0a]'
                         : result === 'solved'
                           ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
                           : result === 'shown'
                             ? 'bg-white/[0.08] border-white/20 text-white/60'
                             : isLocked(i, tier, item.short)
-                              ? 'bg-[#101b2f] border-white/5 text-white/35 hover:border-white/30'
-                              : 'bg-[#101b2f] border-white/10 text-white/80 hover:border-white/40'
+                              ? 'bg-[#0d0d0d] border-white/5 text-white/35 hover:border-white/30'
+                              : 'bg-[#0d0d0d] border-white/10 text-white/80 hover:border-white/40'
                     }`}
                   >
                     {i + 1}

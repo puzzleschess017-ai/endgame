@@ -120,12 +120,12 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
         return <rect key={`hl-${square}`} x={c.x - SQUARE / 2} y={c.y - SQUARE / 2} width={SQUARE} height={SQUARE} fill="rgba(255, 214, 0, 0.38)" data-testid="diagram-highlight" />;
       })}
       {ranks.split('').map((rank, row) => (
-        <text key={rank} x={MARGIN - 1.2} y={row * SQUARE + SQUARE / 2 + 1} fontSize="2.8" textAnchor="end" fill="#9aa5b8">
+        <text key={rank} x={MARGIN - 1.2} y={row * SQUARE + SQUARE / 2 + 1} fontSize="2.8" textAnchor="end" fill="#a3a3a3">
           {rank}
         </text>
       ))}
       {files.split('').map((file, col) => (
-        <text key={file} x={MARGIN + col * SQUARE + SQUARE / 2} y={SQUARE * 8 + 3.4} fontSize="2.8" textAnchor="middle" fill="#9aa5b8">
+        <text key={file} x={MARGIN + col * SQUARE + SQUARE / 2} y={SQUARE * 8 + 3.4} fontSize="2.8" textAnchor="middle" fill="#a3a3a3">
           {file}
         </text>
       ))}

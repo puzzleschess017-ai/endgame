@@ -1,17 +1,17 @@
 // The icons of the menu (src/components/Sidebar.tsx) and of the pages behind it. All of one pack, game-icons.net (by Lorc, Delapouite
-// and others, CC BY 3.0; the About page names it). An icon has the colour of its entry in the menu, so all the cards of one page
+// and others, CC BY 3.0; the About page names it). The site is black and white with green for actions and yellow for Premium: the icons are white, only the crown is yellow; the cards of one page
 // have the same.
 import type { ReactNode } from 'react';
 
-/** The entries of the menu, each with a colour of its own. */
+/** The entries of the menu, all white, only the crown of Premium is yellow. */
 const COLOURS = {
-  home: '#39ff88',
-  games: '#c4b5fd',
-  mate: '#ff9a8b',
-  puzzles: '#fdba74',
-  training: '#f9a8d4',
-  tools: '#86efac',
-  learn: '#bef264',
+  home: '#ffffff',
+  games: '#ffffff',
+  mate: '#ffffff',
+  puzzles: '#ffffff',
+  training: '#ffffff',
+  tools: '#ffffff',
+  learn: '#ffffff',
   premium: '#fbbf24',
 } as const;
 

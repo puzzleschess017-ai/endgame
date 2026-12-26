@@ -13,7 +13,7 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
     <section
       aria-labelledby="continue-card-title"
       data-testid="continue-card"
-      className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"
+      className="bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] px-5 py-4 flex flex-col gap-3"
     >
       <h3 id="continue-card-title" className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
       <div className="flex items-center gap-3">
@@ -28,14 +28,14 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
         </div>
       </div>
       {item && item.progress > 0 && (
-        <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" role="progressbar" aria-label="Progress of the set" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(item.progress * 100)}>
+        <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" role="progressbar" aria-label="Progress of the set" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(item.progress * 100)}>
           <div className="h-full rounded-full" style={{ width: `${Math.round(item.progress * 100)}%`, background: color }} />
         </div>
       )}
       <a
         href={item ? item.href : '/woodpecker'}
         data-testid="continue-link"
-        className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-4 py-2.5 text-sm font-bold text-[#0b1424] no-underline"
+        className="mt-auto self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-4 py-2.5 text-sm font-bold text-[#0a0a0a] no-underline"
       >
         {item ? 'Continue' : 'Start a set'} <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </a>

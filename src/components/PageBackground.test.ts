@@ -15,7 +15,7 @@ test('the page gradient is a fixed layer, not a fixed background (that repaints 
 test('only <html> has the dark colour, so nothing paints over the gradient layer', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /(^|[,{}\s])body\s*(,[^{]*)?\{[^}]*background/);
-  assert.match(html, /html\{background:#101b2f\}/);
+  assert.match(html, /html\{background:#0d0d0d\}/);
   assert.match(css, /\.app-bg \{\s*background-color: transparent;/);
 });
 

@@ -12,7 +12,7 @@ export default function WoodpeckerExplainer() {
         What is the Woodpecker method?
         <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="mt-2 flex flex-col gap-2 rounded-xl bg-[#101b2f] border border-white/10 p-3 text-[13px] font-medium leading-snug text-white/80">
+      <div className="mt-2 flex flex-col gap-2 rounded-xl bg-[#0d0d0d] border border-white/10 p-3 text-[13px] font-medium leading-snug text-white/80">
         <p>
           A training idea from Hans Tikkanen and Axel Smith (book: <em>The Woodpecker Method</em>, 2018). You take one
           fixed set of puzzles and solve the same set again and again. Each round, called a cycle, you try to be faster

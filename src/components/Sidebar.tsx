@@ -51,13 +51,13 @@ function RailLabel({ label }: { label: string }) {
 function railState(active: boolean, icon: RailIconName): string {
   if (active && icon !== 'premium') return 'rail-here border-transparent text-white';
   if (active) return 'border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white';
+  return 'border-transparent text-[#bdbdbd] hover:text-white';
 }
 
 /** The state of a tab on phones, where the icons keep their colours. */
 function railItemState(active: boolean): string {
-  if (active) return 'bg-[#16233b] border-transparent text-white';
-  return 'border-transparent text-[#b3bccb] hover:text-white';
+  if (active) return 'bg-[#171717] border-transparent text-white';
+  return 'border-transparent text-[#bdbdbd] hover:text-white';
 }
 
 /**
@@ -78,7 +78,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
       data-site-menu
       data-testid="menu-rail"
       aria-label="Menu"
-      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#060c17] border-r border-white/10"
+      className="hidden xl:flex xl:flex-col items-center xl:w-[104px] xl:shrink-0 xl:sticky xl:top-0 xl:z-[60] xl:h-screen bg-[#000000] border-r border-white/10"
     >
       {/* As high as the top bar beside it, with the same line under it: the bar's line runs on between the logo and Home. */}
       <a href="/" className="logo-link shrink-0 w-full h-20 flex items-center justify-center border-b border-white/10" aria-label="Chess Tactics Guide home">
@@ -101,7 +101,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
  * The sign-out button of someone signed in. A guest gets nothing here: the person icon next to it already goes
  * to the sign-in page, so a second Login button beside it only repeated it.
  */
-/** The Login button: light blue like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
+/** The Login button: white like the other Login buttons, small and still. In the top bar on a phone, at the top right of Home on a big screen. */
 export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 'tight'; next?: string }) {
   if (!compact) {
     const back = encodeURIComponent(next || '/');
@@ -118,7 +118,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
         <a
           href={`/login?tab=signup&next=${back}`}
           data-testid="top-signup"
-          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0a0a0a] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           Sign up
         </a>
@@ -140,7 +140,7 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
       <a
         href={`/login?tab=signup&next=${back}`}
         data-testid="top-signup"
-        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#0b1424] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
+        className={`flex items-center justify-center min-h-[36px] ${pad} rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#0a0a0a] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]`}
       >
         Sign up
       </a>
@@ -164,7 +164,7 @@ export function AccountControls() {
       type="button"
       data-testid="sign-out-button"
       onClick={() => void signOutToHome()}
-      className="rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#39ff88] min-h-[40px] min-w-[40px]"
+      className="rounded-xl text-white/85 hover:text-[#39ff88] hover:bg-[#171717] border border-transparent hover:border-white/15 cursor-pointer flex items-center justify-center shrink-0 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#39ff88] min-h-[40px] min-w-[40px]"
       aria-label="Sign out"
       title="Sign out"
     >
@@ -284,7 +284,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} />
-    <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#101c33] to-[#080f1c] border-b xl:border-b-0 xl:border-r border-white/10">
+    <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#0d0d0d] to-[#000000] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
         <a

@@ -71,9 +71,9 @@ function TrialBadge({ days }: { days: number }) {
 const COLUMNS: PlanId[] = ['free', 'yearly', 'monthly'];
 
 /** The look of the plan in the middle: always Yearly on a phone, the picked one on a big screen. */
-const PICKED = 'bg-[#070e1c] border-[#39ff88]/50 ring-1 ring-[#39ff88]/25 shadow-[0_24px_70px_rgba(57,255,136,0.2),0_16px_44px_rgba(4,9,20,0.6)]';
+const PICKED = 'bg-[#050505] border-[#39ff88]/50 ring-1 ring-[#39ff88]/25 shadow-[0_24px_70px_rgba(57,255,136,0.2),0_16px_44px_rgba(0,0,0,0.6)]';
 const PICKED_MD =
-  'md:bg-[#070e1c] md:border-[#39ff88]/50 md:ring-1 md:ring-[#39ff88]/25 md:shadow-[0_24px_70px_rgba(57,255,136,0.2),0_16px_44px_rgba(4,9,20,0.6)] md:-my-6 md:py-8 md:px-6 md:z-10';
+  'md:bg-[#050505] md:border-[#39ff88]/50 md:ring-1 md:ring-[#39ff88]/25 md:shadow-[0_24px_70px_rgba(57,255,136,0.2),0_16px_44px_rgba(0,0,0,0.6)] md:-my-6 md:py-8 md:px-6 md:z-10';
 const SIDE_MD = 'md:bg-transparent md:border-transparent md:ring-0 md:shadow-none md:py-5 md:px-5 md:hover:bg-white/[0.05]';
 
 function PlanCard({ plan, columns, onPick, className, children }: { plan: PlanId; columns: PlanId[]; onPick: (plan: PlanId) => void; className: string; children: ReactNode }) {
@@ -111,7 +111,7 @@ export default function PricingPlans({ action, trialDays = 0 }: { action: (plan:
   const pick = (plan: PlanId) => setColumns((now) => now.map((at) => (at === plan ? now[1] : at === now[1] ? plan : at)));
   return (
     <div
-      className="grid gap-3 md:grid-cols-3 items-stretch mt-3 md:my-3 rounded-3xl bg-[#1a2a47]/80 border border-white/10 shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-3"
+      className="grid gap-3 md:grid-cols-3 items-stretch mt-3 md:my-3 rounded-3xl bg-[#171717]/80 border border-white/10 shadow-[0_16px_44px_rgba(0,0,0,0.45)] p-3"
       data-testid="plans"
     >
       {/* On a phone the two paid plans come first and Free last. */}

@@ -17,11 +17,11 @@ import { setPageTitle } from '../utils/pageTitle';
 type Mode = 'signin' | 'signup';
 
 const INPUT_CLASS =
-  'w-full rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
+  'w-full rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
 
 /** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
-  'bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 const PLAN_NAME = { free: 'Free', premium: 'Premium' } as const;
 
@@ -39,7 +39,7 @@ export function nextPath(search: string): string {
 function tabClass(active: boolean, tone: 'blue' | 'green'): string {
   const on =
     tone === 'blue'
-      ? 'bg-sky-300/15 text-sky-300 ring-1 ring-inset ring-sky-300/50'
+      ? 'bg-white/15 text-white ring-1 ring-inset ring-white/50'
       : 'bg-[#39ff88]/15 text-[#39ff88] ring-1 ring-inset ring-[#39ff88]/50';
   return `py-1.5 px-2 min-h-[36px] rounded-lg text-sm font-bold leading-tight transition-all duration-150 cursor-pointer fit-text whitespace-nowrap overflow-hidden focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
     active ? on : 'text-white/85 hover:text-white hover:bg-white/10'
@@ -331,7 +331,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
+            <div className="grid grid-cols-2 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10" role="group" aria-label="Log in or sign up">
               <button type="button" data-testid="tab-signin" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null); }} className={tabClass(mode === 'signin', 'blue')}>
                 Log in
               </button>
@@ -427,7 +427,7 @@ export default function LoginPage() {
           <a
             href="/pricing"
             data-testid="account-get-premium"
-            className="flex items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[#16233b] px-5 py-3.5 text-sm font-bold text-amber-300 no-underline hover:bg-[#1b2b47]"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[#171717] px-5 py-3.5 text-sm font-bold text-amber-300 no-underline hover:bg-[#202020]"
           >
             <Crown className="w-4 h-4" aria-hidden="true" /> Get Premium
           </a>

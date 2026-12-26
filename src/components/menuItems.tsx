@@ -116,7 +116,7 @@ export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === MATE_ITEM.id) return <RailIcon name="mate" size={size} />;
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
   // Review Mistakes has no place in the menu: the colour of its button in the top bar.
-  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#7dd3fc" size={size} />;
+  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#ffffff" size={size} />;
   // A group itself (the Library card on Home).
   const whole = NAV_GROUPS.find((g) => g.id === id);
   if (whole) return <RailIcon name={whole.icon} size={size} />;

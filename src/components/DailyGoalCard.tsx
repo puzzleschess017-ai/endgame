@@ -43,7 +43,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
       aria-label="Daily goal"
       data-testid="daily-goal"
       onAnimationEnd={() => setCelebrate(false)}
-      className={`bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3 ${celebrate ? 'goal-celebrate' : ''}`}
+      className={`bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] px-5 py-4 flex flex-col gap-3 ${celebrate ? 'goal-celebrate' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-sm font-semibold text-white/70">Daily goal</h3>
@@ -70,11 +70,11 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
         aria-valuemin={0}
         aria-valuemax={progress.goal}
         aria-valuenow={Math.min(progress.today, progress.goal)}
-        className="h-2.5 rounded-full bg-[#101b2f] overflow-hidden"
+        className="h-2.5 rounded-full bg-[#0d0d0d] overflow-hidden"
       >
         <div
           data-testid="goal-bar"
-          className={`h-full rounded-full transition-all duration-300 ${progress.reached ? 'bg-[#39ff88]' : 'bg-[#38bdf8]'}`}
+          className={`h-full rounded-full transition-all duration-300 ${progress.reached ? 'bg-[#39ff88]' : 'bg-[#ffffff]'}`}
           style={{ width: `${progress.percent}%` }}
         />
       </div>
@@ -91,10 +91,10 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
             <li key={day} className="flex flex-col items-center gap-1" data-reached={reached} title={`${puzzles} / ${goal}`}>
               <span
                 className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                  reached ? 'bg-[#39ff88]' : some ? 'border-2 border-[#38bdf8] bg-[#38bdf8]/20' : 'bg-[#101b2f] border border-white/10'
-                } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#16233b]' : ''}`}
+                  reached ? 'bg-[#39ff88]' : some ? 'border-2 border-[#ffffff] bg-[#ffffff]/20' : 'bg-[#0d0d0d] border border-white/10'
+                } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#171717]' : ''}`}
               >
-                {reached && <Check className="w-3 h-3 text-[#0b1424]" strokeWidth={3} aria-hidden="true" />}
+                {reached && <Check className="w-3 h-3 text-[#0a0a0a]" strokeWidth={3} aria-hidden="true" />}
               </span>
               <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/60'}`}>{weekday(day)}</span>
             </li>

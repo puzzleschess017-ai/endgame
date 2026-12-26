@@ -61,7 +61,7 @@ function TaskLine({ side, wrong, oneLine = false }: { side: 'White' | 'Black'; w
       ) : (
         <span className="inline-flex items-center gap-2 h-[30px] rounded-full px-3 text-sm font-bold whitespace-nowrap bg-white/[0.08] border border-white/15 text-white/90">
           <span
-            className={`w-3 h-3 rounded-full shrink-0 ${side === 'White' ? 'bg-white' : 'bg-[#0b0f17] ring-1 ring-white/70'}`}
+            className={`w-3 h-3 rounded-full shrink-0 ${side === 'White' ? 'bg-white' : 'bg-[#0d0d0d] ring-1 ring-white/70'}`}
             aria-hidden="true"
           />
           {side === 'White' ? 'White to play' : 'Black to play'}

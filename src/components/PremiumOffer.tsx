@@ -8,7 +8,7 @@ import { usePremiumOpen } from './PremiumBuy';
 export type OfferPlace = 'games' | 'mate2' | 'review' | 'woodpecker' | 'blindfold' | 'drills' | 'openings';
 
 const BUTTON_CLASS =
-  'btn-shine [--glow:252,211,77] w-full min-h-[44px] rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-2 text-[#101b2f] text-[15px] font-bold text-center flex items-center justify-center gap-2 no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
+  'btn-shine [--glow:252,211,77] w-full min-h-[44px] rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-2 text-[#0d0d0d] text-[15px] font-bold text-center flex items-center justify-center gap-2 no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
 
 function Offer({ text, from }: { text: string; from: OfferPlace }) {
   const trialDays = usePremiumOpen()?.trialDays ?? 0;

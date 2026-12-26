@@ -9,7 +9,7 @@ import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 import { DAILY_BONUS_XP, DRILL_XP, LEVEL_TITLES, levelFor, loadXp, PROGRESS_EVENT, xpAtLevel } from '../utils/xp';
 
-const CARD_BASE = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD_BASE = 'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 /** The piece that stands for each rank. */
 const RANK_PIECE: Record<string, string> = {
@@ -104,7 +104,7 @@ export default function LevelsPage() {
                 <li
                   key={rank.title}
                   data-testid={`rank-${rank.title}`}
-                  className={`${CARD_BASE} p-4 flex items-center gap-4 ${current ? 'border-amber-300/60 shadow-[0_0_0_1px_rgba(251,191,36,0.35),0_16px_44px_rgba(4,9,20,0.45)]' : ''}`}
+                  className={`${CARD_BASE} p-4 flex items-center gap-4 ${current ? 'border-amber-300/60 shadow-[0_0_0_1px_rgba(251,191,36,0.35),0_16px_44px_rgba(0,0,0,0.45)]' : ''}`}
                 >
                   <span
                     className="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl shrink-0"
@@ -129,7 +129,7 @@ export default function LevelsPage() {
                   </span>
                   <span className="shrink-0">
                     {current ? (
-                      <span className="rounded-full bg-amber-300 px-2.5 py-1 text-xs font-bold text-[#0b1424]">You are here</span>
+                      <span className="rounded-full bg-amber-300 px-2.5 py-1 text-xs font-bold text-[#0a0a0a]">You are here</span>
                     ) : reached ? (
                       <Check className="w-5 h-5 text-[#39ff88]" aria-label="Reached" />
                     ) : (

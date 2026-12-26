@@ -68,13 +68,13 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
     <div
       role="status"
       data-testid="unlock-notice"
-      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5"
+      className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#0d0d0d] border border-[#39ff88]/40 rounded-xl px-3.5 py-2.5"
     >
       <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-[#39ff88]" />
       {signIn ? (
         <span>
           {what} is free once you have an account.{' '}
-          <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-sky-300 underline underline-offset-2">
+          <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-white underline underline-offset-2">
             Log in or sign up
           </a>
           .
@@ -107,7 +107,7 @@ export function UnlockLinks({ tier, accountLink = true }: { tier: Tier; accountL
         <a
           href={signUpHref()}
           data-testid="create-account-link"
-          className={`flex items-center justify-center gap-2 rounded-xl border border-sky-300/30 bg-sky-300/10 px-2 py-1.5 text-sky-300 no-underline hover:bg-sky-300/15 ${focus}`}
+          className={`flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-2 py-1.5 text-white no-underline hover:bg-white/15 ${focus}`}
         >
           <UserPlus aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">

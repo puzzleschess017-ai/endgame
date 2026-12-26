@@ -81,10 +81,10 @@ export async function drawShareCard(canvas: HTMLCanvasElement, spec: ShareCardSp
     // the system font is fine
   }
 
-  // Background: the site's navy, a soft green glow, and a faint chessboard in the corner.
+  // Background: black, a soft green glow, and a faint chessboard in the corner.
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0d1a2e');
-  bg.addColorStop(1, '#070d18');
+  bg.addColorStop(0, '#141414');
+  bg.addColorStop(1, '#000000');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, 620);
@@ -175,7 +175,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, spec: ShareCardSp
   roundRect(ctx, W / 2 - 300, 1205, 600, 78, 39);
   ctx.fillStyle = GREEN;
   ctx.fill();
-  ctx.fillStyle = '#0b1424';
+  ctx.fillStyle = '#0a0a0a';
   fitText(ctx, SITE, 540, 38, 800);
   ctx.fillText(SITE, W / 2, 1257);
   ctx.textAlign = 'left';

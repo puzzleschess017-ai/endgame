@@ -9,10 +9,10 @@ import { goTo } from '../utils/goTo';
 import { isUsername, type GameSite } from '../utils/ownGames';
 
 /** The violet box of Your Games, on Home and on the Dashboard: the colour of its icon in the menu. */
-export const GAMES_BOX_CLASS = 'rounded-2xl border border-violet-300/45 bg-violet-400/[0.13]';
+export const GAMES_BOX_CLASS = 'rounded-2xl border border-white/45 bg-white/[0.13]';
 
 export const GAMES_BUTTON_CLASS =
-  'inline-flex items-center justify-center gap-2 min-h-[48px] rounded-xl bg-violet-300 hover:bg-violet-200 px-5 text-[15px] font-bold text-[#101b2f] whitespace-nowrap no-underline cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300';
+  'inline-flex items-center justify-center gap-2 min-h-[48px] rounded-xl bg-white hover:bg-neutral-200 px-5 text-[15px] font-bold text-[#0d0d0d] whitespace-nowrap no-underline cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300';
 
 const SITES: Array<{ id: GameSite; label: string }> = [
   { id: 'lichess', label: 'Lichess' },
@@ -94,7 +94,7 @@ export default function GamesSearch({ wide = false }: { wide?: boolean }) {
           aria-label={ask}
           placeholder={ask}
           data-testid="home-user"
-          className="flex-1 min-w-0 min-h-[48px] rounded-xl bg-[#101b2f] border border-white/20 px-3.5 text-[15px] font-bold text-white placeholder:text-sm placeholder:font-semibold placeholder:text-white/45 focus:outline-none focus:border-violet-300"
+          className="flex-1 min-w-0 min-h-[48px] rounded-xl bg-[#0d0d0d] border border-white/20 px-3.5 text-[15px] font-bold text-white placeholder:text-sm placeholder:font-semibold placeholder:text-white/45 focus:outline-none focus:border-white"
         />
         <button type="submit" data-testid="home-games-go" className={GAMES_BUTTON_CLASS}>
           <Search className="w-4 h-4" aria-hidden="true" /> Show me

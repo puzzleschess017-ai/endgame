@@ -203,7 +203,7 @@ export default function EditorPage() {
                     className={`h-10 xl:h-9 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       tool === code
                         ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                        : `${row === BLACK_PIECES ? 'bg-[#64748f]' : 'bg-[#101b2f]'} border-white/15 hover:border-white/60`
+                        : `${row === BLACK_PIECES ? 'bg-[#737373]' : 'bg-[#0d0d0d]'} border-white/15 hover:border-white/60`
                     }`}
                   >
                     <img
@@ -242,7 +242,7 @@ export default function EditorPage() {
             <div className="grid grid-cols-2 gap-3 items-end">
               <div className="flex flex-col gap-1">
                 <h3 className="text-xs font-bold text-white/80">Side to move</h3>
-                <div className="grid grid-cols-2 gap-1 bg-[#101b2f] p-0.5 rounded-xl border border-white/10" role="group" aria-label="Side to move">
+                <div className="grid grid-cols-2 gap-1 bg-[#0d0d0d] p-0.5 rounded-xl border border-white/10" role="group" aria-label="Side to move">
               <button type="button" data-testid="turn-w" aria-pressed={position.turn === 'w'} onClick={() => update({ turn: 'w' })} className={`${segmentClass(position.turn === 'w')} !min-h-[34px] !py-1`}>
                 White
               </button>
@@ -257,7 +257,7 @@ export default function EditorPage() {
                 data-testid="ep-select"
                 value={effectiveEp}
                 onChange={(e) => update({ ep: e.target.value || null })}
-                className="bg-[#101b2f] border border-white/20 rounded-lg px-2 py-1 text-sm font-semibold text-white min-h-[34px] w-full focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="bg-[#0d0d0d] border border-white/20 rounded-lg px-2 py-1 text-sm font-semibold text-white min-h-[34px] w-full focus-visible:outline-2 focus-visible:outline-[#39ff88]"
               >
                 <option value="">None</option>
                 {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((file) => (
@@ -313,7 +313,7 @@ export default function EditorPage() {
                 }}
                 spellCheck={false}
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-[#101b2f] border border-white/20 rounded-lg px-3 py-1.5 text-xs font-mono text-white min-h-[38px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-1.5 text-xs font-mono text-white min-h-[38px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
               />
               <button type="button" data-testid="fen-load" onClick={loadFen} className={`${SECONDARY_BUTTON_CLASS} !w-auto !min-h-[38px] !py-1.5`}>
                 Load

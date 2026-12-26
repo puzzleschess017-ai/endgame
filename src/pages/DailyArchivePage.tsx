@@ -20,7 +20,7 @@ import {
 } from '../utils/dailyArchive';
 import { appPathname } from '../i18n/paths.ts';
 
-const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 const LINK = 'inline-flex items-center gap-1.5 py-2.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
 
 function ArchiveIndex() {
@@ -93,7 +93,7 @@ function ArchiveDay({ day }: { day: string }) {
       <section className={`${CARD} p-5 sm:p-7 grid gap-6 md:grid-cols-[minmax(0,360px)_1fr] items-start`}>
         <div className="w-full">
           {loaded && <DiagramBoard fen={loaded.puzzle.fen} orientation={loaded.puzzle.side === 'White' ? 'white' : 'black'} />}
-          {!loaded && !failed && <div className="aspect-square w-full max-w-[360px] rounded-lg bg-[#101b2f]" aria-hidden="true" />}
+          {!loaded && !failed && <div className="aspect-square w-full max-w-[360px] rounded-lg bg-[#0d0d0d]" aria-hidden="true" />}
         </div>
         <div className="flex flex-col gap-4">
           {failed && <p className="text-sm font-medium text-rose-300">The puzzle could not be loaded.</p>}
@@ -105,7 +105,7 @@ function ArchiveDay({ day }: { day: string }) {
                 <span>{`A popular puzzle from the Lichess puzzle database, rated ${loaded.rating}.`}</span>
               </p>
               {shown ? (
-                <div className="rounded-xl bg-[#101b2f] border border-white/10 px-4 py-3" data-testid="archive-solution">
+                <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-4 py-3" data-testid="archive-solution">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-white/50">Solution</h3>
                   <p className="mt-1 text-lg font-bold text-white tabular-nums">{solutionLine(loaded.puzzle)}</p>
                 </div>

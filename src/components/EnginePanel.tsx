@@ -48,11 +48,11 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
         title={locked ? unlockHint(tier, needs) : undefined}
         onClick={locked ? locks.choose('Engine analysis', needs, () => {}) : () => onToggle(!on)}
         className={`${locked ? LOCKED_CLASS : ''} flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-          on ? 'border-[#39ff88]/60 bg-[#39ff88]/10' : 'border-white/20 bg-[#101b2f] hover:border-white/50'
+          on ? 'border-[#39ff88]/60 bg-[#39ff88]/10' : 'border-white/20 bg-[#0d0d0d] hover:border-white/50'
         }`}
       >
         <span className="flex items-center gap-2 text-sm font-bold text-white">
-          <Cpu className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+          <Cpu className="h-4 w-4 text-white" aria-hidden="true" />
           Check with engine
         </span>
         <span
@@ -76,7 +76,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
       )}
 
       {on && !message && (
-        <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#101b2f] p-2.5" data-testid="engine-results" aria-live="polite">
+        <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] p-2.5" data-testid="engine-results" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <span data-testid="engine-score" className="text-lg font-bold tabular-nums text-white">
               {top ? formatScore(top) : '…'}
@@ -86,7 +86,7 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
             </span>
           </div>
           <div
-            className="flex h-2 overflow-hidden rounded-full bg-[#2b2f3a]"
+            className="flex h-2 overflow-hidden rounded-full bg-[#2e2e2e]"
             role="img"
             aria-label={top ? `Evaluation ${formatScore(top)} for White` : 'Evaluation not known yet'}
           >

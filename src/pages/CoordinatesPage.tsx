@@ -248,7 +248,7 @@ export default function CoordinatesPage() {
 
           <div className="space-y-2">
             <span className="text-sm font-semibold text-white">Time</span>
-            <div className="grid grid-cols-2 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+            <div className="grid grid-cols-2 gap-1.5 bg-[#0d0d0d] p-1.5 rounded-xl border border-white/10">
               {DURATIONS.map((d) => (
                 <button
                   key={d.value}
@@ -265,7 +265,7 @@ export default function CoordinatesPage() {
 
           <div className="space-y-2">
             <span className="text-sm font-semibold text-white">Playing as</span>
-            <div className="grid grid-cols-2 gap-1.5 bg-[#101b2f] p-1.5 rounded-xl border border-white/10">
+            <div className="grid grid-cols-2 gap-1.5 bg-[#0d0d0d] p-1.5 rounded-xl border border-white/10">
               {ORIENTATIONS.map((o) => (
                 <button
                   key={o.value}
@@ -291,7 +291,7 @@ export default function CoordinatesPage() {
           <button
             type="button"
             onClick={startRun}
-            className="w-full py-3.5 px-5 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(57,255,136,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+            className="w-full py-3.5 px-5 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d] font-bold text-base tracking-tight transition-all duration-150 shadow-[0_6px_20px_rgba(57,255,136,0.22)] cursor-pointer min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
           >
             Start
           </button>
@@ -308,7 +308,7 @@ export default function CoordinatesPage() {
               </span>
             </div>
             {!infinite && (
-              <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+              <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" aria-hidden="true">
                 <div className="h-full bg-[#39ff88]" style={{ width: `${barPercent}%` }} />
               </div>
             )}
@@ -330,7 +330,7 @@ export default function CoordinatesPage() {
           <button
             type="button"
             onClick={infinite ? finishRun : quitRun}
-            className="w-full py-2.5 px-3.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-white text-white text-sm font-semibold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+            className="w-full py-2.5 px-3.5 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-white text-white text-sm font-semibold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
           >
             {infinite ? 'Finish run' : 'End run (not saved)'}
           </button>
