@@ -4,7 +4,7 @@ import { ACCESS, type Tier } from '../utils/access.ts';
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
 /** How many puzzles there are (positions.ts is too big to load for its length; a test compares the two). */
-export const MATE2_COUNT = 972;
+export const MATE2_COUNT = 1167;
 
 /**
  * True when the puzzle at this place of the list is not open to the visitor: the first ones are (src/utils/access.ts),
