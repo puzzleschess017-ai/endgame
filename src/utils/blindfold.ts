@@ -16,9 +16,13 @@ export function isMateIn(value: unknown): value is MateIn {
   return value === 1 || value === 2 || value === 3;
 }
 
-/** How long the position stays visible before the pieces disappear. */
-export type MemorizeSeconds = 5 | 10 | 15 | 20;
-export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 15, 20];
+/** How long the position stays on the board before the pieces disappear. */
+export type MemorizeSeconds = 5 | 10 | 15;
+export const MEMORIZE_OPTIONS: MemorizeSeconds[] = [5, 10, 15];
+
+/** How long the list of the pieces stays ("Piece list"): building the position in your head from squares takes minutes. */
+export type ListMinutes = 1 | 2 | 3;
+export const LIST_MINUTES_OPTIONS: ListMinutes[] = [1, 2, 3];
 
 /** A round is this many puzzles. */
 export const ROUND_SIZE = 10;
@@ -37,11 +41,13 @@ export interface BlindfoldSettings {
   level: BlindfoldLevel;
   memorize: MemorizeSeconds;
   mateIn: MateIn;
+  /** The time with a piece list; `memorize` is the time with the board. */
+  listMinutes: ListMinutes;
   /** Missing in settings saved before it existed: the board. */
   show?: ShowAs;
 }
 
-export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 15, mateIn: 1, show: 'board' };
+export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memorize: 15, mateIn: 1, listMinutes: 3, show: 'board' };
 
 export const BLINDFOLD_SETTINGS_STORAGE_KEY = 'ctg_blindfold_settings_v1';
 export const BLINDFOLD_BEST_STORAGE_KEY = 'ctg_blindfold_best_v1';
@@ -53,7 +59,16 @@ export function isBlindfoldLevel(value: unknown): value is BlindfoldLevel {
 }
 
 export function isMemorizeSeconds(value: unknown): value is MemorizeSeconds {
-  return value === 5 || value === 10 || value === 15 || value === 20;
+  return value === 5 || value === 10 || value === 15;
+}
+
+export function isListMinutes(value: unknown): value is ListMinutes {
+  return value === 1 || value === 2 || value === 3;
+}
+
+/** How long the position can be studied, in milliseconds: seconds with the board, minutes with the list. */
+export function memorizeMs(settings: Pick<BlindfoldSettings, 'memorize' | 'listMinutes' | 'show'>): number {
+  return settings.show === 'list' ? settings.listMinutes * 60_000 : settings.memorize * 1000;
 }
 
 export function levelLabel(level: BlindfoldLevel): string {
@@ -79,6 +94,7 @@ export function loadBlindfoldSettings(): BlindfoldSettings {
     level: isBlindfoldLevel(saved?.level) ? saved.level : DEFAULT_BLINDFOLD_SETTINGS.level,
     memorize: isMemorizeSeconds(saved?.memorize) ? saved.memorize : DEFAULT_BLINDFOLD_SETTINGS.memorize,
     mateIn: isMateIn(saved?.mateIn) ? saved.mateIn : DEFAULT_BLINDFOLD_SETTINGS.mateIn,
+    listMinutes: isListMinutes(saved?.listMinutes) ? saved.listMinutes : DEFAULT_BLINDFOLD_SETTINGS.listMinutes,
     show: isShowAs(saved?.show) ? saved.show : 'board',
   };
 }

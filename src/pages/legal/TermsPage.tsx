@@ -29,8 +29,8 @@ export default function TermsPage() {
       <ul>
         <li>Premium is a subscription, billed every month ($3.99) or every year ($24.99), in US dollars.</li>
         <li>
-          It opens the training from your own games, every Mate in 2 puzzle, every Woodpecker and Blindfold option and
-          every line of the Opening Trainer for as long as the subscription is active.
+          It opens the training from your own games, every Mate in 2 puzzle, every Woodpecker and Blindfold option, the
+          Endgame Trainer and every line of the Opening Trainer for as long as the subscription is active.
         </li>
         <li>
           {`Your first subscription starts with ${PREMIUM_TRIAL_DAYS} free days. You enter your payment details at the start, and nothing is charged during these days. When they are over, the subscription goes on by itself and the first payment is taken. If you cancel before that, you pay nothing. Every account gets the free days once.`}

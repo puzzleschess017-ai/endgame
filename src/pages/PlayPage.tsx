@@ -97,6 +97,9 @@ function hidePieces(fen: string): string {
   return `8/8/8/8/8/8/8/8${fen.slice(fen.indexOf(' '))}`;
 }
 
+/** How long "Peek" shows the pieces in a blindfold game. */
+const PEEK_MS = 3000;
+
 const INPUT_CLASS =
   'flex-1 min-w-0 rounded-xl bg-[#0d0d0d] border border-white/20 px-3 py-2.5 text-base font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#39ff88]';
 
@@ -118,6 +121,8 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
   const [typed, setTyped] = useState('');
   const [typedHint, setTypedHint] = useState<string | null>(null);
   const [peek, setPeek] = useState(false);
+  const peekTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(peekTimer.current), []);
 
   const botRef = useRef<ChessBot | null>(null);
   if (!botRef.current) botRef.current = new ChessBot();
@@ -220,6 +225,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     setOrientation(player);
     setTyped('');
     setTypedHint(null);
+    window.clearTimeout(peekTimer.current);
     setPeek(false);
     sync();
   };
@@ -327,6 +333,19 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     game && game.analysis.moves.length > 0
       ? `/analysis?pgn=${encodeURIComponent(exportPgn(game.analysis, blindfold ? 'vs Computer (blindfold)' : 'vs Computer'))}`
       : null;
+  /** Shows the pieces for PEEK_MS; a second press hides them at once. */
+  const togglePeek = () => {
+    window.clearTimeout(peekTimer.current);
+    if (!peek) {
+      peekTimer.current = window.setTimeout(() => {
+        setPeek(false);
+        sync();
+      }, PEEK_MS);
+    }
+    setPeek(!peek);
+    sync();
+  };
+
   const canTakeback = Boolean(game && !game.resigned && !thinking && game.analysis.moves.some((_, i) => sideToMove(i === 0 ? game.analysis.startFen : game.analysis.moves[i - 1].fen) === game.player));
 
   const setupPanel = (
@@ -345,7 +364,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
 
       {blindfold && (
         <p className="text-[13px] font-medium text-white/75 leading-snug" data-testid="blindfold-note">
-          The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board.
+          {`The pieces stay hidden. Follow the moves in the list, then tap two squares or type your move, for example e4 or Nf3. If you get lost, you can peek at the board for ${PEEK_MS / 1000} seconds.`}
         </p>
       )}
       {blindfold && <SpeakToggle />}
@@ -544,10 +563,7 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
               type="button"
               data-testid="play-peek"
               aria-pressed={peek}
-              onClick={() => {
-                setPeek((p) => !p);
-                sync();
-              }}
+              onClick={togglePeek}
               className={TRIO_BUTTON_CLASS}
             >
               {peek ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}

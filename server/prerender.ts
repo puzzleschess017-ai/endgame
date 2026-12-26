@@ -115,7 +115,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
       h1: 'Spot tactics faster. See the board in your head.',
       paragraphs: [
         'Train chess tactics online for free: repeat Woodpecker puzzle sets until the patterns are automatic, and solve blindfold mates without seeing the pieces.',
-        'Free chess training in the browser: endgames with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Sprint, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
+        'Free chess training in the browser: tactics with the Woodpecker method, puzzles in Puzzle Streak and Puzzle Sprint, a coordinates trainer, blindfold chess drills, and a board where you can check any position with the Stockfish engine.',
         'The Woodpecker method means solving the same set of puzzles again and again, a little faster every cycle, until the patterns come without thinking. You can try a set of 5 puzzles without an account; a free account keeps your results and statistics on every device.',
       ],
       start: { href: '/woodpecker', label: 'Start training with the Woodpecker method' },
@@ -142,7 +142,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
     '/pricing': {
       h1: 'Free and Premium',
       paragraphs: [
-        `Training is free. Premium finds the chances you miss in your own games and trains them until you see them, and it opens every Woodpecker, Blindfold and Opening Trainer option. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). The first ${PREMIUM_TRIAL_DAYS} days are free. Payment is handled by Dodo Payments, and you can cancel at any time.`,
+        `Training is free. Premium finds the chances you miss in your own games and trains them until you see them, and it opens the Endgame Trainer and every Woodpecker, Blindfold and Opening Trainer option. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). The first ${PREMIUM_TRIAL_DAYS} days are free. Payment is handled by Dodo Payments, and you can cancel at any time.`,
         'What each kind of visitor gets:',
       ],
       bullets: pricingBullets(),

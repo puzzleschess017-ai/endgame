@@ -10,6 +10,8 @@ import { MATE2_COUNT } from '../matein2/progress.ts';
 /** The Opening Trainer has this many openings and lines (utils/trainerOpenings.ts is too big to load for two numbers; the test compares them). */
 export const OPENINGS_COUNT = 24;
 export const OPENING_LINES_COUNT = 83;
+/** The Endgame Trainer has this many endgames (utils/endgameTrainer.ts; the test compares them). */
+export const ENDGAMES_COUNT = 10;
 
 /** One cell: text, a tick (true) or "not included" (false). */
 export type Cell = string | boolean;
@@ -22,7 +24,7 @@ export interface PricingRow {
 }
 
 export interface PricingGroup {
-  id: 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings';
+  id: 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings' | 'endgames';
   title: string;
   rows: PricingRow[];
 }
@@ -100,6 +102,10 @@ export function pricingGroups(): PricingGroup[] {
           const seconds = ACCESS[tier].blindfold.memorize;
           return seconds.length === 0 ? false : `${seconds.join(', ')} seconds`;
         }),
+        row('Time with a piece list instead of the board', (tier) => {
+          const minutes = ACCESS[tier].blindfold.listMinutes;
+          return minutes.length === 0 ? false : `${minutes.join(', ')} minutes`;
+        }),
         row('Mate in', (tier) => {
           const moves = ACCESS[tier].blindfold.mateIn;
           return moves.length === 0 ? false : moves.length === 1 ? `${moves[0]} move` : `Up to ${Math.max(...moves)} moves`;
@@ -121,6 +127,11 @@ export function pricingGroups(): PricingGroup[] {
       rows: [
         row('Lines', (tier) => (ACCESS[tier].openingLines === 'all' ? `All ${OPENING_LINES_COUNT}` : `The first line of all ${OPENINGS_COUNT} openings`)),
       ],
+    },
+    {
+      id: 'endgames',
+      title: 'Endgame Trainer',
+      rows: [row('Endgames against Stockfish', (tier) => (ACCESS[tier].endgames ? `All ${ENDGAMES_COUNT} endgames` : false))],
     },
   ];
 }

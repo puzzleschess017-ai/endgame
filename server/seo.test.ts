@@ -5,6 +5,7 @@ import { LESSONS, lessonPath } from '../src/theory/endgames.ts';
 import { OPENING_LESSONS, openingPath } from '../src/theory/openings.ts';
 import { TACTICS_LESSONS, tacticPath } from '../src/theory/tactics.ts';
 import { GUIDES_LESSONS, guidePath } from '../src/theory/guides.ts';
+import { ACCESS } from '../src/utils/access.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { translator } from './i18n.ts';
 import {
@@ -225,6 +226,18 @@ describe('renderPage', () => {
     assert.deepEqual(app.offers.map((offer: { price: string }) => offer.price), ['0', '3.99', '24.99']);
     const faq = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, FAQ['/'].items.length);
+  });
+  it('calls a training page free, except the one that is part of Premium', () => {
+    const app = (path: string) => {
+      const parsed = JSON.parse(renderPage(TEMPLATE, pageFor(path)!, SITE).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+      return (parsed['@graph'] ?? [parsed]).find((item: { '@type': string }) => item['@type'] === 'WebApplication');
+    };
+    assert.deepEqual([app('/woodpecker').isAccessibleForFree, app('/woodpecker').offers.price], [true, '0']);
+    const endgames = app('/endgame-trainer');
+    assert.equal(endgames.isAccessibleForFree, false);
+    assert.deepEqual(endgames.offers.map((offer: { price: string }) => offer.price), ['3.99', '24.99']);
+    // The rules of the app say the same.
+    assert.deepEqual([ACCESS.guest.endgames, ACCESS.free.endgames], [false, false]);
   });
   it('the sitemap gives the daily puzzle the day of today', () => {
     assert.match(sitemapXml(SITE, new Date('2026-12-03T10:00:00Z')), /\/daily<\/loc>\n    <lastmod>2026-12-03<\/lastmod>/);

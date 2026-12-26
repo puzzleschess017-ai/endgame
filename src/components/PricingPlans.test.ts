@@ -14,11 +14,12 @@ test('two cards, Free and Premium: Yearly is chosen at first, priced per month a
   assert.match(premium, /Yearly, save 48%/);
   assert.match(premium, /\$2\.08/);
   assert.match(premium, /Billed yearly at \$24\.99/);
-  assert.match(premium, /up to 500 puzzles, 9 cycles/);
+  assert.match(premium, /Endgame Trainer and endgame Woodpecker sets/);
   assert.match(premium, /the last 100, every chance to train/);
   assert.match(premium, /Mate in 2: all 1167 puzzles/);
   assert.match(card('free'), /Your own games: 10 a week, every chance to solve/);
-  assert.match(card('free'), /Mate in 2: the first 200 puzzles/);
+  assert.match(card('free'), /Mate in 2: the first 100 puzzles/);
+  assert.match(card('free'), /up to 500 puzzles, 9 cycles/);
 });
 
 test('one buy button in the Premium card, for the chosen plan, under the price and before the list', () => {

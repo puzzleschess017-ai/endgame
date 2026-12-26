@@ -391,7 +391,7 @@ export const GUIDES_LESSONS: Lesson[] = [
       {
         heading: 'Step 3: small positions, short mates',
         paragraphs: [
-          'Now combine the board and a position. Look at a position with only a few pieces for ten or twenty seconds, then hide the pieces and find the mate in one move. Start with four to six pieces. When that becomes easy, add pieces, shorten the time, or go to mate in two.',
+          'Now combine the board and a position. Look at a position with only a few pieces for ten or fifteen seconds, then hide the pieces and find the mate in one move. Start with four to six pieces. When that becomes easy, add pieces, shorten the time, or go to mate in two.',
           'Mates are ideal for this training, because the answer is certain: either the king is mated or it is not. You always know whether your inner board was right.',
         ],
       },

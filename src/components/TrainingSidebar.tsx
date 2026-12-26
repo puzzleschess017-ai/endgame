@@ -324,7 +324,7 @@ export default function TrainingSidebar({
 
             <PremiumOffer
               from="woodpecker"
-              text={`Premium has sets of up to ${Math.max(...ACCESS.premium.woodpecker.counts)} puzzles, up to ${Math.max(...ACCESS.premium.woodpecker.cycles)} cycles, and sets made from the chances you missed in your own games.`}
+              text="Premium adds endgame sets, and sets made from the chances you missed in your own games."
             />
 
             <ReviewBox result={last} onStart={onStartReview} />

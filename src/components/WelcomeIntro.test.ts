@@ -62,8 +62,8 @@ test('the sections come in order: start, the two trainings, more ways to train, 
   at.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is on the page`));
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], `${order[i - 1]} comes before ${order[i]}`);
   assert.doesNotMatch(html, /\/ebooks|\be-?books\b/i);
-  // Expert puzzles are in Premium only: the free start does not promise them.
-  assert.doesNotMatch(html, /Easy to Expert/);
+  // Expert puzzles are open with a free account.
+  assert.match(html, /Easy to Expert/);
 });
 
 test('the times of the cycles are marked as an example', () => {

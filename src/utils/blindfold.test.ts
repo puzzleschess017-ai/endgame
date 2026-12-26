@@ -12,6 +12,7 @@ import {
   levelLabel,
   loadBlindfoldBest,
   loadBlindfoldSettings,
+  memorizeMs,
   preparePosition,
   saveBlindfoldBest,
   saveBlindfoldSettings,
@@ -91,16 +92,25 @@ test('preparePosition plays the opponent move and finds the mate', () => {
 });
 
 test('settings: defaults, saving, junk in storage', () => {
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
-  saveBlindfoldSettings({ level: 6, memorize: 20, mateIn: 3, show: 'list' });
-  assert.deepEqual(loadBlindfoldSettings(), { level: 6, memorize: 20, mateIn: 3, show: 'list' });
-  store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 9, memorize: 3, mateIn: 4, show: 'grid' }));
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, listMinutes: 3, show: 'board' });
+  saveBlindfoldSettings({ level: 6, memorize: 5, mateIn: 3, listMinutes: 1, show: 'list' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 6, memorize: 5, mateIn: 3, listMinutes: 1, show: 'list' });
+  store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 9, memorize: 3, mateIn: 4, listMinutes: 5, show: 'grid' }));
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, listMinutes: 3, show: 'board' });
   // saved before mate in 2 and 3 (and the ways of showing the position) existed
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 7, memorize: 5 }));
-  assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 5, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 5, mateIn: 1, listMinutes: 3, show: 'board' });
+  // saved while there were 20 seconds, and before a list had minutes of its own
+  store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, JSON.stringify({ level: 7, memorize: 20, mateIn: 1, show: 'list' }));
+  assert.deepEqual(loadBlindfoldSettings(), { level: 7, memorize: 15, mateIn: 1, listMinutes: 3, show: 'list' });
   store.set(BLINDFOLD_SETTINGS_STORAGE_KEY, 'not json');
-  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, show: 'board' });
+  assert.deepEqual(loadBlindfoldSettings(), { level: 8, memorize: 15, mateIn: 1, listMinutes: 3, show: 'board' });
+});
+
+test('the position stays for seconds on the board and for minutes as a list', () => {
+  assert.equal(memorizeMs({ memorize: 10, listMinutes: 2, show: 'board' }), 10_000);
+  assert.equal(memorizeMs({ memorize: 10, listMinutes: 2 }), 10_000);
+  assert.equal(memorizeMs({ memorize: 10, listMinutes: 2, show: 'list' }), 120_000);
 });
 
 test('best score is kept per level and only improves', () => {

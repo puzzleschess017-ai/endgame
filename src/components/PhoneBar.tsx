@@ -32,8 +32,8 @@ export function PhoneTask({ side, text, right, tall = false }: { side?: 'white' 
   );
 }
 
-/** Blindfold, while the position shows: the seconds left and the button that hides the pieces sooner. */
-export function PhoneMemorize({ seconds, onReady, task, side, text = 'Memorize the position' }: { seconds: number; onReady: () => void; /** What to find, in the first line. */ task?: string; side?: 'white' | 'black'; text?: string }) {
+/** Blindfold, while the position shows: the time left and the button that hides the pieces sooner. */
+export function PhoneMemorize({ seconds, onReady, task, side, text = 'Memorize the position', children }: { /** Seconds, or "02:59". */ seconds: number | string; onReady: () => void; /** What to find, in the first line. */ task?: string; side?: 'white' | 'black'; text?: string; /** Under the clock: the list of the pieces, when that is what there is to memorize. */ children?: ReactNode }) {
   return (
     <div className={`${BAR_CLASS} ${task ? `${TALL_CLASS} flex-wrap content-center gap-y-1` : ''}`} data-testid="phone-memorize">
       {task && (
@@ -51,6 +51,7 @@ export function PhoneMemorize({ seconds, onReady, task, side, text = 'Memorize t
       >
         <EyeOff className="w-4 h-4" aria-hidden="true" /> I&apos;m ready
       </button>
+      {children && <div className="basis-full py-1" aria-hidden="true">{children}</div>}
     </div>
   );
 }

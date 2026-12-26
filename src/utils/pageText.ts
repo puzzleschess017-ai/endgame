@@ -21,7 +21,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     h1: 'Woodpecker Method Online: Free Chess Puzzles',
     paragraphs: [
       'Train the Woodpecker method online, for free: choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
-      'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 5 puzzles without an account; free accounts get the smaller sets and Premium opens every option.',
+      'You choose how many puzzles are in a set (10 to 500), how many cycles you go through (2 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 5 puzzles without an account. A free account opens everything except the endgame sets, which are part of Premium.',
     ],
     sections: [
       {
@@ -149,7 +149,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   },
   '/endgame-trainer': {
     h1: 'Endgame Trainer',
-    paragraphs: ['Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw, free.'],
+    paragraphs: ['Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw. Part of Premium.'],
     start: { href: '/endgame-trainer', label: 'Start training' },
   },
   '/opening-trainer': {
@@ -172,7 +172,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'How blindfold training works',
         bullets: [
-          'The position stays for 5 to 20 seconds.',
+          'The position stays for 5 to 15 seconds. If you choose a list of the pieces instead of the board, you get 1 to 3 minutes.',
           'The pieces vanish and only the empty board is left.',
           'You type the checkmating move in chess notation, for example Qh7#.',
           'Mates in 2 or 3 moves: you type your moves one at a time and see the replies.',
@@ -195,7 +195,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/blindfold/play': {
     h1: 'Play Blindfold Chess vs Computer',
     paragraphs: [
-      'Play a whole game of chess against the computer without seeing the pieces. The board stays empty: you follow the moves in the move list and type yours in chess notation, for example e4, Nf3 or O-O. If you lose track, you can peek at the board for a moment.',
+      'Play a whole game of chess against the computer without seeing the pieces. The board stays empty: you follow the moves in the move list and type yours in chess notation, for example e4, Nf3 or O-O. If you lose track, you can peek at the board for 3 seconds.',
       'Choose one of 8 levels, from a beginner who makes mistakes (about 400 rating) up to master strength. A low level is the best start, so you can concentrate on the board in your head. Free, no account needed.',
     ],
     start: { href: '/blindfold/play', label: 'Play blindfold chess' },

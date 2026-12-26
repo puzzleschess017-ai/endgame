@@ -43,7 +43,7 @@ export const BLINDFOLD_GUIDE = {
     {
       heading: 'Step 3: Small positions, mate in one',
       paragraphs: [
-        'Now look at a real position with just a few pieces for 10 or 20 seconds, then let the pieces vanish and find the checkmate. Start with 6 pieces and plenty of time. When you get most of them right, add pieces or shorten the time.',
+        'Now look at a real position with just a few pieces for 10 or 15 seconds, then let the pieces vanish and find the checkmate. Start with 6 pieces and plenty of time. When you get most of them right, add pieces or shorten the time.',
       ],
       link: { href: '/blindfold/tactics', label: 'Start blindfold mate in 1' },
     },

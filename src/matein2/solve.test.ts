@@ -50,12 +50,12 @@ test('the solution has a mate for every defence', () => {
   }
 });
 
-test('a guest plays the first 20 puzzles, a free account the first 200, Premium all of them', () => {
+test('a guest plays the first 10 puzzles, a free account the first 100, Premium all of them', () => {
   const last = MATE_POSITIONS.length - 1;
   const open = (tier: 'guest' | 'free' | 'premium') => MATE_POSITIONS.filter((_, i) => !isLocked(i, tier)).length;
-  assert.deepEqual([open('guest'), open('free'), open('premium')], [20, 200, MATE_POSITIONS.length]);
-  assert.deepEqual([isLocked(19, 'guest'), isLocked(20, 'guest')], [false, true]);
-  assert.deepEqual([isLocked(199, 'free'), isLocked(200, 'free')], [false, true]);
+  assert.deepEqual([open('guest'), open('free'), open('premium')], [10, 100, MATE_POSITIONS.length]);
+  assert.deepEqual([isLocked(9, 'guest'), isLocked(10, 'guest')], [false, true]);
+  assert.deepEqual([isLocked(99, 'free'), isLocked(100, 'free')], [false, true]);
   assert.equal(isLocked(last, 'premium'), false);
 });
 

@@ -1,11 +1,12 @@
 // What Premium adds, said at the moment it helps: under a result, to a signed-in person without Premium. A guest is asked for a
-// free account first (GuestTrialEnd), and somebody with Premium sees nothing. `from` names the place in the address of the
-// Pricing page, so the statistics of the site show which place brings people there.
+// free account first (GuestTrialEnd), except where a free account opens nothing (`guests`: the Endgame Trainer), and somebody
+// with Premium sees nothing. `from` names the place in the address of the Pricing page, so the statistics of the site show
+// which place brings people there.
 import { Crown } from 'lucide-react';
 import { useAuth } from '../auth';
 import { usePremiumOpen } from './PremiumBuy';
 
-export type OfferPlace = 'games' | 'mate2' | 'review' | 'woodpecker' | 'blindfold' | 'drills' | 'openings';
+export type OfferPlace = 'games' | 'mate2' | 'review' | 'woodpecker' | 'blindfold' | 'drills' | 'openings' | 'endgames';
 
 const BUTTON_CLASS =
   'btn-shine [--glow:252,211,77] w-full min-h-[44px] rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-2 text-[#0d0d0d] text-[15px] font-bold text-center flex items-center justify-center gap-2 no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
@@ -23,7 +24,7 @@ function Offer({ text, from }: { text: string; from: OfferPlace }) {
   );
 }
 
-export default function PremiumOffer(props: { text: string; from: OfferPlace }) {
+export default function PremiumOffer({ guests = false, ...offer }: { text: string; from: OfferPlace; guests?: boolean }) {
   const { tier } = useAuth();
-  return tier === 'free' ? <Offer {...props} /> : null;
+  return tier === 'free' || (guests && tier === 'guest') ? <Offer {...offer} /> : null;
 }
