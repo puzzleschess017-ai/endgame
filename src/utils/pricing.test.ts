@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ACCESS } from './access.ts';
 import { ENDGAME_LIST } from './endgameTrainer.ts';
@@ -31,6 +32,15 @@ describe('pricing table', () => {
     assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard, Expert, Mixed');
     assert.equal(find(/Puzzle types/).free, 'Classic');
     assert.equal(find(/Puzzle types/).premium, 'Classic, Endgame');
+  });
+  it('what is open to everybody: a tick in every column, and the pages of these trainings know no plan', () => {
+    const open = pricingGroups()[0];
+    assert.equal(open.id, 'open');
+    for (const r of open.rows) assert.deepEqual([r.guest, r.free, r.premium], [true, true, true], r.label);
+    for (const page of ['StreakPage', 'SurvivalPage', 'SprintPage', 'DailyPage', 'CoordinatesPage', 'PlayPage', 'theory/TheoryPage']) {
+      const code = readFileSync(new URL(`../pages/${page}.tsx`, import.meta.url), 'utf8');
+      assert.doesNotMatch(code, /\bACCESS\b|useLocks|GuestTrialEnd/, page);
+    }
   });
   it('own games: what a guest sees, what a free account solves and what Premium adds', () => {
     const cells = (label: RegExp) => [find(label).guest, find(label).free, find(label).premium];

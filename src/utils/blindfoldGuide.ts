@@ -73,7 +73,6 @@ export const BLINDFOLD_GUIDE = {
         'Say the moves aloud, with the square names: “knight from g1 to f3”.',
         'After a capture or a long series of moves, go over the whole position once again in your head.',
         'Keep the number of pieces small until it feels easy; only then add more.',
-        'Use the daily blindfold puzzle as a short warm-up.',
       ],
       link: { href: '/blindfold/tactics', label: 'Train with blindfold puzzles' },
     },

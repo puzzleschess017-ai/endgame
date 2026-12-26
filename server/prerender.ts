@@ -95,6 +95,11 @@ function pricingBullets(): string[] {
   const bullets: string[] = [];
   for (const group of pricingGroups()) {
     for (const row of group.rows) {
+      // Open to everybody: nothing to compare.
+      if (row.guest === true && row.free === true && row.premium === true) {
+        bullets.push(`${group.title}: ${row.label}.`);
+        continue;
+      }
       bullets.push(`${group.title}, ${row.label.charAt(0).toLowerCase()}${row.label.slice(1)}: guest ${cellText(row.guest)}; free account ${cellText(row.free)}; Premium ${cellText(row.premium)}.`);
     }
   }
