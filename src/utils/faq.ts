@@ -163,7 +163,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'How many puzzles can I play for free?',
-        a: `The first ${ACCESS.guest.mate2} without an account and the first ${ACCESS.free.mate2} with a free account. Premium opens all ${MATE2_COUNT}.`,
+        a: `Any ${ACCESS.guest.mate2} without an account and the first ${ACCESS.free.mate2} with a free account. Premium opens all ${MATE2_COUNT}.`,
       },
     ],
   },

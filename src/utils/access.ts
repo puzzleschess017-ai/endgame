@@ -61,7 +61,10 @@ export interface Access {
   woodpecker: WoodpeckerAccess;
   blindfold: BlindfoldAccess;
   games: OwnGamesAccess;
-  /** How many puzzles of the Mate in 2 page are open, counted from the first one; Infinity: all of them. */
+  /**
+   * How many puzzles of the Mate in 2 page are open: for a guest any ones, counted as they are played (src/matein2/progress.ts);
+   * for an account the first ones of the list. Infinity: all of them.
+   */
   mate2: number;
   /** The lines of every opening in the Opening Trainer: the first one only, or all. */
   openingLines: 'first' | 'all';
@@ -78,7 +81,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
-    mate2: 10,
+    mate2: 3,
     openingLines: 'first',
     endgames: false,
     review: 50,

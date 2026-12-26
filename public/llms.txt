@@ -24,7 +24,7 @@ Contact: igor@chesstacticsguide.com
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run; a link challenges a friend to the same puzzles
 - [Puzzle Survival](https://www.chesstacticsguide.com/survival): puzzles that get harder one by one, 3 lives, no clock
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes; a link challenges a friend to the same puzzles
-- [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 1167 mate in 2 puzzles, checked by computer, with every defence (the first 10 without an account, 100 with a free one, all with Premium)
+- [Mate in 2 - Extreme](https://www.chesstacticsguide.com/mate-in-2): 1167 mate in 2 puzzles, checked by computer, with every defence (any 3 without an account, the first 100 with a free one, all with Premium)
 - [Daily Chess Puzzle](https://www.chesstacticsguide.com/daily): a new mate in 2 every day
 - [Opening Trainer](https://www.chesstacticsguide.com/opening-trainer): learn opening lines move by move with spaced repetition
 - [Endgame Trainer](https://www.chesstacticsguide.com/endgame-trainer): win or hold the basic endgames against Stockfish (Premium)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATE_POSITIONS } from './positions.ts';
-import { isLocked, mergeMateProgress } from './progress.ts';
+import { isLocked, mergeMateProgress, parseMissed } from './progress.ts';
 import { mergeData, SYNCED_KEYS } from '../sync/data.ts';
 
 test('the mate in 2 marks are kept on the account, and solved on either device stays solved', () => {
@@ -11,14 +11,17 @@ test('the mate in 2 marks are kept on the account, and solved on either device s
   assert.deepEqual(mergeMateProgress('nonsense', null), {});
 });
 
-test('the puzzle of a YouTube Short is open to a guest, wherever it stands in the list', () => {
+test('the puzzle of a YouTube Short is open to a free account, wherever it stands in the list', () => {
   const shorts = MATE_POSITIONS.map((position, index) => ({ ...position, index })).filter((position) => position.short);
   assert.ok(shorts.length > 0);
   assert.equal(new Set(shorts.map((position) => position.short)).size, shorts.length, 'one puzzle for each Short');
-  for (const { index, short } of shorts) {
-    assert.match(short!, /^[\w-]{11}$/);
-    assert.equal(isLocked(index, 'guest', short), false);
+  for (const { index, ...position } of shorts) {
+    assert.match(position.short!, /^[\w-]{11}$/);
+    assert.equal(isLocked('free', index, position, new Set()), false);
   }
-  assert.equal(isLocked(9, 'guest'), false);
-  assert.equal(isLocked(10, 'guest'), true);
+});
+
+test('what a guest missed is a list of puzzles, and a broken save is an empty one', () => {
+  assert.deepEqual(parseMissed('["a","b",7]'), ['a', 'b']);
+  assert.deepEqual([parseMissed(null), parseMissed('nonsense'), parseMissed('{"a":1}')], [[], [], []]);
 });
