@@ -37,7 +37,7 @@ test('the shine is switched off for people who ask for less motion, and on a dis
 test('the prices come last, and not for someone who has Premium', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
   assert.ok(html.indexOf('data-testid="welcome-premium"') > html.indexOf('data-testid="welcome-start"'));
-  assert.match(html, /\$3\.99/);
+  assert.match(html, /\$24\.99/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(WelcomeIntro, { premium: true, heroAside: null })), /welcome-premium/);
 });
 
@@ -57,7 +57,7 @@ test('beside the introduction: the daily puzzle', () => {
 
 test('the sections come in order: start, the two trainings, more ways to train, prices', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
-  const order = ['welcome-start', 'home-games', 'welcome-trainings', 'welcome-more', 'welcome-premium'];
+  const order = ['welcome-start', 'welcome-aside', 'home-games', 'welcome-trainings', 'welcome-more', 'welcome-premium'];
   const at = order.map((id) => html.indexOf(`data-testid="${id}"`));
   at.forEach((pos, i) => assert.ok(pos > -1, `${order[i]} is on the page`));
   for (let i = 1; i < at.length; i++) assert.ok(at[i - 1] < at[i], `${order[i - 1]} comes before ${order[i]}`);
@@ -71,9 +71,11 @@ test('the times of the cycles are marked as an example', () => {
   assert.match(html, /Example: the same 50 puzzles, 4 cycles/);
 });
 
-test('the visitor\'s own games are in the introduction, and the game against the computer is not on the page', () => {
+test('the visitor\'s own games come right under the introduction, and the game against the computer is not on the page', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: false, heroAside: null }));
-  assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-aside"'));
+  assert.ok(html.indexOf('data-testid="home-games"') > html.indexOf('data-testid="welcome-aside"'));
+  assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-trainings"'));
+  assert.match(html, /no account needed to look/);
   assert.ok(html.includes('href="/library"') && !html.includes('href="/play"'));
 });
 

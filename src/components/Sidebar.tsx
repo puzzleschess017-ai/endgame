@@ -148,8 +148,8 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean | 
   );
 }
 
-/** The pages with a board that plays sounds: there the top bar on a phone keeps the volume button. */
-const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/endgame-trainer', '/opening-trainer', '/review', '/daily', '/mate-in-2', '/games', '/blindfold', '/coordinates'];
+/** The pages with a board that plays sounds (the lessons on motifs under /tactics have puzzles to solve): there the top bar on a phone keeps the volume button. */
+const SOUND_PAGES = ['/woodpecker', '/streak', '/survival', '/sprint', '/endgame-trainer', '/opening-trainer', '/review', '/daily', '/mate-in-2', '/games', '/blindfold', '/coordinates', '/analysis', '/tablebase', '/tactics'];
 
 export function playsSounds(path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -324,7 +324,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
           {/* The volume only where sounds play: the training boards. */}
           {playsSounds(path) && (
             // The narrowest phones have no room for it beside Create account (the sound stays on).
-            <span className={session ? 'contents' : 'max-[379px]:hidden contents'}>
+            <span className={session ? 'contents' : 'max-[359px]:hidden contents'}>
               <SoundMenu />
             </span>
           )}

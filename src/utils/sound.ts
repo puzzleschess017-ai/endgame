@@ -99,7 +99,13 @@ function sleepSoon(ctx: AudioContext): void {
   if (sleepTimer !== null) clearTimeout(sleepTimer);
   sleepTimer = setTimeout(() => {
     sleepTimer = null;
-    if (ctx.state === 'running') ctx.suspend().catch(() => {});
+    if (ctx.state !== 'running') return;
+    ctx.suspend().then(
+      () => {
+        if (sleepTimer !== null) wake(ctx); // a sound was asked for while the context was falling asleep
+      },
+      () => {},
+    );
   }, SLEEP_AFTER_MS);
 }
 
@@ -111,10 +117,50 @@ function getAudioContext(): AudioContext | null {
       audioCtx = new Ctx();
     }
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
   return audioCtx;
+}
+
+/**
+ * A phone lets a page make sound only from a tap that has ended (or a click or a key): not from a timer, and not from the
+ * start of a touch, which is when the board plays a move made with two taps. So the first tap anywhere on the page opens
+ * the sound, and a sound asked for a moment too early waits for it. An old one is dropped: it would come out of nowhere.
+ */
+const WAIT_MS = 700;
+let waiting: { type: SoundType; at: number }[] = [];
+let unlocked = false;
+
+function start(ctx: AudioContext, type: SoundType): void {
+  scheduleSound(ctx, ctx.destination, type, ctx.currentTime, volumeToGain(settings.volume), settings.style);
+  sleepSoon(ctx);
+}
+
+function wake(ctx: AudioContext): void {
+  ctx.resume().then(
+    () => {
+      if (ctx.state !== 'running') return;
+      unlocked = true;
+      const now = Date.now();
+      const due = waiting.filter((sound) => now - sound.at <= WAIT_MS);
+      waiting = [];
+      if (due.length === 0) sleepSoon(ctx);
+      else if (!isSilent(settings)) due.forEach((sound) => start(ctx, sound.type));
+    },
+    () => {},
+  );
+}
+
+/** Run at the end of every tap: does something only until the sound is open, and after a call or a locked screen (iPhone: "interrupted"). */
+function openSound(): void {
+  if (isSilent(settings)) return;
+  if (unlocked && waiting.length === 0 && (audioCtx?.state as string) !== 'interrupted') return;
+  const ctx = getAudioContext();
+  if (ctx) wake(ctx);
+}
+
+if (typeof document !== 'undefined') {
+  for (const event of ['touchend', 'click', 'keydown']) {
+    document.addEventListener(event, openSound, { capture: true, passive: true });
+  }
 }
 
 /** Plays a sound in the saved style and volume, unless the site is muted. */
@@ -123,8 +169,9 @@ export function playMoveSound(type: SoundType): void {
   if (settings.style === 'board') void loadBoardSounds();
   const ctx = getAudioContext();
   if (!ctx) return;
-  scheduleSound(ctx, ctx.destination, type, ctx.currentTime, volumeToGain(settings.volume), settings.style);
-  sleepSoon(ctx);
+  if (ctx.state === 'running') return start(ctx, type);
+  waiting.push({ type, at: Date.now() });
+  wake(ctx);
 }
 
 /** Plays one move sound for the volume menu so the chosen volume can be heard. Ignores mute. */
@@ -132,6 +179,7 @@ export function playSoundPreview(): void {
   const ctx = getAudioContext();
   if (!ctx) return;
   if (settings.style === 'board') void loadBoardSounds();
+  if (ctx.state !== 'running') wake(ctx);
   const gain = volumeToGain(settings.volume > 0 ? settings.volume : DEFAULT_SOUND_SETTINGS.volume);
   scheduleSound(ctx, ctx.destination, 'move', ctx.currentTime, gain, settings.style);
   sleepSoon(ctx);

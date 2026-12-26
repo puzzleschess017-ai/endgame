@@ -19,8 +19,8 @@ const SITES: Array<{ id: GameSite; label: string }> = [
   { id: 'chesscom', label: 'Chess.com' },
 ];
 
-/** `wide`: one row on a big screen (the Dashboard); otherwise the choice of the site stands beside the title (Home). */
-export default function GamesSearch({ wide = false }: { wide?: boolean }) {
+/** `wide`: one row on a big screen; otherwise the choice of the site stands beside the title. `guest`: for a visitor (Home), who is told that no account is needed. */
+export default function GamesSearch({ wide = false, guest = !wide }: { wide?: boolean; guest?: boolean }) {
   const [site, setSite] = useState<GameSite>('lichess');
   const [user, setUser] = useState('');
   const [error, setError] = useState(false);
@@ -62,7 +62,7 @@ export default function GamesSearch({ wide = false }: { wide?: boolean }) {
     </p>
   ) : (
     <p className="text-[13px] font-medium text-white/65">
-      {wide ? 'The mates and winning moves you missed in your last games.' : 'Free, and no account needed to look.'}
+      {!guest ? 'The mates and winning moves you missed in your last games.' : 'Free, and no account needed to look.'}
     </p>
   );
 

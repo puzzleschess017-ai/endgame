@@ -1,5 +1,5 @@
-// What Home shows to a visitor without an account: what the site is, with the daily puzzle beside it, the two main
-// trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
+// What Home shows to a visitor without an account: what the site is, with the daily puzzle beside it, the
+// visitor's own games, the two main trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, EyeOff } from 'lucide-react';
@@ -127,13 +127,12 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
   return (
     <div className="flex flex-col gap-12 sm:gap-20" data-testid="welcome">
       <section className="grid gap-8 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.08fr_1fr] items-start pt-1">
-        {/* On a phone the board comes straight after the heading: most visitors arrive from a puzzle on Instagram. The
-            visitor's own games come right after it, and on a big screen they are on the first screen too. */}
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
+        {/* On a phone the board comes straight after the heading: most visitors arrive from a puzzle on Instagram. */}
+        <div className="contents lg:flex lg:flex-col lg:gap-5 lg:self-center">
           <h1 className="max-lg:order-1 max-lg:-mb-3 hero-title text-[2.35rem] sm:text-6xl font-bold text-white tracking-tight leading-[1.04]">
             Spot tactics faster. <span className="block text-[#39ff88]">See the board in your head.</span>
           </h1>
-          <div className="max-lg:order-4 flex flex-col gap-5">
+          <div className="max-lg:order-3 flex flex-col gap-5">
             <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/75 leading-relaxed">
               Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
             </p>
@@ -146,10 +145,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               </a>
             </div>
           </div>
-          <div className="max-lg:order-3">
-            <GamesSearch />
-          </div>
-          <ul className="max-lg:order-5 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
+          <ul className="max-lg:order-4 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
             {HERO_POINTS.map((point) => (
               <li key={point} className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" />
@@ -160,6 +156,8 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         </div>
         <div className="max-lg:order-2 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
+
+      <GamesSearch wide guest />
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
         <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#171717] to-60% p-5 sm:p-8 flex flex-col gap-5">
@@ -246,7 +244,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                     Sign up free
                   </a>
                 ) : (
-                  <a href="/pricing" className={`${plan === 'yearly' ? PRIMARY_BUTTON_CLASS : `${SECONDARY_BUTTON_CLASS} !min-h-[48px]`} flex items-center justify-center no-underline`}>
+                  <a href="/pricing" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
                     {`Try ${PREMIUM_TRIAL_DAYS} days free`}
                   </a>
                 )
