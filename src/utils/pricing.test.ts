@@ -39,7 +39,7 @@ describe('pricing table', () => {
   });
   it('Mate in 2: 20 puzzles for a guest, 200 with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
-    assert.deepEqual([r.guest, r.free, r.premium], ['The first 20', 'The first 200', 'All 972 puzzles']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['The first 20', 'The first 200', 'All 1167 puzzles']);
   });
   it('the Opening Trainer: the numbers are those of the trainer', () => {
     assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);

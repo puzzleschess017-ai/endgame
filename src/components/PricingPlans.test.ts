@@ -16,7 +16,7 @@ test('two cards, Free and Premium: Yearly is chosen at first, priced per month a
   assert.match(premium, /Billed yearly at \$24\.99/);
   assert.match(premium, /up to 500 puzzles, 9 cycles/);
   assert.match(premium, /the last 100, every chance to train/);
-  assert.match(premium, /Mate in 2: all 972 puzzles/);
+  assert.match(premium, /Mate in 2: all 1167 puzzles/);
   assert.match(card('free'), /Your own games: 10 a week, every chance to solve/);
   assert.match(card('free'), /Mate in 2: the first 200 puzzles/);
 });
