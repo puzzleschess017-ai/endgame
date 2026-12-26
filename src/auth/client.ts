@@ -36,6 +36,8 @@ export interface SignUpOutcome {
 
 const MIN_PASSWORD = 6;
 
+export const RESET_LINK_EXPIRED = 'This link has expired or was used already. Ask for a new one.';
+
 function fail(error: string, extra: { network?: boolean; rejected?: boolean } = {}): { ok: false; error: string; network?: boolean; rejected?: boolean } {
   return { ok: false, error, ...extra };
 }
@@ -170,14 +172,25 @@ export function createAuthClient(config: AuthConfig, now: () => number = () => M
       return session ? { ok: true, value: session } : fail('Something went wrong. Please try again.');
     },
 
-    /** Trades a one-time token (made by the server after a Lichess sign-in) for a session. */
-    async signInWithTokenHash(tokenHash: string): Promise<AuthResult<AuthSession>> {
-      if (!/^[A-Za-z0-9_-]{8,256}$/.test(tokenHash)) return fail('The sign-in link is not valid. Please try again.', { rejected: true });
-      const response = await call('/auth/v1/verify', { method: 'POST', body: { type: 'magiclink', token_hash: tokenHash } });
+    /** Trades a one-time token for a session: "magiclink" is made by the server after a Lichess sign-in, "recovery" is in the link of the "Forgot password?" email. */
+    async signInWithTokenHash(tokenHash: string, type: 'magiclink' | 'recovery' = 'magiclink'): Promise<AuthResult<AuthSession>> {
+      const expired = type === 'recovery' ? RESET_LINK_EXPIRED : 'The sign-in link has expired. Please try again.';
+      if (!/^[A-Za-z0-9_-]{8,256}$/.test(tokenHash)) return fail(type === 'recovery' ? expired : 'The sign-in link is not valid. Please try again.', { rejected: true });
+      const response = await call('/auth/v1/verify', { method: 'POST', body: { type, token_hash: tokenHash } });
       if (!response) return unreachable;
-      if (!response.ok) return fail('The sign-in link has expired. Please try again.', { rejected: true });
+      if (response.status >= 500 || response.status === 429) return fail(describeAuthError(response.status, response.body));
+      if (!response.ok) return fail(expired, { rejected: true });
       const session = toSession(response.body, now());
       return session ? { ok: true, value: session } : fail('Something went wrong. Please try again.');
+    },
+
+    /** Saves a new password for the account of this session. The password it has already is fine too. */
+    async updatePassword(session: AuthSession, password: string): Promise<AuthResult<true>> {
+      if (password.length < MIN_PASSWORD) return fail(`The password needs at least ${MIN_PASSWORD} characters.`);
+      const response = await call('/auth/v1/user', { method: 'PUT', body: { password }, token: session.accessToken });
+      if (!response) return unreachable;
+      if (response.ok || (response.body as { error_code?: unknown } | null)?.error_code === 'same_password') return { ok: true, value: true };
+      return fail(response.status === 401 || response.status === 403 ? RESET_LINK_EXPIRED : describeAuthError(response.status, response.body), { rejected: response.status === 401 || response.status === 403 });
     },
 
     /** `rejected` means the refresh token is no good any more (sign the visitor out); `network` means try again later. */

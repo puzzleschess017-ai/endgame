@@ -17,7 +17,7 @@ test('the puzzle of a YouTube Short is open to a free account, wherever it stand
   assert.equal(new Set(shorts.map((position) => position.short)).size, shorts.length, 'one puzzle for each Short');
   for (const { index, ...position } of shorts) {
     assert.match(position.short!, /^[\w-]{11}$/);
-    assert.equal(isLocked('free', index, position, new Set()), false);
+    assert.equal(isLocked('free', index, position, 0), false);
   }
 });
 

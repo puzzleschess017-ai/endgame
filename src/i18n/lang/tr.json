@@ -4461,4 +4461,21 @@
 "Puzzle Streak, Survival, Sprint and the daily puzzle":"Bulmaca Serisi, Bulmaca Hayatta Kalma, Puzzle Sprint ve günün bulmacası",
 "Coordinate Training and Blindfold vs Computer":"Koordinat antrenmanı ve bilgisayara karşı kör satranç",
 "Board Analysis with Stockfish and every lesson":"Stockfish ile tahta analizi ve tüm dersler",
-"Any {n} puzzles":"İstediğiniz {n} bulmaca"}
+"Any {n} puzzles":"İstediğiniz {n} bulmaca",
+ "Show password": "Şifreyi göster",
+ "Hide password": "Şifreyi gizle",
+ "Forgot password?": "Şifrenizi mi unuttunuz?",
+ "Type the email of your account. We will send you a link to choose a new password.": "Hesabınızın e-posta adresini yazın. Yeni şifre seçmeniz için size bir bağlantı göndereceğiz.",
+ "Send me the link": "Bağlantıyı gönder",
+ "Back to log in": "Girişe dön",
+ "If there is an account with this email, the link is on its way. Look in your spam folder too.": "Bu e-postayla bir hesap varsa bağlantı yola çıktı. Spam klasörüne de bakın.",
+ "Choose a new password": "Yeni şifre seçin",
+ "New password": "Yeni şifre",
+ "Save and log in": "Kaydet ve giriş yap",
+ "This link has expired or was used already. Ask for a new one.": "Bu bağlantının süresi doldu ya da daha önce kullanıldı. Yenisini isteyin.",
+ "The email could not be sent. Please try again later.": "E-posta gönderilemedi. Lütfen daha sonra tekrar deneyin.",
+ "Someone asked for a new password for your account on Chess Tactics Guide. If it was you, press the button and choose it.": "Chess Tactics Guide hesabınız için yeni bir şifre istendi. Bunu siz istediyseniz düğmeye basıp şifrenizi seçin.",
+ "The link works once and only for a short time. If the button does not work, copy this address into your browser:": "Bağlantı yalnızca bir kez ve kısa bir süre çalışır. Düğme çalışmazsa bu adresi tarayıcınıza kopyalayın:",
+ "If you did not ask for it, do nothing: your password stays as it is.": "Bunu siz istemediyseniz hiçbir şey yapmayın: şifreniz aynı kalır.",
+ "If you ask for a new password, the e-mail with the link is sent through our service provider Resend.": "Yeni bir şifre isterseniz bağlantıyı içeren e-posta, hizmet sağlayıcımız Resend aracılığıyla gönderilir."
+}

@@ -52,17 +52,14 @@ test('the solution has a mate for every defence', () => {
 
 test('a guest plays any 3 puzzles, a free account the first 100, Premium all of them', () => {
   const all = MATE_POSITIONS.length;
-  const open = (tier: 'guest' | 'free' | 'premium', played: string[] = []) =>
-    MATE_POSITIONS.flatMap(({ setup }, i) => (isLocked(tier, i, { setup }, new Set(played)) ? [] : [i]));
+  const open = (tier: 'guest' | 'free' | 'premium', played = 0) => MATE_POSITIONS.flatMap((_, i) => (isLocked(tier, i, {}, played) ? [] : [i]));
   assert.deepEqual([open('guest').length, open('free').length, open('premium').length], [all, 100, all]);
   assert.equal(open('free').at(-1), 99);
-  // Whichever they are: after two of them every puzzle is still open, after three only those three.
-  const places = [0, 499, all - 1];
-  const played = places.map((i) => MATE_POSITIONS[i].setup);
-  assert.equal(open('guest', played.slice(0, 2)).length, all);
-  assert.deepEqual(open('guest', played), places);
+  // Whichever they are: after two of them every puzzle is still open, after three none is, also none of those three.
+  assert.equal(open('guest', 2).length, all);
+  assert.deepEqual([open('guest', 3), open('guest', 40)], [[], []]);
   // An account is not held back by what was played before it.
-  assert.equal(open('free', played).length, 100);
+  assert.deepEqual([open('free', 3).length, open('premium', 40).length], [100, all]);
 });
 
 test('the number of puzzles said on the site is the number there is', () => {
