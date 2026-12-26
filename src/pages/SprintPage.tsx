@@ -430,7 +430,7 @@ export default function SprintPage() {
                   <span className="text-[#39ff88] tabular-nums">{`+${nextComboStep(combo).bonusMs / 1000} s`}</span>
                 </div>
                 <div
-                  className="h-2.5 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden"
+                  className="h-2.5 rounded-full bg-[#0d0d0d] border border-white/10 overflow-hidden"
                   role="progressbar"
                   aria-label="Combo"
                   aria-valuemin={previousComboStep(combo)}

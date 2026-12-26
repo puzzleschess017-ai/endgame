@@ -33,9 +33,9 @@ export default function AccessGate() {
       aria-modal="true"
       aria-labelledby="gate-title"
       data-testid="gate"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0b1424]/70 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0a0a0a]/70 backdrop-blur-md overflow-y-auto"
     >
-      <div className="w-full max-w-[440px] bg-[#16233b] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-[0_16px_44px_rgba(4,9,20,0.6)]">
+      <div className="w-full max-w-[440px] bg-[#171717] border border-white/10 rounded-2xl p-6 sm:p-7 flex flex-col gap-5 shadow-[0_16px_44px_rgba(0,0,0,0.6)]">
         <div>
           <h2 id="gate-title" className="text-2xl font-bold text-white tracking-tight">
             Welcome to Chess Tactics Guide

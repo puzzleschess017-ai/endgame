@@ -27,9 +27,9 @@ import ShareButton from '../components/ShareButton';
 import type { ShareCardSpec } from '../utils/shareCard';
 
 const PROSE = 'text-[16px] font-medium leading-[1.75] text-white/80';
-const CARD = 'rounded-2xl border border-white/10 bg-[#16233b]';
+const CARD = 'rounded-2xl border border-white/10 bg-[#171717]';
 const ICON_BUTTON =
-  'flex h-11 flex-1 items-center justify-center rounded-xl border border-white/15 bg-[#101b2f] text-white hover:border-[#39ff88]/60 hover:text-[#39ff88] disabled:opacity-35 disabled:hover:border-white/15 disabled:hover:text-white';
+  'flex h-11 flex-1 items-center justify-center rounded-xl border border-white/15 bg-[#0d0d0d] text-white hover:border-[#39ff88]/60 hover:text-[#39ff88] disabled:opacity-35 disabled:hover:border-white/15 disabled:hover:text-white';
 
 /** How long autoplay waits on a move, and longer on a move with a note (time to read it). */
 const AUTOPLAY_MS = 1100;
@@ -67,7 +67,7 @@ function Portrait({ legend, className, priority = false }: { legend: Legend; cla
     .join('');
   return (
     <span
-      className={`${className} flex flex-col items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[radial-gradient(circle_at_50%_30%,#2a3a5c,#101b2f)]`}
+      className={`${className} flex flex-col items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[radial-gradient(circle_at_50%_30%,#333333,#0d0d0d)]`}
       aria-hidden="true"
     >
       <Crown className="h-7 w-7 text-amber-300" />
@@ -96,7 +96,7 @@ function PlayerCard({ legend, line, colour }: { legend: Legend; line: string; co
   return (
     <a
       href={legendPath(legend)}
-      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#101b2f] p-2.5 no-underline hover:border-[#39ff88]/60 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d0d0d] p-2.5 no-underline hover:border-[#39ff88]/60 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
       data-testid="player-card"
     >
       {legend.photo && (
@@ -199,7 +199,7 @@ function Timeline() {
                     loading="lazy"
                   />
                 ) : (
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] bg-[#16233b] text-xs font-bold" style={{ borderColor: colour(i) }}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] bg-[#171717] text-xs font-bold" style={{ borderColor: colour(i) }}>
                     {legend.name.split(' ').map((w) => w[0]).join('')}
                   </span>
                 )}
@@ -222,7 +222,7 @@ function Timeline() {
                 style={{ left: `${pos(from)}%`, width: `${pos(to) - pos(from)}%` }}
                 title={`${legend.name}: ${from}–${to}`}
               >
-                <span className="block h-3.5 w-full border-r-2 border-[#132036]" style={{ background: colour(i) }} />
+                <span className="block h-3.5 w-full border-r-2 border-[#121212]" style={{ background: colour(i) }} />
               </a>
             ))}
           </div>
@@ -480,7 +480,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
           aria-label={i === hiddenFrom ? 'Hidden move: open the question' : 'Hidden move'}
           title="Answer the question first"
           className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
-            current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : i === hiddenFrom ? 'font-extrabold text-amber-300 hover:bg-white/10' : 'font-semibold text-white/25 hover:bg-white/10'
+            current ? 'bg-[#39ff88] font-bold text-[#0a0a0a]' : i === hiddenFrom ? 'font-extrabold text-amber-300 hover:bg-white/10' : 'font-semibold text-white/25 hover:bg-white/10'
           }`}
           data-testid="hidden-move"
         >
@@ -497,7 +497,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         }}
         aria-current={current ? 'true' : undefined}
         className={`flex items-center gap-1 rounded-md px-2 py-1 text-left text-[15px] tabular-nums ${
-          current ? 'bg-[#39ff88] font-bold text-[#0b1424]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
+          current ? 'bg-[#39ff88] font-bold text-[#0a0a0a]' : n?.key ? 'font-extrabold text-[#39ff88] hover:bg-white/10' : 'font-semibold text-white/85 hover:bg-white/10'
         }`}
       >
         {game.moves[i]}
@@ -586,7 +586,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                         setAnswers((a) => new Map(a).set(ply, san));
                         setJustAnswered(ply);
                       }}
-                      className="rounded-xl border border-white/15 bg-[#101b2f] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#39ff88] hover:text-[#39ff88]"
+                      className="rounded-xl border border-white/15 bg-[#0d0d0d] px-2 py-2.5 text-base font-bold tabular-nums text-white hover:border-[#39ff88] hover:text-[#39ff88]"
                       data-testid="guess-option"
                     >
                       {moveLabel(ply, san)}
@@ -652,7 +652,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
                   key={n.ply}
                   type="button"
                   onClick={() => { setPlaying(false); go(n.ply); }}
-                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0b1424]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
+                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0a0a0a]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
                 >
                   {guessing && options.has(n.ply) && !answers.has(n.ply) ? moveLabel(n.ply, '?') : moveLabel(n.ply, n.san)}
                 </button>

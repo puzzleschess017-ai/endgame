@@ -171,7 +171,7 @@ export default function ShareButton({ text, label = 'Share result', card, compac
             rows={3}
             value={text}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full resize-none rounded-lg bg-[#101b2f] border border-white/10 p-2.5 text-xs font-medium text-white/85"
+            className="w-full resize-none rounded-lg bg-[#0d0d0d] border border-white/10 p-2.5 text-xs font-medium text-white/85"
           />
           <button type="button" onClick={() => void copyOnly()} className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white underline underline-offset-4">
             <Copy className="w-3.5 h-3.5" aria-hidden="true" /> Try copying again

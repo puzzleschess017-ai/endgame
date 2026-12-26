@@ -440,7 +440,7 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
                         {Math.ceil(msLeft / 1000)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+                    <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" aria-hidden="true">
                       <div
                         className="h-full bg-[#39ff88]"
                         style={{ width: `${Math.max(0, Math.min(100, (msLeft / (settings.seconds * 1000)) * 100))}%` }}
@@ -479,7 +479,7 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
                             className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                               tool === code
                                 ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                                : `${code[0] === 'b' ? 'bg-[#5b6b8a]' : 'bg-[#101b2f]'} border-white/15 hover:border-white/60`
+                                : `${code[0] === 'b' ? 'bg-[#707070]' : 'bg-[#0d0d0d]'} border-white/15 hover:border-white/60`
                             }`}
                           >
                             <img

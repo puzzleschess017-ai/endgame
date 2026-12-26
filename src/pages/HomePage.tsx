@@ -27,7 +27,7 @@ const RANGES = [7, 30, 90] as const;
 type Range = (typeof RANGES)[number];
 
 const CARD_BASE =
-  'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 /** "2026-11-24" -> a local Date at noon. */
 function parseDay(day: string): Date {
@@ -190,7 +190,7 @@ export default function HomePage() {
                   <h3 className="text-xl font-bold text-white tracking-tight">Training Analytics</h3>
                   <p className="text-sm font-medium text-white/60">{`Performance trends across ${rangeLabel}`}</p>
                 </div>
-                <div className="flex gap-1 bg-[#16233b] p-1 rounded-xl border border-white/10" role="group" aria-label="Time range">
+                <div className="flex gap-1 bg-[#171717] p-1 rounded-xl border border-white/10" role="group" aria-label="Time range">
                   {RANGES.map((r) => (
                     <button
                       key={r}
@@ -222,7 +222,7 @@ export default function HomePage() {
                   title="Training Time"
                   subtitle={`Minutes per day, ${rangeLabel}`}
                   data={toData((p) => p.minutes)}
-                  color="#38bdf8"
+                  color="#ffffff"
                   unit="min"
                   emptyText="No training in this period yet"
                   compact
@@ -242,7 +242,7 @@ export default function HomePage() {
                   title="Accuracy"
                   subtitle={`Correct answers per day, ${rangeLabel}`}
                   data={toData((p) => p.accuracy)}
-                  color="#a78bfa"
+                  color="#b3b3b3"
                   unit="%"
                   fixedMax={100}
                   formatValue={(v) => String(Math.round(v))}

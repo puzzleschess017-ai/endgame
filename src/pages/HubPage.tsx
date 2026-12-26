@@ -13,7 +13,7 @@ import { readSavedUsername } from '../utils/profile';
 import { collectHomeStats, type StatLine } from '../utils/stats';
 
 const CARD =
-  'group relative h-full rounded-2xl bg-[#16233b] border border-white/10 hover:border-[var(--card)] no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
+  'group relative h-full rounded-2xl bg-[#171717] border border-white/10 hover:border-[var(--card)] no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
 
 function Best({ line }: { line?: StatLine }) {
   if (!line) return null;
@@ -27,7 +27,7 @@ function Best({ line }: { line?: StatLine }) {
 function BigCard({ item, line }: { item: NavItem; line?: StatLine }) {
   return (
     <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex items-center gap-4 sm:gap-7 p-5 sm:p-7`}>
-      <span className="shrink-0 flex items-center justify-center w-[76px] h-[76px] sm:w-[120px] sm:h-[120px] rounded-2xl bg-[#0f1a2c]">
+      <span className="shrink-0 flex items-center justify-center w-[76px] h-[76px] sm:w-[120px] sm:h-[120px] rounded-2xl bg-[#101010]">
         <span className="sm:hidden">
           <MenuIcon id={item.id} size={52} />
         </span>

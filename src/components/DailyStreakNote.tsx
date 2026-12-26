@@ -26,7 +26,7 @@ export default function DailyStreakNote({ streak, compact = false }: { streak: D
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#fb923c]" data-testid="daily-streak">
+    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#ffffff]" data-testid="daily-streak">
       <Flame className="w-4 h-4" aria-hidden="true" />
       {days}
       {!compact && streak.best > streak.current && (

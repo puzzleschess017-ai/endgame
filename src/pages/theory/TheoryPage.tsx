@@ -59,7 +59,7 @@ function useRead(): Set<string> {
 
 function ProgressBar({ done, total }: { done: number; total: number }) {
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-[#0f1a2c]" role="progressbar" aria-label="Lessons read" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+    <div className="h-2 overflow-hidden rounded-full bg-[#101010]" role="progressbar" aria-label="Lessons read" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
       <div className="h-full rounded-full bg-[#39ff88] transition-all duration-500" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
     </div>
   );
@@ -82,13 +82,13 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
   const preview = lesson.sections.find((s) => s.diagram)?.diagram;
   const dot =
     state === 'read' ? (
-      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0b1424] shadow-[0_0_0_5px_#101b2f]">
+      <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a] shadow-[0_0_0_5px_#0d0d0d]">
         <Check className="h-5 w-5" strokeWidth={3} aria-label="Read" />
       </span>
     ) : (
       <span
-        className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#101b2f] ${
-          state === 'next' ? 'border-2 border-[#39ff88] bg-[#16233b] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#16233b] text-white/60'
+        className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-extrabold tabular-nums shadow-[0_0_0_5px_#0d0d0d] ${
+          state === 'next' ? 'border-2 border-[#39ff88] bg-[#171717] text-[#39ff88] station-pulse' : 'border-2 border-white/15 bg-[#171717] text-white/60'
         }`}
       >
         {number}
@@ -101,7 +101,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
         {dot}
         <a
           href={href}
-          className="group flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline shadow-[0_0_0_1px_rgba(57,255,136,0.15),0_16px_40px_rgba(4,9,20,0.5)] hover:border-[#39ff88] sm:flex-row"
+          className="group flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#171717] p-4 no-underline shadow-[0_0_0_1px_rgba(57,255,136,0.15),0_16px_40px_rgba(0,0,0,0.5)] hover:border-[#39ff88] sm:flex-row"
         >
           {preview && (
             <span className="shrink-0 self-center sm:self-start" aria-hidden="true">
@@ -113,7 +113,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
             <span className="text-lg font-bold leading-snug text-white">{lesson.title}</span>
             <span className="text-sm font-medium leading-snug text-white/65">{lesson.summary}</span>
             <span className="mt-2 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2 text-sm font-bold text-[#0a0a0a] group-hover:bg-[#5cff9d]">
                 Start lesson <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
               <Minutes lesson={lesson} />
@@ -164,7 +164,7 @@ function Parts({ base, read }: { base: string; read: Set<string> }) {
             aria-current={active ? 'page' : undefined}
             onClick={(event) => (byKeyboard = event.detail === 0)}
             className={`flex flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-3 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] sm:flex-row sm:gap-3 sm:px-4 sm:text-left ${
-              active ? 'border-[#39ff88] bg-[#1b2a46] text-white' : 'border-white/12 bg-[#16233b] text-white/75 hover:border-white/40 hover:text-white'
+              active ? 'border-[#39ff88] bg-[#222222] text-white' : 'border-white/12 bg-[#171717] text-white/75 hover:border-white/40 hover:text-white'
             }`}
           >
             <Glyph name={part.icon} colour={railColour('learn')} size={34} />
@@ -199,7 +199,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
           {/* Under the three buttons a phone shows only its first lines, so the lessons are not pushed off the screen. */}
           <p className={`mt-2 text-[15px] font-medium leading-relaxed text-white/70 ${isTheoryPart(collection.base) ? 'max-sm:line-clamp-3' : ''}`}>{collection.index.intro}</p>
         </div>
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#16233b] p-4">
+        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#171717] p-4">
           <div className="flex items-center justify-between gap-3 text-sm font-bold">
             <span className="text-white">{done === lessons.length ? 'Path complete' : 'Your path'}</span>
             <span className="text-white/60 tabular-nums" data-testid="path-count">{`${done} / ${lessons.length} read`}</span>
@@ -221,7 +221,7 @@ function Index({ collection }: { collection: TheoryCollection }) {
             <h2 className="pl-1 text-xs font-bold uppercase tracking-[0.12em] text-white/60">{group}</h2>
             <ol className="relative flex flex-col gap-2" data-testid="lesson-list">
               {/* The line of the path, behind the stops. */}
-              <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#22314f]" aria-hidden="true" />
+              <span className="absolute bottom-5 left-[20px] top-5 w-[3px] rounded-full bg-[#262626]" aria-hidden="true" />
               {inGroup.map((lesson) => {
                 number += 1;
                 const path = collection.pathFor(lesson.slug);
@@ -397,7 +397,7 @@ function LessonView({ lesson, collection }: { lesson: Lesson; collection: Theory
         {after ? (
           <a
             href={collection.pathFor(after.slug)}
-            className="group flex items-center gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#16233b] p-4 no-underline hover:border-[#39ff88]"
+            className="group flex items-center gap-4 rounded-2xl border border-[#39ff88]/50 bg-[#171717] p-4 no-underline hover:border-[#39ff88]"
             data-testid="next-lesson"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#39ff88] text-base font-extrabold text-[#39ff88] tabular-nums">{index + 2}</span>

@@ -57,7 +57,7 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
     <section
       aria-label="Tactical profile"
       data-testid="motif-radar"
-      className="bg-[#16233b] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(4,9,20,0.45)]"
+      className="bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)]"
     >
       <div>
         <h3 className="text-lg font-bold text-white tracking-tight">Tactical profile</h3>
@@ -125,12 +125,12 @@ export default function MotifRadarCard({ stats }: { stats: MotifStats }) {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-strongest">
+            <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-strongest">
               <span className="text-xs font-semibold text-white/60">Strongest</span>
               <span className="text-sm font-bold text-white leading-snug">{strongest!.label}</span>
               <span className="text-sm font-bold text-[#39ff88] tabular-nums">{`${strongest!.accuracy}%`}</span>
             </div>
-            <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-weakest">
+            <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2.5 flex flex-col gap-0.5 min-w-0" data-testid="motif-weakest">
               <span className="text-xs font-semibold text-white/60">Work on</span>
               <span className="text-sm font-bold text-white leading-snug">{weakest!.label}</span>
               <span className="text-sm font-bold text-amber-300 tabular-nums">{`${weakest!.accuracy}%`}</span>

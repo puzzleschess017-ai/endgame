@@ -7,7 +7,7 @@ import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { authHeaders } from '../auth';
 import { cancelQuestion, parseSubscription, subscriptionSentence, type SubscriptionInfo } from '../utils/subscription';
 
-const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 const DANGER_BUTTON_CLASS =
   'py-2.5 px-4 rounded-xl bg-[#ff6b5e] hover:bg-[#ff8378] disabled:opacity-60 disabled:cursor-not-allowed text-[#2a0b08] text-sm font-bold cursor-pointer min-h-[42px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b5e]';
 
@@ -96,7 +96,7 @@ export default function SubscriptionCard() {
             </button>
           )}
           {!info.cancelScheduled && confirming && (
-            <div data-testid="subscription-confirm" className="flex flex-col gap-3 rounded-xl border border-white/15 bg-[#101b2f] p-4">
+            <div data-testid="subscription-confirm" className="flex flex-col gap-3 rounded-xl border border-white/15 bg-[#0d0d0d] p-4">
               <p className="text-sm font-medium text-white/85 leading-relaxed">
                 {cancelQuestion(info)}
               </p>

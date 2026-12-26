@@ -11,7 +11,7 @@ export default function EvalBar({ line, orientation }: { line: Pick<EngineLine, 
   const fromBottom = orientation === 'white';
   return (
     <div
-      className="relative w-5 sm:w-6 shrink-0 self-stretch overflow-hidden rounded-md bg-[#2b2f3a] border border-white/10"
+      className="relative w-5 sm:w-6 shrink-0 self-stretch overflow-hidden rounded-md bg-[#2e2e2e] border border-white/10"
       role="img"
       aria-label={line ? `Evaluation ${formatScore(line)} for White` : 'Evaluation not known yet'}
       data-testid="eval-bar"
@@ -23,7 +23,7 @@ export default function EvalBar({ line, orientation }: { line: Pick<EngineLine, 
       {text && (
         <span
           className={`absolute inset-x-0 text-center text-[9px] sm:text-[10px] font-bold tabular-nums leading-none ${
-            whiteBetter ? 'text-[#2b2f3a]' : 'text-white'
+            whiteBetter ? 'text-[#2e2e2e]' : 'text-white'
           } ${whiteBetter === fromBottom ? 'bottom-1' : 'top-1'}`}
         >
           {text}

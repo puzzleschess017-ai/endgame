@@ -265,7 +265,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
       appearance={appearance}
       onAppearanceChange={setAppearance}
       board={
-        <div className="w-full aspect-square rounded-2xl bg-[#16233b] border border-white/10 flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="w-full aspect-square rounded-2xl bg-[#171717] border border-white/10 flex flex-col items-center justify-center gap-3 p-6 text-center">
           {phase === 'running' && question ? (
             <>
               <p className="text-white/60 text-sm font-semibold">{drillLabel(question.kind)}</p>
@@ -392,12 +392,12 @@ export default function Drills({ username }: BlindfoldModeProps) {
                     placeholder={question.entry === 'number' ? 'Number' : 'Square, e.g. f3'}
                     aria-label={question.entry === 'number' ? 'Your answer (a number)' : 'Your answer (a square, such as f3)'}
                     data-testid="answer-input"
-                    className="flex-1 min-w-0 rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] text-white text-2xl font-bold text-center px-3 min-h-[56px] outline-none placeholder:text-white/35 placeholder:text-base placeholder:font-semibold"
+                    className="flex-1 min-w-0 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] text-white text-2xl font-bold text-center px-3 min-h-[56px] outline-none placeholder:text-white/35 placeholder:text-base placeholder:font-semibold"
                   />
                   <button
                     type="submit"
                     data-testid="answer-submit"
-                    className="px-6 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                    className="px-6 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                   >
                     OK
                   </button>
@@ -414,7 +414,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
                       type="button"
                       onClick={() => answer(option.value)}
                       aria-keyshortcuts={option.key.toUpperCase()}
-                      className="py-4 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                      className="py-4 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                     >
                       {option.label}
                     </button>

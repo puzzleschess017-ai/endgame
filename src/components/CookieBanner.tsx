@@ -15,7 +15,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
       role="region"
       aria-label="Cookies"
       data-testid="cookie-banner"
-      className="max-sm:mx-4 max-sm:mt-2 sm:fixed sm:inset-x-2 sm:bottom-2 sm:z-[90] sm:mx-auto sm:max-w-[620px] xl:bottom-auto xl:top-3 xl:start-auto xl:end-[400px] xl:mx-0 xl:w-[455px] rounded-xl border border-white/15 bg-[#16233b] px-3 py-1.5 sm:py-2 sm:shadow-[0_8px_24px_rgba(4,9,20,0.55)] flex items-center gap-2 sm:gap-2.5"
+      className="max-sm:mx-4 max-sm:mt-2 sm:fixed sm:inset-x-2 sm:bottom-2 sm:z-[90] sm:mx-auto sm:max-w-[620px] xl:bottom-auto xl:top-3 xl:start-auto xl:end-[400px] xl:mx-0 xl:w-[455px] rounded-xl border border-white/15 bg-[#171717] px-3 py-1.5 sm:py-2 sm:shadow-[0_8px_24px_rgba(0,0,0,0.55)] flex items-center gap-2 sm:gap-2.5"
     >
       {/* On a phone one short row, so the Start button under it stays on the screen; the question leads to the details. */}
       <a href="/privacy" className="sm:hidden flex-1 min-w-0 text-xs leading-snug text-white underline underline-offset-2">
@@ -39,7 +39,7 @@ export default function CookieBanner({ hidden }: { hidden: boolean }) {
         type="button"
         data-testid="cookie-accept"
         onClick={() => setConsent('granted')}
-        className={`${BUTTON_BASE} bg-[#39ff88] hover:bg-[#5cff9d] text-[#101b2f]`}
+        className={`${BUTTON_BASE} bg-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d]`}
       >
         Accept
       </button>

@@ -802,13 +802,13 @@ export default function App() {
             onCancelPromotion={handleCancelPromotion}
           />
           {paused && session?.status === 'training' && (
-            <div className="absolute inset-0 z-40 rounded-xl bg-[#101b2f] border border-white/10 flex flex-col items-center justify-center gap-3 text-center p-4" data-testid="paused">
+            <div className="absolute inset-0 z-40 rounded-xl bg-[#0d0d0d] border border-white/10 flex flex-col items-center justify-center gap-3 text-center p-4" data-testid="paused">
               <div className="text-xl font-bold text-white">Paused</div>
               <div className="text-sm font-medium text-white/75">The clock is stopped</div>
               <button
                 type="button"
                 onClick={() => setPaused(false)}
-                className="min-h-[44px] rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-6 text-sm font-bold text-[#101b2f] cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] px-6 text-sm font-bold text-[#0d0d0d] cursor-pointer"
               >
                 Resume
               </button>

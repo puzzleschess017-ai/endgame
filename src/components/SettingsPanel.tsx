@@ -93,7 +93,7 @@ export default function SettingsPanel({
       <>
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Puzzles</span>
-        <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+        <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
           {PUZZLE_COUNTS.map((count) => {
             const active = config.puzzleCount === count;
             const needs = tierFor((a) => a.woodpecker.counts, count);
@@ -108,7 +108,7 @@ export default function SettingsPanel({
                 onClick={locks.choose(`${count} puzzles per cycle`, needs, () => onChange({ ...config, puzzleCount: count }))}
                 className={`${locked ? LOCKED_CLASS : ''} py-1 px-0.5 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
-                    ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
+                    ? 'bg-[#39ff88] text-[#0d0d0d] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -122,7 +122,7 @@ export default function SettingsPanel({
 
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Cycles</span>
-        <div className="flex-1 min-w-0 grid grid-cols-8 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+        <div className="flex-1 min-w-0 grid grid-cols-8 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
           {CYCLE_COUNTS.map((cycles) => {
             const active = config.totalCycles === cycles;
             const needs = tierFor((a) => a.woodpecker.cycles, cycles);
@@ -137,7 +137,7 @@ export default function SettingsPanel({
                 onClick={locks.choose(`${cycles} cycles`, needs, () => onChange({ ...config, totalCycles: cycles }))}
                 className={`${locked ? LOCKED_CLASS : ''} py-1 px-0 rounded-lg text-sm font-bold tabular-nums transition-all duration-150 cursor-pointer leading-tight fit-text whitespace-nowrap overflow-hidden min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
-                    ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
+                    ? 'bg-[#39ff88] text-[#0d0d0d] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -151,7 +151,7 @@ export default function SettingsPanel({
 
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Type</span>
-        <div className="flex-1 min-w-0 grid grid-cols-2 gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+        <div className="flex-1 min-w-0 grid grid-cols-2 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
           {PUZZLE_MODES.map((m) => {
             const active = puzzleMode === m.value;
             const needs = tierFor((a) => a.woodpecker.types, m.value);
@@ -168,7 +168,7 @@ export default function SettingsPanel({
                 onClick={locks.choose(`The ${m.label} puzzle type`, needs, () => onChange({ ...config, puzzleMode: m.value }))}
                 className={`${locked ? LOCKED_CLASS : ''} py-1 px-2 rounded-lg text-sm font-bold transition-all duration-150 cursor-pointer min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
-                    ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
+                    ? 'bg-[#39ff88] text-[#0d0d0d] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -185,7 +185,7 @@ export default function SettingsPanel({
 
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Level</span>
-        <div className="min-w-0 flex flex-wrap gap-1 bg-[#101b2f] p-1 rounded-xl border border-white/10">
+        <div className="min-w-0 flex flex-wrap gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
           {levels.map((d) => {
             const active = config.difficulty === d.value;
             const needs = tierFor((a) => a.woodpecker.difficulties, d.value);
@@ -202,7 +202,7 @@ export default function SettingsPanel({
                 title={locked ? unlockHint(tier, needs) : d.range}
                 className={`${locked ? LOCKED_CLASS : ''} flex-auto min-w-fit py-1 px-1.5 rounded-lg text-[12.5px] font-bold transition-all duration-150 cursor-pointer leading-tight whitespace-nowrap min-h-[32px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                   active
-                    ? 'bg-[#39ff88] text-[#101b2f] shadow-sm'
+                    ? 'bg-[#39ff88] text-[#0d0d0d] shadow-sm'
                     : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -223,7 +223,7 @@ export default function SettingsPanel({
           data-testid="woodpecker-motif"
           value={config.motif ?? ''}
           onChange={(e) => onChange({ ...config, motif: e.target.value || undefined })}
-          className="flex-1 min-w-0 min-h-[40px] rounded-xl bg-[#101b2f] border border-white/10 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] cursor-pointer"
+          className="flex-1 min-w-0 min-h-[40px] rounded-xl bg-[#0d0d0d] border border-white/10 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-[#39ff88] cursor-pointer"
         >
           <option value="">Every motif</option>
           {MOTIFS.map((m) => (
@@ -262,7 +262,7 @@ export default function SettingsPanel({
               <a
                 key={href}
                 href={href}
-                className="min-h-[44px] rounded-xl bg-[#101b2f] border border-white/20 hover:border-white px-1.5 py-1.5 flex items-center justify-center text-center text-[13px] font-semibold leading-tight text-white no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                className="min-h-[44px] rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-white px-1.5 py-1.5 flex items-center justify-center text-center text-[13px] font-semibold leading-tight text-white no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88]"
               >
                 {label}
               </a>

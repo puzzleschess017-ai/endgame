@@ -129,7 +129,7 @@ export function OrientationNote({ color, plain = false }: { color: 'white' | 'bl
   const white = color === 'white';
   return (
     <div
-      className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-2.5"
+      className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-2.5"
       data-testid="orientation-note"
     >
       <span

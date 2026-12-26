@@ -92,7 +92,7 @@ export default function AppShell({ username, heading, children, calm = false }: 
         <CookieBanner hidden={gateOpen} />
         {/* Big screens: a bar across the top, as high as the logo row of the menu, with the account buttons on the right. */}
         <div
-          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0b1322] border-b border-white/10"
+          className="hidden xl:flex sticky top-0 z-[50] h-20 items-center justify-end gap-4 px-6 bg-[#0a0a0a] border-b border-white/10"
           data-testid="topright"
         >
           {/* Before the buttons, so that their menus open over it. */}

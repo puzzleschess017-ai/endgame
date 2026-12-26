@@ -58,7 +58,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
 
   // Only the person icon, like the sign-out and volume buttons next to it.
   const buttonClass =
-    (showName ? 'h-10 min-w-0 max-w-full px-2 gap-2 justify-start ' : 'w-10 h-10 justify-center shrink-0 ') + 'rounded-xl flex items-center text-white/85 hover:text-[#39ff88] hover:bg-[#16233b] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+    (showName ? 'h-10 min-w-0 max-w-full px-2 gap-2 justify-start ' : 'w-10 h-10 justify-center shrink-0 ') + 'rounded-xl flex items-center text-white/85 hover:text-[#39ff88] hover:bg-[#171717] border border-transparent hover:border-white/15 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
   const label = showName ? (session ? name : guestName) || tr('Guest') : '';
   const icon = <UserRound className="w-4 h-4" aria-hidden="true" />;
 
@@ -121,7 +121,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
         <div
           role="menu"
           data-testid="profile-menu"
-          className={`absolute z-50 w-[250px] ${showName ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'left' ? 'left-0' : 'right-0'} bg-[#16233b] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.6)] p-2 flex flex-col gap-0.5`}
+          className={`absolute z-50 w-[250px] ${showName ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'left' ? 'left-0' : 'right-0'} bg-[#171717] border border-white/15 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.6)] p-2 flex flex-col gap-0.5`}
         >
           <div className="flex items-center gap-3 px-3 py-2.5">
             <span className="w-10 h-10 rounded-full bg-[#39ff88]/15 flex items-center justify-center shrink-0">
@@ -153,7 +153,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
                 maxLength={32}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                className="w-full rounded-lg bg-[#101b2f] border border-white/20 focus:border-[#39ff88] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
+                className="w-full rounded-lg bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] focus:outline-none px-3 py-2 text-sm font-semibold text-white min-h-[40px]"
               />
               {error && (
                 <p role="alert" data-testid="profile-error" className="text-xs font-semibold text-[#ffd2cc]">

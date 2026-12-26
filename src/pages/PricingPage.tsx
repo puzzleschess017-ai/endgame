@@ -14,7 +14,7 @@ import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 
-const CARD = 'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+const CARD = 'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 const FAQ: Array<{ q: string; a: string }> = [
   {

@@ -6,7 +6,7 @@ import { EyeOff } from 'lucide-react';
  * under the board, often below the screen, so what the player must know at once is repeated here: who is to move, the
  * clock, the square to find.
  */
-const BAR_CLASS = 'flex items-center gap-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#16233b] px-3 py-1.5 text-sm font-bold text-white';
+const BAR_CLASS = 'flex items-center gap-2.5 min-h-[44px] rounded-xl border border-white/10 bg-[#171717] px-3 py-1.5 text-sm font-bold text-white';
 
 /** The height of the bar with a task over the clock. */
 const TALL_CLASS = 'min-h-[92px]';
@@ -47,7 +47,7 @@ export function PhoneMemorize({ seconds, onReady, task, side, text = 'Memorize t
       <button
         type="button"
         onClick={onReady}
-        className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] rounded-lg bg-[#39ff88] px-3 text-sm font-bold text-[#0b1424] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+        className="shrink-0 inline-flex items-center gap-1.5 min-h-[36px] rounded-lg bg-[#39ff88] px-3 text-sm font-bold text-[#0a0a0a] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
       >
         <EyeOff className="w-4 h-4" aria-hidden="true" /> I&apos;m ready
       </button>

@@ -20,7 +20,7 @@ function setLabel(set: ProgressSet): string {
 }
 
 const CARD_BASE =
-  'bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)]';
+  'bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 /** Personal records of every mode and the last Woodpecker cycles. */
 export default function StatisticsPage() {
@@ -99,7 +99,7 @@ export default function StatisticsPage() {
                   <select
                     value={progressSet.id}
                     onChange={(e) => setChosenSet(e.target.value)}
-                    className="rounded-lg bg-[#0d1627] border border-white/15 px-3 py-2 text-sm font-semibold text-white"
+                    className="rounded-lg bg-[#0b0b0b] border border-white/15 px-3 py-2 text-sm font-semibold text-white"
                     data-testid="progress-set"
                   >
                     {sets.map((s) => (
@@ -122,7 +122,7 @@ export default function StatisticsPage() {
                   fullLabel: `Cycle ${c.cycle} (${formatDuration(c.timeMs)})`,
                   value: c.seconds,
                 }))}
-                color="#38bdf8"
+                color="#ffffff"
                 unit="s per puzzle"
                 xTitle="Cycle"
                 badge={`Latest: ${progressSet.cycles[progressSet.cycles.length - 1].seconds.toFixed(1)} s`}
@@ -138,7 +138,7 @@ export default function StatisticsPage() {
                   fullLabel: `Cycle ${c.cycle} (${c.solved}/${c.total})`,
                   value: Math.round(c.accuracy),
                 }))}
-                color="#a78bfa"
+                color="#b3b3b3"
                 unit="%"
                 xTitle="Cycle"
                 {...accuracyAxis(progressSet.cycles.map((c) => c.accuracy))}

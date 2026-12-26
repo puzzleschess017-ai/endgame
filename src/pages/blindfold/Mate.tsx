@@ -57,7 +57,7 @@ const SHOW_AS_HINT: Record<ShowAs, string> = {
 function PieceListView({ fen }: { fen: string }) {
   const list = pieceList(fen);
   return (
-    <div className="rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 flex flex-col gap-1.5 font-mono text-[15px] leading-relaxed" data-testid="piece-list">
+    <div className="rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 flex flex-col gap-1.5 font-mono text-[15px] leading-relaxed" data-testid="piece-list">
       <p>
         <span className="font-sans font-bold text-white/70 mr-2">White</span>
         <span className="text-white">{list.white}</span>
@@ -625,7 +625,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
                         {Math.ceil(msLeft / 1000)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" aria-hidden="true">
+                    <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" aria-hidden="true">
                       <div
                         className="h-full bg-[#39ff88]"
                         style={{ width: `${Math.max(0, Math.min(100, (msLeft / (settings.memorize * 1000)) * 100))}%` }}
@@ -685,7 +685,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
                     autoComplete="off"
                     spellCheck={false}
                     placeholder={longMate && step < current.position.mateIn - 1 ? 'Your move, e.g. Qh7+' : 'Your move, e.g. Qh7#'}
-                    className="w-full px-4 py-3 rounded-xl bg-[#101b2f] border border-white/20 focus:border-[#39ff88] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
                   />
                   {hint && (
                     <p role="alert" className="text-sm font-medium text-[#ffd2cc]" data-testid="hint">

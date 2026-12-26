@@ -198,11 +198,11 @@ export default function EndgameTrainerPage() {
                           type="button"
                           onClick={() => open(at, true)}
                           data-testid={`endgame-${item.id}`}
-                          className="flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                          className="flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                         >
                           <span className="text-[13px] font-semibold leading-tight text-white">{item.title}</span>
                           {done[item.id] === 'solved' && (
-                            <span className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center bg-[#39ff88] text-[#0b1424]">
+                            <span className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center bg-[#39ff88] text-[#0a0a0a]">
                               <Check className="w-3 h-3" strokeWidth={3} aria-label="Done" />
                             </span>
                           )}

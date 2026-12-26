@@ -37,7 +37,7 @@ export default function GoalPicker({ goal, onPick }: { goal: number; onPick: (go
         aria-expanded={open}
         data-testid="goal-picker"
         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-colors cursor-pointer ${
-          open ? 'border-[#39ff88] bg-[#39ff88]/10 text-white' : 'border-white/15 bg-[#101b2f] text-white hover:border-white/40'
+          open ? 'border-[#39ff88] bg-[#39ff88]/10 text-white' : 'border-white/15 bg-[#0d0d0d] text-white hover:border-white/40'
         }`}
       >
         <Target className="w-4 h-4 text-[#39ff88]" aria-hidden="true" />
@@ -49,7 +49,7 @@ export default function GoalPicker({ goal, onPick }: { goal: number; onPick: (go
         <div
           role="listbox"
           aria-label="Daily goal in puzzles"
-          className="goal-pop absolute right-0 bottom-full mb-2 z-30 w-56 rounded-2xl border border-white/15 bg-[#16233b] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+          className="goal-pop absolute right-0 bottom-full mb-2 z-30 w-56 rounded-2xl border border-white/15 bg-[#171717] p-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
         >
           <p className="px-2 pt-1 pb-2 text-xs font-semibold text-white/55">Puzzles a day</p>
           <div className="grid grid-cols-3 gap-1.5">
@@ -67,7 +67,7 @@ export default function GoalPicker({ goal, onPick }: { goal: number; onPick: (go
                     setOpen(false);
                   }}
                   className={`relative rounded-xl py-2.5 text-sm font-bold tabular-nums transition-colors cursor-pointer ${
-                    chosen ? 'bg-[#39ff88] text-[#0b1424]' : 'bg-[#101b2f] text-white hover:bg-white/10 border border-white/10'
+                    chosen ? 'bg-[#39ff88] text-[#0a0a0a]' : 'bg-[#0d0d0d] text-white hover:bg-white/10 border border-white/10'
                   }`}
                 >
                   {option}

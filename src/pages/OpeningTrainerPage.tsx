@@ -76,7 +76,7 @@ const STATE_LABEL: Record<LineState, string> = {
 };
 
 const STATE_CLASS: Record<LineState, string> = {
-  new: 'text-sky-300 border-sky-300/40 bg-sky-300/10',
+  new: 'text-white border-white/40 bg-white/10',
   due: 'text-amber-300 border-amber-300/40 bg-amber-300/10',
   later: 'text-white/70 border-white/20 bg-white/5',
   learned: 'text-[#39ff88] border-[#39ff88]/40 bg-[#39ff88]/10',
@@ -340,7 +340,7 @@ export default function OpeningTrainerPage() {
                             type="button"
                             onClick={() => chooseOpening(opening.slug)}
                             title={opening.title}
-                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
+                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
                             data-testid={`opening-${opening.slug}`}
                           >
                             <span className="text-[13px] font-semibold leading-tight text-white">{shortName(opening.title)}</span>
@@ -352,7 +352,7 @@ export default function OpeningTrainerPage() {
                             </span>
                             {due > 0 && (
                               <span
-                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-[#101b2f]"
+                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-[#0d0d0d]"
                                 aria-label={`${due} due`}
                               >
                                 {due}
@@ -389,7 +389,7 @@ export default function OpeningTrainerPage() {
                 <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
                   {entry.side === 'black' ? 'You play Black.' : 'You play White.'}{' '}
                   {entry.lessonPath && (
-                    <a href={entry.lessonPath} className="font-semibold text-sky-300 underline underline-offset-2">
+                    <a href={entry.lessonPath} className="font-semibold text-white underline underline-offset-2">
                       Read the lesson
                     </a>
                   )}
@@ -409,7 +409,7 @@ export default function OpeningTrainerPage() {
                       key={line.id}
                       type="button"
                       onClick={() => (open ? startLine(line) : setLockedNote(true))}
-                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#101b2f] px-3.5 py-3 text-left cursor-pointer hover:border-[#39ff88] ${open ? '' : 'opacity-60'}`}
+                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 text-left cursor-pointer hover:border-[#39ff88] ${open ? '' : 'opacity-60'}`}
                       data-testid="opening-line"
                     >
                       <span className="flex items-center justify-between gap-2">
@@ -439,7 +439,7 @@ export default function OpeningTrainerPage() {
               {lockedNote && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#101b2f] border border-amber-300/40 rounded-xl px-3.5 py-2.5"
+                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#0d0d0d] border border-amber-300/40 rounded-xl px-3.5 py-2.5"
                   data-testid="lines-locked"
                 >
                   <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-300" />
@@ -464,7 +464,7 @@ export default function OpeningTrainerPage() {
                 <p className="mt-1 text-sm font-medium text-white/60">{trainerOpening(run.line.slug)?.title}</p>
               </div>
 
-              <div className="h-2 rounded-full bg-[#101b2f] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
+              <div className="h-2 rounded-full bg-[#0d0d0d] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
                 <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
               </div>
 

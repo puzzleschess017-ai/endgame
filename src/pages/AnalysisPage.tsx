@@ -61,7 +61,7 @@ function readAutoplayOnImport(): boolean {
 }
 
 const NAV_BUTTON_CLASS =
-  'py-1.5 rounded-xl bg-[#101b2f] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+  'py-1.5 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
 /** Reads a FEN typed or pasted by the person. Missing fields are filled in; illegal positions are refused with a reason. */
 function readFen(text: string): { ok: true; fen: string } | { ok: false; error: string } {
@@ -311,7 +311,7 @@ export default function AnalysisPage() {
         aria-current={current ? 'step' : undefined}
         onClick={() => navigate((a) => goTo(a, index))}
         className={`flex-1 text-left px-2.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-          current ? 'bg-[#39ff88] text-[#101b2f]' : 'text-white hover:bg-white/10'
+          current ? 'bg-[#39ff88] text-[#0d0d0d]' : 'text-white hover:bg-white/10'
         }`}
       >
         {san}
@@ -343,7 +343,7 @@ export default function AnalysisPage() {
             }}
             spellCheck={false}
             autoComplete="off"
-            className="min-w-0 flex-1 bg-[#101b2f] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+            className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
           />
           <button type="button" data-testid="fen-load" onClick={loadFen} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
             Load
@@ -383,7 +383,7 @@ export default function AnalysisPage() {
           rows={3}
           placeholder="Paste a game here, for example 1. e4 e5 2. Nf3 Nc6"
           spellCheck={false}
-          className="bg-[#101b2f] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 resize-y focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          className="bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 resize-y focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         />
         <label className="flex items-center gap-2 text-xs font-semibold text-white/80 cursor-pointer select-none">
           <input
@@ -406,7 +406,7 @@ export default function AnalysisPage() {
           <p role="alert" data-testid="pgn-error" className="text-sm font-semibold text-[#ff7a7a]">
             {pgnError.error}
             {pgnError.near && (
-              <code className="ml-1.5 rounded bg-[#101b2f] px-1.5 py-0.5 font-mono text-[13px] text-white" translate="no">
+              <code className="ml-1.5 rounded bg-[#0d0d0d] px-1.5 py-0.5 font-mono text-[13px] text-white" translate="no">
                 {pgnError.near}
               </code>
             )}
@@ -531,7 +531,7 @@ export default function AnalysisPage() {
           <div
             ref={listRef}
             data-testid="move-list"
-            className="relative max-h-[84px] lg:max-h-[clamp(84px,calc(100dvh-620px),320px)] min-h-[44px] overflow-y-auto rounded-xl bg-[#101b2f] border border-white/10 p-1.5"
+            className="relative max-h-[84px] lg:max-h-[clamp(84px,calc(100dvh-620px),320px)] min-h-[44px] overflow-y-auto rounded-xl bg-[#0d0d0d] border border-white/10 p-1.5"
           >
             {rows.length === 0 ? (
               <p className="px-2 py-1 text-sm font-medium text-white/60">Moves you play appear here.</p>

@@ -63,11 +63,11 @@ function DailySidePanel({ state }: { state: MiniState }) {
       data-testid="daily-side"
     >
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2 flex flex-col">
+        <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Rating</span>
           <span className="text-base font-bold text-white tabular-nums" data-testid="daily-rating">{state.rating}</span>
         </div>
-        <div className="rounded-xl bg-[#101b2f] border border-white/10 px-3 py-2 flex flex-col">
+        <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Next puzzle in</span>
           <NextPuzzleClock />
         </div>
@@ -142,7 +142,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
 
   const board = (
     <span
-      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#101b2f] shadow-[0_8px_24px_rgba(4,9,20,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
+      className={`block aspect-square w-full shrink-0 rounded-md overflow-hidden bg-[#0d0d0d] shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:shadow-[0_0_0_2px_#39ff88] ${
         hero ? '' : 'max-w-[320px] sm:w-[200px] mx-auto sm:mx-0'
       }`}
     >
@@ -202,7 +202,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
     </span>
   ) : (
-    <span className="self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0b1424] group-hover:bg-[#5cff9d]">
+    <span className="self-start inline-flex items-center gap-2 rounded-xl bg-[#39ff88] px-4 py-2.5 text-sm font-bold text-[#0a0a0a] group-hover:bg-[#5cff9d]">
       Solve it <ArrowRight aria-hidden="true" className="w-4 h-4" />
     </span>
   );
@@ -210,7 +210,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   if (hero) {
     // Upright, beside the welcome text: the badge, the board, who is to play and the button, one under the other.
     return (
-      <section aria-label="Puzzle of the day" className="w-full bg-[#16233b] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
+      <section aria-label="Puzzle of the day" className="w-full bg-[#171717] border border-white/10 rounded-2xl p-4 sm:p-5" data-testid="daily-mini">
         <a
           href="/daily"
           className="group flex flex-col gap-3 no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] rounded-xl"
@@ -241,7 +241,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   return (
     <section
       aria-label="Puzzle of the day"
-      className="w-full bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] p-4 sm:p-5"
+      className="w-full bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] p-4 sm:p-5"
       data-testid="daily-mini"
     >
       <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">

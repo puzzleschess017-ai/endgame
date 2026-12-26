@@ -61,7 +61,7 @@ export default function NextBadgeCard({ badges }: { badges: Badge[] }) {
     <section
       aria-label="Next badge"
       data-testid="next-badge"
-      className="bg-[#16233b] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(4,9,20,0.45)] px-5 py-4 flex flex-col gap-3"
+      className="bg-[#171717] border border-white/10 rounded-2xl shadow-[0_16px_44px_rgba(0,0,0,0.45)] px-5 py-4 flex flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-white/70">Next badge</h3>
@@ -100,7 +100,7 @@ export default function NextBadgeCard({ badges }: { badges: Badge[] }) {
           </div>
           {badge.target > 1 && (
             <div className="flex flex-col gap-1">
-              <div className="h-2 rounded-full bg-[#101b2f] overflow-hidden" role="progressbar" aria-label="Progress to the badge" aria-valuemin={0} aria-valuemax={badge.target} aria-valuenow={Math.min(badge.current, badge.target)}>
+              <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" role="progressbar" aria-label="Progress to the badge" aria-valuemin={0} aria-valuemax={badge.target} aria-valuenow={Math.min(badge.current, badge.target)}>
                 <div className="h-full rounded-full bg-[#39ff88]" style={{ width: `${Math.round(badge.progress * 100)}%` }} />
               </div>
               <span className="text-xs font-semibold text-white/50 tabular-nums self-end">{`${Math.min(badge.current, badge.target)} / ${badge.target}`}</span>
