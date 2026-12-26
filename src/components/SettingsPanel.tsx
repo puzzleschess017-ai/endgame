@@ -238,7 +238,7 @@ export default function SettingsPanel({
       )}
 
       <UnlockNotice notice={locks.notice} />
-      {!trialOver && <UnlockLinks tier={tier} />}
+      {!trialOver && <UnlockLinks tier={tier} endgames />}
 
       {error && (
         <div
