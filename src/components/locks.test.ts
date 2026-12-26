@@ -28,6 +28,14 @@ test('a signed-in free account only sees the Premium link', () => {
   assert.match(html, /data-testid="get-premium-link"/);
 });
 
+test('where Premium adds only the endgames (Woodpecker), the link says that', () => {
+  const link = (tier: 'guest' | 'free') => renderToStaticMarkup(createElement(UnlockLinks, { tier, endgames: true }));
+  assert.match(link('free'), /Get Premium: unlock endgames/);
+  assert.match(link('guest'), /unlocks endgames/);
+  assert.doesNotMatch(link('free') + link('guest'), /every option/);
+  assert.match(render('free'), /Get Premium: unlock every option/);
+});
+
 test('a Premium account sees no links', () => {
   assert.equal(render('premium'), '');
 });
