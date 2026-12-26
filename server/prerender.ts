@@ -85,7 +85,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/daily', '/mate-in-2', '/games', '/puzzles', '/woodpecker', '/streak', '/survival', '/sprint', '/blindfold', '/blindfold/tactics', '/coordinates', '/blindfold/drills', '/blindfold/play', '/blindfold/guide', '/tools', '/analysis', '/editor', '/library', '/openings', '/opening-trainer', '/endgames', '/endgame-trainer', '/tactics', '/pricing'];
+const SITE_LINKS = ['/daily', '/mate-in-2', '/woodpecker', '/blindfold', '/blindfold/drills', '/blindfold/tactics', '/coordinates', '/blindfold/play', '/blindfold/guide', '/puzzles', '/streak', '/survival', '/sprint', '/games', '/tools', '/opening-trainer', '/endgame-trainer', '/analysis', '/editor', '/library', '/openings', '/endgames', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -331,9 +331,10 @@ function guideHtml(): string {
 const SITE_NAV: Array<[string, string]> = [
   ['/', 'Home'],
   ['/mate-in-2', 'Mate in 2'],
-  ['/games', 'Your Games'],
-  ['/puzzles', 'Puzzles'],
+  ['/woodpecker', 'Woodpecker'],
   ['/blindfold', 'Blindfold'],
+  ['/puzzles', 'Puzzles'],
+  ['/games', 'Your Games'],
   ['/tools', 'Tools'],
   ['/library', 'Library'],
   ['/openings', 'Openings Theory'],
