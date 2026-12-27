@@ -175,7 +175,7 @@ export const PAGES: PageMeta[] = [
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:
-      'Practise the basic chess endgames against the engine: queen and rook mates, king and pawn, Lucena, Philidor and more. Win them or hold the draw. Part of Premium.',
+      'Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.',
     indexable: true,
     kind: 'app',
     premium: true,
