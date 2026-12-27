@@ -4,13 +4,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, LayoutGrid, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, LayoutGrid, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../components/locks';
 import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
 import PremiumOffer from '../components/PremiumOffer';
-import { Glyph, type GlyphName } from '../components/RailIcons';
+import { Glyph } from '../components/RailIcons';
 import TrainerLayout from '../components/TrainerLayout';
 import { useAuth } from '../auth';
 import { ChessBot } from '../engine/bot';
@@ -28,29 +28,8 @@ import { addXp } from '../utils/xp';
 type Promotion = 'q' | 'r' | 'b' | 'n';
 const BOT_LEVEL = 8;
 
-const GLYPH_OF: Record<string, GlyphName> = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-
-/** What each side has, in small pieces: king and pawn vs king. */
-function Material({ material }: { material: string }) {
-  const [strong, weak] = material.split('-');
-  const men = (side: string) => (
-    <span className="flex">
-      {[...side].map((c, at) => (
-        <Glyph key={at} name={GLYPH_OF[c]} colour="#ffffff" size={19} />
-      ))}
-    </span>
-  );
-  return (
-    <h3 className="flex px-0.5" translate="no">
-      <span className="sr-only">{material.toUpperCase().replace('-', ' vs ')}</span>
-      <span className="flex items-center gap-2" dir="ltr" aria-hidden="true">
-        {men(strong)}
-        <span className="text-xs font-bold text-white/60">vs</span>
-        {men(weak)}
-      </span>
-    </h3>
-  );
-}
+/** What each side has, in the letters of the moves: "krp-kr" is K+R+P vs K+R. */
+const materialText = (material: string) => material.split('-').map((side) => [...side.toUpperCase()].join('+')).join(' vs ');
 
 export default function EndgameTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -66,8 +45,8 @@ export default function EndgameTrainerPage() {
     return Math.max(0, ENDGAME_LIST.findIndex((e) => saved[e.id] !== 'solved'));
   });
   const endgame = ENDGAME_LIST[index];
-  /** Which kind of endgames is unfolded in the list: none (null), one, or all of them. */
-  const [kind, setKind] = useState<EndgamePiece | 'all' | null>(null);
+  /** Which kind of endgames the list shows. */
+  const [kind, setKind] = useState<EndgamePiece | 'all'>(endgame.piece);
   const [opened, setStarted] = useState(false);
   // Signing out in the middle of an endgame goes back to the list.
   const started = opened && !locked;
@@ -129,7 +108,7 @@ export default function EndgameTrainerPage() {
     setIndex(at);
     setStarted(play);
     // "Next endgame" can go on to the next kind: the way back leads there.
-    setKind((now) => (now === null || now === 'all' ? now : ENDGAME_LIST[at].piece));
+    setKind((now) => (now === 'all' ? now : ENDGAME_LIST[at].piece));
     setState('playing');
     setThinking(false);
     setError(false);
@@ -226,72 +205,64 @@ export default function EndgameTrainerPage() {
             {locked && (
               <PremiumOffer guests from="endgames" text={`The Endgame Trainer is part of Premium: ${ENDGAME_LIST.length} endgames to win or hold against Stockfish.`} />
             )}
-            <div className="flex flex-col gap-1.5" data-testid="endgame-kinds">
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Endgame Trainer" data-testid="endgame-kinds">
               {([{ piece: 'all', label: 'All endgames' }, ...ENDGAME_KINDS] as const).map(({ piece, label }) => {
                 const items = ENDGAME_LIST.filter((e) => piece === 'all' || e.piece === piece);
                 const shown = kind === piece;
-                // "All endgames" opens every kind.
-                const unfolded = piece !== 'all' && (shown || kind === 'all');
                 return (
-                  <div key={piece} className="flex flex-col">
-                    <button
-                      type="button"
-                      aria-expanded={shown || unfolded}
-                      onClick={(e) => {
-                        if (shown) return setKind(null);
-                        setKind(piece);
-                        // The board shows the first one that is not done yet.
-                        open(ENDGAME_LIST.indexOf(items.find((x) => done[x.id] !== 'solved') ?? items[0]), false);
-                        // A longer list above has folded up: the kind that was tapped may have gone off the screen with it.
-                        const row = e.currentTarget;
-                        window.requestAnimationFrame(() => {
-                          if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: 'start' });
-                        });
-                      }}
-                      data-testid={`endgame-kind-${piece}`}
-                      className={`scroll-mt-3 flex min-h-[52px] items-center gap-3 rounded-xl border bg-[#0d0d0d] px-3.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${shown ? 'border-white/40' : 'border-white/10'}`}
-                    >
-                      {piece === 'all' ? <LayoutGrid className="w-6 h-6 shrink-0 text-white" aria-hidden="true" /> : <Glyph name={piece} colour="#ffffff" size={24} />}
-                      <span className="min-w-0 flex-1 text-[15px] font-semibold leading-tight text-white rtl:text-right">{label}</span>
-                      <span className="text-xs font-semibold tabular-nums text-white/60">{`${items.filter((e) => done[e.id] === 'solved').length}/${items.length}`}</span>
-                      <ChevronDown className={`w-4 h-4 shrink-0 text-white/60 ${shown || unfolded ? 'rotate-180' : ''}`} aria-hidden="true" />
-                    </button>
-                    {unfolded && (
-                      <div className="flex flex-col gap-3 pt-3 pb-3" data-testid={`endgame-list-${piece}`}>
-                        {[...new Set(items.map((e) => materialOf(e.fen)))].map((material) => (
-                          <div key={material} className="flex flex-col gap-1.5">
-                            <Material material={material} />
-                            <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
-                              {items.filter((e) => materialOf(e.fen) === material).map((item) => (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  aria-disabled={locked || undefined}
-                                  title={locked ? unlockHint(tier, 'premium') : undefined}
-                                  onClick={locks.choose('The Endgame Trainer', 'premium', () => open(ENDGAME_LIST.indexOf(item), true))}
-                                  data-testid={`endgame-${item.id}`}
-                                  className={`flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${locked ? LOCKED_CLASS : ''}`}
-                                >
-                                  <span className="min-w-0 flex flex-col gap-0.5">
-                                    <span className="text-[13px] font-semibold leading-tight text-white [overflow-wrap:anywhere]">{item.title}</span>
-                                    <span className="text-[11px] font-medium leading-tight text-white/60">{item.goal === 'win' ? 'Win' : 'Hold the draw'}</span>
-                                  </span>
-                                  {done[item.id] === 'solved' && (
-                                    <span className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center bg-[#39ff88] text-[#0a0a0a]">
-                                      <Check className="w-3 h-3" strokeWidth={3} aria-label="Done" />
-                                    </span>
-                                  )}
-                                  {locked && <LockMark />}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <button
+                    key={piece}
+                    type="button"
+                    aria-pressed={shown}
+                    onClick={() => {
+                      setKind(piece);
+                      // The board shows the first one that is not done yet.
+                      open(ENDGAME_LIST.indexOf(items.find((e) => done[e.id] !== 'solved') ?? items[0]), false);
+                    }}
+                    data-testid={`endgame-kind-${piece}`}
+                    className={`flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                      shown ? 'border-[#39ff88] bg-[#39ff88]/10' : 'border-white/10 bg-[#0d0d0d] hover:border-white/40'
+                    }`}
+                  >
+                    {piece === 'all' ? <LayoutGrid className="w-7 h-7 shrink-0 text-white" aria-hidden="true" /> : <Glyph name={piece} colour="#ffffff" size={28} />}
+                    <span className="max-w-full text-xs font-semibold leading-tight text-white [hyphens:auto] [overflow-wrap:anywhere]">{label}</span>
+                    <span className={`text-[11px] font-semibold tabular-nums ${shown ? 'text-[#39ff88]' : 'text-white/60'}`}>{`${items.filter((e) => done[e.id] === 'solved').length}/${items.length}`}</span>
+                  </button>
                 );
               })}
+            </div>
+            <div className="flex flex-col gap-3" data-testid="endgame-list">
+              {[...new Set(ENDGAME_LIST.filter((e) => kind === 'all' || e.piece === kind).map((e) => `${e.piece} ${materialOf(e.fen)}`))].map((part) => (
+                <div key={part} className="flex flex-col gap-1.5">
+                  <h3 className="flex items-center gap-2 text-xs font-bold text-white/70 after:h-px after:flex-1 after:bg-white/10" translate="no">
+                    <span dir="ltr">{materialText(part.split(' ')[1])}</span>
+                  </h3>
+                  <div className="grid grid-cols-2 gap-1.5 [&>*:last-child:nth-child(odd)]:col-span-2">
+                    {ENDGAME_LIST.filter((e) => `${e.piece} ${materialOf(e.fen)}` === part).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-disabled={locked || undefined}
+                        title={locked ? unlockHint(tier, 'premium') : undefined}
+                        onClick={locks.choose('The Endgame Trainer', 'premium', () => open(ENDGAME_LIST.indexOf(item), true))}
+                        data-testid={`endgame-${item.id}`}
+                        className={`flex min-h-[52px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${locked ? LOCKED_CLASS : ''}`}
+                      >
+                        <span className="min-w-0 flex flex-col gap-0.5">
+                          <span className="text-[13px] font-semibold leading-tight text-white [overflow-wrap:anywhere]">{item.title}</span>
+                          <span className="text-[11px] font-medium leading-tight text-white/60">{item.goal === 'win' ? 'Win' : 'Hold the draw'}</span>
+                        </span>
+                        {done[item.id] === 'solved' && (
+                          <span className="w-5 h-5 shrink-0 rounded-full flex items-center justify-center bg-[#39ff88] text-[#0a0a0a]">
+                            <Check className="w-3 h-3" strokeWidth={3} aria-label="Done" />
+                          </span>
+                        )}
+                        {locked && <LockMark />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
             <UnlockNotice notice={locks.notice} />
           </section>
