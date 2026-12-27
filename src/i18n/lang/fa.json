@@ -4569,9 +4569,11 @@
  "Keep the knight close to your king.": "اسب را نزدیک شاهتان نگه دارید.",
  "Rook and bishop vs rook: hold it": "رخ و فیل در برابر رخ: دفاع کنید",
  "Offer a trade of rooks. When your king is in danger, give checks.": "تعویض رخ‌ها را پیشنهاد کنید. وقتی شاهتان در خطر است، کیش بدهید.",
- "Beginner": "مبتدی",
- "Intermediate": "متوسط",
- "Advanced": "پیشرفته",
- "The Endgame Trainer is part of Premium: {n} endgames in four levels, to win or hold against Stockfish.": "مربی آخر بازی بخشی از پریمیوم است: {n} آخر بازی در چهار سطح برای بردن یا دفاع در برابر Stockfish.",
- "Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.": "آخر بازی‌هایی را که باید بلد باشید در برابر موتور تمرین کنید، از مات‌های پایه تا لوسنا، فیلیدور و وانچورا. ببرید یا مساوی را حفظ کنید. بخشی از پریمیوم."
+ "Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.": "آخر بازی‌هایی را که باید بلد باشید در برابر موتور تمرین کنید، از مات‌های پایه تا لوسنا، فیلیدور و وانچورا. ببرید یا مساوی را حفظ کنید. بخشی از پریمیوم.",
+ "Pawn endgames": "آخر بازی‌های پیاده",
+ "Rook endgames": "آخر بازی‌های رخ",
+ "Queen endgames": "آخر بازی‌های وزیر",
+ "Knight endgames": "آخر بازی‌های اسب",
+ "Bishop endgames": "آخر بازی‌های فیل",
+ "The Endgame Trainer is part of Premium: {n} endgames to win or hold against Stockfish.": "مربی آخر بازی بخشی از پریمیوم است: {n} آخر بازی برای بردن یا دفاع در برابر Stockfish."
 }
