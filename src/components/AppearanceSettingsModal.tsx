@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { AppearanceSettings } from '../types';
-import { BOARD_THEMES, PIECE_SETS, saveAppearanceSettings } from '../utils/appearance';
+import { BOARD_THEME_PALETTES, BOARD_THEMES, PIECE_SETS, saveAppearanceSettings } from '../utils/appearance';
 
 interface AppearanceSettingsModalProps {
   open: boolean;
@@ -28,6 +28,7 @@ export default function AppearanceSettingsModal({
   }, [open, onClose]);
 
   if (!open) return null;
+  const palette = BOARD_THEME_PALETTES[settings.boardTheme] ?? BOARD_THEME_PALETTES.green;
 
   const handleSelectTheme = (themeId: typeof settings.boardTheme) => {
     const next = { ...settings, boardTheme: themeId };
@@ -84,7 +85,8 @@ export default function AppearanceSettingsModal({
                     key={theme.id}
                     type="button"
                     onClick={() => handleSelectTheme(theme.id)}
-                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer min-h-[46px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    aria-pressed={active}
+                    className={`min-w-0 flex items-center gap-2.5 p-2.5 max-sm:flex-col max-sm:gap-1 max-sm:p-2 rounded-xl border text-left transition-all duration-150 cursor-pointer min-h-[46px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       active
                         ? 'bg-[#39ff88]/15 border-[#39ff88] text-white'
                         : 'bg-[#0d0d0d] border-white/10 text-white/85 hover:border-white/40 hover:text-white'
@@ -99,7 +101,7 @@ export default function AppearanceSettingsModal({
                       <span className={theme.darkClass} />
                       <span className={theme.lightClass} />
                     </span>
-                    <span className="text-sm font-semibold truncate">{theme.name}</span>
+                    <span className="fit-text block w-full max-sm:text-center whitespace-nowrap overflow-hidden text-[13px] sm:text-sm font-semibold">{theme.name}</span>
                   </button>
                 );
               })}
@@ -109,7 +111,7 @@ export default function AppearanceSettingsModal({
           {/* Piece Sets */}
           <section className="space-y-2.5">
             <h3 className="text-sm font-bold text-white">Piece Set</h3>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-3 gap-2.5">
               {PIECE_SETS.map((set) => {
                 const active = settings.pieceSet === set.id;
                 return (
@@ -117,27 +119,24 @@ export default function AppearanceSettingsModal({
                     key={set.id}
                     type="button"
                     onClick={() => handleSelectPieceSet(set.id)}
-                    className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border transition-all duration-150 cursor-pointer min-h-[84px] focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    aria-pressed={active}
+                    data-testid={`piece-set-${set.id}`}
+                    className={`min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-xl border transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       active
                         ? 'bg-[#39ff88]/15 border-[#39ff88] text-white'
                         : 'bg-[#0d0d0d] border-white/10 text-white/85 hover:border-white/40 hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-[#262626]">
-                      <img
-                        src={`/pieces/${set.id}/wN.svg`}
-                        alt={`${set.name} white knight`}
-                        className="w-7 h-7 object-contain select-none"
-                        draggable={false}
-                      />
-                      <img
-                        src={`/pieces/${set.id}/bQ.svg`}
-                        alt={`${set.name} black queen`}
-                        className="w-7 h-7 object-contain select-none"
-                        draggable={false}
-                      />
-                    </div>
-                    <span className="text-sm font-semibold">{set.name}</span>
+                    {/* On two squares of the player's own board: a black piece could not be seen on the dark button. */}
+                    <span className="grid grid-cols-2 w-full max-w-[96px] rounded-lg overflow-hidden" aria-hidden="true">
+                      <span style={{ backgroundColor: palette.dark }}>
+                        <img src={`/pieces/${set.id}/wN.svg`} alt="" className="block w-full aspect-square object-contain select-none" draggable={false} />
+                      </span>
+                      <span style={{ backgroundColor: palette.light }}>
+                        <img src={`/pieces/${set.id}/bQ.svg`} alt="" className="block w-full aspect-square object-contain select-none" draggable={false} />
+                      </span>
+                    </span>
+                    <span className="fit-text block w-full text-center whitespace-nowrap overflow-hidden text-[13px] sm:text-sm font-semibold">{set.name}</span>
                   </button>
                 );
               })}

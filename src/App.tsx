@@ -37,6 +37,7 @@ import { setPageTitle } from './utils/pageTitle';
 import { recordMotifResult } from './utils/motifStats';
 import { recordMistake } from './utils/mistakeReview';
 import { isMotif } from './utils/motifs';
+import { SIGNING_OUT_EVENT } from './utils/signOut';
 import { solutionPositions, analysisLink } from './utils/solution';
 
 
@@ -135,7 +136,7 @@ export default function App() {
 
   // Persist the session when it changes. The timer changes it twice a second, and writing the whole session
   // (all puzzles) that often costs more than it is worth, so timer-only changes are saved at most every 5 s.
-  // The last state is also written when the tab is hidden or closed.
+  // The last state is also written when the tab is hidden or closed, and when the visitor signs out.
   const lastSaveRef = useRef(0);
   const saveTimeoutRef = useRef<number | null>(null);
   useEffect(() => {
@@ -157,9 +158,11 @@ export default function App() {
       if (document.visibilityState === 'hidden') flush();
     };
     window.addEventListener('pagehide', flush);
+    window.addEventListener(SIGNING_OUT_EVENT, flush);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('pagehide', flush);
+      window.removeEventListener(SIGNING_OUT_EVENT, flush);
       document.removeEventListener('visibilitychange', onVisibility);
       flush();
     };

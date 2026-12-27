@@ -360,7 +360,9 @@ colours and sound stay on the device. On the server they are one row per key in 
   Statistics redraw by themselves).
 - **Signing out:** the results are saved first (waits 4 seconds at most), then removed from this browser, so the
   next visitor is a guest who starts from nothing. Results that could not be saved are put aside for that account
-  (`ctg_sync_aside_v1`) and go on it at its next sign-in here; nobody else gets them.
+  (`ctg_sync_aside_v1`) and go on it at its next sign-in here; nobody else gets them. So are its unfinished runs (the
+  Woodpecker set and the Puzzle Streak in progress, `src/utils/runOwner.ts`), which are only kept in this browser: the
+  account goes on with them when it signs in here again.
 - **When saving fails** (offline, or the table is missing) nothing in the browser changes; the account page
   says so and the sync tries again after a minute.
 - Known limit: two devices that train on the same day while offline both count that day; when they meet, the

@@ -60,13 +60,32 @@ export const BOARD_THEMES: Array<{
   { id: 'pink', name: 'Pink', lightClass: 'bg-[#f4e1e6]', darkClass: 'bg-[#c26a85]' },
 ];
 
-/** The site sells Premium: add only a set whose licence allows commercial use (Alpha and Staunty of Lichess do not). */
-export const PIECE_SETS: Array<{ id: PieceSet; name: string }> = [
-  { id: 'merida', name: 'Merida' },
-  { id: 'cburnett', name: 'Cburnett' },
-  { id: 'chessnut', name: 'Chessnut' },
-  { id: 'neo', name: 'Neo' },
+/**
+ * The site sells Premium: add only a set whose licence allows commercial use (the list of Lichess, COPYING.md in its repository,
+ * names every licence; Alpha, Staunty and the other sets marked "NC" there do not). The author and the licence stand on the About
+ * page and, with the text of the licences, in public/pieces/licences.txt.
+ */
+export const PIECE_SETS: Array<{ id: PieceSet; name: string; by: string; licence: string }> = [
+  { id: 'merida', name: 'Merida', by: 'Armando Hernandez Marroquin', licence: 'GPL' },
+  { id: 'cburnett', name: 'Cburnett', by: 'Colin M.L. Burnett', licence: 'GPL' },
+  { id: 'chessnut', name: 'Chessnut', by: 'Alexis Luengas', licence: 'Apache 2.0' },
+  { id: 'celtic', name: 'Celtic', by: 'Maurizio Monge', licence: 'MIT' },
+  { id: 'spatial', name: 'Spatial', by: 'Maurizio Monge', licence: 'MIT' },
+  { id: 'fantasy', name: 'Fantasy', by: 'Maurizio Monge', licence: 'MIT' },
+  { id: 'mpchess', name: 'MPChess', by: 'Maxime Chupin', licence: 'GPL' },
+  { id: 'papercut', name: 'Papercut', by: 'Nikolay Anzarov', licence: 'CC BY 4.0' },
+  { id: 'rhosgfx', name: 'RhosGFX', by: 'RhosGFX', licence: 'CC0' },
 ];
+
+/** "Merida (Armando Hernandez Marroquin, GPL), Celtic, Spatial, Fantasy (Maurizio Monge, MIT)": the sets of one author together. */
+export function pieceCredits(): string {
+  const byAuthor = new Map<string, string[]>();
+  for (const { name, by, licence } of PIECE_SETS) {
+    const whose = by === name ? licence : `${by}, ${licence}`;
+    byAuthor.set(whose, [...(byAuthor.get(whose) ?? []), name]);
+  }
+  return [...byAuthor].map(([whose, names]) => `${names.join(', ')} (${whose})`).join(', ');
+}
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   boardSize: DEFAULT_BOARD_SIZE,

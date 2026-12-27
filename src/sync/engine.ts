@@ -7,11 +7,12 @@
 //  - when a result changes, the account is updated a few seconds later;
 //  - when someone signs out, the results of the account are removed from this browser, so the next visitor is a guest who starts
 //    from nothing. Results that could not be saved yet are put aside for that account and go on it at its next sign-in (never to
-//    another account, which would count every puzzle of the first one again).
+//    another account, which would count every puzzle of the first one again). So are the runs it had not finished (a Woodpecker
+//    set, a Puzzle Streak), which are only in this browser: the account goes on with them when it signs in here again.
 // All merging is in data.ts; nothing here is specific to the browser, so it is tested with fakes.
 import type { AuthSession } from '../auth/client';
 import type { SyncClient } from './client';
-import { IN_PROGRESS_KEYS } from '../utils/runOwner.ts';
+import { IN_PROGRESS_KEYS, sameRun } from '../utils/runOwner.ts';
 import { guestGamesFor } from '../utils/ownGames.ts';
 import { SYNCED, fingerprint, isEmptyData, mergeData, parse, serialize, type DataKind } from './data.ts';
 
@@ -140,26 +141,56 @@ export function createSyncEngine(parts: SyncEngineParts) {
 
   /**
    * The results in this browser belong to an account that is not the one using it now: it signed out, or another one signs in.
-   * What is on that account is removed; what is not is put aside for it, so that its owner gets it back at the next sign-in.
+   * What is on that account is removed; what is not (results that were not saved yet, runs that are not finished) is put aside for
+   * it, so that its owner gets it back at the next sign-in.
    */
   function leaveOwner(saved: Saved): void {
     const aside = readAside();
+    const mine = { ...(aside[saved.owner] ?? {}) };
     let removed = false;
     for (const { key, kind } of SYNCED) {
       const raw = storage.getItem(key);
       if (raw === null) continue;
       if (fingerprint(raw) !== (saved.synced[key] ?? '')) {
-        const mine = { ...(aside[saved.owner] ?? {}) };
         mine[key] = key in mine ? serialize(mergeData(kind, parse(mine[key]), parse(raw), 'reconcile')) : raw;
-        delete aside[saved.owner];
-        aside[saved.owner] = mine; // most recent last
       }
       storage.removeItem(key);
       removed = true;
     }
+    for (const key of IN_PROGRESS_KEYS) {
+      const raw = storage.getItem(key);
+      if (raw === null) continue;
+      mine[key] = raw;
+      storage.removeItem(key);
+      removed = true;
+    }
+    delete aside[saved.owner];
+    if (Object.keys(mine).length > 0) aside[saved.owner] = mine; // most recent last
     writeAside(aside);
     writeSaved(null);
     setState({ status: 'off', error: '', version: removed ? state.version + 1 : state.version });
+  }
+
+  /**
+   * What this account had not finished when it signed out here goes on. It is only in this browser, so it does not wait for the
+   * account to be read.
+   */
+  function giveRunsBack(userId: string): void {
+    const waiting = readAside();
+    const mine = waiting[userId];
+    const runs: Array<[string, string]> = [];
+    for (const key of IN_PROGRESS_KEYS) {
+      if (!mine || !(key in mine)) continue;
+      // The same run played on after the sign-out, in another tab that was still open: that copy is the newer one.
+      const later = waiting[GUEST]?.[key];
+      if (storage.getItem(key) === null) runs.push([key, later !== undefined && sameRun(later, mine[key]) ? later : mine[key]]);
+      delete mine[key];
+    }
+    if (runs.length === 0) return;
+    if (Object.keys(mine).length === 0) delete waiting[userId];
+    writeAside(waiting); // first, so there is room for them
+    for (const [key, raw] of runs) storage.setItem(key, raw);
+    setState({ version: state.version + 1 });
   }
 
   /** Results in this browser that were never put on an account (or changed since). */
@@ -195,6 +226,7 @@ export function createSyncEngine(parts: SyncEngineParts) {
       leaveOwner(before);
     }
     if (!readSaved()) putGuestAside(session.userId);
+    giveRunsBack(session.userId);
 
     const remote = await client.fetchAll(session);
     if (!remote.ok) {

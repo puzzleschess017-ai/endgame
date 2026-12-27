@@ -1546,8 +1546,6 @@
  "Cycle {n} is {n}% slower than cycle {n}": "دور {n} {n}% کندتر از دور {n} است",
  "Today's puzzle: White to play": "معمای امروز: نوبت سفید",
  "Today's puzzle: Black to play": "معمای امروز: نوبت سیاه",
- "Mate in 2, White to play": "مات در ۲، نوبت سفید",
- "Mate in 2, Black to play": "مات در ۲، نوبت سیاه",
  "to play": "بازی می‌کند",
  "Not this time.": "این بار نشد.",
  "· {n} January": "· {n} ژانویه",
@@ -4490,11 +4488,14 @@
  "Credits": "پدیدآورندگان و مجوزها",
  "The engine is Stockfish, free software under the GPL.": "موتور شطرنج Stockfish است، نرم‌افزاری آزاد با مجوز GPL.",
  "Source code": "کد منبع",
- "Chess pieces by Colin M.L. Burnett and Armando Hernandez Marroquin (GPL) and by Alexis Luengas (Apache 2.0).": "مهره‌های شطرنج: Colin M.L. Burnett و Armando Hernandez Marroquin (GPL)، Alexis Luengas (Apache 2.0).",
  "Hard mates in 2, among them the ones from our Instagram reels.": "مات‌های دشوار در ۲ حرکت، از جمله همان‌هایی که در ریلزهای اینستاگرام ما هستند.",
  "Type your username on Lichess or Chess.com and solve the chances you missed.": "نام کاربری خود در Lichess یا Chess.com را بنویسید و فرصت‌های از دست رفته را حل کنید.",
  "Every puzzle you miss comes back: the next day, after 3 days and after a week.": "هر معمایی که اشتباه کنید برمی‌گردد: روز بعد، پس از ۳ روز و پس از یک هفته.",
  "The Lichess puzzle database": "پایگاه دادهٔ معماهای Lichess",
  "Questions, ideas or a bug to report?": "پرسش، ایده یا اشکالی برای گزارش دارید؟",
- "Write to us": "برای ما بنویسید"
+ "Write to us": "برای ما بنویسید",
+ "Mate in 2 - White to play": "مات در ۲ - نوبت سفید",
+ "Mate in 2 - Black to play": "مات در ۲ - نوبت سیاه",
+ "Chess pieces:": "مهره‌های شطرنج:",
+ "Licences": "مجوزها"
 }

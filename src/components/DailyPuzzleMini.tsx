@@ -191,7 +191,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
       Puzzle of the day
     </span>
   );
-  const title = state?.solved ? 'Solved: checkmate!' : state ? `Mate in 2, ${state.side} to play` : 'Mate in 2';
+  const title = state?.solved ? 'Solved: checkmate!' : state ? `Mate in 2 - ${state.side} to play` : 'Mate in 2';
   const note = state?.solved
     ? `You solved today's puzzle. The next one comes in ${untilNextPuzzle(new Date())}.`
     : signedIn
@@ -218,13 +218,13 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
         >
           {badge}
           {board}
-          <span className="flex flex-wrap items-center justify-between gap-3">
+          <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
             {state ? (
-              <span className="text-lg font-bold text-white tracking-tight">{title}</span>
+              <span className="text-[17px] sm:text-lg font-bold text-white tracking-tight">{title}</span>
             ) : (
               // Until the puzzle arrives, the title keeps the room of the full one, so the button does not jump.
-              <span className="relative text-lg font-bold text-white tracking-tight">
-                <span className="invisible" aria-hidden="true">Mate in 2, White to play</span>
+              <span className="relative text-[17px] sm:text-lg font-bold text-white tracking-tight">
+                <span className="invisible" aria-hidden="true">Mate in 2 - White to play</span>
                 <span className="absolute inset-0">{title}</span>
               </span>
             )}

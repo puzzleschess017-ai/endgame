@@ -1,6 +1,7 @@
 import { Chess, Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import type { TrainingSession } from '../types';
+import { runsClosed } from './runOwner.ts';
 
 export const STORAGE_KEY = 'endgame_woodpecker_session_v1';
 
@@ -105,6 +106,7 @@ export function getEndgameThemeLabel(themes: string[], genericLabel = 'Endgame')
 }
 
 export function saveSessionToStorage(session: TrainingSession | null): void {
+  if (runsClosed()) return;
   try {
     if (!session) {
       localStorage.removeItem(STORAGE_KEY);
