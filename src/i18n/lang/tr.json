@@ -4571,7 +4571,6 @@
  "Offer a trade of rooks. When your king is in danger, give checks.": "Kale değişimi önerin. Şahınız tehlikedeyken şah çekin.",
  "Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.": "Bilmeniz gereken oyun sonlarını motora karşı çalışın: temel matlardan Lucena, Philidor ve Vancura'ya. Kazanın ya da beraberliği koruyun. Premium'un parçasıdır.",
  "The Endgame Trainer is part of Premium: {n} endgames to win or hold against Stockfish.": "Oyun Sonu Antrenörü Premium'un parçasıdır: Stockfish'e karşı kazanacağınız ya da savunacağınız {n} oyun sonu.",
- "Basic endgames": "Temel oyun sonları",
  "Pawn endgames": "Piyon oyun sonları",
  "Queen endgames": "Vezir oyun sonları",
  "Rook endgames": "Kale oyun sonları",
