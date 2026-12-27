@@ -51,6 +51,8 @@ export const DEFAULT_BLINDFOLD_SETTINGS: BlindfoldSettings = { level: 8, memoriz
 
 export const BLINDFOLD_SETTINGS_STORAGE_KEY = 'ctg_blindfold_settings_v1';
 export const BLINDFOLD_BEST_STORAGE_KEY = 'ctg_blindfold_best_v1';
+/** The highest level of the computer beaten in a whole blindfold game (Blindfold vs Computer). */
+export const BLINDFOLD_PLAY_BEST_STORAGE_KEY = 'ctg_blindfold_play_best_v1';
 
 export const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
 
@@ -139,6 +141,26 @@ export function saveBlindfoldSettings(settings: BlindfoldSettings): void {
  */
 export function bestKey(level: BlindfoldLevel, mateIn: MateIn = 1): string {
   return mateIn === 1 ? String(level) : `${mateIn}:${level}`;
+}
+
+/** The highest level beaten with the pieces hidden, 0 before the first win. */
+export function loadBlindfoldPlayBest(): number {
+  try {
+    const value = Number(localStorage.getItem(BLINDFOLD_PLAY_BEST_STORAGE_KEY));
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Remembers a won blindfold game when the computer was stronger than in the best one so far. */
+export function saveBlindfoldPlayBest(level: number): void {
+  if (level <= loadBlindfoldPlayBest()) return;
+  try {
+    localStorage.setItem(BLINDFOLD_PLAY_BEST_STORAGE_KEY, String(level));
+  } catch {
+    // storage unavailable: the win is not remembered
+  }
 }
 
 /** Best number of correct answers in a round (out of ROUND_SIZE) for this level, 0 if none. */

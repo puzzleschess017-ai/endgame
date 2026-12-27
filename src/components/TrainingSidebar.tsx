@@ -175,6 +175,7 @@ export default function TrainingSidebar({
           type="button"
           onClick={onStartNextCycleNow}
           data-testid="start-next-cycle"
+          data-way-on
           className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px] whitespace-nowrap"
         >
           <span>{`Start Cycle ${nextCycleNum}`}</span>
@@ -230,6 +231,7 @@ export default function TrainingSidebar({
             <button
               type="button"
               data-testid="review-resume"
+              data-way-on
               onClick={() => onResumeAfterReview(true)}
               className="w-full py-3 px-4 rounded-xl btn-shine bg-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d] font-bold text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-[0_4px_16px_rgba(57,255,136,0.2)] cursor-pointer min-h-[44px]"
             >
@@ -300,7 +302,7 @@ export default function TrainingSidebar({
         ) : (
           <>
             {/* Side by side, so that the offer and the review under them fit on the screen too. */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2" data-way-on>
               <button
                 type="button"
                 onClick={onRepeatSameSet}

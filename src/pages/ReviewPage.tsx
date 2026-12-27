@@ -129,6 +129,8 @@ export default function ReviewPage() {
   }, [phase, lastSolved, index]);
 
   const current = list[index];
+  const training = phase === 'playing' || phase === 'result';
+  const solvedText = current && current.box + 1 >= 3 ? 'Solved. This one is learned!' : 'Solved. It comes back later.';
 
   return (
     <TrainerLayout
@@ -137,11 +139,19 @@ export default function ReviewPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={phase === 'playing' ? <PhoneTask side={solver.playerColor} text={`Find the best move for ${solver.playerColor === 'white' ? 'White' : 'Black'}`} right={`${index + 1}/${list.length}`} /> : undefined}
+      phoneBar={
+        // It stays after the answer, so the board does not jump up and down between two puzzles.
+        !training || !current ? undefined : phase === 'result' ? (
+          <PhoneTask text={lastSolved ? solvedText : 'Not this time.'} right={`${index + 1}/${list.length}`} />
+        ) : (
+          <PhoneTask side={solver.playerColor} text={`Find the best move for ${solver.playerColor === 'white' ? 'White' : 'Black'}`} right={`${index + 1}/${list.length}`} />
+        )
+      }
       board={<ChessboardPanel {...solver.boardProps} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
         <div className={CARD_CLASS} data-testid="review-panel">
-          <div>
+          {/* On a phone the panel is under the board: during the review the result and "Next puzzle" come first there. */}
+          <div className={training ? 'max-lg:sr-only' : undefined}>
             <h1 className="text-xl font-bold text-white tracking-tight">Review your mistakes</h1>
             <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
               Puzzles you missed come back tomorrow, then after 3 days, then after 7. Solve one every time and it is learned.
@@ -162,7 +172,7 @@ export default function ReviewPage() {
                 <p className="flex items-start gap-2 text-sm font-medium text-white/75" data-testid="review-empty">
                   <CalendarCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#39ff88]" aria-hidden="true" />
                   {total === 0 ? (
-                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Puzzle Sprint, Mate in 2 and the daily puzzle will come back here.'
+                    'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Puzzle Survival, Puzzle Sprint and the daily puzzle will come back here.'
                   ) : (
                     <span>
                       Nothing due today. Next review: <span translate="no">{niceDay(next ?? '')}</span>.
@@ -177,7 +187,7 @@ export default function ReviewPage() {
             </>
           )}
 
-          {(phase === 'playing' || phase === 'result') && current && (
+          {training && current && (
             <>
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile label="Puzzle" value={`${index + 1} / ${list.length}`} />
@@ -194,7 +204,7 @@ export default function ReviewPage() {
                   {lastSolved ? (
                     <p className="flex items-center gap-2 font-bold text-[#39ff88]">
                       <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                      {current.box + 1 >= 3 ? 'Solved. This one is learned!' : 'Solved. It comes back later.'}
+                      {solvedText}
                     </p>
                   ) : (
                     <p className="flex items-center gap-2 font-bold text-rose-300">
@@ -204,7 +214,8 @@ export default function ReviewPage() {
                       </span>
                     </p>
                   )}
-                  <button type="button" onClick={goOn} className={PRIMARY_BUTTON_CLASS} data-testid="review-next">
+                  {/* After a solved one the next comes by itself in a moment: the page does not move for the button. */}
+                  <button type="button" onClick={goOn} className={PRIMARY_BUTTON_CLASS} data-way-on={lastSolved ? undefined : true} data-testid="review-next">
                     {index + 1 < list.length ? 'Next puzzle' : 'Finish'}
                   </button>
                 </div>

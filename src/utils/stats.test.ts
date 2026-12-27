@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import { MODE_ITEMS } from '../components/menuItems.tsx';
+import { MATE2_COUNT } from '../matein2/progress.ts';
 import { recordActivity } from './activity.ts';
+import { saveBlindfoldPlayBest } from './blindfold.ts';
+import { addMistake, reviewResult, saveReview } from './mistakeReview.ts';
+import { chances, loadOwnGames, OWN_GAMES_KEY, saveOwnGames, type OwnPuzzle } from './ownGames.ts';
 import { collectHomeStats, collectOverview } from './stats.ts';
 
 const store = new Map<string, string>();
@@ -13,9 +18,8 @@ beforeEach(() => store.clear());
 
 test('fresh browser: no results anywhere', () => {
   const stats = collectHomeStats();
-  for (const id of ['woodpecker', 'coordinates', 'streak', 'survival', 'blindfold', 'blindfold-drills']) {
-    assert.deepEqual(stats.modes[id], [], id);
-  }
+  // Every mode of the Statistics page, so none of them says "No results yet" for good.
+  for (const { id } of MODE_ITEMS) assert.deepEqual(stats.modes[id], [], id);
   assert.deepEqual(stats.summary, { records: 0, woodpeckerCycles: 0, bestStreak: 0 });
 });
 
@@ -41,6 +45,35 @@ test('results of every mode show up', () => {
   assert.deepEqual(modes.woodpecker.map((l) => l.label), ['Cycles finished', 'Puzzles solved', 'Best accuracy', 'Fastest perfect cycle']);
   assert.equal(modes.woodpecker[3].value, '08:00');
   assert.deepEqual(summary, { records: 9, woodpeckerCycles: 1, bestStreak: 14 });
+});
+
+test('Mate in 2, Sprint, the blindfold games, your own games and Review have their results too', () => {
+  store.set('ctg_mate2_v1', JSON.stringify({ a: 'solved', b: 'shown', c: 'solved' }));
+  store.set('ctg_sprint_best_v1', '{"3":18,"5":25}');
+  saveBlindfoldPlayBest(4);
+  saveBlindfoldPlayBest(2);
+  const now = new Date(2026, 11, 27);
+  const puzzle = (id: string) => ({ puzzleId: id, fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1', moves: ['h7h6', 'a1a8'], rating: 1200, themes: [] }) as never;
+  let queue = addMistake(addMistake({}, puzzle('p1'), now), puzzle('p2'), now);
+  for (let i = 0; i < 3; i++) queue = reviewResult(queue, 'p1', true, now);
+  saveReview(queue);
+  const own = (n: number, extra: Partial<OwnPuzzle>) =>
+    ({ ...(puzzle('') as object), puzzleId: `lichess-game${n}-${20 + n}`, gameId: `game${n}`, gameUrl: `https://lichess.org/game${n}`, site: 'lichess', opponent: 'x', playedAt: n, moveNumber: 11, played: 'h3', kind: 'mate', mateIn: 1, gain: 1000, line: ['a1a8'], ...extra }) as OwnPuzzle;
+  (globalThis as { window?: unknown }).window ??= { dispatchEvent: () => true };
+  saveOwnGames({ players: { lichess: { user: 'somebody', checkedAt: 1 } }, games: {}, freeSearchAt: 0, puzzles: [own(1, { solved: true }), own(2, {}), own(3, {}), own(4, { out: true })] });
+
+  const { modes } = collectHomeStats();
+  const said = (id: string) => modes[id].map((l) => `${l.label}: ${l.value}`);
+  assert.deepEqual(said('mate-in-2'), [`Puzzles solved: 2 / ${MATE2_COUNT}`]);
+  assert.deepEqual(said('sprint'), ['Best in 3 minutes: 18 solved', 'Best in 5 minutes: 25 solved']);
+  assert.deepEqual(said('blindfold-play'), ['Highest level beaten: 4']);
+  assert.deepEqual(said('review'), ['Puzzles learned: 1', 'In the queue: 1']);
+  // Counted from the stored text, without the chess rules: the same as ownGames.ts says.
+  const list = chances(loadOwnGames()!);
+  assert.deepEqual(said('games'), [`Puzzles solved: ${list.filter((p) => p.solved).length} / ${list.length}`]);
+  assert.deepEqual(said('games'), ['Puzzles solved: 1 / 3']);
+  store.set(OWN_GAMES_KEY, '{"puzzles":7}');
+  assert.deepEqual(collectHomeStats().modes.games, []);
 });
 
 test('an unfinished Woodpecker session is shown as in progress', () => {

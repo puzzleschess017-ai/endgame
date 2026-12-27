@@ -12,7 +12,7 @@ export interface Endgame {
   goal: 'win' | 'draw';
   /** One line of help before the start. */
   tip: string;
-  /** The lesson about it in Endgames Theory (/endgames/<slug>). */
+  /** The lesson about it in Endgame Theory (/endgames/<slug>). */
   lesson: string;
 }
 

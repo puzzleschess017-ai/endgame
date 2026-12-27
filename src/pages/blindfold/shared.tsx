@@ -12,6 +12,14 @@ import type { BoardTheme, PieceSet } from '../../types';
 const NOOP = () => undefined;
 const NO_DESTS = new Map<Key, Key[]>();
 
+/**
+ * The `ref` of "Next puzzle" after an answer: the button has the focus, so Enter goes on. On a phone the focus does not move the
+ * page (it would put the button in the middle and the board off the screen): there TrainerLayout does it, by `data-way-on`.
+ */
+export function focusNext(button: HTMLButtonElement | null) {
+  button?.focus({ preventScroll: window.matchMedia('(max-width: 1023px)').matches });
+}
+
 /** A board that only shows a position (nobody moves on it). */
 export function ViewBoard({
   fen,

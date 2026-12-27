@@ -23,7 +23,7 @@ export function GuestButtons({ path }: { path: string }) {
 /** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
 export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-testid="guest-trial-end">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-way-on data-testid="guest-trial-end">
       <p className="text-sm font-semibold text-white leading-snug">{text}</p>
       <a
         href={signUpLink(path)}

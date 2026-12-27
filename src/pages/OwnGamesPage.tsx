@@ -620,12 +620,20 @@ export default function OwnGamesPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={phase === 'training' && current ? <PhoneTask side={solver.playerColor} text={taskOf(solver.playerColor)} right={`${index + 1}/${queue.length}`} /> : undefined}
+      phoneBar={
+        // It stays after the answer, so the board does not jump up and down between two puzzles.
+        !playing || !current ? undefined : phase === 'result' && outcome ? (
+          <PhoneTask text={outcome.solved ? 'That is the move.' : 'Not this time.'} right={`${index + 1}/${queue.length}`} />
+        ) : (
+          <PhoneTask side={solver.playerColor} text={taskOf(solver.playerColor)} right={`${index + 1}/${queue.length}`} />
+        )
+      }
       footer={phase === 'form' && !busy ? <PageFaq path="/games" collapsible /> : undefined}
       board={<ChessboardPanel {...board} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
         <div className={COMPACT_CARD_CLASS} data-testid="own-games">
-          <div className="flex flex-col gap-2">
+          {/* On a phone the panel is under the board: while solving, the result and "Next puzzle" come first there. */}
+          <div className={playing ? 'max-lg:sr-only' : 'flex flex-col gap-2'}>
             <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
             {phase === 'list' && store && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
           </div>
@@ -911,7 +919,7 @@ export default function OwnGamesPage() {
                       <span className="text-white/60">Best line:</span> <span className="notranslate font-semibold" data-testid="own-line">{lineText(current)}</span>
                     </p>
                   )}
-                  <button type="button" onClick={next} className={PRIMARY_BUTTON_CLASS} data-testid="own-next">
+                  <button type="button" onClick={next} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="own-next">
                     {index + 1 < queue.length ? 'Next puzzle' : 'Finish'}
                   </button>
                   <a href={current.gameUrl} target="_blank" rel="noopener noreferrer" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 no-underline`}>

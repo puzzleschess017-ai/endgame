@@ -83,3 +83,4 @@ create table if not exists public.lichess_links (
 
 alter table public.lichess_links enable row level security;
 revoke all on public.lichess_links from anon, authenticated;
+grant select, insert, update on public.lichess_links to service_role;

@@ -241,6 +241,6 @@ export const HUB_TEXTS: Record<string, PageText> = {
   '/library': {
     h1: 'Library',
     paragraphs: [HUB_DESCRIPTIONS['/library']],
-    start: { href: '/openings', label: 'Openings Theory' },
+    start: { href: '/openings', label: 'Opening Theory' },
   },
 };

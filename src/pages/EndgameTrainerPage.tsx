@@ -262,11 +262,11 @@ export default function EndgameTrainerPage() {
             </p>
 
             {state === 'done' && index < ENDGAME_LIST.length - 1 ? (
-              <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
+              <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-way-on data-testid="endgame-next">
                 Next endgame <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             ) : state === 'failed' ? (
-              <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-testid="endgame-try-again">
+              <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
                 Try again
               </button>
             ) : error ? (

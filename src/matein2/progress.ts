@@ -44,8 +44,9 @@ export function saveMissed(missed: string[]): void {
   }
 }
 
-/** The XP of a problem solved without opening the solution. */
+/** The XP of a problem solved without opening the solution, and of one solved after the hint (the piece to move was marked). */
 export const MATE2_XP = 60;
+export const MATE2_HINT_XP = 30;
 
 export type MateResult = 'solved' | 'shown';
 export type MateProgress = Record<string, MateResult>;

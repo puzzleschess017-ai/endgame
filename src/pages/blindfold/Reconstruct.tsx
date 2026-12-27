@@ -1,4 +1,4 @@
-import { PhoneMemorize } from '../../components/PhoneBar';
+import { PhoneMemorize, PhoneTask } from '../../components/PhoneBar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RunEnd, RunHead } from '../../components/RunPanels';
 import { awardAnswer } from '../../utils/xp';
@@ -23,6 +23,7 @@ import {
 import TrainerLayout from '../../components/TrainerLayout';
 import { authHeaders } from '../../auth';
 import { useAppearance } from '../../hooks/useAppearance';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { EMPTY_FEN, fetchBlindfoldRound, levelDescription, type BlindfoldItem } from '../../utils/blindfold';
 import { recordActivity } from '../../utils/activity';
 import { EMPTY_PLACEMENT } from '../../utils/editor';
@@ -41,7 +42,7 @@ import {
   type ReconstructSettings,
 } from '../../utils/reconstruct';
 import { playMoveSound } from '../../utils/sound';
-import { DrillPicker, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { DrillPicker, focusNext, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'memorize' | 'build' | 'feedback' | 'finished';
@@ -55,6 +56,7 @@ const PIECE_NAMES: Record<string, string> = { K: 'king', Q: 'queen', R: 'rook', 
 const NO_DESTS = new Map<Key, Key[]>();
 const noop = () => {};
 const TICK_MS = 100;
+const REAL_POSITION = 'The board shows the real position.';
 
 function pieceOfCode(code: PieceCode) {
   return { color: code[0] === 'w' ? ('white' as const) : ('black' as const), role: ROLES[code[1] as keyof typeof ROLES] };
@@ -95,6 +97,8 @@ interface ReconstructProps extends BlindfoldModeProps {
  */
 export default function Reconstruct({ username, kind, onKindChange }: ReconstructProps) {
   const [appearance, setAppearance] = useAppearance();
+  /** The panel is beside the board (TrainerLayout), and not under it as on a phone. */
+  const wide = useMediaQuery('(min-width: 1024px)');
   const [settings, setSettings] = useState<ReconstructSettings>(() => loadReconstructSettings());
   const [phase, setPhase] = useState<Phase>('setup');
   const [items, setItems] = useState<BlindfoldItem[]>([]);
@@ -337,15 +341,139 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
   const piecesToPlace = current ? countPieces(real) : 0;
   const placed = countPieces(placement);
 
+  // On a phone the panel is under the board, off the screen: there the pieces and "Check answer" stand right under the board, and the
+  // bar over it says what to do.
+  const palette = (
+    <div className="flex flex-col gap-1.5" role="group" aria-label="Pieces">
+      {[WHITE_PIECES, BLACK_PIECES].map((row) => (
+        <div key={row[0]} className="grid grid-cols-6 gap-1">
+          {row.map((code) => (
+            <button
+              key={code}
+              type="button"
+              data-testid={`tool-${code}`}
+              aria-label={pieceLabel(code)}
+              aria-pressed={tool === code}
+              title={pieceLabel(code)}
+              onMouseDown={(e) => startDragFromPalette(code, e)}
+              onTouchStart={(e) => startDragFromPalette(code, e)}
+              onClick={() => setTool(code)}
+              style={{ touchAction: 'none' }}
+              className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                tool === code
+                  ? 'bg-[#39ff88]/20 border-[#39ff88]'
+                  : `${code[0] === 'b' ? 'bg-[#707070]' : 'bg-[#0d0d0d]'} border-white/15 hover:border-white/60`
+              }`}
+            >
+              <img
+                src={`/pieces/${appearance.pieceSet}/${code}.svg`}
+                alt=""
+                draggable={false}
+                className="h-[88%] aspect-square select-none pointer-events-none"
+              />
+            </button>
+          ))}
+        </div>
+      ))}
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          data-testid="tool-pointer"
+          aria-pressed={tool === 'pointer'}
+          onClick={() => setTool('pointer')}
+          className={`${segmentClass(tool === 'pointer')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
+        >
+          <Hand className="w-4 h-4" aria-hidden="true" /> Move pieces
+        </button>
+        <button
+          type="button"
+          data-testid="tool-trash"
+          aria-pressed={tool === 'trash'}
+          onClick={() => setTool('trash')}
+          className={`${segmentClass(tool === 'trash')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
+        >
+          <Eraser className="w-4 h-4" aria-hidden="true" /> Delete pieces
+        </button>
+      </div>
+    </div>
+  );
+  const putBack = `Put the ${piecesToPlace} pieces back. Placed: ${placed}.`;
+  const buildHow = (
+    <p className="text-xs font-medium text-white/65 leading-snug">
+      Drag a piece onto the board, or pick one and tap squares. Tap the same piece again to take it off.
+    </p>
+  );
+  const buildBox = phase === 'build' && (
+    <div className="flex flex-col gap-3">
+      <p className={wide ? 'text-sm font-semibold text-white/80' : 'sr-only'} data-testid="status">
+        {putBack}
+      </p>
+      {palette}
+      {wide && buildHow}
+      <div className={wide ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-2'}>
+        <button type="button" onClick={check} data-testid="rebuild-check" className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
+          Check answer
+        </button>
+        <button
+          type="button"
+          data-testid="rebuild-clear"
+          onClick={() => setPlacement(EMPTY_PLACEMENT)}
+          className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
+        >
+          <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" /> Clear the board
+        </button>
+      </div>
+      {!wide && buildHow}
+    </div>
+  );
+  const feedbackBox = phase === 'feedback' && outcome && (
+    <div className="flex flex-col gap-3">
+      <p
+        className={`text-lg font-bold ${outcome.comparison.perfect ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
+        data-testid="status"
+      >
+        {outcome.comparison.perfect
+          ? 'Perfect!'
+          : `${outcome.comparison.correct} of ${outcome.comparison.total} pieces right.`}
+      </p>
+      {outcome.comparison.missed.length > 0 && (
+        <p className="text-sm font-semibold text-white/85" data-testid="missed">
+          Missing or misplaced:{' '}
+          <span className="font-bold text-white">{shortNames(outcome.comparison.missed)}</span>
+        </p>
+      )}
+      {outcome.comparison.extra.length > 0 && (
+        <p className="text-sm font-semibold text-white/85" data-testid="extra">
+          Not in the position:{' '}
+          <span className="font-bold text-white">{shortNames(outcome.comparison.extra)}</span>
+        </p>
+      )}
+      <p className={wide ? 'text-xs font-medium text-white/60' : 'sr-only'}>{REAL_POSITION}</p>
+      <button type="button" onClick={next} ref={focusNext} data-way-on className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
+        {index + 1 >= items.length ? 'See result' : 'Next position'}
+      </button>
+    </div>
+  );
+
   return (
     <TrainerLayout
       setupFirst={phase === 'setup'}
-      playing={phase === 'memorize' || phase === 'build'}
+      playing={phase === 'feedback' ? 0 : phase === 'memorize' || phase === 'build'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={phase === 'memorize' ? <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} /> : undefined}
+      phoneBar={
+        phase === 'memorize' ? (
+          <PhoneMemorize seconds={Math.ceil(msLeft / 1000)} onReady={hidePieces} />
+        ) : phase === 'build' || phase === 'feedback' ? (
+          // As high as the bar with the clock, so the board stays where it is.
+          <div className="grid min-h-[50px]">
+            <PhoneTask text={phase === 'build' ? putBack : REAL_POSITION} right={`${index + 1}/${items.length}`} />
+          </div>
+        ) : undefined
+      }
       board={board}
+      belowBoard={(!wide && (buildBox || feedbackBox)) || undefined}
       panel={
         <>
           {(phase === 'setup' || phase === 'loading') && (
@@ -458,109 +586,7 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
                 </div>
               )}
 
-              {phase === 'build' && (
-                <div className="flex flex-col gap-3">
-                  <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {`Put the ${piecesToPlace} pieces back. Placed: ${placed}.`}
-                  </p>
-                  <div className="flex flex-col gap-1.5" role="group" aria-label="Pieces">
-                    {[WHITE_PIECES, BLACK_PIECES].map((row) => (
-                      <div key={row[0]} className="grid grid-cols-6 gap-1">
-                        {row.map((code) => (
-                          <button
-                            key={code}
-                            type="button"
-                            data-testid={`tool-${code}`}
-                            aria-label={pieceLabel(code)}
-                            aria-pressed={tool === code}
-                            title={pieceLabel(code)}
-                            onMouseDown={(e) => startDragFromPalette(code, e)}
-                            onTouchStart={(e) => startDragFromPalette(code, e)}
-                            onClick={() => setTool(code)}
-                            style={{ touchAction: 'none' }}
-                            className={`h-10 rounded-xl border transition-colors duration-150 cursor-grab flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-                              tool === code
-                                ? 'bg-[#39ff88]/20 border-[#39ff88]'
-                                : `${code[0] === 'b' ? 'bg-[#707070]' : 'bg-[#0d0d0d]'} border-white/15 hover:border-white/60`
-                            }`}
-                          >
-                            <img
-                              src={`/pieces/${appearance.pieceSet}/${code}.svg`}
-                              alt=""
-                              draggable={false}
-                              className="h-[88%] aspect-square select-none pointer-events-none"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        data-testid="tool-pointer"
-                        aria-pressed={tool === 'pointer'}
-                        onClick={() => setTool('pointer')}
-                        className={`${segmentClass(tool === 'pointer')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
-                      >
-                        <Hand className="w-4 h-4" aria-hidden="true" /> Move pieces
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="tool-trash"
-                        aria-pressed={tool === 'trash'}
-                        onClick={() => setTool('trash')}
-                        className={`${segmentClass(tool === 'trash')} !min-h-[36px] !py-1.5 flex items-center justify-center gap-2 border border-white/10`}
-                      >
-                        <Eraser className="w-4 h-4" aria-hidden="true" /> Delete pieces
-                      </button>
-                    </div>
-                  </div>
-                  <p className="text-xs font-medium text-white/65 leading-snug">
-                    Drag a piece onto the board, or pick one and tap squares. Tap the same piece again to take it
-                    off.
-                  </p>
-                  <button type="button" onClick={check} data-testid="rebuild-check" className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    Check answer
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="rebuild-clear"
-                    onClick={() => setPlacement(EMPTY_PLACEMENT)}
-                    className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
-                  >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" /> Clear the board
-                  </button>
-                </div>
-              )}
-
-              {phase === 'feedback' && outcome && (
-                <div className="flex flex-col gap-3">
-                  <p
-                    className={`text-lg font-bold ${outcome.comparison.perfect ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
-                    data-testid="status"
-                  >
-                    {outcome.comparison.perfect
-                      ? 'Perfect!'
-                      : `${outcome.comparison.correct} of ${outcome.comparison.total} pieces right.`}
-                  </p>
-                  {outcome.comparison.missed.length > 0 && (
-                    <p className="text-sm font-semibold text-white/85" data-testid="missed">
-                      Missing or misplaced:{' '}
-                      <span className="font-bold text-white">{shortNames(outcome.comparison.missed)}</span>
-                    </p>
-                  )}
-                  {outcome.comparison.extra.length > 0 && (
-                    <p className="text-sm font-semibold text-white/85" data-testid="extra">
-                      Not in the position:{' '}
-                      <span className="font-bold text-white">{shortNames(outcome.comparison.extra)}</span>
-                    </p>
-                  )}
-                  <p className="text-xs font-medium text-white/60">The board shows the real position.</p>
-                  <button type="button" onClick={next} autoFocus className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    {index + 1 >= items.length ? 'See result' : 'Next position'}
-                  </button>
-                </div>
-              )}
+              {wide && (buildBox || feedbackBox)}
             </div>
           )}
 
