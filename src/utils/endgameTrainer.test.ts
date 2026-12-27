@@ -1,15 +1,32 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { lessonBySlug } from '../theory/endgames.ts';
-import { ENDGAME_LIST, HOLD_MOVES, endgameState } from './endgameTrainer.ts';
+import { ENDGAME_LEVELS, ENDGAME_LIST, HOLD_MOVES, endgameState } from './endgameTrainer.ts';
 
 test('every endgame is a legal position with a goal, a lesson and a name of its own', () => {
   assert.equal(new Set(ENDGAME_LIST.map((e) => e.id)).size, ENDGAME_LIST.length);
   for (const endgame of ENDGAME_LIST) {
     const chess = new Chess(endgame.fen);
     assert.equal(endgameState(chess, endgame, 0), 'playing', endgame.id);
-    assert.ok(lessonBySlug(endgame.lesson), endgame.lesson);
+    if (endgame.lesson) assert.ok(lessonBySlug(endgame.lesson), endgame.lesson);
+  }
+  assert.equal(new Set(ENDGAME_LIST.map((e) => e.title)).size, ENDGAME_LIST.length);
+  assert.equal(new Set(ENDGAME_LIST.map((e) => e.fen)).size, ENDGAME_LIST.length);
+});
+
+test('the list goes level by level, and no level is empty', () => {
+  const levels = ENDGAME_LIST.map((e) => e.level);
+  assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
+  assert.deepEqual([...new Set(levels)], ENDGAME_LEVELS.map((_, at) => at + 1));
+});
+
+test('every name and every tip is translated', () => {
+  const dir = new URL('../i18n/lang/', import.meta.url);
+  for (const file of readdirSync(dir)) {
+    const dict = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
+    for (const text of [...ENDGAME_LEVELS, ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip])]) assert.ok(dict[text], `${file}: ${text}`);
   }
 });
 
