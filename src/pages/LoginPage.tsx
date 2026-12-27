@@ -8,7 +8,7 @@ import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_
 import { auth, supabaseConfig, useAuth } from '../auth';
 import type { AuthSession } from '../auth/client';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
-import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
+import { lichessProblem, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { askForReset, parseResetHash, resetIsOn } from '../auth/reset';
 import { currentLang } from '../i18n';
 import { accountReady, useSyncState } from '../sync';
@@ -302,31 +302,9 @@ export default function LoginPage() {
       });
       return;
     }
-    const said = lichessNotice(window.location.search);
-    if (said?.tone === 'error') setError(said.text);
-    else if (said) setNotice(said.text);
+    const problem = lichessProblem(window.location.search);
+    if (problem) setError(problem);
   }, []);
-
-  // Links the Lichess account to this account: the server checks the sign-in and gives back the address of Lichess.
-  const linkLichess = async () => {
-    const token = state.session?.accessToken;
-    if (!token || busy) return;
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const response = await fetch('/api/auth/lichess/link', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-      const body = (await response.json().catch(() => null)) as { url?: string; error?: string } | null;
-      if (response.ok && typeof body?.url === 'string' && body.url.startsWith('https://lichess.org/oauth?')) {
-        window.location.assign(body.url);
-        return;
-      }
-      setError(body?.error ?? 'Could not reach Lichess. Please try again.');
-    } catch {
-      setError('Could not reach the server. Check your connection and try again.');
-    }
-    setBusy(false);
-  };
 
   const goNext = () => {
     setLeaving(true);
@@ -437,9 +415,6 @@ export default function LoginPage() {
             <a href="/" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
               Continue
             </a>
-            <button type="button" data-testid="lichess-link" disabled={busy} onClick={() => void linkLichess()} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-              <span aria-hidden="true">♞</span> Link my Lichess account
-            </button>
             <button
               type="button"
               data-testid="sign-out"
