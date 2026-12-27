@@ -281,6 +281,38 @@ input::-ms-clear {
   background-color: rgba(20, 60, 100, 0.45);
 }
 
+/* Ocean */
+.board-theme-ocean cg-board square.move-dest {
+  background: radial-gradient(rgba(8, 34, 66, 0.42) 19%, rgba(0, 0, 0, 0) 21%);
+}
+.board-theme-ocean cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 0%, transparent 76%, rgba(8, 34, 66, 0.38) 78%);
+}
+@media (hover: hover) {
+  .board-theme-ocean cg-board square.move-dest:hover {
+    background: rgba(8, 34, 66, 0.25);
+  }
+}
+.board-theme-ocean cg-board square.selected {
+  background-color: rgba(8, 34, 66, 0.45);
+}
+
+/* Teal */
+.board-theme-teal cg-board square.move-dest {
+  background: radial-gradient(rgba(4, 48, 40, 0.42) 19%, rgba(0, 0, 0, 0) 21%);
+}
+.board-theme-teal cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 0%, transparent 76%, rgba(4, 48, 40, 0.38) 78%);
+}
+@media (hover: hover) {
+  .board-theme-teal cg-board square.move-dest:hover {
+    background: rgba(4, 48, 40, 0.25);
+  }
+}
+.board-theme-teal cg-board square.selected {
+  background-color: rgba(4, 48, 40, 0.45);
+}
+
 /* 4. Purple */
 .board-theme-purple cg-board square.move-dest {
   background: radial-gradient(rgba(50, 25, 85, 0.42) 19%, rgba(0, 0, 0, 0) 21%);

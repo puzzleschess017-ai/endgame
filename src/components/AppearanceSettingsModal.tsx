@@ -75,8 +75,8 @@ export default function AppearanceSettingsModal({
         </div>
 
         <h3 className="mt-1 text-[13px] font-semibold text-white/70">Board colours</h3>
-        {/* A colour needs no word under it: the name is there for a screen reader and under the mouse. */}
-        <div className="mt-2 grid grid-cols-7 gap-2">
+        {/* A colour needs no word under it: the name is there for a screen reader and under the mouse. On a phone two squares each, as wide as a finger. */}
+        <div className="mt-2 grid grid-cols-9 max-sm:grid-cols-5 gap-2">
           {BOARD_THEMES.map((theme) => {
             const active = settings.boardTheme === theme.id;
             return (
@@ -88,7 +88,7 @@ export default function AppearanceSettingsModal({
                 aria-label={theme.name}
                 title={theme.name}
                 data-testid={`board-theme-${theme.id}`}
-                className={`aspect-square rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 cursor-pointer outline-2 outline-offset-2 focus-visible:outline-white ${
+                className={`aspect-square max-sm:aspect-[2/1] rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 max-sm:grid-rows-1 max-sm:[&>span:nth-child(n+3)]:hidden cursor-pointer outline-2 outline-offset-2 focus-visible:outline-white ${
                   active ? 'outline-[#39ff88]' : 'outline-transparent hover:outline-white/40'
                 }`}
               >

@@ -55,6 +55,8 @@ export const BOARD_THEMES: Array<{
   { id: 'brown', name: 'Brown', lightClass: 'bg-[#f0d9b5]', darkClass: 'bg-[#b58863]' },
   { id: 'maple', name: 'Maple', lightClass: 'bg-[#debd91]', darkClass: 'bg-[#b87541]' },
   { id: 'blue', name: 'Blue', lightClass: 'bg-[#dee3e6]', darkClass: 'bg-[#8ca2ad]' },
+  { id: 'ocean', name: 'Ocean', lightClass: 'bg-[#e4ecf3]', darkClass: 'bg-[#4f7ea6]' },
+  { id: 'teal', name: 'Teal', lightClass: 'bg-[#e3efe9]', darkClass: 'bg-[#4f9186]' },
   { id: 'purple', name: 'Purple', lightClass: 'bg-[#e6dff0]', darkClass: 'bg-[#7d5ba6]' },
   { id: 'grey', name: 'Grey', lightClass: 'bg-[#e0e0e0]', darkClass: 'bg-[#888888]' },
   { id: 'pink', name: 'Pink', lightClass: 'bg-[#f4e1e6]', darkClass: 'bg-[#c26a85]' },
@@ -93,7 +95,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   pieceSet: 'merida',
 };
 
-const VALID_THEMES = new Set<BoardTheme>(['green', 'brown', 'maple', 'blue', 'purple', 'grey', 'pink']);
+const VALID_THEMES = new Set<BoardTheme>(BOARD_THEMES.map((theme) => theme.id));
 // A set that was taken off the site (saved in someone's browser or account) is not in the list: they get the default one.
 const VALID_PIECES = new Set<PieceSet>(PIECE_SETS.map((set) => set.id));
 
@@ -240,6 +242,20 @@ export const BOARD_THEME_PALETTES: Record<
     lastMove: 'rgba(155, 199, 0, 0.41)',
     coordLight: '#4f6773',
     coordDark: '#dee3e6',
+  },
+  ocean: {
+    light: '#e4ecf3',
+    dark: '#4f7ea6',
+    lastMove: 'rgba(155, 199, 0, 0.42)',
+    coordLight: '#33597b',
+    coordDark: '#e4ecf3',
+  },
+  teal: {
+    light: '#e3efe9',
+    dark: '#4f9186',
+    lastMove: 'rgba(170, 205, 0, 0.46)',
+    coordLight: '#2f655c',
+    coordDark: '#e3efe9',
   },
   purple: {
     light: '#e6dff0',

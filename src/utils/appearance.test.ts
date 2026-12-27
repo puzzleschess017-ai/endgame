@@ -6,6 +6,8 @@ import {
   BOARD_SIZES,
   BOARD_SIZE_CLASS_MAP,
   DEFAULT_BOARD_SIZE,
+  BOARD_THEME_PALETTES,
+  BOARD_THEMES,
   PIECE_SETS,
   pieceCredits,
   boardSizeClassFor,
@@ -62,6 +64,22 @@ test('every piece set on offer has its twelve pictures and its styles, and nothi
         assert.ok(css.includes(`/pieces/${id}/${side}${piece}.svg`), `${id}/${side}${piece} in index.css`);
       }
     }
+  }
+});
+
+test('every board colour on offer has its palette and its styles, and is remembered', () => {
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+  assert.deepEqual([...new Set([...css.matchAll(/\.board-theme-([a-z]+)/g)].map((m) => m[1]))].sort(), BOARD_THEMES.map((theme) => theme.id).sort());
+  const saved = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => void saved.set(key, value),
+  };
+  for (const { id, lightClass, darkClass } of BOARD_THEMES) {
+    const { light, dark } = BOARD_THEME_PALETTES[id];
+    assert.deepEqual([lightClass, darkClass], [`bg-[${light}]`, `bg-[${dark}]`], id);
+    saveAppearanceSettings({ boardSize: 480, boardTheme: id, pieceSet: 'merida' });
+    assert.equal(loadAppearanceSettings().boardTheme, id);
   }
 });
 
