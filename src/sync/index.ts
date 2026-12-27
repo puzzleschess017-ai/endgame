@@ -67,6 +67,14 @@ if (typeof window !== 'undefined') {
   window.addEventListener('online', () => check(true));
 }
 
+/**
+ * After signing in: resolves when the results of the account are in this browser (or after a few seconds, on a slow connection), so
+ * the next page shows the account and not, for a moment, the guest.
+ */
+export async function accountReady(): Promise<void> {
+  await Promise.race([sync.settled(), new Promise<void>((resolve) => setTimeout(resolve, 5000))]);
+}
+
 /** Signs out after the results are on the account (waits a few seconds at most). */
 export async function signOutAndSync(): Promise<void> {
   if (auth.getState().session && sync.hasUnsaved()) {

@@ -1,7 +1,8 @@
 // Unfinished runs (the Woodpecker cycle in progress, the Puzzle Streak run in progress) are kept on the device so a page
 // reload or a closed tab does not lose them. They belong to whoever was using the device, not to the device:
 // when another account signs in (or an account signs out) they must not be offered to the next person.
-// A guest who signs in or signs up keeps what they were doing.
+// What a guest had in progress goes on in a new account; one that has results already does not get it (sync/engine.ts decides, once
+// it has read the account).
 export const RUN_OWNER_KEY = 'ctg_run_owner_v1';
 
 /** The Woodpecker session in progress (STORAGE_KEY of utils/chessHelpers.ts) and the Streak run (utils/streak.ts). */

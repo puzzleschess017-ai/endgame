@@ -11,12 +11,13 @@ import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } fro
 import { lichessNotice, lichessStartHref, parseLichessHash } from '../auth/lichess';
 import { askForReset, parseResetHash, resetIsOn } from '../auth/reset';
 import { currentLang } from '../i18n';
-import { useSyncState } from '../sync';
+import { accountReady, useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
+import { loadXp } from '../utils/xp';
 
 type Mode = 'signin' | 'signup';
 
@@ -273,7 +274,7 @@ export default function LoginPage() {
     setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
       if (result.ok) {
-        goTo(next);
+        void accountReady().then(() => goTo(next));
         return;
       }
       setBusy(false);
@@ -292,7 +293,7 @@ export default function LoginPage() {
       setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
         if (result.ok) {
-          goTo(returned.next);
+          void accountReady().then(() => goTo(returned.next));
           return;
         }
         setBusy(false);
@@ -329,7 +330,7 @@ export default function LoginPage() {
 
   const goNext = () => {
     setLeaving(true);
-    goTo(nextPath(window.location.search));
+    void accountReady().then(() => goTo(nextPath(window.location.search)));
   };
 
   const submit = async (e: FormEvent) => {
@@ -366,6 +367,9 @@ export default function LoginPage() {
   const signedIn = state.session !== null;
   // Someone who searched their own games as a guest and wants to solve what was found.
   const [waiting] = useState(() => (nextPath(window.location.search) === '/games' ? chances(loadShownGames() ?? EMPTY_STORE).length : 0));
+
+  // Logging in opens the account with its own results (src/sync/engine.ts): someone who has just played as a guest is told so.
+  const [playedAsGuest] = useState(() => state.session === null && loadXp().total > 0);
 
   return (
     <AppShell username={state.name || readSavedUsername()}>
@@ -457,7 +461,9 @@ export default function LoginPage() {
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
                 {mode === 'signup'
                   ? 'Your puzzles, streak and XP are saved on every device.'
-                  : 'Log in to keep your results on every device and unlock more training options.'}
+                  : playedAsGuest && waiting === 0
+                    ? 'You will see your account as you left it. What you played as a guest is only kept with a new account.'
+                    : 'Log in to keep your results on every device and unlock more training options.'}
               </p>
             </div>
 

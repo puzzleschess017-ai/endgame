@@ -180,14 +180,15 @@ and mute are one setting for the whole site, saved in `ctg_sound_v1` and read wi
 the site always had and 100 % is twice that.
 
 A phone allows sound only after a tap has ended, so the first tap on a page opens it, and a sound asked for a moment
-too early (a move made with two taps is played when the finger comes down) waits for it. A new page whose board plays
-sounds goes in `SOUND_PAGES` (`src/components/Sidebar.tsx`), or its top bar on a phone has no volume button.
+too early (a move made with two taps is played when the finger comes down) waits for it. The speaker button is in the top
+bar of every page, on phones too (`src/components/Sidebar.tsx`).
 
 ### Board Editor and Board Analysis
 
 The two tools are for bigger screens: below 640 px (phones) they are not in the top menu, and opening `/editor` or
 `/analysis` there shows a short note with a link Home (`BigScreenOnly`; the tool code is not even downloaded).
-On phones the top menu also scrolls so the current page's entry sits in the middle and stays highlighted.
+On phones the top menu also scrolls so the current page's entry sits in the middle and stays highlighted. From one page to
+another it glides there from where it stood (`MobileTabs` in `src/components/Sidebar.tsx`).
 
 The two tools share the board component with the trainers. `ChessboardPanel` has an optional `edit`
 prop that turns it into an editor (free movement, a piece dragged off the board is deleted, new
@@ -349,17 +350,17 @@ Woodpecker cycles, solved Mate in 2 puzzles, personal bests of Streak, Sprint, C
 colours and sound stay on the device. On the server they are one row per key in the table `user_data`
 (created by `supabase/schema.sql`, protected so everybody sees only their own rows).
 
-- **Signing in:** the account's results are read and put together with the ones in this browser. Results made
-  as a guest are *added* to the account (days are summed, bests take the larger value, cycles are joined by
-  their id), once. Later syncs of the same account never add anything twice (`reconcile`: the larger value of
-  each day wins).
+- **Signing in:** the account's results are read into this browser. What was done as a guest (results, and a run that is not
+  finished) is put aside at that moment: a *new* account, one with no results yet, gets it with its first sync, once; an account
+  that has results does not, so whoever logs in finds it as they left it. The one exception are the games a guest searched, which
+  join an account that has no player for that site yet. Later syncs of the same account never add anything twice (`reconcile`:
+  the larger value of each day wins).
 - **While signed in:** a changed result is saved within about 5 seconds; the account is read again when the
   tab comes back, after reconnecting and every 5 minutes, so results from another device show up (Home and
   Statistics redraw by themselves).
 - **Signing out:** the results are saved first (waits 4 seconds at most), then removed from this browser, so the
-  next visitor is a guest. Results that could not be saved are kept. They hold the account's earlier results too,
-  so the browser remembers whose they are: the same account signing in again puts them together with its own
-  (the larger number of each day wins, nothing is counted twice); another account gets them as a guest's.
+  next visitor is a guest who starts from nothing. Results that could not be saved are put aside for that account
+  (`ctg_sync_aside_v1`) and go on it at its next sign-in here; nobody else gets them.
 - **When saving fails** (offline, or the table is missing) nothing in the browser changes; the account page
   says so and the sync tries again after a minute.
 - Known limit: two devices that train on the same day while offline both count that day; when they meet, the

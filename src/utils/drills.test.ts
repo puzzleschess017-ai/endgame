@@ -9,6 +9,7 @@ import {
   drillLabel,
   drillLimitLabel,
   givesCheck,
+  hasTypedAnswers,
   loadDrillLimit,
   saveDrillLimit,
   secondsPerAnswer,
@@ -260,6 +261,14 @@ test('seconds per answer', () => {
   assert.equal(secondsPerAnswer(10_000, 4), 2.5);
   assert.equal(secondsPerAnswer(12_345, 7), 1.8);
   assert.equal(secondsPerAnswer(5000, 0), 0);
+});
+
+test('the drills with typed answers are named right: on a phone their answer box stands under the question', () => {
+  for (const kind of QUESTION_KINDS) {
+    const typed = Array.from({ length: 200 }, () => makeQuestion(kind)).some((q) => q.entry !== undefined);
+    assert.equal(hasTypedAnswers(kind), typed, kind);
+  }
+  assert.equal(hasTypedAnswers('reconstruct'), false);
 });
 
 test('typed answers are cleaned up: numbers keep digits, squares keep a file and a rank', () => {

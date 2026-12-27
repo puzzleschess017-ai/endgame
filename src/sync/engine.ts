@@ -1,22 +1,25 @@
 // Keeps the results of the signed-in visitor on the account, so they follow the visitor to every device.
 //
 // The pages keep writing their results to localStorage as always. This engine watches those keys:
-//  - when someone signs in, the account's results are read and put together with the ones in this browser
-//    (results made as a guest are added to the account the first time);
+//  - when someone signs in, the account's results are read and put together with the ones of this account in this browser;
+//  - what was done as a guest is put aside at that moment. A new account gets it with its first sync ("create a free account to
+//    keep your results"); an account that has results already does not: whoever logs in finds it as they left it;
 //  - when a result changes, the account is updated a few seconds later;
-//  - when someone signs out, whatever is saved on the account is removed from this browser, so the next
-//    visitor is a guest. Results that could not be saved yet stay, and they still belong to that account: if the
-//    same account signs in again they are put back on it, and if ANOTHER account signs in they are put aside
-//    (never added to the other account, which would count every puzzle of the first one again).
+//  - when someone signs out, the results of the account are removed from this browser, so the next visitor is a guest who starts
+//    from nothing. Results that could not be saved yet are put aside for that account and go on it at its next sign-in (never to
+//    another account, which would count every puzzle of the first one again).
 // All merging is in data.ts; nothing here is specific to the browser, so it is tested with fakes.
 import type { AuthSession } from '../auth/client';
 import type { SyncClient } from './client';
-import { SYNCED, fingerprint, isEmptyData, mergeData, parse, serialize, type DataKind, type MergeMode } from './data.ts';
+import { IN_PROGRESS_KEYS } from '../utils/runOwner.ts';
+import { guestGamesFor } from '../utils/ownGames.ts';
+import { SYNCED, fingerprint, isEmptyData, mergeData, parse, serialize, type DataKind } from './data.ts';
 
 export const SYNC_STATE_KEY = 'ctg_sync_v1';
-/** Unsaved results of an account that signed out while another account signed in: { accountId: { key: text } }. */
+/** Results waiting for their owner: { accountId: { key: text } }, and under "guest" what was done before signing in. */
 export const SYNC_ASIDE_KEY = 'ctg_sync_aside_v1';
 const ASIDE_ACCOUNTS_KEPT = 5;
+const GUEST = 'guest';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -103,21 +106,41 @@ export function createSyncEngine(parts: SyncEngineParts) {
     }
   }
 
-  function writeAside(aside: Record<string, Record<string, string>>): void {
+  /** False when the storage is full or blocked. */
+  function writeAside(aside: Record<string, Record<string, string>>): boolean {
     try {
       const owners = Object.keys(aside);
       for (const old of owners.slice(0, Math.max(0, owners.length - ASIDE_ACCOUNTS_KEPT))) delete aside[old];
       if (Object.keys(aside).length === 0) storage.removeItem(SYNC_ASIDE_KEY);
       else storage.setItem(SYNC_ASIDE_KEY, JSON.stringify(aside));
+      return true;
     } catch {
-      // storage full or blocked: the results that were put aside may be lost, nothing else is affected
+      return false;
     }
   }
 
   /**
-   * The results in this browser belong to another account than the one signing in (it was signed out here with results
-   * that were not on it yet). What is on that account is removed; what is not is put aside for it, so that its owner gets
-   * it back at the next sign-in. Nothing of it goes to the account that signs in now.
+   * Somebody signs in who was a guest here. From now on this browser holds the results of the account, so what the guest did
+   * (results, and a run that is not finished) is put aside until the account has been read: then it is known whether the account
+   * is a new one, which gets it.
+   */
+  function putGuestAside(userId: string): void {
+    const mine: Record<string, string> = {};
+    for (const key of [...SYNCED.map((entry) => entry.key), ...IN_PROGRESS_KEYS]) {
+      const raw = storage.getItem(key);
+      if (raw !== null) mine[key] = raw;
+    }
+    // When it can not be put aside it stays where it is, as the account's: nothing is lost, and nothing is added up.
+    if (Object.keys(mine).length > 0 && writeAside({ ...readAside(), [GUEST]: mine })) {
+      for (const key of Object.keys(mine)) storage.removeItem(key);
+      setState({ version: state.version + 1 });
+    }
+    writeSaved({ owner: userId, synced: {} });
+  }
+
+  /**
+   * The results in this browser belong to an account that is not the one using it now: it signed out, or another one signs in.
+   * What is on that account is removed; what is not is put aside for it, so that its owner gets it back at the next sign-in.
    */
   function leaveOwner(saved: Saved): void {
     const aside = readAside();
@@ -150,34 +173,19 @@ export function createSyncEngine(parts: SyncEngineParts) {
     return !!saved && localChanges(saved).length === 0;
   }
 
-  /**
-   * Nobody is signed in: results that belong to an account (and are on it) are removed from this browser.
-   * Results that were never saved stay and count as the guest's own.
-   */
+  /** Nobody is signed in: the results of the account leave this browser, and the guest starts from nothing. */
   function becomeGuest(): void {
     const saved = readSaved();
-    if (saved) {
-      let removed = false;
-      let kept = false;
-      for (const { key } of SYNCED) {
-        const raw = storage.getItem(key);
-        if (raw === null) continue;
-        if (fingerprint(raw) === (saved.synced[key] ?? '')) {
-          storage.removeItem(key);
-          removed = true;
-        } else {
-          kept = true;
-        }
-      }
-      // Results that were not on the account yet stay here, and they hold the account's earlier results as
-      // well. So whose they are is remembered: when the same account signs in again they are put together
-      // with the account's (the larger number of each day wins). Forgetting it would make the next sign-in
-      // treat them as a guest's and ADD them to what the account has, counting every puzzle again.
-      writeSaved(kept ? { owner: saved.owner, synced: {} } : null);
-      setState({ status: 'off', error: '', version: removed ? state.version + 1 : state.version });
-    } else if (state.status !== 'off') {
-      setState({ status: 'off', error: '' });
-    }
+    if (saved) leaveOwner(saved);
+    else if (state.status !== 'off') setState({ status: 'off', error: '' });
+    // Signed out before the account could be read: what the guest had done is still aside, and comes back.
+    const waiting = readAside();
+    const mine = waiting[GUEST];
+    if (!mine) return;
+    for (const [key, raw] of Object.entries(mine)) if (storage.getItem(key) === null) storage.setItem(key, raw);
+    delete waiting[GUEST];
+    writeAside(waiting);
+    setState({ version: state.version + 1 });
   }
 
   async function runOnce(session: AuthSession): Promise<void> {
@@ -186,6 +194,7 @@ export function createSyncEngine(parts: SyncEngineParts) {
       // Left over from another account (it signed out before everything was saved): its results are put aside.
       leaveOwner(before);
     }
+    if (!readSaved()) putGuestAside(session.userId);
 
     const remote = await client.fetchAll(session);
     if (!remote.ok) {
@@ -194,27 +203,33 @@ export function createSyncEngine(parts: SyncEngineParts) {
     }
     if (getSession()?.userId !== session.userId) return; // signed out or switched while waiting
 
-    // Whose results are in this browser is read NOW, together with the results themselves, and not before the account
-    // was read: another tab may have synced while this one waited, and deciding from the earlier look would count the
-    // same results twice ("combine" them with the account's again).
-    let saved = readSaved();
-    if (saved && saved.owner !== session.userId) {
-      leaveOwner(saved);
-      saved = null;
-    }
-    // "reconcile" when this browser already holds this account's results, "combine" for a guest's results.
-    const mode: MergeMode = saved ? 'reconcile' : 'combine';
+    // Whose results are in this browser is read again, together with the results themselves: another tab may have changed the
+    // account while this one waited.
+    const saved = readSaved();
+    if (saved && saved.owner !== session.userId) leaveOwner(saved);
 
     // The merge itself does not wait, so no result written meanwhile is lost.
     const plan: Array<{ key: string; kind: DataKind; value: unknown; raw: string; localRaw: string | null; empty: boolean }> = [];
     const toSave: Record<string, unknown> = {};
-    // Results of this account that were put aside while another account was signed in come back now.
-    const aside = readAside()[session.userId];
+    // Results of this account that were put aside when it signed out come back now.
+    const waiting = readAside();
+    const aside = waiting[session.userId];
+    // What was done as a guest goes to a new account, one with no results yet. An account that has some keeps only its own, and
+    // of the guest's the games that were searched: the way from "sign in to solve them" to solving them.
+    const guest = waiting[GUEST];
+    const isNew = SYNCED.every(({ key, kind }) => isEmptyData(kind, remote.value[key]));
+    const fromGuest = (key: string, kind: DataKind): unknown => {
+      if (!guest || !(key in guest)) return null;
+      if (isNew) return parse(guest[key]);
+      return kind === 'games' ? guestGamesFor(remote.value[key], parse(guest[key])) : null;
+    };
     for (const { key, kind } of SYNCED) {
       const localRaw = storage.getItem(key);
       const onAccount = remote.value[key];
       const theirs = aside && key in aside ? mergeData(kind, onAccount, parse(aside[key]), 'reconcile') : onAccount;
-      const value = mergeData(kind, parse(localRaw), theirs, mode);
+      const own = mergeData(kind, parse(localRaw), theirs, 'reconcile');
+      const joining = fromGuest(key, kind);
+      const value = joining === null ? own : mergeData(kind, own, joining, 'combine');
       const raw = serialize(value);
       const empty = isEmptyData(kind, value);
       plan.push({ key, kind, value, raw, localRaw, empty });
@@ -232,10 +247,13 @@ export function createSyncEngine(parts: SyncEngineParts) {
       if (getSession()?.userId !== session.userId) return;
     }
 
-    // The results that were put aside are on the account now.
-    if (aside) {
+    // The results that were put aside are on the account now. An unfinished run is not a result: a new account goes on with it
+    // here, unless one was started meanwhile.
+    if (aside || guest) {
+      if (guest && isNew) for (const key of IN_PROGRESS_KEYS) if (key in guest && storage.getItem(key) === null) storage.setItem(key, guest[key]);
       const left = readAside();
       delete left[session.userId];
+      delete left[GUEST];
       writeAside(left);
     }
 
@@ -310,8 +328,11 @@ export function createSyncEngine(parts: SyncEngineParts) {
       const session = getSession();
       const saved = readSaved();
       if (!session) return false;
-      return !saved || saved.owner !== session.userId || localChanges(saved).length > 0;
+      const waiting = readAside();
+      return !saved || saved.owner !== session.userId || localChanges(saved).length > 0 || GUEST in waiting || session.userId in waiting;
     },
+    /** Resolves when the sync that is running (if any) has ended. */
+    settled: (): Promise<void> => running ?? Promise.resolve(),
     becomeGuest,
     isClean,
   };

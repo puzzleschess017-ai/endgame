@@ -18,12 +18,14 @@ import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../
 import { useAuth } from '../../auth';
 import { canPlayDrills, clampDrill, clampDrillLimit, tierFor, unlockHint } from '../../utils/access';
 import { useAppearance } from '../../hooks/useAppearance';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import {
   DRILL_DURATION_MS,
   DRILL_LIMITS,
   drillAccuracy,
   drillLabel,
   drillLimitLabel,
+  hasTypedAnswers,
   loadDrillBest,
   loadDrillKind,
   loadDrillLimit,
@@ -76,6 +78,8 @@ export default function Drills({ username }: BlindfoldModeProps) {
   /** What is typed in the answer box (the drills with a typed answer). */
   const [typed, setTyped] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  /** The panel is under the question (TrainerLayout): phones and tablets. */
+  const stacked = useMediaQuery('(max-width: 1023px)');
 
   const phaseRef = useRef<Phase>('setup');
   const kindRef = useRef(kind);
@@ -217,9 +221,11 @@ export default function Drills({ username }: BlindfoldModeProps) {
     [answer],
   );
 
-  // The cursor goes to the answer box with every typed question, so the keyboard is all you need.
+  // The cursor goes to the answer box with every typed question, so the keyboard is all you need. The page stays where it is:
+  // the player has the question in front of them.
   useEffect(() => {
-    if (phase === 'running' && question?.entry) inputRef.current?.focus();
+    const input = inputRef.current;
+    if (phase === 'running' && question?.entry && input && input !== document.activeElement) input.focus({ preventScroll: true });
   }, [phase, question]);
 
   // Keyboard: L/D, Y/N or 1-6, whatever the current question offers.
@@ -257,21 +263,129 @@ export default function Drills({ username }: BlindfoldModeProps) {
   const endless = limit === 'endless';
   const lowTime = !endless && msLeft > 0 && msLeft <= 10_000;
 
+  // On a phone the panel is under the question, and the keyboard covers half of the screen: with the answer box in the panel the
+  // page had to go down to it, away from the question. In the drills with typed answers they stand together, over the keyboard.
+  const together = stacked && hasTypedAnswers(kind);
+  const answers = question && (
+    <>
+      {question.entry ? (
+        <form
+          className="flex gap-2.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (typed !== '') answer(typed);
+          }}
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            value={typed}
+            onChange={(event) => onType(event.target.value)}
+            inputMode={question.entry === 'number' ? 'numeric' : 'text'}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={question.entry === 'number' ? 3 : 4}
+            placeholder={question.entry === 'number' ? 'Number' : 'Square, e.g. f3'}
+            aria-label={question.entry === 'number' ? 'Your answer (a number)' : 'Your answer (a square, such as f3)'}
+            data-testid="answer-input"
+            className="flex-1 min-w-0 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] text-white text-2xl font-bold text-center px-3 min-h-[56px] outline-none placeholder:text-white/35 placeholder:text-base placeholder:font-semibold"
+          />
+          <button
+            type="submit"
+            // The cursor stays in the box, so the keyboard of a phone does not close and open again.
+            onMouseDown={(event) => event.preventDefault()}
+            data-testid="answer-submit"
+            className="px-6 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          >
+            OK
+          </button>
+        </form>
+      ) : (
+        <div
+          className={`grid gap-2.5 ${question.options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}
+          role="group"
+          aria-label="Answers"
+        >
+          {question.options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => answer(option.value)}
+              aria-keyshortcuts={option.key.toUpperCase()}
+              className="py-4 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <p
+        className={`text-center text-sm font-semibold ${together ? 'min-h-[40px]' : 'min-h-[20px]'} ${last && !last.ok ? 'text-[#ff7a7a]' : 'text-[#39ff88]'}`}
+        aria-live="polite"
+        data-testid="last"
+      >
+        {last
+          ? last.ok
+            ? '✓ Correct'
+            : (
+              // The sign stands apart: with it in the same text no language knew the sentence.
+              <>
+                <span aria-hidden="true">✗ </span>
+                <span>{last.text}</span>
+              </>
+            )
+          : question.entry === 'number'
+            ? together
+              ? 'Type the number, then press OK'
+              : 'Type the number, then press Enter'
+            : question.entry === 'square'
+              ? 'Type the square, for example f3'
+              : !together && 'Keys: ' + question.options.map((o) => o.key.toUpperCase()).join(' / ')}
+      </p>
+    </>
+  );
+
   return (
     <TrainerLayout
-      setupFirst={phase === 'setup'}
+      setupFirst={phase === 'setup' || (together && phase === 'finished')}
       playing={phase === 'running'}
       hideBoardControls
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
       board={
+        together && phase === 'running' && question ? (
+        <div className="w-full rounded-2xl bg-[#171717] border border-white/10 flex flex-col gap-2.5 p-4" data-testid="typed-card">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-white/60 text-sm font-semibold">{drillLabel(question.kind)}</p>
+            {/* The panel says it to a screen reader. */}
+            <span className={`text-xl leading-none font-bold tabular-nums ${lowTime ? 'text-[#ff7a7a]' : 'text-white'}`} aria-hidden="true">
+              {formatClock(msLeft)}
+            </span>
+          </div>
+          {/* The same height for a short and a long question, so the answers under it do not move. */}
+          <div className="min-h-[120px] flex flex-col items-center justify-center gap-2 text-center leading-snug tracking-tight">
+            {question.lead && (
+              <p className="text-lg font-semibold text-white/85" dir="ltr" data-testid="lead">
+                {question.lead}
+              </p>
+            )}
+            <p className="text-xl font-bold text-white" data-testid="question">
+              {question.prompt}
+            </p>
+          </div>
+          {answers}
+        </div>
+        ) : (
         <div className="w-full aspect-square rounded-2xl bg-[#171717] border border-white/10 flex flex-col items-center justify-center gap-3 p-6 text-center">
           {phase === 'running' && question ? (
             <>
               <p className="text-white/60 text-sm font-semibold">{drillLabel(question.kind)}</p>
               {question.lead && (
-                <p className="text-xl sm:text-2xl font-semibold text-white/85 tracking-tight leading-snug" data-testid="lead">
+                <p className="text-xl sm:text-2xl font-semibold text-white/85 tracking-tight leading-snug" dir="ltr" data-testid="lead">
                   {question.lead}
                 </p>
               )}
@@ -291,6 +405,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
             </>
           )}
         </div>
+        )
       }
       panel={
         <>
@@ -356,7 +471,8 @@ export default function Drills({ username }: BlindfoldModeProps) {
           {phase === 'running' && question && (
             <div className={CARD_CLASS}>
               <RunHead xpKey={`drills-${startedAtRef.current}`} onEnd={backToSetup} endLabel="End drill (not saved)" />
-              <div className="flex items-baseline justify-between">
+              {/* With the question in one card the clock is there, beside it. */}
+              <div className={together ? 'sr-only' : 'flex items-baseline justify-between'}>
                 <span className="text-sm font-semibold text-white">{endless ? 'Time' : 'Time left'}</span>
                 <span
                   className={`text-2xl font-bold tabular-nums ${lowTime ? 'text-[#ff7a7a]' : 'text-white'}`}
@@ -371,79 +487,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
                 <StatTile label="Wrong" value={String(wrong)} tone="bad" />
               </div>
 
-              {question.entry ? (
-                <form
-                  className="flex gap-2.5"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (typed !== '') answer(typed);
-                  }}
-                >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={typed}
-                    onChange={(event) => onType(event.target.value)}
-                    inputMode={question.entry === 'number' ? 'numeric' : 'text'}
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    maxLength={question.entry === 'number' ? 3 : 4}
-                    placeholder={question.entry === 'number' ? 'Number' : 'Square, e.g. f3'}
-                    aria-label={question.entry === 'number' ? 'Your answer (a number)' : 'Your answer (a square, such as f3)'}
-                    data-testid="answer-input"
-                    className="flex-1 min-w-0 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] text-white text-2xl font-bold text-center px-3 min-h-[56px] outline-none placeholder:text-white/35 placeholder:text-base placeholder:font-semibold"
-                  />
-                  <button
-                    type="submit"
-                    data-testid="answer-submit"
-                    className="px-6 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-                  >
-                    OK
-                  </button>
-                </form>
-              ) : (
-                <div
-                  className={`grid gap-2.5 ${question.options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}
-                  role="group"
-                  aria-label="Answers"
-                >
-                  {question.options.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => answer(option.value)}
-                      aria-keyshortcuts={option.key.toUpperCase()}
-                      className="py-4 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] text-white text-lg font-bold cursor-pointer min-h-[56px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <p
-                className={`text-center text-sm font-semibold min-h-[20px] ${last && !last.ok ? 'text-[#ff7a7a]' : 'text-[#39ff88]'}`}
-                aria-live="polite"
-                data-testid="last"
-              >
-                {last
-                  ? last.ok
-                    ? '✓ Correct'
-                    : (
-                      // The sign stands apart: with it in the same text no language knew the sentence.
-                      <>
-                        <span aria-hidden="true">✗ </span>
-                        <span>{last.text}</span>
-                      </>
-                    )
-                  : question.entry === 'number'
-                    ? 'Type the number, then press Enter'
-                    : question.entry === 'square'
-                      ? 'Type the square, for example f3'
-                      : 'Keys: ' + question.options.map((o) => o.key.toUpperCase()).join(' / ')}
-              </p>
+              {!together && answers}
 
               {endless && (
                 <button type="button" data-testid="finish-drill" onClick={finish} className={PRIMARY_BUTTON_CLASS}>
