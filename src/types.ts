@@ -83,7 +83,7 @@ export interface DatabaseStats {
   byTheme: Record<string, number>;
 }
 
-export type BoardTheme = 'green' | 'brown' | 'maple' | 'blue' | 'purple' | 'grey' | 'pink';
+export type BoardTheme = 'green' | 'brown' | 'maple' | 'blue' | 'ocean' | 'teal' | 'purple' | 'grey' | 'pink';
 
 export type PieceSet = 'merida' | 'cburnett' | 'chessnut' | 'celtic' | 'spatial' | 'fantasy' | 'mpchess' | 'papercut' | 'rhosgfx';
 
