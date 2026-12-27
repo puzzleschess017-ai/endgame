@@ -67,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     intro: 'Check any position, and train openings and endgames.',
     icon: 'tools',
     items: [
-      { id: 'opening-trainer', href: '/opening-trainer', label: 'Openings Trainer', text: 'Play your lines from memory', icon: 'openingTrainer' },
+      { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Play your lines from memory', icon: 'openingTrainer' },
       { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' },
       { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
@@ -80,8 +80,8 @@ export const NAV_GROUPS: NavGroup[] = [
     intro: 'Short lessons and the best games of the champions.',
     icon: 'learn',
     items: [
-      { id: 'openings', href: '/openings', label: 'Openings Theory', text: 'The ideas behind the openings', icon: 'openings' },
-      { id: 'endgames', href: '/endgames', label: 'Endgames Theory', text: 'The endgames you must know', icon: 'endgames' },
+      { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' },
+      { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' },
       { id: 'tactics', href: '/tactics', label: 'Chess Motifs', text: 'Forks, pins and the other tactics', icon: 'tactics' },
       { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: 'legends' },
     ],

@@ -10,7 +10,8 @@ import ShareButton from './ShareButton';
 
 // The panel beside the board during a run and at its end, the same in every mode (Streak, Sprint, Coordinates,
 // Blindfold, the drills). Kept low on purpose: at the end of a run "Play again" has to be on the screen without scrolling,
-// also on a laptop with a window of 680 px, and also for a guest, who sees the invitation to keep the result.
+// also on a laptop with a window of 680 px, and also for a guest, who sees the invitation to keep the result. On a phone the
+// panel is under the board: there the page goes down to it by itself (`data-way-on`, TrainerLayout).
 
 /** What a guest reads at the end of a run. */
 const GUEST_TEXT =
@@ -92,7 +93,7 @@ export function RunEnd(p: RunEndProps) {
 
       {(p.onAgain || p.back) && (
         // One green button in a panel: for a guest that is "Create account".
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5" data-way-on>
           {p.onAgain && (
             <button type="button" onClick={p.onAgain} className={guest ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}>
               {p.againLabel ?? 'Play again'}

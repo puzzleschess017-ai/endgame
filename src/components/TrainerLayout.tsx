@@ -9,7 +9,7 @@ import PageAbout from './PageAbout';
 import { currentPath } from './Sidebar';
 import { useAuth } from '../auth';
 import { TRAINING_TEXTS } from '../utils/pageText';
-import { partToShow } from '../utils/phoneView';
+import { partToShow, wayOnShift } from '../utils/phoneView';
 
 interface TrainerLayoutProps {
   username?: string;
@@ -22,7 +22,10 @@ interface TrainerLayoutProps {
   panel: ReactNode;
   /** One line above the board on phones and tablets while a run is on (src/components/PhoneBar.tsx). */
   phoneBar?: ReactNode;
-  /** Under the board and its size buttons, in the same column (it does not scroll with the panel). */
+  /**
+   * Right under the board, over its size buttons, for phones: there the panel is lower down, off the screen, so what the player
+   * needs next (the box to type a move in, "Next puzzle") stands here and not in the panel.
+   */
   belowBoard?: ReactNode;
   /** Full width, under the board and the panel (the common questions of the page). */
   footer?: ReactNode;
@@ -36,7 +39,9 @@ interface TrainerLayoutProps {
   /**
    * True while the player is at the board. "Play again" and "Next puzzle" sit in the panel, under the board on a phone, and
    * go on without the setup: when this turns true again (or to another number, for a page that starts over while playing)
-   * the board comes back into view there.
+   * the board comes back into view there. False when the run is over, 0 when a puzzle is over and the run is not: then the page
+   * goes down until the buttons of the next step are on the screen. They are marked with `data-way-on`, in `belowBoard` or in the
+   * panel (there the last one marked counts).
    */
   playing?: boolean | number;
   /** No board size or board settings buttons (pages without a chessboard, like the blindfold drills). */
@@ -80,6 +85,7 @@ export default function TrainerLayout({
   const resize = (boardSize: number) => onAppearanceChange({ ...appearance, boardSize });
 
   const boardRef = useRef<HTMLElement | null>(null);
+  const belowRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const measure = () => {
@@ -90,19 +96,43 @@ export default function TrainerLayout({
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  // On a phone a button of the panel starts a run or goes back to the setup: bring what comes next into view.
+  // On a phone a button of the panel starts a run or goes back to the setup, and the end of a run puts new buttons under the
+  // board: bring what comes next into view.
   const last = useRef({ setupFirst, playing });
+  /** False until the first run since the page was opened. */
+  const ran = useRef(!!playing);
   useEffect(() => {
     const before = last.current;
     const now = { setupFirst, playing };
     last.current = now;
+    const firstRun = !ran.current && !!playing;
+    if (playing) ran.current = true;
     const board = boardRef.current;
     const panel = panelRef.current;
     if (!board || !panel || !window.matchMedia?.('(max-width: 1023px)').matches) return;
-    const part = partToShow(before, now, board.getBoundingClientRect(), panel.getBoundingClientRect(), window.innerHeight);
-    if (!part) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    (part === 'board' ? board : panel).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const part = partToShow(before, now, board.getBoundingClientRect(), panel.getBoundingClientRect(), window.innerHeight, firstRun);
+    if (part) {
+      // Not returned from the effect: in newer browsers the scroll calls give back a promise, and React would take it for a clean-up.
+      (part === 'board' ? board : panel).scrollIntoView({ behavior, block: 'start' });
+      return;
+    }
+    if (now.playing || now.playing === before.playing) return;
+    // Measured in the next frame: by then the text is in the language of the page, which can make the panel higher.
+    const frame = window.requestAnimationFrame(() => {
+      const under = belowRef.current?.querySelector('[data-way-on]');
+      const wayOn = under ?? [...panel.querySelectorAll('[data-way-on]')].at(-1);
+      if (!wayOn) return;
+      const by = wayOnShift(
+        ((under && belowRef.current) || panel).getBoundingClientRect(),
+        wayOn.getBoundingClientRect(),
+        window.innerHeight,
+        // Between two puzzles the answer is on the board.
+        playing === 0 ? board.getBoundingClientRect() : undefined,
+      );
+      if (by) window.scrollBy({ top: by, behavior });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [setupFirst, playing]);
 
   return (
@@ -119,6 +149,7 @@ export default function TrainerLayout({
           >
             {phoneBar && <div className="lg:hidden">{phoneBar}</div>}
             {board}
+            {belowBoard && <div ref={belowRef}>{belowBoard}</div>}
 
             {!hideBoardControls && (
             <div className="flex items-center justify-between px-0.5">
@@ -156,8 +187,6 @@ export default function TrainerLayout({
               </button>
             </div>
             )}
-
-            {belowBoard}
           </section>
 
           <aside

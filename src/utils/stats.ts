@@ -1,14 +1,17 @@
 // Everything Home shows: the results of every mode, read from localStorage.
 import type { TrainingSession } from '../types';
-import { BLINDFOLD_LEVELS, MATE_IN_OPTIONS, ROUND_SIZE, levelDescription, loadBlindfoldBest } from './blindfold';
+import { BLINDFOLD_LEVELS, MATE_IN_OPTIONS, ROUND_SIZE, levelDescription, loadBlindfoldBest, loadBlindfoldPlayBest } from './blindfold';
 import { dayStreaks, loadActivity, totalActivity, type ActivityLog } from './activity';
 import { formatDuration, loadSessionFromStorage } from './chessHelpers';
 import { loadBestScore } from './coordinates';
 import { QUESTION_KINDS, drillLabel, loadDrillBest } from './drills';
 import { RECONSTRUCT_LEVELS, RECONSTRUCT_ROUND, loadReconstructBest } from './reconstruct';
+import { activeCount, isLearned, loadReview } from './mistakeReview';
+import { SPRINT_DURATIONS, loadSprintBests } from './sprint';
 import { loadBestStreak } from './streak';
 import { loadSurvivalBest } from './survival';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
+import { MATE2_COUNT, loadMateProgress } from '../matein2/progress';
 
 export interface StatLine {
   label: string;
@@ -45,6 +48,21 @@ function currentSessionLine(session: TrainingSession | null): StatLine | null {
   };
 }
 
+/**
+ * The chances found in the player's own games and how many of them are solved, straight from what utils/ownGames.ts writes down
+ * (`done`, and `out` for one that turned out not to be fair): that file brings the chess rules with it, too much for a dashboard.
+ */
+function ownChances(): { solved: number; all: number } {
+  try {
+    const saved = JSON.parse(localStorage.getItem('ctg_own_games_v4') ?? 'null') as { puzzles?: unknown } | null;
+    const list = Array.isArray(saved?.puzzles) ? (saved.puzzles as Array<{ done?: unknown; out?: unknown } | null>).filter((p) => p && !p.out) : [];
+    return { solved: list.filter((p) => p?.done).length, all: list.length };
+  } catch {
+    return { solved: 0, all: 0 };
+  }
+}
+
+/** One line per mode of the Statistics page (MODE_ITEMS in components/menuItems.tsx; a test checks that none is missing). */
 export function collectHomeStats(): HomeStats {
   const history = loadWoodpeckerHistory();
   const wood = summarizeWoodpecker(history);
@@ -87,12 +105,34 @@ export function collectHomeStats(): HomeStats {
       .map((b) => ({ label: `Rebuild position, up to ${b.level} pieces`, value: `${b.best}/${RECONSTRUCT_ROUND}` })),
   ];
 
+  const sprintBests = loadSprintBests();
+  const sprintLines: StatLine[] = SPRINT_DURATIONS.flatMap((minutes) => {
+    const best = sprintBests[minutes] ?? 0;
+    return best > 0 ? [{ label: `Best in ${minutes} minutes`, value: `${best} solved` }] : [];
+  });
+  const mates = Object.values(loadMateProgress()).filter((result) => result === 'solved').length;
+  const mateLines: StatLine[] = mates > 0 ? [{ label: 'Puzzles solved', value: `${mates} / ${MATE2_COUNT}` }] : [];
+  const playBest = loadBlindfoldPlayBest();
+  const playLines: StatLine[] = playBest > 0 ? [{ label: 'Highest level beaten', value: String(playBest) }] : [];
+  const chances = ownChances();
+  const gamesLines: StatLine[] = chances.all > 0 ? [{ label: 'Puzzles solved', value: `${chances.solved} / ${chances.all}` }] : [];
+  const review = loadReview();
+  const learned = Object.values(review).filter(isLearned).length;
+  const waiting = activeCount(review);
+  const reviewLines: StatLine[] = [
+    ...(learned > 0 ? [{ label: 'Puzzles learned', value: String(learned) }] : []),
+    ...(waiting > 0 ? [{ label: 'In the queue', value: String(waiting) }] : []),
+  ];
+
   const records =
     coordinateLines.length +
     streakLines.length +
     survivalLines.length +
     blindfoldLines.length +
     drillLines.length +
+    sprintLines.length +
+    mateLines.length +
+    playLines.length +
     (wood.cycles > 0 ? 1 : 0);
 
   const recentCycles: RecentCycle[] = history
@@ -111,8 +151,13 @@ export function collectHomeStats(): HomeStats {
       coordinates: coordinateLines,
       streak: streakLines,
       survival: survivalLines,
+      sprint: sprintLines,
       blindfold: blindfoldLines,
       'blindfold-drills': drillLines,
+      'blindfold-play': playLines,
+      'mate-in-2': mateLines,
+      games: gamesLines,
+      review: reviewLines,
     },
     summary: {
       records,

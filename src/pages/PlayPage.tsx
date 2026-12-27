@@ -14,7 +14,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { BOT_LEVELS, ChessBot, botLevel } from '../engine/bot';
 import { EngineMissingError } from '../engine/client';
 import { createAnalysis, currentFen, exportPgn, lastMoveAt, moveRows, playMove, statusAt, type Analysis } from '../utils/analysis';
-import { playTyped } from '../utils/blindfold';
+import { playTyped, saveBlindfoldPlayBest } from '../utils/blindfold';
 import TapBoard from '../components/TapBoard';
 import SpeakToggle from '../components/SpeakToggle';
 import { speakMove } from '../utils/speech';
@@ -325,8 +325,9 @@ export default function PlayPage({ blindfold = false }: { blindfold?: boolean })
     if (result?.good && result.text.startsWith('Checkmate') && celebrated.current !== key) {
       celebrated.current = key;
       playMoveSound('success');
+      if (game && blindfold) saveBlindfoldPlayBest(game.level);
     }
-  }, [result, game]);
+  }, [result, game, blindfold]);
 
   const levelInfo = botLevel(game?.level ?? level);
   const pgnHref =

@@ -350,7 +350,8 @@ export default function Drills({ username }: BlindfoldModeProps) {
 
   return (
     <TrainerLayout
-      setupFirst={phase === 'setup' || (together && phase === 'finished')}
+      // At the end there is nothing to see in the place of the board: on a phone the result comes first.
+      setupFirst={phase === 'setup' || (stacked && phase === 'finished')}
       playing={phase === 'running'}
       hideBoardControls
       username={username}

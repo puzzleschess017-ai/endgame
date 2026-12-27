@@ -25,6 +25,7 @@ import { authHeaders, useAuth } from '../../auth';
 import { canOpenBlindfold, clampBlindfold, tierFor, unlockHint } from '../../utils/access';
 import { GUEST_BLINDFOLD_ROUND, markTrialUsed, trialUsed } from '../../utils/guestTrial';
 import { useAppearance } from '../../hooks/useAppearance';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import {
   BLINDFOLD_LEVELS,
   EMPTY_FEN,
@@ -75,7 +76,7 @@ function PieceListView({ fen }: { fen: string }) {
 import { recordActivity } from '../../utils/activity';
 import { formatDuration } from '../../utils/chessHelpers';
 import { playMoveSound } from '../../utils/sound';
-import { GuestStart, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
+import { focusNext, GuestStart, OrientationNote, ViewBoard, type BlindfoldModeProps } from './shared';
 import { setPageTitle } from '../../utils/pageTitle';
 import TapBoard from '../../components/TapBoard';
 import SpeakToggle from '../../components/SpeakToggle';
@@ -99,6 +100,8 @@ interface RoundResult {
 }
 
 const TICK_MS = 100;
+/** What a player does once the pieces are gone. */
+const ANSWER_HOW = 'Tap the two squares on the board, or type the move.';
 /** How long "Look again" shows the position. */
 const PEEK_MS = 2000;
 
@@ -115,6 +118,8 @@ export default function Mate({ username }: BlindfoldModeProps) {
     ...(tier === 'guest' ? { show: 'board' as const } : {}),
   }));
   const [appearance, setAppearance] = useAppearance();
+  /** The panel is beside the board (TrainerLayout), and not under it as on a phone. */
+  const wide = useMediaQuery('(min-width: 1024px)');
 
   const [phase, setPhase] = useState<Phase>('setup');
   const [items, setItems] = useState<BlindfoldItem[]>([]);
@@ -424,10 +429,129 @@ export default function Mate({ username }: BlindfoldModeProps) {
     }
   }
 
+  // The answer: in the panel on a big screen. On a phone the panel is off the screen, under the empty board, and with it went the box and
+  // the word of what to do: there the box stands right under the board, and the bar over the board says what to do (PhoneTask).
+  const answerField = (
+    <input
+      id="blindfold-answer"
+      ref={inputRef}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        setHint(null);
+      }}
+      type="text"
+      inputMode="text"
+      autoCapitalize="off"
+      autoCorrect="off"
+      autoComplete="off"
+      spellCheck={false}
+      placeholder={current && longMate && step < current.position.mateIn - 1 ? 'Your move, e.g. Qh7+' : 'Your move, e.g. Qh7#'}
+      className="w-full min-w-0 px-4 py-3 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
+    />
+  );
+  const answerNote = hint && (
+    <p role="alert" className="text-sm font-medium text-[#ffd2cc]" data-testid="hint">
+      {hint}
+    </p>
+  );
+  const answerBox = phase === 'answer' && current && (
+    <form
+      className="flex flex-col gap-3"
+      data-testid="answer-box"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      {/* On a phone the bar says it, unless there is more than one move to find: then this line says which one is asked now. */}
+      <p className={wide || longMate ? 'text-sm font-semibold text-white/80' : 'sr-only'} data-testid="status">
+        {longMate
+          ? `${sideName} to move. Move ${step + 1} of ${current.position.mateIn}: type your move.`
+          : `${sideName} to move. Type the checkmate.`}
+      </p>
+      {played.length > 0 && (
+        <p className="text-sm font-medium text-white/75" data-testid="played">
+          Moves so far: <span className="font-bold text-white">{played.join(' ')}</span>. The opponent
+          replied <span className="font-bold text-white">{played[played.length - 1]}</span>.
+        </p>
+      )}
+      {peeking && show === 'list' && <PieceListView fen={stepView(current.position, step).fen} />}
+      <p className={wide ? 'text-xs font-semibold text-white/65' : 'sr-only'}>{ANSWER_HOW}</p>
+      <label className="sr-only" htmlFor="blindfold-answer">
+        Your move
+      </label>
+      {wide ? (
+        <>
+          {answerField}
+          {answerNote}
+          <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
+            Check answer
+          </button>
+        </>
+      ) : (
+        <>
+          {/* Over the box: under it is the keyboard. */}
+          {answerNote}
+          <div className="flex gap-2">
+            {answerField}
+            <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} btn-still !w-auto shrink-0`}>
+              OK
+            </button>
+          </div>
+        </>
+      )}
+      <div className="flex gap-2.5">
+        <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight disabled:opacity-50`}>
+          {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
+        </button>
+        <button type="button" onClick={giveUp} className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight`}>
+          Give up and show the answer
+        </button>
+      </div>
+    </form>
+  );
+  const feedbackBox = phase === 'feedback' && feedback && (
+    <div className="flex flex-col gap-3">
+      <p
+        className={`text-lg font-bold ${feedback.kind === 'correct' ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
+        data-testid="status"
+      >
+        {feedback.kind === 'correct'
+          ? `Correct! ${feedback.typedSan}`
+          : feedback.kind === 'wrong'
+            ? longMate
+              ? `Not the right move (${feedback.typedSan}).`
+              : `Not mate (${feedback.typedSan}).`
+            : 'The answer was:'}
+      </p>
+      {feedback.kind === 'correct' && feedback.looked && (
+        <p className="text-sm font-medium text-white/75">No point: you looked again.</p>
+      )}
+      {feedback.kind !== 'correct' && (
+        <p className="text-sm font-semibold text-white/85">
+          {longMate ? 'The solution was ' : 'The mate was '}
+          <span className="font-bold text-white" data-testid="mate-move">
+            {longMate ? solutionLine(current.position) : current.position.mateSan}
+          </span>
+        </p>
+      )}
+      {longMate && feedback.kind === 'wrong' && (
+        <p className="text-xs font-medium text-white/60">
+          Another winning line may exist, but this trainer follows the puzzle’s own solution (any
+          checkmate is always accepted).
+        </p>
+      )}
+      <button type="button" onClick={next} ref={focusNext} data-way-on className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
+        {index + 1 >= items.length ? 'See result' : 'Next puzzle'}
+      </button>
+    </div>
+  );
+
   return (
     <TrainerLayout
       setupFirst={phase === 'setup' && !autoStarting}
-      playing={phase === 'memorize' || phase === 'answer'}
+      playing={phase === 'feedback' ? 0 : phase === 'memorize' || phase === 'answer'}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
@@ -438,8 +562,8 @@ export default function Mate({ username }: BlindfoldModeProps) {
             {/* On a phone the panel is under the empty board: the list has to be here to be seen. */}
             {show === 'list' && <PieceListView fen={current.position.fen} />}
           </PhoneMemorize>
-        ) : phase === 'answer' && current ? (
-          <PhoneTask side={current.position.playerColor} text={task} right={`${index + 1}/${items.length}`} tall />
+        ) : (phase === 'answer' || phase === 'feedback') && current ? (
+          <PhoneTask side={current.position.playerColor} text={task} right={`${index + 1}/${items.length}`} note={phase === 'answer' ? ANSWER_HOW : undefined} tall />
         ) : autoStarting && !running ? (
           <PhoneTask text="Loading puzzles…" tall />
         ) : undefined
@@ -460,6 +584,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
           }
         />
       }
+      belowBoard={(!wide && (answerBox || feedbackBox)) || undefined}
       panel={
         <>
           {autoStarting && !running && (
@@ -682,102 +807,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
                 </div>
               )}
 
-              {phase === 'answer' && (
-                <form
-                  className="flex flex-col gap-3"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submit();
-                  }}
-                >
-                  <p className="text-sm font-semibold text-white/80" data-testid="status">
-                    {longMate
-                      ? `${sideName} to move. Move ${step + 1} of ${current.position.mateIn}: type your move.`
-                      : `${sideName} to move. Type the checkmate.`}
-                  </p>
-                  {played.length > 0 && (
-                    <p className="text-sm font-medium text-white/75" data-testid="played">
-                      Moves so far: <span className="font-bold text-white">{played.join(' ')}</span>. The opponent
-                      replied <span className="font-bold text-white">{played[played.length - 1]}</span>.
-                    </p>
-                  )}
-                  {peeking && show === 'list' && <PieceListView fen={stepView(current.position, step).fen} />}
-                  <p className="text-xs font-semibold text-white/65">Tap the two squares on the board, or type the move.</p>
-                  <label className="sr-only" htmlFor="blindfold-answer">
-                    Your move
-                  </label>
-                  <input
-                    id="blindfold-answer"
-                    ref={inputRef}
-                    value={text}
-                    onChange={(e) => {
-                      setText(e.target.value);
-                      setHint(null);
-                    }}
-                    type="text"
-                    inputMode="text"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder={longMate && step < current.position.mateIn - 1 ? 'Your move, e.g. Qh7+' : 'Your move, e.g. Qh7#'}
-                    className="w-full px-4 py-3 rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] outline-none text-white text-lg font-semibold tracking-tight placeholder:text-white/40 placeholder:text-base placeholder:font-medium min-h-[48px]"
-                  />
-                  {hint && (
-                    <p role="alert" className="text-sm font-medium text-[#ffd2cc]" data-testid="hint">
-                      {hint}
-                    </p>
-                  )}
-                  <button type="submit" disabled={!text.trim()} className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    Check answer
-                  </button>
-                  <div className="flex gap-2.5">
-                    <button type="button" onClick={lookAgain} disabled={looked} data-testid="look-again" className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight disabled:opacity-50`}>
-                      {looked ? 'No point for this puzzle' : 'Look for 2 seconds (no point)'}
-                    </button>
-                    <button type="button" onClick={giveUp} className={`${SECONDARY_BUTTON_CLASS} !px-2 !text-[13px] leading-tight`}>
-                      Give up and show the answer
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {phase === 'feedback' && feedback && (
-                <div className="flex flex-col gap-3">
-                  <p
-                    className={`text-lg font-bold ${feedback.kind === 'correct' ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}
-                    data-testid="status"
-                  >
-                    {feedback.kind === 'correct'
-                      ? `Correct! ${feedback.typedSan}`
-                      : feedback.kind === 'wrong'
-                        ? longMate
-                          ? `Not the right move (${feedback.typedSan}).`
-                          : `Not mate (${feedback.typedSan}).`
-                        : 'The answer was:'}
-                  </p>
-                  {feedback.kind === 'correct' && feedback.looked && (
-                    <p className="text-sm font-medium text-white/75">No point: you looked again.</p>
-                  )}
-                  {feedback.kind !== 'correct' && (
-                    <p className="text-sm font-semibold text-white/85">
-                      {longMate ? 'The solution was ' : 'The mate was '}
-                      <span className="font-bold text-white" data-testid="mate-move">
-                        {longMate ? solutionLine(current.position) : current.position.mateSan}
-                      </span>
-                    </p>
-                  )}
-                  {longMate && feedback.kind === 'wrong' && (
-                    <p className="text-xs font-medium text-white/60">
-                      Another winning line may exist, but this trainer follows the puzzle’s own solution (any
-                      checkmate is always accepted).
-                    </p>
-                  )}
-                  <button type="button" onClick={next} autoFocus className={`${PRIMARY_BUTTON_CLASS} btn-still`}>
-                    {index + 1 >= items.length ? 'See result' : 'Next puzzle'}
-                  </button>
-                </div>
-              )}
+              {wide && (answerBox || feedbackBox)}
             </div>
           )}
 

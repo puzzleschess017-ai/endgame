@@ -3,6 +3,7 @@ import type { MutableRefObject } from 'react';
 import { Chessground } from 'chessground';
 import type { Api } from 'chessground/api';
 import type { Config } from 'chessground/config';
+import type { DrawShape } from 'chessground/draw';
 import type { Key } from 'chessground/types';
 
 import type { BoardTheme, PieceSet } from '../types';
@@ -44,6 +45,8 @@ interface ChessboardPanelProps {
   lastMove?: [Key, Key];
   check: 'white' | 'black' | false;
   hintArrow: [Key, Key] | null;
+  /** A frame around the piece on this square: the one that has to move (the hint of Mate in 2). */
+  hintSquare?: Key | null;
   viewOnly: boolean;
   syncToken: number;
   boardTheme: BoardTheme;
@@ -91,6 +94,19 @@ import { BOARD_THEME_PALETTES } from '../utils/appearance';
 export { BOARD_THEME_PALETTES };
 
 type PieceSprite = HTMLCanvasElement;
+
+/**
+ * The frame of the hint, on a square of 100 x 100: at its edge, so the piece stays whole. (chessground's own ring is thin and half
+ * transparent: on a phone it was easy to miss.)
+ */
+const FRAME =
+  '<rect x="4.5" y="4.5" width="91" height="91" rx="5" fill="none" stroke="#06351a" stroke-width="10"/><rect x="4.5" y="4.5" width="91" height="91" rx="5" fill="none" stroke="#39ff88" stroke-width="7"/>';
+
+/** What the site draws on the board for the player: an arrow for a whole move, a frame around the piece only. */
+function hintShapes(arrow: [Key, Key] | null, square: Key | null): DrawShape[] {
+  if (arrow) return [{ orig: arrow[0], dest: arrow[1], brush: 'green' }];
+  return square ? [{ orig: square, customSvg: { html: FRAME } }] : [];
+}
 
 function parseTranslatePx(transform: string): [number, number] | null {
   if (!transform || transform.includes('scale')) return null;
@@ -198,6 +214,7 @@ function ChessboardPanel({
   lastMove,
   check,
   hintArrow,
+  hintSquare = null,
   viewOnly,
   syncToken,
   boardTheme,
@@ -551,7 +568,7 @@ function ChessboardPanel({
       drawable: {
         enabled: true,
         visible: true,
-        autoShapes: hintArrow ? [{ orig: hintArrow[0], dest: hintArrow[1], brush: 'green' }] : [],
+        autoShapes: hintShapes(hintArrow, hintSquare),
       },
     });
 
@@ -655,7 +672,7 @@ function ChessboardPanel({
       drawable: {
         enabled: true,
         visible: true,
-        autoShapes: hintArrow ? [{ orig: hintArrow[0], dest: hintArrow[1], brush: 'green' }] : [],
+        autoShapes: hintShapes(hintArrow, hintSquare),
       },
     });
 
@@ -667,7 +684,7 @@ function ChessboardPanel({
       });
       return () => window.cancelAnimationFrame(rafId);
     }
-  }, [fen, orientation, turnColor, dests, lastMove, check, hintArrow, viewOnly, syncToken, drawPiecesCanvas, edit?.dragEnabled]);
+  }, [fen, orientation, turnColor, dests, lastMove, check, hintArrow, hintSquare, viewOnly, syncToken, drawPiecesCanvas, edit?.dragEnabled]);
 
   useEffect(() => {
     if (useCanvasPieces) {

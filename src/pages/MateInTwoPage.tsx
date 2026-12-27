@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lock, Swords, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lightbulb, Lock, Swords, XCircle } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import FollowInstagram, { SubscribeYouTube } from '../components/FollowInstagram';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
@@ -16,7 +16,7 @@ import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
 import PremiumOffer, { PremiumOfferButton } from '../components/PremiumOffer';
 import { useAuth } from '../auth';
-import { isLocked, loadMateProgress, loadMissed, MATE2_XP, saveMateProgress, saveMissed, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import { isLocked, loadMateProgress, loadMissed, MATE2_HINT_XP, MATE2_XP, saveMateProgress, saveMissed, startIndex, withMateResult, type MateResult } from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
 import { useSyncVersion } from '../sync';
 import { ACCESS } from '../utils/access';
@@ -50,7 +50,7 @@ function soundOf(san: string): 'move' | 'capture' | 'check' {
 }
 
 /** The state of the puzzle in a few words, on a chip: above the board on a phone, in the panel on a big screen. */
-function StateChip({ phase, note }: { phase: Phase; note: Note }) {
+function StateChip({ phase, note, marked }: { phase: Phase; note: Note; /** The hint: a frame stands around the piece to move. */ marked: boolean }) {
   const base = 'inline-flex items-center gap-1.5 h-[30px] rounded-full px-3 text-sm font-bold border whitespace-nowrap';
   if (phase === 'solved') {
     return (
@@ -64,6 +64,13 @@ function StateChip({ phase, note }: { phase: Phase; note: Note }) {
       <span className={`${base} bg-rose-500/15 border-rose-400/45 text-rose-200`} role="status" data-testid="mate2-chip">
         <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
         {note.kind === 'escape' ? <span>{`Black escapes: ${note.reply}`}</span> : note.kind === 'stalemate' ? <span>Stalemate</span> : <span>Not mate, try again</span>}
+      </span>
+    );
+  }
+  if (marked) {
+    return (
+      <span className={`${base} bg-amber-300/10 border-amber-300/45 text-amber-200`} role="status" data-testid="mate2-chip">
+        <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> <span>Move this piece</span>
       </span>
     );
   }
@@ -110,6 +117,9 @@ export default function MateInTwoPage() {
   const [phase, setPhase] = useState<Phase>('first');
   const [note, setNote] = useState<Note>(null);
   const [solutionOpen, setSolutionOpen] = useState(false);
+  // The hint puts a frame around the piece to move: at the first move and, asked for again, at the mate. With either one the
+  // puzzle still counts as solved, for half the XP.
+  const [hints, setHints] = useState({ first: false, second: false });
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [syncToken, setSyncToken] = useState(0);
   const timer = useRef<number | undefined>(undefined);
@@ -139,6 +149,7 @@ export default function MateInTwoPage() {
     setPhase('first');
     setNote(null);
     setSolutionOpen(false);
+    setHints({ first: false, second: false });
     // The address names the puzzle, so it can be shared and opened again.
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?p=${to + 1}`);
   };
@@ -159,11 +170,12 @@ export default function MateInTwoPage() {
     setMissed(next);
   };
 
+  const hinted = hints.first || hints.second;
   const solved = () => {
     setPhase('solved');
     if (!progress[position.setup]) {
       recordSolvedPuzzle();
-      addXp(MATE2_XP);
+      addXp(hinted ? MATE2_HINT_XP : MATE2_XP);
     }
     remember('solved');
   };
@@ -219,6 +231,12 @@ export default function MateInTwoPage() {
     return [move.from as Key, move.to as Key] as [Key, Key];
   }, [start, position]);
   const lines = useMemo(() => (solutionOpen || phase === 'solved' ? solutionLines(position) : []), [solutionOpen, phase, position]);
+  const marked = useMemo<Key | null>(() => {
+    if (solutionOpen) return null;
+    if (phase === 'first' && hints.first) return keyMove[0];
+    if (phase === 'second' && hints.second) return (chess.moves({ verbose: true }).find((move) => move.san.endsWith('#'))?.from as Key) ?? null;
+    return null;
+  }, [solutionOpen, phase, hints, keyMove, chess]);
 
   const onUserMove = (from: Key, to: Key) => {
     if (!playable) return setSyncToken((t) => t + 1);
@@ -249,6 +267,31 @@ export default function MateInTwoPage() {
   const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
   const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={lockedText} /> : <PremiumOffer from="mate2" text={lockedText} />;
   const guestDone = guest && played >= ACCESS.guest.mate2;
+  // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
+  const actions = !finished && !locked && (
+    <div className="flex gap-2" data-testid="mate2-actions">
+      <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-prev">
+        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setHints({ ...hints, [phase]: true })}
+        disabled={!playable || marked !== null}
+        title="Shows which piece to move"
+        data-testid="mate2-hint"
+        className={`${SECONDARY_BUTTON_CLASS} !w-auto shrink-0 !px-3 flex items-center justify-center gap-1.5 !text-amber-200`}
+      >
+        <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
+      </button>
+      <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} !w-auto min-w-0 flex-1 !px-2 sm:!px-2.5 flex items-center justify-center gap-1.5 leading-tight`}>
+        {/* Not on a phone: without the icon the words fit on one line in every language but one. */}
+        <Eye className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Show solution
+      </button>
+      <button type="button" onClick={() => open(index + 1)} aria-label="Next" title="Next" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-skip">
+        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
   const next = guestDone ? (
     wide ? (
       <>
@@ -263,10 +306,10 @@ export default function MateInTwoPage() {
       Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
     </button>
   );
-  // After the last free puzzle the box under the board may begin below the edge of a phone: bring all of it into view.
+  // What stands under the board when a puzzle is over may end below the edge of a phone: bring all of it into view.
   const underBoard = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!finished || !guestDone) return;
+    if (!finished) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     underBoard.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }, [finished, guestDone]);
@@ -290,7 +333,7 @@ export default function MateInTwoPage() {
         <>
           <div className="lg:hidden flex items-center justify-between gap-2.5 min-h-[34px] -mb-1">
             {counter}
-            <StateChip phase={phase} note={note} />
+            <StateChip phase={phase} note={note} marked={marked !== null} />
           </div>
           <ChessboardPanel
             fen={board.fen}
@@ -300,6 +343,7 @@ export default function MateInTwoPage() {
             lastMove={board.lastMove}
             check={chess.inCheck() ? turn : false}
             hintArrow={solutionOpen && phase === 'first' ? keyMove : null}
+            hintSquare={marked}
             viewOnly={!playable}
             syncToken={syncToken}
             boardTheme={appearance.boardTheme}
@@ -318,7 +362,7 @@ export default function MateInTwoPage() {
           />
         </>
       }
-      belowBoard={finished && !wide ? <div ref={underBoard} className="scroll-mb-3">{next}</div> : undefined}
+      belowBoard={wide ? undefined : finished ? <div ref={underBoard} className="scroll-mb-3">{next}</div> : actions}
       footer={<PageFaq path="/mate-in-2" collapsible />}
       panel={
         <section aria-label="Mate in 2" data-testid="mate2" className={CARD_CLASS}>
@@ -329,7 +373,7 @@ export default function MateInTwoPage() {
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="hidden lg:inline-flex">
-                <StateChip phase={phase} note={note} />
+                <StateChip phase={phase} note={note} marked={marked !== null} />
               </span>
               {position.views && (
                 <span className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</span>
@@ -340,7 +384,7 @@ export default function MateInTwoPage() {
               // language, the panel is as high for both, and the numbers under it stay where they are.
               <div className="grid text-sm leading-snug">
                 <p className={`[grid-area:1/1] font-medium text-white/75 ${locked ? 'invisible' : ''}`} data-testid="mate2-slow">
-                  <strong className="font-bold text-amber-300">{`Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
+                  <strong className="font-bold text-amber-300">{hinted ? `With the hint: ${MATE2_HINT_XP} XP.` : `Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
                 </p>
                 {wide && tier !== 'premium' && (
                   <p className={`[grid-area:1/1] font-semibold text-white ${locked ? '' : 'invisible'}`} data-testid="mate2-locked">
@@ -381,28 +425,17 @@ export default function MateInTwoPage() {
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            {wide && (finished ? next : locked ? lockedButtons : null)}
-            {!finished && !locked && (
-              <div className="grid grid-cols-[44px_1fr_44px] gap-2">
-                <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-prev">
-                  <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-                  <Eye className="w-4 h-4" aria-hidden="true" /> Show solution
-                </button>
-                <button type="button" onClick={() => open(index + 1)} aria-label="Next" title="Next" className={`${SECONDARY_BUTTON_CLASS} !px-0 flex items-center justify-center`} data-testid="mate2-skip">
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-            {finished && (
-              <div className="grid grid-cols-2 gap-2">
-                <FollowInstagram />
-                <SubscribeYouTube />
-              </div>
-            )}
-          </div>
+          {(wide || finished) && (
+            <div className="flex flex-col gap-2">
+              {wide && (finished ? next : locked ? lockedButtons : actions)}
+              {finished && (
+                <div className="grid grid-cols-2 gap-2">
+                  <FollowInstagram />
+                  <SubscribeYouTube />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* On a big screen the solution takes the place of the numbers, so the panel always fits without scrolling. */}
           <div className={`flex flex-col gap-2 border-t border-white/10 pt-4 ${finished ? 'lg:hidden' : ''}`}>

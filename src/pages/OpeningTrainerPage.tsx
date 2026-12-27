@@ -539,7 +539,7 @@ export default function OpeningTrainerPage() {
                   Play it again
                 </span>
               </button>
-              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS}>
+              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS} data-way-on>
                 Back to the lines
               </button>
               {!nextLine(run.line) && <PremiumOffer from="openings" text={`That was the free line of this opening. Premium opens all ${ALL_LINES} lines of the ${TRAINER_OPENINGS.length} openings.`} />}
