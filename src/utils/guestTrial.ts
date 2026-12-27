@@ -2,7 +2,7 @@ import { afterSignIn } from './signup.ts';
 // A visitor without an account may try Woodpecker and Blindfold once: one Woodpecker set of 5 puzzles (both of its
 // cycles, so the second one shows how much faster they got) and one Blindfold round of GUEST_BLINDFOLD_ROUND puzzles. After that a free account opens them. What was
 // tried is remembered in this browser only; the results themselves are ordinary results and go to the account
-// when the visitor signs up (see sync/data.ts).
+// when the visitor signs up (see sync/engine.ts).
 export const GUEST_TRIAL_STORAGE_KEY = 'ctg_guest_trial_v1';
 
 /** How many puzzles a guest's Blindfold round has (an account plays ROUND_SIZE). */

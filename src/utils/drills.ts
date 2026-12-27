@@ -47,6 +47,11 @@ export const QUESTION_KINDS: QuestionKind[] = [
   'follow',
 ];
 
+/** The drills that ask for typed answers (`entry` of a question). In "follow" they come between questions with buttons. */
+export function hasTypedAnswers(kind: DrillKind): boolean {
+  return kind === 'count' || kind === 'follow';
+}
+
 /** Every drill is a run against the clock. */
 export const DRILL_DURATION_MS = 60_000;
 

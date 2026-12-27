@@ -49,7 +49,7 @@ export default function StatisticsPage() {
           <p className="mt-1.5 text-sm sm:text-base font-medium text-white/70">
             {session
               ? 'Your best results in every mode. They are saved on your account and follow you to every device.'
-              : 'Your best results in every mode. As a guest they are saved in this browser only: sign in to keep them on every device.'}
+              : 'Your best results in every mode. As a guest they are saved in this browser only: create a free account to keep them on every device.'}
           </p>
         </div>
 

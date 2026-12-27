@@ -1,83 +1,122 @@
-import LegalLayout from './LegalLayout';
+// What the site is, what is on it (from the menu, so nothing is forgotten when a training is added) and whose work it uses.
+import { useEffect, type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
+import AppShell from '../../components/AppShell';
+import { MenuIcon, SITE_PARTS, type SitePart } from '../../components/menuItems';
+import { CARD_CLASS } from '../../components/panelUi';
+import { ABOUT_PARAGRAPHS } from '../../utils/aboutText';
+import { setPageTitle } from '../../utils/pageTitle';
+
+const LINK = 'inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
+
+/** The whole card opens the part; the pages on its cards have links of their own. */
+function Part({ part }: { part: SitePart }) {
+  return (
+    <li className="relative rounded-2xl bg-[#171717] border border-white/10 hover:border-[#39ff88] p-4 sm:p-5 flex items-start gap-4" data-testid={`about-${part.id}`}>
+      <MenuIcon id={part.id} size={42} />
+      <div className="min-w-0 flex flex-col gap-1.5">
+        <h3 className="text-lg font-bold leading-tight">
+          <a href={part.href} className="text-white no-underline after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#39ff88]">
+            {part.label}
+          </a>
+        </h3>
+        <p className="text-sm font-medium leading-snug text-white/65">{part.text}</p>
+        {part.items.length > 0 && (
+          <ul className="flex flex-wrap gap-x-4">
+            {part.items.map((item) => (
+              <li key={item.id}>
+                <a href={item.href} className="relative inline-block py-1 text-[13px] font-semibold text-[#39ff88] no-underline hover:underline underline-offset-2">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} className="flex flex-col items-start gap-2.5">
+      <h2 className="text-lg font-bold text-white">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function AboutPage() {
+  useEffect(() => setPageTitle('About | Chess Tactics Guide'), []);
   return (
-    <LegalLayout title="About Chess Tactics Guide" documentTitle="About | Chess Tactics Guide">
-      <p>
-        Chess Tactics Guide is a free place to train chess. It started with one idea, the Woodpecker method:
-        solve the same set of endgame puzzles again and again, a little faster every cycle, until the patterns
-        become automatic.
-      </p>
-      <h2 id="woodpecker-method">What is the Woodpecker method?</h2>
-      <p>
-        The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen
-        and described by him and Axel Smith in their book <em translate="no">The Woodpecker Method</em> (2018). The name comes from
-        the bird that keeps hitting the same spot.
-      </p>
-      <ol>
-        <li>Take one fixed set of puzzles.</li>
-        <li>Solve all of them carefully and note how long it took and how many you got right.</li>
-        <li>Solve the same set again. That is the next cycle: try to be faster without making more mistakes.</li>
-        <li>
-          Keep going for several cycles. The positions become familiar and you start to see the patterns at a glance.
-        </li>
-      </ol>
-      <p>
-        The idea is that the patterns stay with you, so you find the right idea faster in your own games. On this
-        site you choose how many puzzles and how many cycles, and your time and accuracy are tracked in every cycle.
-        After a cycle you can review the puzzles you missed or solved slowest. The puzzles come from the Lichess
-        database, either endgames only or of every kind.
-      </p>
-      <p>
-        Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the
-        book, which explains the method in far more depth.
-      </p>
-      <h2>What you can do here</h2>
-      <ul>
-        <li>
-          <a href="/woodpecker">Woodpecker</a>: choose a set of puzzles and repeat it in cycles. Your time and
-          accuracy are tracked per cycle.
-        </li>
-        <li>
-          <a href="/streak">Puzzle Streak</a>, <a href="/survival">Puzzle Survival</a> and <a href="/sprint">Puzzle Sprint</a>:
-          puzzles that get harder one by one, with one life or three, or as many as you can solve against the clock.
-        </li>
-        <li>
-          <a href="/blindfold">Blindfold</a>: memorize a position, then find the checkmate without seeing the
-          pieces, plus short memory drills.
-        </li>
-        <li>
-          <a href="/coordinates">Coordinate Training</a>, the <a href="/editor">Board Editor</a> and the{' '}
-          <a href="/analysis">Board Analysis</a> (check any position with the Stockfish engine).
-        </li>
-        <li>
-          Short lessons with diagrams: <a href="/endgames">endgame theory</a>, <a href="/openings">opening theory</a> and{' '}
-          <a href="/tactics">tactics</a>, each with a button that opens the position in Board Analysis.
-        </li>
-        <li>
-          <a href="/guides">Training Guides</a>: why these methods work, and how to plan your training with them.
-        </li>
-      </ul>
-      <h2>Where the puzzles come from</h2>
-      <p>
-        The puzzles come from the open <a href="https://database.lichess.org/#puzzles">Lichess puzzle database</a>,
-        which is released under the CC0 licence. Thank
-        you to Lichess and its community for making this possible.
-      </p>
-      <h2>Icons</h2>
-      <p>
-        Icons by Lorc, Delapouite and others from <a href="https://game-icons.net">game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
-      </p>
-      <h2>Accounts</h2>
-      <p>
-        Most of the site works without an account, and you can try Woodpecker and Blindfold Training once as a guest;
-        creating an account is free. A free account keeps your results on every device and unlocks more training options. Some of the more advanced options are reserved
-        for Premium, a monthly or yearly subscription.
-      </p>
-      <p>
-        Questions, ideas or a bug to report? See the <a href="/contact">Contact</a> page. How your data is handled
-        is explained on the <a href="/privacy">Privacy</a> page.
-      </p>
-    </LegalLayout>
+    <AppShell>
+      <div className="mx-auto w-full max-w-[960px] flex flex-col gap-7 sm:gap-8 text-[15px] font-medium leading-relaxed text-white/80">
+        <header className="flex flex-col gap-3 max-w-[75ch]">
+          <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white [overflow-wrap:anywhere]">About Chess Tactics Guide</h1>
+          <p>{ABOUT_PARAGRAPHS.start}</p>
+          <p>{ABOUT_PARAGRAPHS.today}</p>
+        </header>
+
+        <section className="flex flex-col gap-3 sm:gap-4">
+          <h2 className="text-xl font-bold text-white tracking-tight">What you can do here</h2>
+          <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
+            {SITE_PARTS.map((part) => (
+              <Part key={part.id} part={part} />
+            ))}
+          </ul>
+        </section>
+
+        <div className={`${CARD_CLASS} sm:!p-7 md:!grid md:grid-cols-2 !gap-x-10 !gap-y-8`}>
+          <Section id="woodpecker-method" title="What is the Woodpecker method?">
+            <p>
+              The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen
+              and described by him and Axel Smith in their book <em translate="no">The Woodpecker Method</em> (2018). The name comes from
+              the bird that keeps hitting the same spot.
+            </p>
+            <p>
+              Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the
+              book, which explains the method in far more depth.
+            </p>
+            <a href="/guides/woodpecker-method" className={LINK}>
+              The Woodpecker Method: A Step-by-Step Guide <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+          </Section>
+
+          <Section title="Where the puzzles come from">
+            <p>{ABOUT_PARAGRAPHS.puzzles}</p>
+            <p>{ABOUT_PARAGRAPHS.mates}</p>
+            <a href="https://database.lichess.org/#puzzles" className={LINK}>
+              The Lichess puzzle database <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+          </Section>
+
+          <Section title="Free and Premium">
+            <p>{ABOUT_PARAGRAPHS.plans}</p>
+            <a href="/pricing" className={LINK}>
+              Compare the plans <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+          </Section>
+
+          {/* The licences ask for these names and links. The one to the source of the engine must stay (GPL, see README). */}
+          <Section title="Credits">
+            <p>
+              The engine is Stockfish, free software under the GPL. <a href="https://github.com/nmrugg/stockfish.js" className="text-[#39ff88] underline underline-offset-2">Source code</a>
+            </p>
+            <p>
+              Icons by Lorc, Delapouite and others from <a href="https://game-icons.net" className="text-[#39ff88] underline underline-offset-2">game-icons.net</a>,{' '}
+              <a href="https://creativecommons.org/licenses/by/3.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 3.0</a>.
+            </p>
+            <p>Chess pieces by Colin M.L. Burnett and Armando Hernandez Marroquin (GPL) and by Alexis Luengas (Apache 2.0).</p>
+          </Section>
+        </div>
+
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Questions, ideas or a bug to report?</span>
+          <a href="/contact" className={LINK}>
+            Write to us <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+          </a>
+        </p>
+      </div>
+    </AppShell>
   );
 }

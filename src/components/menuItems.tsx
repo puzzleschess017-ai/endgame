@@ -26,12 +26,12 @@ export interface NavGroup {
 // Every page is a normal link; the server serves the same app for all paths. Home has no entry: the logo leads there.
 
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
-export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'The puzzles you missed come back', icon: 'review' };
+export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'Every puzzle you miss comes back: the next day, after 3 days and after a week.', icon: 'review' };
 
 /** Three entries that are pages themselves: the puzzles of the reels, Woodpecker, and what you missed in your own games. */
-const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels', icon: 'mate' };
+const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'Hard mates in 2, among them the ones from our Instagram reels.', icon: 'mate' };
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' };
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'The chances you missed, as puzzles', icon: 'games' };
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };
 
 /** The pages with cards. Their order in the menu is that of MENU. */
 export const NAV_GROUPS: NavGroup[] = [
@@ -106,6 +106,22 @@ export const MENU: MenuEntry[] = [
   groupEntry('tools'),
   groupEntry('library'),
   { id: 'premium', href: '/pricing', label: 'Premium', icon: 'premium' },
+];
+
+/** A part of the site as the About page shows it: an entry of the menu, a line about it, and the pages on its cards. */
+export interface SitePart extends Omit<NavItem, 'icon'> {
+  items: NavItem[];
+}
+
+/** The whole site, from the menu itself: a page added there is on the About page too. */
+export const SITE_PARTS: SitePart[] = [
+  ...MENU.filter((entry) => entry.id !== 'premium').map((entry) => {
+    const page = [MATE_ITEM, WOODPECKER_ITEM, GAMES_ITEM].find((item) => item.href === entry.href);
+    if (page) return { ...page, items: [] };
+    const { id, href, label, intro, items } = groupById(entry.id);
+    return { id, href, label, text: intro, items };
+  }),
+  { ...REVIEW_ITEM, items: [] },
 ];
 
 /** Whether the open page is the one of this entry, one of the pages on its cards, or a page under one of those (/tactics/fork). */

@@ -14,6 +14,7 @@ import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
 import { isTheoryPart, THEORY_PARTS } from '../src/utils/theoryParts.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
+import { ABOUT_PARAGRAPHS } from '../src/utils/aboutText.ts';
 import { FAQ } from '../src/utils/faq.ts';
 import { BLINDFOLD_GUIDE } from '../src/utils/blindfoldGuide.ts';
 import { HUB_TEXTS, TRAINING_TEXTS, type PageText } from '../src/utils/pageText.ts';
@@ -139,9 +140,12 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
     '/about': {
       h1: 'About Chess Tactics Guide',
       paragraphs: [
-        'Chess Tactics Guide is a free place to train chess. It started with one idea, the Woodpecker method: solve the same set of puzzles again and again, a little faster every cycle, until the patterns become automatic.',
+        ABOUT_PARAGRAPHS.start,
+        ABOUT_PARAGRAPHS.today,
         'The Woodpecker method was developed by the Swedish chess player Hans Tikkanen and described by him and Axel Smith in their book The Woodpecker Method (2018). Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the book.',
-        'The puzzles come from the open Lichess puzzle database, which is released under the CC0 licence.',
+        ABOUT_PARAGRAPHS.puzzles,
+        ABOUT_PARAGRAPHS.mates,
+        ABOUT_PARAGRAPHS.plans,
       ],
     },
     '/pricing': {

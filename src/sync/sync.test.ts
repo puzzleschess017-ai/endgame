@@ -4,6 +4,8 @@ import type { AuthSession } from '../auth/client.ts';
 import { createSyncClient, type RemoteData, type SyncClient } from './client.ts';
 import { SYNCED_KEYS, fingerprint, mergeData, serialize } from './data.ts';
 import { SYNC_ASIDE_KEY, createSyncEngine, type StorageLike } from './engine.ts';
+import { OWN_GAMES_KEY as GAMES } from '../utils/ownGames.ts';
+import { IN_PROGRESS_KEYS } from '../utils/runOwner.ts';
 
 const ACTIVITY = 'ctg_activity_v1';
 const HISTORY = 'ctg_woodpecker_history_v1';
@@ -171,22 +173,58 @@ describe('the sync engine', () => {
     assert.equal(t.engine.hasUnsaved(), false);
   });
 
-  it('guest results are added to the ones an account already has (combine), once', async () => {
-    const t = setup({ [ACTIVITY]: { '2026-11-01': day(2, 7) }, [RACE]: { '60': 4 } });
-    t.rows.set('u1', { [ACTIVITY]: { '2026-11-01': day(3, 1), '2026-10-31': day(1, 1) }, [RACE]: { '60': 9 } });
+  it('an account that has results keeps only its own: what was done as a guest is not added to it', async () => {
+    const t = setup({ [ACTIVITY]: { '2026-11-01': day(2, 7) }, [RACE]: { '60': 44 }, [STREAK]: 30 });
+    const mine = { [ACTIVITY]: { '2026-11-01': day(3, 1), '2026-10-31': day(1, 1) }, [RACE]: { '60': 9 } };
+    t.rows.set('u1', mine);
     await t.engine.syncNow();
-    const merged = read(t.map, ACTIVITY);
-    assert.equal(merged['2026-11-01'].sessions, 5);
-    assert.equal(merged['2026-10-31'].sessions, 1);
-    assert.equal(read(t.map, RACE)['60'], 9);
-    assert.equal((t.rows.get('u1')?.[ACTIVITY] as Record<string, { sessions: number }>)['2026-11-01'].sessions, 5);
-    // syncing again changes nothing and saves nothing
-    t.log.length = 0;
-    const version = t.engine.getState().version;
+    assert.deepEqual(read(t.map, ACTIVITY), mine[ACTIVITY]);
+    assert.deepEqual(read(t.map, RACE), { '60': 9 }, 'not even a better one');
+    assert.equal(t.map.get(STREAK), undefined);
+    assert.deepEqual(t.rows.get('u1'), mine, 'the account is as it was left');
+    assert.deepEqual(t.log, ['read'], 'and nothing was written to it');
+    assert.equal(t.map.get(SYNC_ASIDE_KEY), undefined, 'nothing of the guest is left');
+    // Playing on belongs to the account, and is saved.
+    t.map.set(STREAK, '5');
     await t.engine.syncNow();
-    assert.deepEqual(t.log, ['read']);
-    assert.equal(t.engine.getState().version, version);
-    assert.equal(read(t.map, ACTIVITY)['2026-11-01'].sessions, 5);
+    assert.equal(t.rows.get('u1')?.[STREAK], 5);
+  });
+
+  it('what a guest did goes to a new account once, however often it is synced', async () => {
+    const t = setup({ [ACTIVITY]: { '2026-11-01': day(2, 7) } });
+    for (let i = 0; i < 3; i++) await t.engine.syncNow();
+    assert.deepEqual(read(t.map, ACTIVITY), { '2026-11-01': day(2, 7) });
+    assert.deepEqual(t.rows.get('u1')?.[ACTIVITY], { '2026-11-01': day(2, 7) });
+    assert.deepEqual(t.log.filter((line) => line.startsWith('save')), [`save:${ACTIVITY}`]);
+  });
+
+  it('the games a guest searched go with them to an account with no player yet, and never take the place of its own', async () => {
+    const games = (name: string) => ({ players: { lichess: { user: name, checkedAt: 5 } }, games: { 'lichess-abcd1234': [5, 1] }, puzzles: [] });
+    const none = setup({ [GAMES]: games('ana') });
+    none.rows.set('u1', { [STREAK]: 4 });
+    await none.engine.syncNow();
+    assert.equal(read(none.map, GAMES).players.lichess.user, 'ana');
+    const other = setup({ [GAMES]: games('somebody') });
+    other.rows.set('u1', { [GAMES]: games('ana') });
+    await other.engine.syncNow();
+    assert.equal(read(other.map, GAMES).players.lichess.user, 'ana');
+    assert.equal((other.rows.get('u1')?.[GAMES] as { players: { lichess: { user: string } } }).players.lichess.user, 'ana');
+  });
+
+  it('a new account goes on with the run a guest had not finished; an account with results does not', async () => {
+    const [cycleKey, runKey] = IN_PROGRESS_KEYS;
+    const fresh = setup({ [cycleKey]: { at: 3 }, [runKey]: { score: 7 } });
+    await fresh.engine.syncNow();
+    assert.deepEqual([read(fresh.map, cycleKey), read(fresh.map, runKey)], [{ at: 3 }, { score: 7 }]);
+    assert.equal(fresh.rows.get('u1'), undefined, 'a run is not a result: it stays on the device');
+    const known = setup({ [cycleKey]: { at: 3 }, [runKey]: { score: 7 } });
+    known.rows.set('u1', { [STREAK]: 12 });
+    await known.engine.syncNow();
+    assert.deepEqual([known.map.get(cycleKey), known.map.get(runKey)], [undefined, undefined]);
+    // The runs of the account itself are left alone.
+    known.map.set(runKey, '{"score":2}');
+    await known.engine.syncNow();
+    assert.equal(known.map.get(runKey), '{"score":2}');
   });
 
   it('a new device gets the results of the account and says so (version)', async () => {
@@ -225,31 +263,51 @@ describe('the sync engine', () => {
     assert.equal(t.rows.get('u1')?.[STREAK], 15, 'the account is brought back up to the best too');
   });
 
-  it('when saving fails nothing changes here, and trying again does not count results twice', async () => {
+  it('when saving fails nothing is lost, and trying again does not count results twice', async () => {
     const t = setup({ [ACTIVITY]: { '2026-11-01': day(2, 7) } });
-    t.rows.set('u1', { [ACTIVITY]: { '2026-11-01': day(3, 1) } });
     t.failures.save = true;
     await t.engine.syncNow();
     assert.equal(t.engine.getState().status, 'error');
     assert.match(t.engine.getState().error, /save/);
-    assert.equal(read(t.map, ACTIVITY)['2026-11-01'].sessions, 2, 'local data untouched');
     assert.equal(t.engine.hasUnsaved(), true);
+    t.map.set(STREAK, '3'); // played as the new account meanwhile
     t.failures.save = false;
-    await t.engine.syncNow();
+    for (let i = 0; i < 2; i++) await t.engine.syncNow();
     assert.equal(t.engine.getState().status, 'saved');
-    assert.equal(read(t.map, ACTIVITY)['2026-11-01'].sessions, 5);
-    await t.engine.syncNow();
-    assert.equal(read(t.map, ACTIVITY)['2026-11-01'].sessions, 5);
-    assert.equal((t.rows.get('u1')?.[ACTIVITY] as Record<string, { sessions: number }>)['2026-11-01'].sessions, 5);
+    assert.deepEqual([read(t.map, ACTIVITY)['2026-11-01'].sessions, read(t.map, STREAK)], [2, 3]);
+    assert.deepEqual([(t.rows.get('u1')?.[ACTIVITY] as Record<string, { sessions: number }>)['2026-11-01'].sessions, t.rows.get('u1')?.[STREAK]], [2, 3]);
+    assert.equal(t.engine.hasUnsaved(), false);
   });
 
-  it('when reading fails the state says so and nothing is touched', async () => {
-    const t = setup({ [STREAK]: 3 });
+  it('when the account can not be read, what is played meanwhile is the account\'s and what the guest did is still not', async () => {
+    const t = setup({ [ACTIVITY]: { '2026-11-01': day(2, 7) }, [STREAK]: 30 });
+    t.rows.set('u1', { [ACTIVITY]: { '2026-11-01': day(3, 1) }, [STREAK]: 4 });
     t.failures.read = true;
     await t.engine.syncNow();
     assert.equal(t.engine.getState().status, 'error');
-    assert.equal(read(t.map, STREAK), 3);
-    assert.equal(t.rows.size, 0);
+    assert.equal(t.engine.hasUnsaved(), true, 'it is tried again');
+    t.map.set(STREAK, '9');
+    t.failures.read = false;
+    await t.engine.syncNow();
+    assert.deepEqual([read(t.map, STREAK), t.rows.get('u1')?.[STREAK]], [9, 9]);
+    assert.equal(read(t.map, ACTIVITY)['2026-11-01'].sessions, 3);
+  });
+
+  it('signing out before the account could be read gives the guest everything back', async () => {
+    const run = IN_PROGRESS_KEYS[1];
+    const t = setup({ [STREAK]: 30, [run]: { score: 7 } });
+    t.failures.read = true;
+    await t.engine.syncNow();
+    assert.equal(t.map.get(STREAK), undefined);
+    t.signIn(null);
+    t.engine.becomeGuest();
+    assert.deepEqual([read(t.map, STREAK), read(t.map, run)], [30, { score: 7 }]);
+    assert.deepEqual([t.map.get(SYNC_ASIDE_KEY), t.map.get('ctg_sync_v1')], [undefined, undefined]);
+    // and it still goes to the new account at the next try
+    t.failures.read = false;
+    t.signIn(user('u1'));
+    await t.engine.syncNow();
+    assert.equal(t.rows.get('u1')?.[STREAK], 30);
   });
 
   it('signing out: what is on the account is removed from this browser', async () => {
@@ -271,8 +329,10 @@ describe('the sync engine', () => {
     t.map.set(RACE, JSON.stringify({ '60': 3 })); // another one
     t.signIn(null);
     t.engine.becomeGuest();
-    assert.equal(read(t.map, STREAK), 20, 'unsaved result kept');
-    assert.equal(read(t.map, RACE)['60'], 3);
+    // The guest starts from nothing, and the results wait for their owner.
+    assert.deepEqual([t.map.get(STREAK), t.map.get(RACE)], [undefined, undefined]);
+    assert.equal(JSON.parse(t.map.get(SYNC_ASIDE_KEY)!).u1[STREAK], '20');
+    t.map.set(STREAK, '2'); // the guest plays
     // someone else signs in on this browser: they get nothing of it
     t.rows.set('u2', { [STREAK]: 4 });
     t.signIn(user('u2'));
@@ -427,14 +487,16 @@ describe('the sync engine', () => {
           assert.equal(sessionsOf(read(t.map, ACTIVITY)), 4, `this browser (lock: ${withLock})`);
         }
       });
-      it(`results made as a guest are added to the account once, however the two tabs overlap (${gap} ms)`, async () => {
-        const t = twoTabs({ [ACTIVITY]: { '2026-11-01': day(2, 7) } }, { [ACTIVITY]: { '2026-11-01': day(3, 1) } }, true);
-        const first = t.tabs[0].syncNow();
-        await sleep(gap);
-        const second = t.tabs[1].syncNow();
-        await Promise.all([first, second]);
-        assert.equal(sessionsOf(t.rows[ACTIVITY]), 5);
-        assert.equal(sessionsOf(read(t.map, ACTIVITY)), 5);
+      it(`results made as a guest go to a new account once, and not to one with results, however the two tabs overlap (${gap} ms)`, async () => {
+        for (const [remote, sessions] of [[{}, 2], [{ [ACTIVITY]: { '2026-11-01': day(3, 1) } }, 3]] as [RemoteData, number][]) {
+          const t = twoTabs({ [ACTIVITY]: { '2026-11-01': day(2, 7) } }, remote, true);
+          const first = t.tabs[0].syncNow();
+          await sleep(gap);
+          const second = t.tabs[1].syncNow();
+          await Promise.all([first, second]);
+          assert.equal(sessionsOf(t.rows[ACTIVITY]), sessions);
+          assert.equal(sessionsOf(read(t.map, ACTIVITY)), sessions);
+        }
       });
     }
   });

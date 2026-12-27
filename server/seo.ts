@@ -769,7 +769,7 @@ export const PAGES: PageMeta[] = [
     path: '/about',
     title: 'About | Chess Tactics Guide',
     description:
-      'About Chess Tactics Guide: free chess training with the Woodpecker method, puzzles from the open Lichess database, blindfold drills and board analysis.',
+      'About Chess Tactics Guide: free chess training with mate in 2 puzzles, the Woodpecker method, blindfold drills and the chances you missed in your games.',
     indexable: true,
     kind: 'info',
     priority: 0.5,

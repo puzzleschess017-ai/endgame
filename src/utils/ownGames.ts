@@ -630,6 +630,21 @@ function since(player: OwnPlayer | undefined): number {
 }
 
 /**
+ * The games a guest searched, for the account that signs in next: somebody who finds what they missed logs in to solve it. A site
+ * where the account has another player already is left out, or the name typed last would take the place of the account's own games.
+ */
+export function guestGamesFor(account: unknown, guest: unknown): OwnGamesStore | null {
+  const mine = parseOwnGames(account);
+  let found = parseOwnGames(guest);
+  for (const site of ['lichess', 'chesscom'] as const) {
+    const player = mine?.players[site];
+    const searched = found?.players[site];
+    if (found && player && searched && player.user.toLowerCase() !== searched.user.toLowerCase()) found = withoutSite(found, site);
+  }
+  return found && Object.keys(found.players).length > 0 ? found : null;
+}
+
+/**
  * Two copies put together (this browser's and the account's, or a guest's and the account's): the games and puzzles of
  * both. When they are of different players on the same site, the name typed last stays. Merging twice changes nothing.
  */
