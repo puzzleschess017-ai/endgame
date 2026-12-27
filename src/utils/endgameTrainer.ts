@@ -24,7 +24,7 @@ export interface Endgame {
 
 /** The chapters of the list. */
 export const ENDGAME_GROUPS: ReadonlyArray<{ id: EndgameGroup; label: string }> = [
-  { id: 'basic', label: 'Basic endgames' },
+  { id: 'basic', label: 'Basic checkmates' },
   { id: 'pawn', label: 'Pawn endgames' },
   { id: 'queen', label: 'Queen endgames' },
   { id: 'rook', label: 'Rook endgames' },
