@@ -51,12 +51,6 @@ describe('the cookie of the flow', () => {
     assert.deepEqual(openFlow(settings.cookieKey, value, 1100), flow);
     assert.equal(openFlow(settings.cookieKey, value, 1000 + 601), null);
   });
-  it('carries the account to link, and only a real account id', () => {
-    const value = sealFlow(settings.cookieKey, { ...flow, link: '3f8c2d5e-1a4b-4c6d-8e9f-0a1b2c3d4e5f' }, 1000);
-    assert.equal(openFlow(settings.cookieKey, value, 1000)?.link, '3f8c2d5e-1a4b-4c6d-8e9f-0a1b2c3d4e5f');
-    const odd = sealFlow(settings.cookieKey, { ...flow, link: 'not-an-id' }, 1000);
-    assert.equal(openFlow(settings.cookieKey, odd, 1000)?.link, undefined);
-  });
   it('refuses a changed, foreign or empty value', () => {
     const value = sealFlow(settings.cookieKey, flow, 1000);
     const [data, signature] = value.split('.');
@@ -170,18 +164,6 @@ describe('finishing the sign-in', () => {
     const link = JSON.parse(f.calls.find((c) => c.url.endsWith('/generate_link'))!.body!);
     assert.equal(link.email, 'commandos@mail.com', 'the token is for the linked account, not for the Lichess email');
     assert.ok(!f.calls.some((c) => c.url.endsWith('/auth/v1/admin/users') && c.method === 'POST'), 'no new user is made');
-  });
-  it('a signed-in person links the Lichess account to theirs, and needs no email at Lichess', async () => {
-    const f = fake((url, method) => (url.endsWith('/account/email') ? { body: { email: null } } : happy(url, method)));
-    const result = await finishLichessLogin({ code: 'c', verifier: 'v', link: USER_B }, settings, f.impl);
-    assert.deepEqual(result, { ok: true, linked: true });
-    const saved = f.calls.find((c) => c.url.includes('/rest/v1/lichess_links') && c.method === 'POST')!;
-    assert.deepEqual(JSON.parse(saved.body!), { lichess_id: 'magnusfan', user_id: USER_B, username: 'MagnusFan' });
-    assert.ok(!f.calls.some((c) => c.url.includes('/auth/v1/')), 'nobody is signed in or created by linking');
-  });
-  it('linking to an account that has another Lichess account is refused', async () => {
-    const f = fake((url, method) => (url.includes('/rest/v1/lichess_links') && method === 'POST' ? { status: 409 } : happy(url, method)));
-    assert.deepEqual(await finishLichessLogin({ code: 'c', verifier: 'v', link: USER_B }, settings, f.impl), { ok: false, reason: 'other_link' });
   });
   it('without the links table the email decides, as before', async () => {
     const f = fake((url, method) => (url.includes('/rest/v1/lichess_links') ? { status: 404 } : happy(url, method)));

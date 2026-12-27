@@ -6,9 +6,8 @@
 //                             token away, makes sure a Supabase user with that email exists, and asks Supabase for a
 //                             one-time sign-in token (a "magic link" token, never emailed)
 //   3. the browser is sent to /login#lichess=<token>, where the page trades the token for a normal session
-// Who is who: the Lichess account id is remembered in the table lichess_links (supabase/schema.sql), so the same Lichess
-// account always opens the same site account, whatever email it has. A signed-in person can link their Lichess account to
-// the account they already have (their email can differ from the one at Lichess); without a link, the email decides.
+// Who is who: the email decides. Where the table lichess_links exists (supabase/schema.sql), the Lichess account id is
+// remembered in it at the first sign-in, so the same Lichess account opens the same site account also after its email changes.
 // Needs SUPABASE_SERVICE_ROLE_KEY (the same one the payment webhook uses). Nothing else has to be set up: Lichess does not
 // ask apps to register, the client id is just the name of the site.
 import crypto from 'node:crypto';
@@ -67,8 +66,6 @@ export interface FlowCookie {
   state: string;
   /** Where to go after signing in (a path of this site). */
   next: string;
-  /** Set when a signed-in person links their Lichess account: the id of their account (checked when the flow started). */
-  link?: string;
 }
 
 export const FLOW_COOKIE = 'ctg_lichess';
@@ -93,8 +90,7 @@ export function openFlow(key: Buffer, value: string | undefined, nowSeconds: num
     const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as Partial<FlowCookie> & { exp?: unknown };
     if (typeof parsed.exp !== 'number' || parsed.exp < nowSeconds) return null;
     if (typeof parsed.verifier !== 'string' || typeof parsed.state !== 'string' || typeof parsed.next !== 'string') return null;
-    const link = typeof parsed.link === 'string' && USER_ID.test(parsed.link) ? parsed.link.toLowerCase() : undefined;
-    return { verifier: parsed.verifier, state: parsed.state, next: safeNext(parsed.next), ...(link ? { link } : {}) };
+    return { verifier: parsed.verifier, state: parsed.state, next: safeNext(parsed.next) };
   } catch {
     return null;
   }
@@ -139,11 +135,9 @@ export function authorizeUrl(settings: LichessSettings, pkce: Pkce): string {
 // After Lichess has answered
 // ---------------------------------------------------------------------------------------------
 
-export const LICHESS_UNAVAILABLE = 'Lichess sign-in is not available right now.';
+export type LichessFailure = 'denied' | 'no_email' | 'unavailable';
 
-export type LichessFailure = 'denied' | 'no_email' | 'unavailable' | 'other_link';
-
-export type LichessResult = { ok: true; tokenHash: string } | { ok: true; linked: true } | { ok: false; reason: LichessFailure };
+export type LichessResult = { ok: true; tokenHash: string } | { ok: false; reason: LichessFailure };
 
 const LICHESS = 'https://lichess.org';
 const TIMEOUT_MS = 8000;
@@ -216,17 +210,14 @@ async function linkedUser(lichessId: string, settings: LichessSettings, fetchImp
   return typeof id === 'string' && USER_ID.test(id) ? id.toLowerCase() : null;
 }
 
-/** Remembers that this Lichess account belongs to this site account (replacing an older link of the same Lichess account). */
-async function saveLink(lichessId: string, userId: string, username: string, settings: LichessSettings, fetchImpl: typeof fetch): Promise<'ok' | 'other_link' | 'failed'> {
-  const res = await fetchImpl(`${baseOf(settings)}/rest/v1/lichess_links?on_conflict=lichess_id`, {
+/** Remembers that this Lichess account belongs to this site account. Nothing is lost when it can not be saved: the email decides again. */
+async function saveLink(lichessId: string, userId: string, username: string, settings: LichessSettings, fetchImpl: typeof fetch): Promise<void> {
+  await fetchImpl(`${baseOf(settings)}/rest/v1/lichess_links?on_conflict=lichess_id`, {
     method: 'POST',
     headers: { ...adminHeaders(settings), Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ lichess_id: lichessId, user_id: userId, username }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (res.ok) return 'ok';
-  // 409 is the unique key on user_id: this site account is linked to another Lichess account already.
-  return res.status === 409 ? 'other_link' : 'failed';
 }
 
 async function emailOfUser(userId: string, settings: LichessSettings, fetchImpl: typeof fetch): Promise<string | null> {
@@ -273,7 +264,7 @@ async function ensureUser(account: LichessAccount & { email: string }, settings:
 }
 
 export async function finishLichessLogin(
-  input: { code: string; verifier: string; link?: string },
+  input: { code: string; verifier: string },
   settings: LichessSettings,
   fetchImpl: typeof fetch = fetch,
 ): Promise<LichessResult> {
@@ -281,13 +272,6 @@ export async function finishLichessLogin(
     const account = await readAccount(input.code, input.verifier, settings, fetchImpl);
     if (account === 'denied') return { ok: false, reason: 'denied' };
     if (!account) return { ok: false, reason: 'unavailable' };
-
-    // A signed-in person links this Lichess account to the account they have.
-    if (input.link) {
-      const saved = await saveLink(account.id, input.link, account.username, settings, fetchImpl);
-      if (saved === 'ok') return { ok: true, linked: true };
-      return { ok: false, reason: saved === 'other_link' ? 'other_link' : 'unavailable' };
-    }
 
     // A Lichess account that is linked opens its site account, whatever email either has.
     const linked = await linkedUser(account.id, settings, fetchImpl);
