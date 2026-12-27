@@ -14,6 +14,7 @@ import TrainerLayout from '../components/TrainerLayout';
 import { useAuth } from '../auth';
 import { ChessBot } from '../engine/bot';
 import { useAppearance } from '../hooks/useAppearance';
+import { useBoardHeight } from '../hooks/useBoardHeight';
 import { useSyncVersion } from '../sync';
 import { ACCESS, unlockHint } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
@@ -27,8 +28,9 @@ import { addXp } from '../utils/xp';
 type Promotion = 'q' | 'r' | 'b' | 'n';
 const BOT_LEVEL = 8;
 
-/** One list in one frame, its rows divided by lines. */
-const LIST_CLASS = 'flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0d] divide-y divide-white/10';
+/** One list in one frame, its rows divided by lines. A list longer than the board scrolls inside the frame. */
+const LIST_CLASS = 'relative min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-[#0d0d0d]';
+const LIST_STYLE = { scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' } as const;
 const ROW_CLASS = 'flex w-full items-center gap-3 px-3.5 py-2 text-left rtl:text-right hover:bg-white/[0.06] cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]';
 
 export default function EndgameTrainerPage() {
@@ -48,6 +50,9 @@ export default function EndgameTrainerPage() {
   /** The chapter that is open; null: the list of the chapters. */
   const [chapter, setChapter] = useState<EndgameGroup | null>(null);
   const [opened, setStarted] = useState(false);
+  const boardWrap = useRef<HTMLDivElement>(null);
+  const boardHeight = useBoardHeight(boardWrap);
+  const list = useRef<HTMLDivElement>(null);
   // Signing out in the middle of an endgame goes back to the list.
   const started = opened && !locked;
   const [state, setState] = useState<EndgameState>('playing');
@@ -147,6 +152,12 @@ export default function EndgameTrainerPage() {
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
   const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : 'That is only a draw. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
   // Nothing played yet: there is nothing to start again.
+  // Back from a game, or into a chapter: the endgame that is on the board is in view in the list.
+  useEffect(() => {
+    const row = list.current?.querySelector<HTMLElement>('[data-current]');
+    if (list.current && row) list.current.scrollTop = row.offsetTop - list.current.clientHeight / 2;
+  }, [chapter, started, boardHeight]);
+
   const untouched = moves.current === 0 && !thinking;
   const count = ENDGAME_LIST.filter((e) => done[e.id] === 'solved').length;
 
@@ -170,34 +181,36 @@ export default function EndgameTrainerPage() {
       onAppearanceChange={setAppearance}
       phoneBar={started ? <PhoneTask side={endgame.player} text={state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
       board={
-        <ChessboardPanel
-          fen={fen}
-          orientation={endgame.player}
-          turnColor={turn}
-          dests={dests}
-          lastMove={last ? [last.from as Key, last.to as Key] : undefined}
-          check={chess.inCheck() ? turn : false}
-          hintArrow={null}
-          viewOnly={!playable}
-          syncToken={tick}
-          boardTheme={appearance.boardTheme}
-          pieceSet={appearance.pieceSet}
-          onUserMove={(from, to) => {
-            if (!playable) return setTick((t) => t + 1);
-            if (isPromotionMove(chess, from as Square, to as Square)) return setPending({ from, to, color: endgame.player });
-            play(from, to);
-          }}
-          pendingPromotion={pending}
-          onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
-          onCancelPromotion={() => {
-            setPending(null);
-            setTick((t) => t + 1);
-          }}
-        />
+        <div ref={boardWrap}>
+          <ChessboardPanel
+            fen={fen}
+            orientation={endgame.player}
+            turnColor={turn}
+            dests={dests}
+            lastMove={last ? [last.from as Key, last.to as Key] : undefined}
+            check={chess.inCheck() ? turn : false}
+            hintArrow={null}
+            viewOnly={!playable}
+            syncToken={tick}
+            boardTheme={appearance.boardTheme}
+            pieceSet={appearance.pieceSet}
+            onUserMove={(from, to) => {
+              if (!playable) return setTick((t) => t + 1);
+              if (isPromotionMove(chess, from as Square, to as Square)) return setPending({ from, to, color: endgame.player });
+              play(from, to);
+            }}
+            pendingPromotion={pending}
+            onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
+            onCancelPromotion={() => {
+              setPending(null);
+              setTick((t) => t + 1);
+            }}
+          />
+        </div>
       }
       panel={
         !started ? (
-          <section className={COMPACT_CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">
+          <section className={COMPACT_CARD_CLASS} style={boardHeight ? { maxHeight: boardHeight } : undefined} aria-label="Endgame Trainer" data-testid="endgame-trainer">
             {chapter === null ? (
               <div>
                 <div className="flex items-center justify-between gap-3">
@@ -219,7 +232,7 @@ export default function EndgameTrainerPage() {
               <PremiumOffer guests from="endgames" text={`The Endgame Trainer is part of Premium: ${ENDGAME_LIST.length} endgames to win or hold against Stockfish.`} />
             )}
             {chapter === null ? (
-              <ul className={LIST_CLASS} data-testid="endgame-chapters">
+              <ul className={`${LIST_CLASS} divide-y divide-white/10`} style={LIST_STYLE} data-testid="endgame-chapters">
                 {ENDGAME_GROUPS.map(({ id, label }) => {
                   const items = ENDGAME_LIST.filter((e) => e.group === id);
                   const solved = items.filter((e) => done[e.id] === 'solved').length;
@@ -246,14 +259,15 @@ export default function EndgameTrainerPage() {
                 })}
               </ul>
             ) : (
-              <div className="flex flex-col gap-4" data-testid="endgame-list">
+              <div ref={list} className={LIST_CLASS} style={LIST_STYLE} data-testid="endgame-list">
                 {[...new Set(ENDGAME_LIST.filter((e) => e.group === chapter).map((e) => e.part))].map((part) => (
-                  <div key={part ?? chapter} className="flex flex-col gap-2">
-                    {part && <h3 className="text-sm font-bold text-white/70">{part}</h3>}
-                    <ul className={LIST_CLASS}>
+                  <div key={part ?? chapter} className="border-white/10 not-first:border-t">
+                    {/* Stays at the top while its endgames scroll by. */}
+                    {part && <h3 className="sticky top-0 z-10 border-b border-white/10 bg-[#222222] px-3.5 py-2 text-[13px] font-bold leading-snug text-white">{part}</h3>}
+                    <ul className="divide-y divide-white/10">
                       {ENDGAME_LIST.map((item, at) =>
                         item.group !== chapter || item.part !== part ? null : (
-                          <li key={item.id}>
+                          <li key={item.id} data-current={at === index || undefined}>
                             <button
                               type="button"
                               aria-disabled={locked || undefined}
