@@ -322,6 +322,56 @@ describe('the sync engine', () => {
     assert.equal(t.rows.get('u1')?.[STREAK], 9);
   });
 
+  it('signing out puts the runs that are not finished aside: the next person does not see them, their owner goes on with them', async () => {
+    const [cycleKey, runKey] = IN_PROGRESS_KEYS;
+    const t = setup({ [STREAK]: 9 });
+    await t.engine.syncNow();
+    t.map.set(cycleKey, '{"id":"mine","currentPuzzleIndex":3}');
+    t.map.set(runKey, '{"seed":7,"streak":4}');
+    t.signIn(null);
+    t.engine.becomeGuest();
+    assert.deepEqual([t.map.get(cycleKey), t.map.get(runKey)], [undefined, undefined], 'a guest starts from nothing');
+    // The guest starts a set of their own, and another account signs in and out: neither gets the first one.
+    t.map.set(cycleKey, '{"id":"guest"}');
+    t.rows.set('u2', { [STREAK]: 2 });
+    t.signIn(user('u2'));
+    await t.engine.syncNow();
+    assert.equal(t.map.get(cycleKey), undefined);
+    t.signIn(null);
+    t.engine.becomeGuest();
+    // The owner is back, even when the account can not be read just now.
+    t.failures.read = true;
+    t.signIn(user('u1'));
+    const before = t.engine.getState().version;
+    await t.engine.syncNow();
+    assert.deepEqual([read(t.map, cycleKey), read(t.map, runKey)], [{ id: 'mine', currentPuzzleIndex: 3 }, { seed: 7, streak: 4 }]);
+    assert.ok(t.engine.getState().version > before, 'the pages are told');
+    t.failures.read = false;
+    await t.engine.syncNow();
+    assert.equal(read(t.map, cycleKey).id, 'mine');
+    assert.deepEqual([t.engine.hasUnsaved(), t.map.get(SYNC_ASIDE_KEY)], [false, undefined]);
+    // And again: every sign-out keeps them.
+    t.map.set(cycleKey, '{"id":"mine","currentPuzzleIndex":8}');
+    t.signIn(null);
+    t.engine.becomeGuest();
+    t.signIn(user('u1'));
+    await t.engine.syncNow();
+    assert.equal(read(t.map, cycleKey).currentPuzzleIndex, 8);
+  });
+
+  it('a set that was played on after the sign-out, in a tab that was still open, comes back as it is now', async () => {
+    const [cycleKey] = IN_PROGRESS_KEYS;
+    const t = setup({ [STREAK]: 9 });
+    await t.engine.syncNow();
+    t.map.set(cycleKey, '{"id":"mine","currentPuzzleIndex":3}');
+    t.signIn(null);
+    t.engine.becomeGuest();
+    t.map.set(cycleKey, '{"id":"mine","currentPuzzleIndex":5}');
+    t.signIn(user('u1'));
+    await t.engine.syncNow();
+    assert.equal(read(t.map, cycleKey).currentPuzzleIndex, 5);
+  });
+
   it('signing out with results that could not be saved keeps them for that account, and another account does not get them', async () => {
     const t = setup({ [STREAK]: 9 });
     await t.engine.syncNow();

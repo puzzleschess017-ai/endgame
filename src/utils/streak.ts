@@ -1,4 +1,5 @@
 import type { Puzzle } from '../types';
+import { runsClosed } from './runOwner.ts';
 
 // Pure helpers for Puzzle Streak (no React): rules, ladder settings and the saved best streak.
 
@@ -51,6 +52,7 @@ export interface SavedStreakRun {
 }
 
 export function saveStreakRun(run: Omit<SavedStreakRun, 'savedAt'>, now = Date.now()): void {
+  if (runsClosed()) return;
   try {
     localStorage.setItem(STREAK_RUN_STORAGE_KEY, JSON.stringify({ ...run, savedAt: now }));
   } catch {

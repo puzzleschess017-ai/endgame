@@ -1546,8 +1546,6 @@
  "Cycle {n} is {n}% slower than cycle {n}": "Tur {n}, tur {n}'den %{n} daha yavaş",
  "Today's puzzle: White to play": "Bugünün bulmacası: Beyaz oynar",
  "Today's puzzle: Black to play": "Bugünün bulmacası: Siyah oynar",
- "Mate in 2, White to play": "2 hamlede mat, Beyaz oynar",
- "Mate in 2, Black to play": "2 hamlede mat, Siyah oynar",
  "to play": "oynar",
  "Not this time.": "Bu sefer olmadı.",
  "· {n} January": "· {n} Ocak",
@@ -4490,11 +4488,14 @@
  "Credits": "Emeği geçenler",
  "The engine is Stockfish, free software under the GPL.": "Motor, GPL lisanslı özgür bir yazılım olan Stockfish.",
  "Source code": "Kaynak kodu",
- "Chess pieces by Colin M.L. Burnett and Armando Hernandez Marroquin (GPL) and by Alexis Luengas (Apache 2.0).": "Satranç taşları: Colin M.L. Burnett ve Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache 2.0).",
  "Hard mates in 2, among them the ones from our Instagram reels.": "Zor 2 hamlede mat bulmacaları; Instagram reels videolarımızdakiler de aralarında.",
  "Type your username on Lichess or Chess.com and solve the chances you missed.": "Lichess veya Chess.com kullanıcı adınızı yazın ve kaçırdığınız fırsatları çözün.",
  "Every puzzle you miss comes back: the next day, after 3 days and after a week.": "Kaçırdığınız her bulmaca geri gelir: ertesi gün, 3 gün sonra ve bir hafta sonra.",
  "The Lichess puzzle database": "Lichess bulmaca veritabanı",
  "Questions, ideas or a bug to report?": "Sorularınız, fikirleriniz veya bildirmek istediğiniz bir hata mı var?",
- "Write to us": "Bize yazın"
+ "Write to us": "Bize yazın",
+ "Mate in 2 - White to play": "2 hamlede mat - Beyaz oynar",
+ "Mate in 2 - Black to play": "2 hamlede mat - Siyah oynar",
+ "Chess pieces:": "Satranç taşları:",
+ "Licences": "Lisanslar"
 }

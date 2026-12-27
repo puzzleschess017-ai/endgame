@@ -5,6 +5,7 @@ import AppShell from '../../components/AppShell';
 import { MenuIcon, SITE_PARTS, type SitePart } from '../../components/menuItems';
 import { CARD_CLASS } from '../../components/panelUi';
 import { ABOUT_PARAGRAPHS } from '../../utils/aboutText';
+import { pieceCredits } from '../../utils/appearance';
 import { setPageTitle } from '../../utils/pageTitle';
 
 const LINK = 'inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
@@ -106,7 +107,9 @@ export default function AboutPage() {
               Icons by Lorc, Delapouite and others from <a href="https://game-icons.net" className="text-[#39ff88] underline underline-offset-2">game-icons.net</a>,{' '}
               <a href="https://creativecommons.org/licenses/by/3.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 3.0</a>.
             </p>
-            <p>Chess pieces by Colin M.L. Burnett and Armando Hernandez Marroquin (GPL) and by Alexis Luengas (Apache 2.0).</p>
+            <p>
+              Chess pieces: <span translate="no">{pieceCredits()}</span>. <a href="/pieces/licences.txt" className="text-[#39ff88] underline underline-offset-2">Licences</a>
+            </p>
           </Section>
         </div>
 

@@ -7,6 +7,7 @@ import {
   BOARD_SIZE_CLASS_MAP,
   DEFAULT_BOARD_SIZE,
   PIECE_SETS,
+  pieceCredits,
   boardSizeClassFor,
   boardSteps,
   loadAppearanceSettings,
@@ -48,7 +49,10 @@ test('boardSteps stops at the room of the window and goes down from what is seen
 
 test('every piece set on offer has its twelve pictures and its styles, and nothing else is in the folder', () => {
   const ids = PIECE_SETS.map((set) => set.id);
-  assert.deepEqual(readdirSync(new URL('../../public/pieces/', import.meta.url)).sort(), [...ids].sort());
+  assert.deepEqual(readdirSync(new URL('../../public/pieces/', import.meta.url)).sort(), [...ids, 'licences.txt'].sort());
+  // Whose work it is and under which licence.
+  const licences = readFileSync(new URL('../../public/pieces/licences.txt', import.meta.url), 'utf8');
+  for (const { name, by, licence } of PIECE_SETS) for (const said of [name, by, licence]) assert.ok(licences.includes(said), `${said} in licences.txt`);
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
   assert.deepEqual([...new Set([...css.matchAll(/\.piece-set-([a-z]+)/g)].map((m) => m[1]))].sort(), [...ids].sort());
   for (const id of ids) {
@@ -61,13 +65,20 @@ test('every piece set on offer has its twelve pictures and its styles, and nothi
   }
 });
 
+test('the About page names every set with its author and licence', () => {
+  assert.equal(
+    pieceCredits(),
+    'Merida (Armando Hernandez Marroquin, GPL), Cburnett (Colin M.L. Burnett, GPL), Chessnut (Alexis Luengas, Apache 2.0), Celtic, Spatial, Fantasy (Maurizio Monge, MIT), MPChess (Maxime Chupin, GPL), Papercut (Nikolay Anzarov, CC BY 4.0), RhosGFX (CC0)',
+  );
+});
+
 test('a saved piece set that is no longer on the site gives the default one, and the rest of the choice stays', () => {
   const saved = new Map<string, string>();
   (globalThis as { localStorage?: unknown }).localStorage = {
     getItem: (key: string) => saved.get(key) ?? null,
     setItem: (key: string, value: string) => void saved.set(key, value),
   };
-  for (const gone of ['alpha', 'staunty']) {
+  for (const gone of ['alpha', 'staunty', 'neo']) {
     saveAppearanceSettings({ boardSize: 480, boardTheme: 'blue', pieceSet: gone as PieceSet });
     assert.deepEqual(loadAppearanceSettings(), { boardSize: 480, boardTheme: 'blue', pieceSet: 'merida' });
   }
