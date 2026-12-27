@@ -1052,6 +1052,14 @@ async function startServer() {
     res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
   });
 
+  // A short address for one Mate in 2 puzzle, for comments and videos: /mate-in-2/30 opens /mate-in-2?p=30, in every
+  // language. The page stays one address for search engines (its canonical link has no number).
+  app.get(/^(\/[a-z]{2})?\/mate-in-2\/\d{1,5}\/?$/, (req, res) => {
+    const m = req.path.match(/^(\/[a-z]{2})?\/mate-in-2\/(\d{1,5})\/?$/)!;
+    const query = req.originalUrl.slice(req.path.length).replace(/^\?/, '&');
+    res.redirect(301, `${m[1] ?? ''}/mate-in-2?p=${Number(m[2])}${query.length > 1 ? query : ''}`);
+  });
+
   // Endgame tablebase (Lichess Syzygy, up to 7 pieces). The Board Analysis page no longer asks for it; kept for later use. Answers are kept for a day.
   const tablebase = createTablebase({ baseUrl: process.env.TABLEBASE_URL });
   app.get('/api/tablebase', async (req, res) => {
