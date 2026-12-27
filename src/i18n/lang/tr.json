@@ -4569,9 +4569,11 @@
  "Keep the knight close to your king.": "Atı şahınıza yakın tutun.",
  "Rook and bishop vs rook: hold it": "Kale ve fil, kaleye karşı: savunun",
  "Offer a trade of rooks. When your king is in danger, give checks.": "Kale değişimi önerin. Şahınız tehlikedeyken şah çekin.",
- "Beginner": "Başlangıç",
- "Intermediate": "Orta",
- "Advanced": "İleri",
- "The Endgame Trainer is part of Premium: {n} endgames in four levels, to win or hold against Stockfish.": "Oyun Sonu Antrenörü Premium'un parçasıdır: Stockfish'e karşı kazanacağınız ya da savunacağınız, dört seviyede {n} oyun sonu.",
- "Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.": "Bilmeniz gereken oyun sonlarını motora karşı çalışın: temel matlardan Lucena, Philidor ve Vancura'ya. Kazanın ya da beraberliği koruyun. Premium'un parçasıdır."
+ "Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.": "Bilmeniz gereken oyun sonlarını motora karşı çalışın: temel matlardan Lucena, Philidor ve Vancura'ya. Kazanın ya da beraberliği koruyun. Premium'un parçasıdır.",
+ "Pawn endgames": "Piyon oyun sonları",
+ "Rook endgames": "Kale oyun sonları",
+ "Queen endgames": "Vezir oyun sonları",
+ "Knight endgames": "At oyun sonları",
+ "Bishop endgames": "Fil oyun sonları",
+ "The Endgame Trainer is part of Premium: {n} endgames to win or hold against Stockfish.": "Oyun Sonu Antrenörü Premium'un parçasıdır: Stockfish'e karşı kazanacağınız ya da savunacağınız {n} oyun sonu."
 }

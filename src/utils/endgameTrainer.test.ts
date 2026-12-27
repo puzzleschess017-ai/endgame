@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { lessonBySlug } from '../theory/endgames.ts';
-import { ENDGAME_LEVELS, ENDGAME_LIST, HOLD_MOVES, endgameState } from './endgameTrainer.ts';
+import { ENDGAME_KINDS, ENDGAME_LIST, HOLD_MOVES, endgameState, materialOf } from './endgameTrainer.ts';
 
 test('every endgame is a legal position with a goal, a lesson and a name of its own', () => {
   assert.equal(new Set(ENDGAME_LIST.map((e) => e.id)).size, ENDGAME_LIST.length);
@@ -16,17 +16,26 @@ test('every endgame is a legal position with a goal, a lesson and a name of its 
   assert.equal(new Set(ENDGAME_LIST.map((e) => e.fen)).size, ENDGAME_LIST.length);
 });
 
-test('the list goes level by level, and no level is empty', () => {
-  const levels = ENDGAME_LIST.map((e) => e.level);
-  assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
-  assert.deepEqual([...new Set(levels)], ENDGAME_LEVELS.map((_, at) => at + 1));
+test('the list goes kind by kind, no kind is empty, and the piece of the kind is on the board', () => {
+  const runs = ENDGAME_LIST.map((e) => e.piece).filter((piece, at, all) => piece !== all[at - 1]);
+  assert.deepEqual(runs, ENDGAME_KINDS.map((k) => k.piece));
+  const letter = { pawn: 'p', rook: 'r', queen: 'q', knight: 'n', bishop: 'b' };
+  for (const e of ENDGAME_LIST) assert.ok(e.fen.split(' ')[0].toLowerCase().includes(letter[e.piece]), e.id);
+});
+
+test('the material says who has what, the stronger side first, and endgames with the same material stand together', () => {
+  assert.equal(materialOf('4k3/8/r7/3KP3/8/8/7R/8 w - - 0 1'), 'krp-kr');
+  assert.equal(materialOf('8/8/8/4k3/4P3/4K3/8/8 b - - 0 1'), 'kp-k');
+  assert.equal(materialOf('8/K7/5N2/8/8/2k5/3p4/8 w - - 0 1'), 'kn-kp');
+  const runs = ENDGAME_LIST.map((e) => `${e.piece} ${materialOf(e.fen)}`).filter((m, at, all) => m !== all[at - 1]);
+  assert.equal(new Set(runs).size, runs.length);
 });
 
 test('every name and every tip is translated', () => {
   const dir = new URL('../i18n/lang/', import.meta.url);
   for (const file of readdirSync(dir)) {
     const dict = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
-    for (const text of [...ENDGAME_LEVELS, ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip])]) assert.ok(dict[text], `${file}: ${text}`);
+    for (const text of [...ENDGAME_KINDS.map((k) => k.label), ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip])]) assert.ok(dict[text], `${file}: ${text}`);
   }
 });
 
