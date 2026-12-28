@@ -4773,5 +4773,7 @@
  "puzzles to solve": "çözülecek bulmaca",
  "hard mates in 2": "2 hamlede zor mat",
  "endgames against Stockfish": "Stockfish'e karşı oyun sonu",
- "languages": "dil"
+ "languages": "dil",
+ "Blunders: {n} in {n} games.": "Ağır hata: {n} ({n} oyunda).",
+ "The biggest ones to solve: {n}, at most {n} a game.": "Çözmeniz için en büyükleri: {n}, oyun başına en fazla {n}."
 }

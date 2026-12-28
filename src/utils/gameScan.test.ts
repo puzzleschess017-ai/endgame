@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { EngineLine } from '../engine/uci.ts';
-import { recheckPuzzle, scanGame, SCAN, worthALook, type Evaluate } from './gameScan.ts';
+import { isBlunder, recheckPuzzle, scanGame as scan, SCAN, worthALook, type Evaluate } from './gameScan.ts';
 import { findMissed, gamePositions, type OwnGame } from './ownGames.ts';
+
+/** Only the puzzles of a game. */
+const scanGame = async (...args: Parameters<typeof scan>) => (await scan(...args))?.puzzles ?? null;
 
 const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3', 'g6'];
 const game = (moves: string[], color: 'white' | 'black' = 'white'): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'Ana', moves, playedAt: 5 });
@@ -64,6 +67,19 @@ describe('scanGame', () => {
     await scanGame(game(MISSED), evaluate, (done, of) => seen.push(done / of));
     assert.equal(seen.length, MISSED.length + 1);
     assert.equal(seen.at(-1), 1);
+  });
+});
+
+describe('the number of blunders', () => {
+  it('counts every blunder, also a smaller one and one in a lost position, but not a slip', () => {
+    assert.equal(isBlunder(150, -50), true);
+    assert.equal(isBlunder(-300, -700), true);
+    assert.equal(isBlunder(50, -50), false);
+    assert.equal(isBlunder(1500, 900), false, 'still far ahead');
+  });
+  it('is there beside the puzzles', async () => {
+    const { evaluate } = engine(gamePositions(MISSED)[6].fen, [line(1, ['h5f7'], null, 1), line(2, ['h5e5'], 100)]);
+    assert.equal((await scan(game(MISSED), evaluate))?.blunders, 1);
   });
 });
 

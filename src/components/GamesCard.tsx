@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ACCESS } from '../utils/access';
-import { chances, loadShownGames, searchOpensAt } from '../utils/ownGames';
+import { blundersIn, chances, loadShownGames, searchOpensAt } from '../utils/ownGames';
 import GamesSearch, { GAMES_BOX_CLASS, GAMES_BUTTON_CLASS } from './GamesSearch';
 import { RailIcon } from './RailIcons';
 
@@ -16,6 +16,7 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
   if (!store || games === 0) return loading ? <div className="min-h-[82px]" aria-hidden="true" /> : <GamesSearch wide />;
 
   const missed = chances(store).length;
+  const counted = blundersIn(store);
   const access = ACCESS[tier].games;
   const open = access.solve ? chances(store).filter((p) => !p.solved).length : 0;
   // A free account searches once a week: the day it may again is worth a word (not before its first search of that kind).
@@ -26,7 +27,7 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
         <RailIcon name="games" size={34} />
         <div className="min-w-0">
           <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">
-            {missed === 0 ? `Nothing missed in ${games} games. Well played!` : missed === 1 ? `You missed 1 chance in ${games} games.` : `You missed ${missed} chances in ${games} games.`}
+            {counted && counted.blunders > 0 ? `Blunders: ${counted.blunders} in ${counted.games} games.` : missed === 0 ? `Nothing missed in ${games} games. Well played!` : missed === 1 ? `You missed 1 chance in ${games} games.` : `You missed ${missed} chances in ${games} games.`}
           </h2>
           {searchAgain ? (
             <p className="text-[13px] font-semibold text-white" data-testid="games-card-again">Your free search of the week is ready.</p>

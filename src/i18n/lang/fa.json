@@ -4773,5 +4773,7 @@
  "puzzles to solve": "معما برای حل",
  "hard mates in 2": "مات در 2 دشوار",
  "endgames against Stockfish": "آخر بازی در برابر Stockfish",
- "languages": "زبان"
+ "languages": "زبان",
+ "Blunders: {n} in {n} games.": "اشتباه‌های فاحش: {n} (در {n} بازی).",
+ "The biggest ones to solve: {n}, at most {n} a game.": "بزرگ‌ترین‌ها برای حل: {n}، حداکثر {n} در هر بازی."
 }

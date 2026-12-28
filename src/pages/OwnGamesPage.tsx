@@ -29,11 +29,12 @@ import type { CycleCountOption, Puzzle } from '../types';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
 import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
-import { recheckPuzzle, scanGame, type Evaluate } from '../utils/gameScan';
+import { recheckPuzzle, scanGame, type Evaluate, type Scanned } from '../utils/gameScan';
 import { takeGamesStart } from '../utils/gamesStart';
 import { goTo } from '../utils/goTo';
 import {
   addGame,
+  blundersIn,
   byImpact,
   chances,
   EMPTY_STORE,
@@ -45,8 +46,9 @@ import {
   lineText,
   loadOwnGames,
   newestGame,
+  nextPart,
   onlySite,
-  partsOf,
+  PER_GAME,
   removePlayer,
   REPORT_LEAST,
   RULES,
@@ -267,15 +269,17 @@ export default function OwnGamesPage() {
       };
       try {
         // A big search comes in parts: while the first games are searched, the next ones are on their way.
-        const parts = newerThan > 0 ? [games] : partsOf(where, games);
-        let coming: Promise<OwnGame[]> | null = load(parts[0], 0);
-        let batch: Array<[OwnGame, OwnPuzzle[]]> = [];
+        let coming: Promise<OwnGame[]> | null = load(newerThan > 0 ? games : nextPart(where, games, 0, -1), 0);
+        /** The games that arrived, and how many of them were searched before. */
+        let got = 0;
+        let known = 0;
+        let batch: Array<[OwnGame, Scanned]> = [];
         let savedAt = Date.now();
         const save = () => {
           const found = batch;
           batch = [];
           savedAt = Date.now();
-          if (found.length > 0) update((s) => found.reduce((all, [g, p]) => addGame(all, g, p), withPlayer(s, where, name)));
+          if (found.length > 0) update((s) => found.reduce((all, [g, p]) => addGame(all, g, p.puzzles, p.blunders), withPlayer(s, where, name)));
         };
         saveFound.current = save;
         let failed: string | null = null;
@@ -298,13 +302,15 @@ export default function OwnGamesPage() {
               setPhase('list');
             }
           }
-          const nextSize = list.length > 0 ? parts[part + 1] : undefined;
+          got += list.length;
+          const nextSize = newerThan > 0 ? 0 : nextPart(where, games, got, list.length);
           coming = nextSize ? load(nextSize, Math.min(...list.map((g) => g.playedAt)) - 1) : null;
           // Its error is read above, when its turn comes.
           coming?.catch(() => {});
           const fresh = list.filter((g) => !isSearched(storeRef.current, where, g.id) && g.playedAt > newerThan);
           // From the last game it knows onwards: a search that ends early leaves no game out, the next one goes on from there.
           if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
+          known += list.length - fresh.length;
           if (fresh.length === 0) continue;
           engineRef.current ??= new UciEngine(undefined, 3);
           // The engine is downloaded once; on a slow connection that takes a while, so the page says how far it is.
@@ -322,12 +328,13 @@ export default function OwnGamesPage() {
           }
           if (stop.current) break;
           const evaluate = evaluator(engineRef.current);
-          // How many there will be in all: those here, and those still to come.
-          const total = searched + fresh.length + parts.slice(part + 1).reduce((sum, n) => sum + (coming ? n : 0), 0);
+          // How many there will be in all: those here, and those still to come. The ones searched before count as done: a search of
+          // 100 games goes from 11 to 100 when 10 are known, not from 1 to 90.
+          const total = coming ? games : got;
           let shownAt = 0;
           for (let i = 0; i < fresh.length && !stop.current; i++) {
-            const at = searched + 1;
-            const puzzles = await scanGame(
+            const at = known + searched + 1;
+            const result = await scanGame(
               fresh[i],
               evaluate,
               (move, of) => {
@@ -337,11 +344,11 @@ export default function OwnGamesPage() {
               },
               () => stop.current,
             );
-            if (!puzzles) break;
-            batch.push([fresh[i], puzzles]);
+            if (!result) break;
+            batch.push([fresh[i], result]);
             searched += 1;
             if (Date.now() - savedAt > SAVE_EVERY_MS) save();
-            else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], puzzles));
+            else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], result.puzzles, result.blunders));
           }
         }
         save();
@@ -541,6 +548,8 @@ export default function OwnGamesPage() {
   const open = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
   const solvedOnes = useMemo(() => (access.solve ? list.filter((p) => p.solved) : []), [list, access]);
   const games = Object.keys(view?.games ?? {}).length;
+  /** All the blunders, of which the puzzles are only the biggest. */
+  const counted = useMemo(() => (view ? blundersIn(view) : null), [view]);
   /** A free account searches once a week: when the next search opens, 0 when it may search now. */
   const opensAt = searchOpensAt(store, access.everyDays, Date.now());
   const lastLook = store?.players[who]?.checkedAt ?? 0;
@@ -735,13 +744,20 @@ export default function OwnGamesPage() {
           {phase === 'list' && store && (
             <>
               {!busy && games > 0 && (
-                <p className="text-base font-bold text-white leading-snug" role="status" data-testid="own-summary">
-                  {list.length === 0
-                    ? `Nothing missed in ${games} games. Well played!`
-                    : list.length === 1
-                      ? `You missed 1 chance in ${games} games.`
-                      : `You missed ${list.length} chances in ${games} games.`}
-                </p>
+                <div className="flex flex-col gap-0.5" role="status" data-testid="own-summary">
+                  <p className="text-base font-bold text-white leading-snug">
+                    {counted && counted.blunders > 0
+                      ? `Blunders: ${counted.blunders} in ${counted.games} games.`
+                      : list.length === 0
+                        ? `Nothing missed in ${games} games. Well played!`
+                        : list.length === 1
+                          ? `You missed 1 chance in ${games} games.`
+                          : `You missed ${list.length} chances in ${games} games.`}
+                  </p>
+                  {counted && counted.blunders > 0 && (
+                    <p className="text-[13px] font-semibold text-white/65 leading-snug">{`The biggest ones to solve: ${list.length}, at most ${PER_GAME} a game.`}</p>
+                  )}
+                </div>
               )}
               {newGames ? <NewGames search={newGames} onStop={stopSearch} /> : !busy && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
               {checking && !busy && (
