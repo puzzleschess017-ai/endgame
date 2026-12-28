@@ -4505,7 +4505,6 @@
  "Stand in the corner in front of your pawn. When the queen shuts you in, it is stalemate.": "در گوشه، جلوی پیاده خود بایستید. وقتی وزیر شما را حبس کند، پات می‌شود.",
  "Go into the corner: if the queen takes the pawn, it is stalemate.": "به گوشه بروید: اگر وزیر پیاده را بگیرد، پات می‌شود.",
  "Back-rank defence": "دفاع در ردیف آخر",
- "Against a knight pawn the rook can wait on the back rank. Keep your king in front of the pawn.": "در برابر پیاده اسب، رخ می‌تواند در ردیف آخر منتظر بماند. شاه را جلوی پیاده نگه دارید.",
  "Your rook pushes the pawn from behind, the black rook is stuck in front of it. Bring your king.": "رخ شما پیاده را از پشت می‌راند و رخ سیاه جلوی آن گیر کرده است. شاهتان را بیاورید.",
  "Kling and Horwitz defence": "دفاع کلینگ و هورویتس",
  "Keep the rook behind the pawn and go with the king to the short side.": "رخ را پشت پیاده نگه دارید و با شاه به سمت کوتاه بروید.",
@@ -4601,5 +4600,14 @@
  "Play on": "ادامه بازی",
  "You held out, but the position is lost. Try again.": "دوام آوردید، اما وضعیت باخته است. دوباره تلاش کنید.",
  "Shows a good move": "یک حرکت خوب نشان می‌دهد",
- "Endgame Trainer, endgame Woodpecker sets and sets of up to {n} puzzles": "مربی آخر بازی، مجموعه‌های آخر بازی دارکوب و مجموعه‌های تا {n} معما"
+ "Endgame Trainer, endgame Woodpecker sets and sets of up to {n} puzzles": "مربی آخر بازی، مجموعه‌های آخر بازی دارکوب و مجموعه‌های تا {n} معما",
+ "Queen vs rook pawn: close king": "وزیر در برابر پیاده کناری: شاه نزدیک",
+ "With your king this close it is a win. Give a few checks, bring the king closer, and give mate even if the pawn queens.": "وقتی شاه شما این‌قدر نزدیک است، بازی برده است. چند کیش بدهید، شاه را نزدیک کنید و حتی اگر پیاده وزیر شد، مات کنید.",
+ "Queen vs bishop pawn: close king": "وزیر در برابر پیاده فیل: شاه نزدیک",
+ "The corner trick does not save Black here, because your king is close. Come nearer with checks and look for mate.": "ترفند گوشه این‌جا سیاه را نجات نمی‌دهد، چون شاه شما نزدیک است. با کیش نزدیک شوید و دنبال مات باشید.",
+ "Ladder technique": "تکنیک نردبان",
+ "Your queen comes down step by step with checks, like on a ladder, until the black king blocks its own pawn. Then your king comes one step closer, and you start again.": "وزیر شما با کیش، پله‌پله مثل نردبان پایین می‌آید تا شاه سیاه جلوی پیاده خودش را بگیرد. آن‌گاه شاه شما یک قدم نزدیک می‌شود و دوباره از اول.",
+ "King and two pawns vs king": "شاه و دو پیاده در برابر شاه",
+ "Pawns on the edge are full of stalemate traps. Do not lock the black king in; at the right moment give up a pawn.": "پیاده‌های کنار صفحه پر از تله پات هستند. شاه سیاه را حبس نکنید و در لحظه درست یک پیاده بدهید.",
+ "Waiting on the back rank is a draw only against a, b, g and h pawns: White has no room on the other side of the pawn. Against c, d, e and f pawns it loses.": "صبر کردن در ردیف آخر فقط در برابر پیاده‌های a و b و g و h مساوی است: سفید در سوی دیگر پیاده جا ندارد. در برابر پیاده‌های c و d و e و f می‌بازد."
 }

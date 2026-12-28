@@ -4505,7 +4505,6 @@
  "Stand in the corner in front of your pawn. When the queen shuts you in, it is stalemate.": "Piyonunuzun önünde köşede durun. Vezir sizi kapatınca pat olur.",
  "Go into the corner: if the queen takes the pawn, it is stalemate.": "Köşeye gidin: vezir piyonu alırsa pat olur.",
  "Back-rank defence": "Son yatay savunması",
- "Against a knight pawn the rook can wait on the back rank. Keep your king in front of the pawn.": "At piyonuna karşı kale son yatayda bekleyebilir. Şahınızı piyonun önünde tutun.",
  "Your rook pushes the pawn from behind, the black rook is stuck in front of it. Bring your king.": "Kaleniz piyonu arkadan iter, siyah kale önünde sıkışıp kalır. Şahınızı getirin.",
  "Kling and Horwitz defence": "Kling ve Horwitz savunması",
  "Keep the rook behind the pawn and go with the king to the short side.": "Kaleyi piyonun arkasında tutun, şahla kısa tarafa gidin.",
@@ -4601,5 +4600,14 @@
  "Play on": "Devam et",
  "You held out, but the position is lost. Try again.": "Dayandınız ama konum kayıp. Tekrar deneyin.",
  "Shows a good move": "İyi bir hamle gösterir",
- "Endgame Trainer, endgame Woodpecker sets and sets of up to {n} puzzles": "Oyun Sonu Antrenörü, Woodpecker oyun sonu setleri ve {n} bulmacaya kadar setler"
+ "Endgame Trainer, endgame Woodpecker sets and sets of up to {n} puzzles": "Oyun Sonu Antrenörü, Woodpecker oyun sonu setleri ve {n} bulmacaya kadar setler",
+ "Queen vs rook pawn: close king": "Vezir, kenar piyonuna karşı: şah yakında",
+ "With your king this close it is a win. Give a few checks, bring the king closer, and give mate even if the pawn queens.": "Şahınız bu kadar yakınken kazanç var. Birkaç şah çekin, şahınızı yaklaştırın ve piyon vezir olsa bile mat edin.",
+ "Queen vs bishop pawn: close king": "Vezir, fil piyonuna karşı: şah yakında",
+ "The corner trick does not save Black here, because your king is close. Come nearer with checks and look for mate.": "Köşe hilesi burada siyahı kurtarmaz, çünkü şahınız yakında. Şah çekerek yaklaşın ve matı arayın.",
+ "Ladder technique": "Merdiven tekniği",
+ "Your queen comes down step by step with checks, like on a ladder, until the black king blocks its own pawn. Then your king comes one step closer, and you start again.": "Veziriniz şah çekerek merdivenden iner gibi adım adım yaklaşır, ta ki siyah şah kendi piyonunun önünü kapatana kadar. O zaman şahınız bir adım yaklaşır ve baştan başlarsınız.",
+ "King and two pawns vs king": "Şah ve iki piyon, şaha karşı",
+ "Pawns on the edge are full of stalemate traps. Do not lock the black king in; at the right moment give up a pawn.": "Kenardaki piyonlar pat tuzaklarıyla doludur. Siyah şahı hapsetmeyin; doğru anda bir piyon verin.",
+ "Waiting on the back rank is a draw only against a, b, g and h pawns: White has no room on the other side of the pawn. Against c, d, e and f pawns it loses.": "Son yatayda beklemek yalnızca a, b, g ve h piyonlarına karşı beraberedir: beyazın piyonun öbür tarafında yeri yoktur. c, d, e ve f piyonlarına karşı kaybeder."
 }
