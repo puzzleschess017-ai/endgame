@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookmarkCheck } from 'lucide-react';
 import { useAuth } from '../auth';
+import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { useSyncVersion } from '../sync';
 import { ACCESS } from '../utils/access';
 import { dueItems, loadReview, openReview, REVIEW_EVENT } from '../utils/mistakeReview';
@@ -18,6 +19,8 @@ function dueCount(limit: number): number {
  */
 export default function ReviewButton({ compact = false }: { compact?: boolean }) {
   const syncVersion = useSyncVersion();
+  // At midnight UTC, together with the new daily puzzle, more of them are due.
+  const today = usePuzzleDay();
   const limit = ACCESS[useAuth().tier].review;
   const [count, setCount] = useState(() => dueCount(limit));
 
@@ -27,15 +30,12 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
     window.addEventListener(REVIEW_EVENT, update);
     window.addEventListener(PROGRESS_EVENT, update);
     window.addEventListener('storage', update);
-    // A puzzle becomes due at midnight: look again now and then while the page stays open.
-    const timer = window.setInterval(update, 60_000);
     return () => {
       window.removeEventListener(REVIEW_EVENT, update);
       window.removeEventListener(PROGRESS_EVENT, update);
       window.removeEventListener('storage', update);
-      window.clearInterval(timer);
     };
-  }, [syncVersion, limit]);
+  }, [syncVersion, limit, today]);
 
   const label = count > 0 ? `Review Mistakes: ${count} to solve` : 'Review Mistakes';
   // A pill like the level beside it: "Review" and, when puzzles are due, their number in a red circle on its corner. On a phone,

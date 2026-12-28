@@ -11,7 +11,6 @@ import {
   finalPosition,
   loadDailyResult,
   loadDailyStore,
-  nextPuzzleClock,
   previousPuzzleDay,
   sideToPlay,
   untilNextPuzzle,
@@ -19,6 +18,8 @@ import {
 } from '../utils/daily';
 import { archivePath, isArchiveDay } from '../utils/dailyArchive';
 import DailyStreakNote from './DailyStreakNote';
+import NextPuzzleClock from './NextPuzzleClock';
+import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { useAuth } from '../auth';
 
 interface MiniState {
@@ -44,16 +45,6 @@ function xy(square: string, flipped: boolean): { x: number; y: number } {
   return { x: flipped ? 7 - file : file, y: flipped ? rank : 7 - rank };
 }
 
-/** Ticks every second while the card is on the page. */
-function NextPuzzleClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <span className="text-base font-bold text-white tabular-nums" data-testid="daily-clock">{nextPuzzleClock(now)}</span>;
-}
-
 /** Beside the daily puzzle on Home: the puzzle's rating, the time to the next one, yesterday's puzzle. */
 function DailySidePanel({ state }: { state: MiniState }) {
   const yesterday = previousPuzzleDay(state.day);
@@ -69,7 +60,7 @@ function DailySidePanel({ state }: { state: MiniState }) {
         </div>
         <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2 flex flex-col">
           <span className="text-[11px] font-semibold text-white/60">Next puzzle in</span>
-          <NextPuzzleClock />
+          <NextPuzzleClock className="text-base font-bold text-white" testId="daily-clock" />
         </div>
       </div>
       {isArchiveDay(yesterday) && (
@@ -94,6 +85,8 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   // "No account needed" is only for someone who has none yet.
   const signedIn = useAuth().session !== null;
   const [failed, setFailed] = useState(false);
+  // When the clock runs out while the page is open, the new puzzle is loaded.
+  const today = usePuzzleDay();
   // The same board colours and pieces as Woodpecker and the other training boards.
   const [appearance] = useAppearance();
   const palette = BOARD_THEME_PALETTES[appearance.boardTheme] ?? BOARD_THEME_PALETTES.green;
@@ -134,7 +127,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
     return () => {
       active = false;
     };
-  }, [variant]);
+  }, [variant, today]);
 
   const hero = variant === 'hero';
   if (failed) return null;

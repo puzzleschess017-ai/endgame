@@ -7,6 +7,7 @@ import GuestTrialEnd from '../components/GuestTrialEnd';
 import PageFaq from '../components/PageFaq';
 import { PhoneTask } from '../components/PhoneBar';
 import { MISSED_LABEL, missedKind } from '../utils/missedKind';
+import { TACTIC_KINDS, type TacticKind } from '../utils/tactic';
 import PremiumOffer from '../components/PremiumOffer';
 import { LockMark, LOCKED_CLASS, UnlockNotice, useLocks } from '../components/locks';
 import {
@@ -57,9 +58,7 @@ import {
   saveShownSite,
   searchOpensAt,
   shownSite,
-  TACTIC_WIN,
   weeklyReport,
-  winChance,
   withChecks,
   withoutOldGames,
   withPlayer,
@@ -110,11 +109,20 @@ interface SearchState {
 /** How a search ended: how many games it went through, null when it was stopped before that was known, false when it failed. */
 type Searched = number | null | false;
 
+const TACTIC_LABEL: Record<TacticKind, { name: string; missed: string }> = {
+  mate: { name: 'Mate', missed: 'Missed mate' },
+  fork: { name: 'Fork', missed: 'Missed fork' },
+  pin: { name: 'Pin', missed: 'Missed pin' },
+  piece: { name: 'Piece', missed: 'Missed a piece' },
+  exchange: { name: 'Exchange', missed: 'Missed the exchange' },
+};
+
+const tacticKind = (p: OwnPuzzle): TacticKind => (p.kind === 'mate' ? 'mate' : (p.tactic ?? 'piece'));
+
 /** What it was: a mate, a fork, a capture… Said only when it is solved: before that it would tell the player what to look for. */
 function missedLabel(p: OwnPuzzle): string {
   if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
-  // From a level position there was no win to miss: the move played was the mistake.
-  if (winChance(p.gain) < TACTIC_WIN) return 'Blunder';
+  if (p.tactic) return TACTIC_LABEL[p.tactic].missed;
   return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
 }
 
@@ -545,7 +553,12 @@ export default function OwnGamesPage() {
     const found = view ? chances(view) : [];
     return access.solve ? found : found.sort(byImpact);
   }, [view, access]);
-  const open = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
+  const unsolved = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
+  /** Only the puzzles of one tactic, when the player chose one. */
+  const [only, setOnly] = useState<TacticKind | null>(null);
+  const kinds = TACTIC_KINDS.map((kind) => ({ kind, count: unsolved.filter((p) => tacticKind(p) === kind).length })).filter((k) => k.count > 0);
+  const chosen = only && kinds.some((k) => k.kind === only) ? only : null;
+  const open = useMemo(() => (chosen ? unsolved.filter((p) => tacticKind(p) === chosen) : unsolved), [unsolved, chosen]);
   const solvedOnes = useMemo(() => (access.solve ? list.filter((p) => p.solved) : []), [list, access]);
   const games = Object.keys(view?.games ?? {}).length;
   /** All the blunders, of which the puzzles are only the biggest. */
@@ -657,7 +670,7 @@ export default function OwnGamesPage() {
           {phase === 'form' && !busy && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-relaxed">
-                Type your username. The engine goes through your newest games and shows your biggest mistakes: missed mates, missed wins and blunders.
+                Type your username. The engine goes through your newest games, counts your blunders and turns the tactics you missed into puzzles.
               </p>
               <SettingRow label="Site">
                 <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
@@ -755,7 +768,7 @@ export default function OwnGamesPage() {
                           : `You missed ${list.length} chances in ${games} games.`}
                   </p>
                   {counted && counted.blunders > 0 && (
-                    <p className="text-[13px] font-semibold text-white/65 leading-snug">{`The biggest ones to solve: ${list.length}, at most ${PER_GAME} a game.`}</p>
+                    <p className="text-[13px] font-semibold text-white/65 leading-snug">{`Missed tactics to solve: ${list.length}, at most ${PER_GAME} a game.`}</p>
                   )}
                 </div>
               )}
@@ -776,6 +789,24 @@ export default function OwnGamesPage() {
                   {error}
                 </p>
               )}
+              {!busy && kinds.length > 1 && (
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tactics" data-testid="own-kinds">
+                  {kinds.map(({ kind, count: n }) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      aria-pressed={chosen === kind}
+                      onClick={() => setOnly(chosen === kind ? null : kind)}
+                      data-testid={`own-kind-${kind}`}
+                      className={`min-h-[34px] inline-flex items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                        chosen === kind ? 'bg-[#39ff88] border-[#39ff88] text-black' : 'bg-[#0d0d0d] border-white/15 text-white/85 hover:border-white/45'
+                      }`}
+                    >
+                      <span>{TACTIC_LABEL[kind].name}</span> <span className="tabular-nums opacity-70">{n}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {/* One big button, and the puzzles under it. Everything else waits in the lines below. */}
               {!busy && access.training && open.length > 0 && (
                 <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
@@ -787,7 +818,7 @@ export default function OwnGamesPage() {
                   {open.length === 1 ? 'Solve your free puzzle' : `Solve your ${open.length} free puzzles`}
                 </button>
               )}
-              {!busy && list.length > 0 && access.solve && open.length === 0 && (
+              {!busy && list.length > 0 && access.solve && unsolved.length === 0 && (
                 <p className="flex items-center gap-2 text-sm font-bold text-[#39ff88]" data-testid="own-all-solved">
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved them all.
                 </p>

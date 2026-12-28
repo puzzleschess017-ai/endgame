@@ -12,6 +12,7 @@ import {
   GAMES_KEPT,
   isUsername,
   mergeOwnGames,
+  missedMate,
   newestGame,
   nextPart,
   parseChessComGames,
@@ -48,7 +49,9 @@ const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3'];
 const game = (color: 'white' | 'black', moves = SCHOLAR): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'x', moves, playedAt: 0 });
 const v = (cp: number | null, best: string, mate: number | null = null): Verdict => ({ cp, mate, best });
 const mate1: Verdict = { cp: null, mate: 1, best: 'h5f7', pv: ['h5f7'] };
-const tactic = (cp: number, second: number): Verdict => ({ cp, mate: null, best: 'h5f7', pv: ['h5f7'], second });
+/** The queen takes the pawn with check and then the knight, which Black forgets to win back. */
+const WINS_A_KNIGHT = ['h5e5', 'f8e7', 'e5f6', 'a7a6'];
+const tactic = (cp: number, second: number, pv = WINS_A_KNIGHT): Verdict => ({ cp, mate: null, best: pv[0], pv, second });
 
 describe('own games', () => {
   it('lists the positions before every move', () => {
@@ -75,21 +78,19 @@ describe('own games', () => {
     const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), tactic(400, 100)];
     const found = findMissed(game('white', MISSED), p, verdicts, v(50, 'a7a6'));
     assert.equal(found.length, 1);
-    assert.deepEqual([found[0].kind, found[0].gain, found[0].moves], ['tactic', 400, ['g8f6', 'h5f7']]);
+    assert.deepEqual([found[0].kind, found[0].tactic, found[0].gain, found[0].moves], ['tactic', 'piece', 400, ['g8f6', 'h5e5']]);
   });
-  it('every blunder from a game that was still open is a puzzle; small slips and lost positions are not', () => {
+  it('only a missed tactic is a puzzle: a better quiet move, a small slip or a lost position is not', () => {
     const p = gamePositions(MISSED);
     const run = (now: Verdict, after: number) =>
       findMissed(game('white', MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), now], v(after, 'a7a6'));
-    assert.equal(run(tactic(400, 100), 50).length, 1, 'a win thrown away');
-    const level = run(tactic(20, -30), 400);
-    assert.equal(level.length, 1, 'a piece given away in a level position');
-    assert.deepEqual([level[0].gain, level[0].left], [20, -400]);
+    assert.equal(run(tactic(400, 100), 50).length, 1);
+    assert.equal(run(tactic(20, -30), 400).length, 1, 'also when it only holds the balance');
+    assert.equal(run(tactic(400, 100, ['g1f3', 'a7a6']), 50).length, 0, 'a quiet move');
+    assert.equal(run(tactic(400, 100, ['h5e5', 'f8e7']), 50).length, 0, 'only a pawn');
     assert.equal(run(tactic(400, 100), -300).length, 0, 'the move played was nearly as good');
     assert.equal(run(tactic(1200, 100), -900).length, 0, 'still far ahead after the move played');
-    assert.equal(run(tactic(-300, -600), 900).length, 0, 'a lost position');
-    assert.equal(run(tactic(60, 0), 40).length, 0, 'an inaccuracy');
-    assert.equal(run(tactic(200, 0), 0).length, 0, 'a mistake that did not turn the game round');
+    assert.equal(run(tactic(-400, -600), 900).length, 0, 'a lost position');
   });
   it('other good moves are right answers too, and with only good moves there is nothing to find', () => {
     const p = gamePositions(MISSED);
@@ -100,11 +101,12 @@ describe('own games', () => {
         [undefined, undefined, undefined, undefined, undefined, undefined, { ...tactic(moves[0][1], moves[1][1]), moves: moves.map(([uci, score]) => ({ uci, score })) }],
         v(400, 'a7a6'),
       );
-    const some = run([['h5f7', 60], ['d2d3', 40], ['g1f3', 0], ['a2a3', -250], ['h2h4', -300]]);
+    const some = run([['h5e5', 60], ['d2d3', 40], ['g1f3', 0], ['a2a3', -250], ['h2h4', -300]]);
     assert.deepEqual(some[0].alternatives, ['d2d3', 'g1f3']);
-    assert.equal(run([['h5f7', 60], ['d2d3', 40], ['g1f3', 30], ['a2a3', 20], ['h2h4', 10]]).length, 0);
+    assert.equal(run([['h5e5', 60], ['d2d3', 40], ['g1f3', 30], ['a2a3', 20], ['h2h4', 10]]).length, 0);
     const store = addGame(withPlayer(EMPTY_STORE, 'lichess', 'marko'), game('white', MISSED), some);
-    assert.deepEqual(parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(store))))?.puzzles[0].alternatives, ['d2d3', 'g1f3'], 'and they are kept');
+    const read = parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(store))))!.puzzles[0];
+    assert.deepEqual([read.alternatives, read.tactic], [['d2d3', 'g1f3'], 'piece'], 'and they are kept');
   });
   it('weighs two pawns more in a level position than a rook up', () => {
     assert.ok(winChance(200) - winChance(0) > winChance(1100) - winChance(900));
@@ -125,18 +127,19 @@ describe('own games', () => {
     const two: Verdict = { cp: null, mate: 2, best: 'h5f7', pv: ['h5f7', 'e8f7', 'c4f7'], second: 9980 };
     const either = run({ ...two, moves: [{ uci: 'h5f7', score: 9980 }, { uci: 'h5e5', score: 9980 }, { uci: 'a2a3', score: 50 }] });
     assert.deepEqual([either[0].kind, either[0].moves, either[0].alternatives], ['tactic', ['g8f6', 'h5f7'], ['h5e5']]);
+    assert.equal(either[0].tactic, 'mate');
     assert.equal(run({ ...mate1, second: 9990 }).length, 1);
   });
   it('the page says how many puzzles one game gives at most', () => {
     const said = TRAINING_TEXTS['/games'].sections!.flatMap((section) => section.bullets ?? []).join(' ');
     assert.ok(said.includes(`at most ${PER_GAME} puzzles`), said);
   });
-  it('a mate too long for a puzzle counts as a winning move, and its line is kept to show why', () => {
+  it('a mate too long for a puzzle counts when it wins a piece on the way, and its line is kept to show why', () => {
     const p = gamePositions(MISSED);
     const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7')];
-    const long: Verdict = { cp: null, mate: 5, best: 'c4f7', pv: ['c4f7', 'e8e7', 'h5e5'], second: 50 };
+    const long: Verdict = { cp: null, mate: 5, best: 'h5e5', pv: WINS_A_KNIGHT, second: 50 };
     const found = findMissed(game('white', MISSED), p, [...base, long], v(-50, 'a7a6'));
-    assert.deepEqual([found[0].kind, found[0].gain, found[0].moves, found[0].line], ['tactic', 1000, ['g8f6', 'c4f7'], ['c4f7', 'e8e7', 'h5e5']]);
+    assert.deepEqual([found[0].kind, found[0].gain, found[0].moves, found[0].line], ['tactic', 1000, ['g8f6', 'h5e5'], WINS_A_KNIGHT]);
     assert.deepEqual([found[0].moveNumber, found[0].opponent, found[0].playedAt], [4, 'x', 0]);
   });
   it('reads Lichess and Chess.com games of the player, standard chess only', () => {
@@ -171,19 +174,13 @@ describe('own games', () => {
   });
 });
 
-describe('what rules 4 found', () => {
-  it('is gone through again without the engine: only the biggest stay, at most two of a game', () => {
-    const found = (ply: number, right: string, gain: number, left: number, more: object = {}) => ({ id: `lichess-g1-${ply}`, fen: gamePositions(MISSED)[5].fen, moves: `g8f6 ${right}`, played: 'Nc3', gain, left, at: 50, vs: 'x', ok: 4, ...more });
-    const kept = parseOwnGames({
-      players: { lichess: { user: 'marko', checkedAt: 60, chosenAt: 5 } },
-      games: { 'lichess-g1': [50, 5, 4] },
-      puzzles: [found(10, 'h5f7', 300, 100), found(20, 'h5e5', 500, -500), found(30, 'a2a3', 0, -300), found(40, 'b2b3', 100, -400), found(50, 'h2h3', 200, 0, { done: 1 })],
-    })!;
-    assert.deepEqual(chances(kept).map((p) => [p.puzzleId, Boolean(p.solved)]), [['lichess-g1-50', true], ['lichess-g1-40', false], ['lichess-g1-20', false]]);
-    assert.equal(isSearched(kept, 'lichess', 'g1'), false, 'the game is searched again, for the number of blunders');
-    assert.equal(blundersIn(kept), null);
-    assert.deepEqual(parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(kept)))), kept);
-  });
+test('a mate counts as missed when it is gone or much longer, a mate in 1 always', () => {
+  assert.equal(missedMate(9990, 9990), false);
+  assert.equal(missedMate(9990, 9980), true);
+  assert.equal(missedMate(9980, 9970), false, 'mate in 3 instead of 2');
+  assert.equal(missedMate(9980, 9930), true, 'mate in 7 instead of 2');
+  assert.equal(missedMate(9970, 800), true);
+  assert.equal(missedMate(9950, 0), false, 'too long to be a puzzle');
 });
 
 describe('games searched by older rules', () => {

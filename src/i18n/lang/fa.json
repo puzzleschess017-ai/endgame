@@ -4775,5 +4775,22 @@
  "endgames against Stockfish": "آخر بازی در برابر Stockfish",
  "languages": "زبان",
  "Blunders: {n} in {n} games.": "اشتباه‌های فاحش: {n} (در {n} بازی).",
- "The biggest ones to solve: {n}, at most {n} a game.": "بزرگ‌ترین‌ها برای حل: {n}، حداکثر {n} در هر بازی."
+ "The biggest ones to solve: {n}, at most {n} a game.": "بزرگ‌ترین‌ها برای حل: {n}، حداکثر {n} در هر بازی.",
+ "Mate": "مات",
+ "Piece": "مهره",
+ "Exchange": "تفاوت",
+ "Missed mate": "مات ازدست‌رفته",
+ "Missed pin": "آچمز ازدست‌رفته",
+ "Missed a piece": "مهره ازدست‌رفته",
+ "Missed the exchange": "تفاوت ازدست‌رفته",
+ "Missed tactics to solve: {n}, at most {n} a game.": "تاکتیک‌های ازدست‌رفته برای حل: {n}، حداکثر {n} در هر بازی.",
+ "Type your username. The engine goes through your newest games, counts your blunders and turns the tactics you missed into puzzles.": "نام کاربری خود را بنویسید. موتور تازه‌ترین بازی‌های شما را بررسی می‌کند، اشتباه‌های فاحش را می‌شمارد و تاکتیک‌های ازدست‌رفته را به معما تبدیل می‌کند.",
+ "The tactics you missed: mates, forks, pins and hanging pieces.": "تاکتیک‌هایی که از دست دادید: مات، چنگال، آچمز و مهره‌های بی‌دفاع.",
+ "Type your Lichess or Chess.com username and get puzzles from your last games: the mates, forks, pins and hanging pieces you missed. No account needed to look.": "نام کاربری Lichess یا Chess.com خود را بنویسید و از بازی‌های اخیر معما بگیرید: مات‌ها، چنگال‌ها، آچمزها و مهره‌های بی‌دفاعی که از دست دادید. برای دیدن حساب لازم نیست.",
+ "Type your username on Lichess or Chess.com. The engine goes through your newest games and finds the tactics you missed: a mate in 1, 2 or 3, a fork, a pin, a piece or the exchange you could have won. Each one becomes a puzzle.": "نام کاربری Lichess یا Chess.com خود را بنویسید. موتور تازه‌ترین بازی‌های شما را بررسی می‌کند و تاکتیک‌های ازدست‌رفته را پیدا می‌کند: مات در 1، 2 یا 3 حرکت، چنگال، آچمز، مهره یا تفاوتی که می‌توانستید ببرید. هر کدام یک معما می‌شود.",
+ "A move that wins a piece or the exchange: with a fork, with a pin, or just by taking what hangs.": "حرکتی که مهره یا تفاوت می‌برد: با چنگال، با آچمز یا فقط با زدن مهره بی‌دفاع.",
+ "Quiet moves, defence and lost positions make no puzzles; the blunders among them are only counted. When several moves are good, each of them is a right answer. One game gives at most 3 puzzles.": "حرکت‌های آرام، دفاع و وضعیت‌های باخته معما نمی‌شوند و اشتباه‌های فاحش میان آن‌ها فقط شمرده می‌شوند. وقتی چند حرکت خوب است، هر کدام پاسخ درست است. هر بازی حداکثر 3 معما می‌دهد.",
+ "An analysis marks every mistake. Here the blunders are counted too, but only a missed tactic becomes a puzzle: a mate, a fork, a pin, a piece or the exchange.": "تحلیل هر اشتباهی را نشان می‌دهد. اینجا هم اشتباه‌های فاحش شمرده می‌شوند، اما فقط تاکتیک ازدست‌رفته معما می‌شود: مات، چنگال، آچمز، مهره یا تفاوت.",
+ "Nothing due today. Next review in": "امروز موعدی نیست. زمان مانده تا مرور بعدی",
+ "Next review in": "زمان مانده تا مرور بعدی"
 }
