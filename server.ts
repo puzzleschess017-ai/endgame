@@ -56,6 +56,7 @@ import {
   type RatingBand,
   type SampleDifficulty,
   type SampleMode,
+  DIFFICULTY_RATING_RANGES,
 } from './server/woodpecker.ts';
 import { motifPattern, type Motif } from './src/utils/motifs.ts';
 import { fetchOwnGames, parseOwnGamesQuery } from './server/ownGames.ts';
@@ -69,13 +70,6 @@ const DIFFICULTY_TO_CODE: Record<string, number> = {
   medium: 1,
   hard: 2,
   expert: 3,
-};
-
-const DIFFICULTY_RATING_RANGES: Record<string, { minRating: number; maxRating: number }> = {
-  easy: { minRating: 0, maxRating: 1200 },
-  medium: { minRating: 1200, maxRating: 1600 },
-  hard: { minRating: 1600, maxRating: 2000 },
-  expert: { minRating: 2000, maxRating: 4000 },
 };
 
 interface RawPuzzleRow {
@@ -191,7 +185,7 @@ function getMeta() {
 
   let totalPuzzles = 0;
   let ranges: Record<string, RangeMeta> = {};
-  let byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0, expert: 0 };
+  const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0, expert: 0 };
   let byTheme: Record<string, number> = {};
 
   // Safely check if db_meta table exists without assuming it does
@@ -223,11 +217,6 @@ function getMeta() {
           ranges = JSON.parse(map.get('ranges')!);
         } catch {}
       }
-      if (map.has('difficulty_counts')) {
-        try {
-          byDifficulty = JSON.parse(map.get('difficulty_counts')!);
-        } catch {}
-      }
       if (map.has('theme_counts')) {
         try {
           byTheme = JSON.parse(map.get('theme_counts')!);
@@ -245,6 +234,14 @@ function getMeta() {
       totalPuzzles = row?.count ?? 0;
     } catch {
       totalPuzzles = 0;
+    }
+  }
+
+  // Counted here, not read from db_meta: the bands (server/woodpecker.ts) can change without a new database.
+  if (hasColumn(database, 'puzzles', 'rating')) {
+    const count = database.prepare('SELECT COUNT(*) as count FROM puzzles WHERE rating >= ? AND rating < ?');
+    for (const [band, { minRating, maxRating }] of Object.entries(DIFFICULTY_RATING_RANGES)) {
+      byDifficulty[band] = (count.get(minRating, maxRating) as { count: number }).count;
     }
   }
 
@@ -366,7 +363,7 @@ function samplePuzzlesOfBand(
   }
 
   // Actual Lichess database structure
-  const ratingRange = DIFFICULTY_RATING_RANGES[difficulty] ?? { minRating: 1200, maxRating: 1600 };
+  const ratingRange = DIFFICULTY_RATING_RANGES[difficulty] ?? DIFFICULTY_RATING_RANGES.medium;
   const themeCondition = endgameCondition(database, hasThemes, mode);
 
   if (hasRandKey) {
@@ -1081,7 +1078,7 @@ async function startServer() {
           )
           .all(diffCode, limit, offset) as RawPuzzleRow[];
       } else {
-        const ratingRange = DIFFICULTY_RATING_RANGES[difficulty] ?? { minRating: 1200, maxRating: 1600 };
+        const ratingRange = DIFFICULTY_RATING_RANGES[difficulty] ?? DIFFICULTY_RATING_RANGES.medium;
         const themeCondition = endgameCondition(database, hasThemes);
         rows = database
           .prepare(

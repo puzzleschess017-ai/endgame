@@ -13,9 +13,9 @@ import { MOTIFS } from '../utils/motifs';
 // `spoken` is the label for screen readers: words instead of "<" and "+", which were read (and shown) as raw text.
 const DIFFICULTIES: Array<{ value: Difficulty; label: string; range: string; spoken: string }> = [
   { value: 'easy', label: 'Easy', range: '< 1200', spoken: 'Easy, rated under 1200' },
-  { value: 'medium', label: 'Medium', range: '1200–1599', spoken: 'Medium, rated 1200 to 1599' },
-  { value: 'hard', label: 'Hard', range: '1600–1999', spoken: 'Hard, rated 1600 to 1999' },
-  { value: 'expert', label: 'Expert', range: '2000+', spoken: 'Expert, rated 2000 and above' },
+  { value: 'medium', label: 'Medium', range: '1200–1699', spoken: 'Medium, rated 1200 to 1699' },
+  { value: 'hard', label: 'Hard', range: '1700–2199', spoken: 'Hard, rated 1700 to 2199' },
+  { value: 'expert', label: 'Expert', range: '2200+', spoken: 'Expert, rated 2200 and above' },
 ];
 const PUZZLE_MODES: Array<{ value: PuzzleMode; label: string; hint: string }> = [
   { value: 'classic', label: 'Classic', hint: 'Puzzles of every kind' },

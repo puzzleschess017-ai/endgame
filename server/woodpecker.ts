@@ -2,11 +2,19 @@
 
 import { isMotif, type Motif } from '../src/utils/motifs.ts';
 
-export const SAMPLE_COUNTS = [5, 10, 50, 100, 200, 300, 500, 1000] as const;
+export const SAMPLE_COUNTS = [5, 20, 50, 100, 200, 300, 500, 1000] as const;
 
 /** The four rating bands, in order. Mixed draws from all of them. */
 export const RATING_BANDS = ['easy', 'medium', 'hard', 'expert'] as const;
 export type RatingBand = (typeof RATING_BANDS)[number];
+
+/** The puzzle ratings of each band: from minRating up to, not including, maxRating. The setup shows them (SettingsPanel.tsx). */
+export const DIFFICULTY_RATING_RANGES: Record<string, { minRating: number; maxRating: number }> = {
+  easy: { minRating: 0, maxRating: 1200 },
+  medium: { minRating: 1200, maxRating: 1700 },
+  hard: { minRating: 1700, maxRating: 2200 },
+  expert: { minRating: 2200, maxRating: 4000 },
+};
 
 export const SAMPLE_DIFFICULTIES = [...RATING_BANDS, 'mixed'] as const;
 export type SampleDifficulty = (typeof SAMPLE_DIFFICULTIES)[number];
