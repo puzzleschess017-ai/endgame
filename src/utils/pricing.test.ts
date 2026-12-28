@@ -60,7 +60,7 @@ describe('pricing table', () => {
   it('the Endgame Trainer is Premium, with as many endgames as it has', () => {
     const r = find(/Endgames against/);
     assert.equal(ENDGAME_LIST.length, ENDGAMES_COUNT);
-    assert.deepEqual([r.guest, r.free, r.premium], [false, false, 'All 54 endgames']);
+    assert.deepEqual([r.guest, r.free, r.premium], [false, false, 'All 58 endgames']);
   });
   it('the time to look at a position: seconds for the board, minutes for a piece list', () => {
     const board = find(/Time to memorize/), list = find(/piece list/);

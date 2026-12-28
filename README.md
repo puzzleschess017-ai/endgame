@@ -47,7 +47,7 @@ rows, the rest are opening, middlegame and tactics puzzles). The API takes `mode
 (`GET /api/puzzles/sample?count=50&difficulty=mixed&mode=classic`, endgame when `mode` is missing).
 
 Puzzles are sampled at random for the chosen difficulty (rating ranges: easy < 1200,
-medium 1200–1599, hard 1600–1999, expert 2000+). *Mixed* takes an even share from each of the four
+medium 1200–1699, hard 1700–2199, expert 2200+). *Mixed* takes an even share from each of the four
 ranges and shuffles them together (10 puzzles = 2 or 3 from each; the extra ones go to randomly
 chosen ranges, see `server/woodpecker.ts`). In the Endgame type only puzzles flagged `is_endgame = 1`
 are used. The flag is computed with the material rule in
@@ -313,7 +313,7 @@ sets the guest choice, so they land on Home as a guest and the window does not c
 |---|---|---|---|
 | Woodpecker type | Classic | Classic | Classic and Endgame |
 | Difficulty | Easy, Medium | all, with Expert and Mixed | all, with Expert and Mixed |
-| Puzzles per cycle | 5 (one trial set) | 10, 50, 100, 200, 300 | also 500 and 1000 |
+| Puzzles per cycle | 5 (one trial set) | 20, 50, 100, 200, 300 | also 500 and 1000 |
 | Cycles | 2 | 3 to 9 | 3 to 9 |
 | Blindfold mate in 1 | one trial round of 5, up to 6 pieces, 15 s | up to 6 or 7 pieces, 10 and 15 s | all levels, 5, 10 and 15 s |
 | Blindfold with a list of the pieces instead of the board | no | 2 and 3 min | 1, 2 and 3 min |
@@ -326,7 +326,7 @@ sets the guest choice, so they land on Home as a guest and the window does not c
 | From Your Games: what was missed | the list | all to solve | all to solve, in Woodpecker cycles, with a weekly report |
 | Mate in 2 | any 3 | the first 100 | all 1167 |
 | Opening Trainer | the first line of every opening | the first line of every opening | every line |
-| Endgame Trainer (`/endgame-trainer`) | the list, every endgame locked | the list, every endgame locked | all 54 |
+| Endgame Trainer (`/endgame-trainer`) | the list, every endgame locked | the list, every endgame locked | all 58 |
 | Streak, Sprint, Coordinates, Board Editor, Board Analysis with Check with engine, Statistics | yes | yes | yes |
 
 Under a result (missed chances, the end of a Woodpecker set, a blindfold round, a drill, an opening line) somebody signed in without

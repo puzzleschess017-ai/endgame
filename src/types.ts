@@ -2,7 +2,7 @@
 export type RatingBand = 'easy' | 'medium' | 'hard' | 'expert';
 export type Difficulty = RatingBand | 'mixed';
 
-export type PuzzleCountOption = 5 | 10 | 50 | 100 | 200 | 300 | 500 | 1000;
+export type PuzzleCountOption = 5 | 20 | 50 | 100 | 200 | 300 | 500 | 1000;
 
 /** 2 is the trial of a guest only (utils/access.ts). */
 export type CycleCountOption = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;

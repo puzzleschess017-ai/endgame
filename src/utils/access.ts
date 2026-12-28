@@ -14,7 +14,7 @@ export type Tier = 'guest' | 'free' | 'premium';
 export const TIERS: Tier[] = ['guest', 'free', 'premium'];
 
 export const ALL_CYCLES: CycleCountOption[] = [3, 4, 5, 6, 7, 8, 9];
-export const ALL_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500, 1000];
+export const ALL_COUNTS: PuzzleCountOption[] = [20, 50, 100, 200, 300, 500, 1000];
 /** The big Woodpecker sets are Premium. */
 const FREE_COUNTS = ALL_COUNTS.filter((count) => count < 500);
 export const ALL_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'mixed'];

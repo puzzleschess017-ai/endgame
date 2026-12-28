@@ -54,7 +54,7 @@ describe('the three tiers', () => {
     const w = ACCESS.free.woodpecker;
     assert.deepEqual(w.types, ['classic']);
     assert.deepEqual(w.difficulties, ALL_DIFFICULTIES);
-    assert.deepEqual(w.counts, [10, 50, 100, 200, 300]);
+    assert.deepEqual(w.counts, [20, 50, 100, 200, 300]);
     assert.deepEqual(w.cycles, ALL_CYCLES);
     assert.ok(!ALL_CYCLES.includes(2), '2 cycles are the trial of a guest');
     for (const count of [500, 1000] as const) assert.equal(tierFor((a) => a.woodpecker.counts, count), 'premium');
