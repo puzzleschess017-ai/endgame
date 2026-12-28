@@ -16,13 +16,18 @@ export interface PremiumOpen {
 const CLOSED: PremiumOpen = { monthly: false, yearly: false, trialDays: 0 };
 
 /** The answer for the person signed in now, asked once and shared by everything on the page that needs it. */
-let asked: { person: string | null; answer: Promise<PremiumOpen> } | null = null;
+let asked: { person: string | null; answer: Promise<PremiumOpen | null> } | null = null;
 
-function askPremium(person: string | null): Promise<PremiumOpen> {
+/** null: the sign-in has just run out, so ask again once it is renewed. */
+function askPremium(person: string | null): Promise<PremiumOpen | null> {
   if (asked && asked.person === person) return asked.answer;
   const answer = fetch('/api/premium', { headers: authHeaders() })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((body: { monthly?: unknown; yearly?: unknown; trialDays?: unknown } | null) => {
+    .then(async (res) => {
+      if (res.status === 401) {
+        asked = null;
+        return null;
+      }
+      const body = (res.ok ? await res.json() : null) as { monthly?: unknown; yearly?: unknown; trialDays?: unknown } | null;
       if (!body) throw new Error('no answer');
       const trialDays = typeof body.trialDays === 'number' && body.trialDays > 0 ? body.trialDays : 0;
       return { monthly: body.monthly === true, yearly: body.yearly === true, trialDays };
@@ -39,6 +44,7 @@ function askPremium(person: string | null): Promise<PremiumOpen> {
 export function usePremiumOpen(): PremiumOpen | null {
   const { session } = useAuth();
   const person = session?.userId ?? null;
+  const token = session?.accessToken ?? null;
   const [open, setOpen] = useState<PremiumOpen | null>(null);
   useEffect(() => {
     let current = true;
@@ -46,7 +52,7 @@ export function usePremiumOpen(): PremiumOpen | null {
     return () => {
       current = false;
     };
-  }, [person]);
+  }, [person, token]);
   return open;
 }
 

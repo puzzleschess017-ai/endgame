@@ -201,12 +201,12 @@ export function actionFor(event: unknown, premiumProducts: string[]): PaymentAct
     const productId = idOf(data.product_id);
     const userId = userIdOf(data);
     if (!productId || !premiumProducts.includes(productId) || !userId) return null;
+    const subscriptionId = idOf(data.subscription_id);
     if (data.status === 'active') {
-      const subscriptionId = idOf(data.subscription_id);
       return { kind: 'set-tier', userId, tier: 'premium', ...(subscriptionId ? { subscriptionId } : {}) };
     }
     if (data.status === 'on_hold' || data.status === 'cancelled' || data.status === 'expired' || data.status === 'paused') {
-      return { kind: 'set-tier', userId, tier: 'free' };
+      return { kind: 'set-tier', userId, tier: 'free', ...(subscriptionId ? { subscriptionId } : {}) };
     }
     return null;
   }
@@ -220,16 +220,21 @@ export function actionFor(event: unknown, premiumProducts: string[]): PaymentAct
 
 export interface PaymentStore {
   /**
-   * Applies an action: sets the plan and, when the action carries one, saves the id of the subscription.
+   * Applies an action: sets the plan and, when the action carries one, saves the id of the subscription. The end of a
+   * subscription counts once: Premium that is on again afterwards was given by hand in the database, and stays.
    * Throws when Supabase refuses, so the webhook answers with an error and Dodo tries again.
    */
   apply(action: PaymentAction): Promise<void>;
   /** The id of the Dodo subscription saved for the person, or null when there is none. Throws when Supabase cannot be asked. */
   subscriptionIdOf(userId: string): Promise<string | null>;
+  /** The id of the subscription whose end has already turned Premium off, or null. */
+  endedIdOf(userId: string): Promise<string | null>;
 }
 
 /** Where the id of the person's subscription is kept: in the app_metadata of the Supabase user, which only the server can write. */
 const SUBSCRIPTION_KEY = 'dodo_subscription_id';
+/** Next to it: the subscription whose end has already turned Premium off. The id above stays, it says that the free days were used. */
+const ENDED_KEY = 'dodo_subscription_ended';
 
 export function createPaymentStore(options: { url: string; serviceKey: string; fetchImpl?: typeof fetch }): PaymentStore {
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -257,6 +262,9 @@ export function createPaymentStore(options: { url: string; serviceKey: string; f
 
   return {
     async apply(action) {
+      const ending = action.tier === 'free' && action.subscriptionId ? await readMetadata(action.userId) : null;
+      // Dodo can tell of the same end more than once (cancelled, then expired), or late.
+      if (ending && ending[ENDED_KEY] === action.subscriptionId) return;
       // The plan of an existing profile is changed with a PATCH (it asks for the changed rows back). Only when no row matched, an
       // account whose profile was deleted by hand, a row is made: that needs the right to add rows, so it is the fallback.
       const changed = await send(`rest/v1/profiles?id=eq.${action.userId}`, { method: 'PATCH', prefer: 'return=representation', body: { tier: action.tier } });
@@ -269,19 +277,27 @@ export function createPaymentStore(options: { url: string; serviceKey: string; f
         });
       }
       if (action.subscriptionId) {
-        // Read, add one key, write everything back: the other keys (provider, providers) must stay as they are.
-        const metadata = await readMetadata(action.userId);
-        if (metadata[SUBSCRIPTION_KEY] !== action.subscriptionId) {
-          await send(`auth/v1/admin/users/${action.userId}`, {
-            method: 'PUT',
-            body: { app_metadata: { ...metadata, [SUBSCRIPTION_KEY]: action.subscriptionId } },
-          });
+        // Read, change our own keys, write everything back: the other keys (provider, providers) must stay as they are.
+        const metadata = ending ?? (await readMetadata(action.userId));
+        const next: Record<string, unknown> = { ...metadata };
+        if (ending) next[ENDED_KEY] = action.subscriptionId;
+        else {
+          next[SUBSCRIPTION_KEY] = action.subscriptionId;
+          // The same subscription runs again (a payment that failed went through): its next end counts. Supabase deletes a key that is null.
+          if (metadata[ENDED_KEY] === action.subscriptionId) next[ENDED_KEY] = null;
+        }
+        if (next[SUBSCRIPTION_KEY] !== metadata[SUBSCRIPTION_KEY] || next[ENDED_KEY] !== metadata[ENDED_KEY]) {
+          await send(`auth/v1/admin/users/${action.userId}`, { method: 'PUT', body: { app_metadata: next } });
         }
       }
     },
     async subscriptionIdOf(userId) {
       if (!USER_ID.test(userId)) return null;
       return idOf((await readMetadata(userId.toLowerCase()))[SUBSCRIPTION_KEY]);
+    },
+    async endedIdOf(userId) {
+      if (!USER_ID.test(userId)) return null;
+      return idOf((await readMetadata(userId.toLowerCase()))[ENDED_KEY]);
     },
   };
 }
@@ -472,15 +488,16 @@ export async function createCheckout(request: CheckoutRequest): Promise<string> 
 const ENDED_STATUSES = new Set(['cancelled', 'expired', 'on_hold', 'paused']);
 
 /**
- * True only when Dodo itself says that the subscription saved for this person has ended while the profile still says
- * Premium. Anything uncertain (no subscription saved, for example Premium given by hand; Dodo cannot be reached; the
- * subscription is somebody else's) is false, so a plan is never taken away on a guess.
+ * The id of the subscription saved for this person when Dodo itself says that it has ended while the profile still says
+ * Premium, else null. Anything uncertain (no subscription saved, for example Premium given by hand; Dodo cannot be reached;
+ * the subscription is somebody else's) is null, so a plan is never taken away on a guess. So is a subscription whose end has
+ * turned Premium off before: the plan has been given by hand since.
  */
-export async function premiumHasEnded(options: { store: PaymentStore; api: DodoApi; userId: string; fetchImpl?: typeof fetch }): Promise<boolean> {
+export async function endedSubscription(options: { store: PaymentStore; api: DodoApi; userId: string; fetchImpl?: typeof fetch }): Promise<string | null> {
   const id = await options.store.subscriptionIdOf(options.userId);
-  if (!id) return false;
+  if (!id || (await options.store.endedIdOf(options.userId)) === id) return null;
   const state = await fetchSubscription(options.api, id, options.fetchImpl);
-  return !!state && state.userId === options.userId.toLowerCase() && state.status !== null && ENDED_STATUSES.has(state.status);
+  return state && state.userId === options.userId.toLowerCase() && state.status !== null && ENDED_STATUSES.has(state.status) ? id : null;
 }
 
 export interface PremiumGuardOptions {
@@ -509,8 +526,9 @@ export function createPremiumGuard(options: PremiumGuardOptions): (userId: strin
     if (checked.size >= 1000) checked.clear();
     checked.set(key, now());
     try {
-      if (!(await premiumHasEnded({ store: options.store, api: options.api, userId: key, fetchImpl: options.fetchImpl }))) return false;
-      await options.store.apply({ kind: 'set-tier', userId: key, tier: 'free' });
+      const subscriptionId = await endedSubscription({ store: options.store, api: options.api, userId: key, fetchImpl: options.fetchImpl });
+      if (!subscriptionId) return false;
+      await options.store.apply({ kind: 'set-tier', userId: key, tier: 'free', subscriptionId });
       options.onDowngraded?.(key);
       return true;
     } catch (err) {

@@ -293,7 +293,7 @@ person has, and `POST /api/checkout` answers 409 when the page promised free day
 when it renews, and the Cancel button calls `POST /api/subscription/cancel`, which asks Dodo to stop at the end of the paid
 period (`cancel_at_next_billing_date`). The server first checks in Dodo that the subscription names this person. Premium stays
 until the period ends, then Dodo's `subscription.expired` event turns it off. There is no "resume" button: after a cancel
-the person buys Premium again once it has ended. Premium given by hand has no subscription, so the card says there is nothing to cancel.
+the person buys Premium again once it has ended. Premium given by hand has no subscription, so the card says there is nothing to cancel. The end of a subscription turns Premium off once (`dodo_subscription_ended` in the app_metadata of the user): Premium given by hand after that stays.
 
 #### Welcome window
 

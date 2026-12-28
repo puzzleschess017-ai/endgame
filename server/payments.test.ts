@@ -8,7 +8,7 @@ import {
   createCheckout,
   createPaymentStore,
   createPremiumGuard,
-  premiumHasEnded,
+  endedSubscription,
   fetchSubscription,
   loadPaymentSettings,
   NO_SUBSCRIPTION,
@@ -131,7 +131,7 @@ describe('actionFor', () => {
     data: { payload_type: 'Subscription', subscription_id: 'sub_1', product_id: product, status, metadata: { user_id: USER }, ...extra },
   });
   const on = { kind: 'set-tier', userId: USER, tier: 'premium', subscriptionId: 'sub_1' };
-  const off = { kind: 'set-tier', userId: USER, tier: 'free' };
+  const off = { kind: 'set-tier', userId: USER, tier: 'free', subscriptionId: 'sub_1' };
 
   it('the first payment of a Premium subscription, and each renewal, turn Premium on', () => {
     assert.deepEqual(actionFor(payment(), PRODUCTS), on);
@@ -287,6 +287,28 @@ describe('createPaymentStore', () => {
     await none.store.apply({ kind: 'set-tier', userId: USER, tier: 'free' });
     assert.deepEqual(none.calls.map((c) => c.method), ['PATCH']);
   });
+  it('the end of a subscription turns Premium off once: Premium given by hand afterwards stays', async () => {
+    const { calls, state, store: s } = withUsers({ provider: 'email', dodo_subscription_id: 'sub_9' });
+    const end = { kind: 'set-tier', userId: USER, tier: 'free', subscriptionId: 'sub_9' } as const;
+    const plans = () => calls.filter((c) => c.url.includes('/profiles')).map((c) => (c.body as { tier: string }).tier);
+    await s.apply(end);
+    assert.deepEqual(state.metadata, { provider: 'email', dodo_subscription_id: 'sub_9', dodo_subscription_ended: 'sub_9' });
+    assert.equal(await s.subscriptionIdOf(USER), 'sub_9', 'the free days stay used');
+    // Dodo tells of the same end again, after the owner has given Premium by hand: nothing changes.
+    await s.apply(end);
+    assert.deepEqual(plans(), ['free']);
+    const cancelled = (async () => Response.json({ subscription_id: 'sub_9', status: 'cancelled', metadata: { user_id: USER } })) as unknown as typeof fetch;
+    const guard = createPremiumGuard({ store: s, api: { apiKey: 'k', baseUrl: 'https://test.dodopayments.com' }, fetchImpl: cancelled });
+    assert.equal(await guard(USER), false);
+    assert.deepEqual(plans(), ['free']);
+    // The same subscription runs again, so its next end counts; so does the end of a new one.
+    await s.apply({ ...end, tier: 'premium' });
+    assert.equal(await s.endedIdOf(USER), null);
+    await s.apply(end);
+    await s.apply({ ...end, tier: 'premium', subscriptionId: 'sub_10' });
+    await s.apply({ ...end, subscriptionId: 'sub_10' });
+    assert.deepEqual(plans(), ['free', 'premium', 'free', 'premium', 'free']);
+  });
   it('a new subscription replaces the saved id', async () => {
     const { state, store: s } = withUsers({ dodo_subscription_id: 'sub_old' });
     await s.apply({ kind: 'set-tier', userId: USER, tier: 'premium', subscriptionId: 'sub_new' });
@@ -331,7 +353,7 @@ describe('subscriptions', () => {
     }) as typeof fetch;
     return { calls, fetchImpl };
   }
-  const saved = (id: string | null): PaymentStore => ({ apply: async () => {}, subscriptionIdOf: async () => id });
+  const saved = (id: string | null): PaymentStore => ({ apply: async () => {}, subscriptionIdOf: async () => id, endedIdOf: async () => null });
 
   it('fetchSubscription reads the status, the next payment and whether the cancel is scheduled', async () => {
     const { calls, fetchImpl } = dodo(record({ cancel_at_next_billing_date: true }));
@@ -361,7 +383,7 @@ describe('subscriptions', () => {
   it('an account has its free days once: whoever has had a subscription gets none', async () => {
     assert.equal(await trialDaysFor(saved(null), USER), 7);
     assert.equal(await trialDaysFor(saved('sub_1'), USER), 0);
-    const down: PaymentStore = { apply: async () => {}, subscriptionIdOf: async () => { throw new Error('down'); } };
+    const down: PaymentStore = { apply: async () => {}, subscriptionIdOf: async () => { throw new Error('down'); }, endedIdOf: async () => null };
     await assert.rejects(() => trialDaysFor(down, USER), /down/);
   });
   it('a subscription in its free days is active, so the webhook turns Premium on at once', () => {
@@ -418,7 +440,7 @@ describe('subscriptions', () => {
   it('cancelling: when Dodo or Supabase fail, the answer is a 502 with a message to try again', async () => {
     const failing = await cancelUserSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record(), 500).fetchImpl });
     assert.deepEqual([failing.ok, !failing.ok && failing.status], [false, 502]);
-    const noSupabase: PaymentStore = { apply: async () => {}, subscriptionIdOf: async () => { throw new Error('down'); } };
+    const noSupabase: PaymentStore = { apply: async () => {}, subscriptionIdOf: async () => { throw new Error('down'); }, endedIdOf: async () => null };
     const unreachable = await cancelUserSubscription({ store: noSupabase, api, userId: USER, fetchImpl: dodo(record()).fetchImpl });
     assert.deepEqual([unreachable.ok, !unreachable.ok && unreachable.status], [false, 502]);
   });
@@ -431,27 +453,27 @@ describe('subscriptions', () => {
       inTrial: true,
     });
   });
-  it('premiumHasEnded: only when Dodo says that this person\'s saved subscription has ended', async () => {
+  it('endedSubscription: only when Dodo says that this person\'s saved subscription has ended', async () => {
     for (const status of ['cancelled', 'expired', 'on_hold', 'paused']) {
-      assert.equal(await premiumHasEnded({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record({ status })).fetchImpl }), true, status);
+      assert.equal(await endedSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record({ status })).fetchImpl }), 'sub_1', status);
     }
-    assert.equal(await premiumHasEnded({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record()).fetchImpl }), false, 'active');
-    assert.equal(await premiumHasEnded({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record({ status: 'cancelled', cancel_at_next_billing_date: true })).fetchImpl }), true);
+    assert.equal(await endedSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record()).fetchImpl }), null, 'active');
+    assert.equal(await endedSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(record({ status: 'cancelled', cancel_at_next_billing_date: true })).fetchImpl }), 'sub_1');
     // not on a guess: no subscription saved (Premium given by hand), unknown to Dodo, somebody else's
-    assert.equal(await premiumHasEnded({ store: saved(null), api, userId: USER, fetchImpl: dodo(record({ status: 'cancelled' })).fetchImpl }), false);
-    assert.equal(await premiumHasEnded({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(null).fetchImpl }), false);
+    assert.equal(await endedSubscription({ store: saved(null), api, userId: USER, fetchImpl: dodo(record({ status: 'cancelled' })).fetchImpl }), null);
+    assert.equal(await endedSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(null).fetchImpl }), null);
     const other = record({ status: 'cancelled', metadata: { user_id: '11111111-2222-4333-8444-555555555555' } });
-    assert.equal(await premiumHasEnded({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(other).fetchImpl }), false);
+    assert.equal(await endedSubscription({ store: saved('sub_1'), api, userId: USER, fetchImpl: dodo(other).fetchImpl }), null);
   });
   it('the premium guard sets the plan to free once, asks Dodo at most every 30 minutes, and never fails the request', async () => {
     let clock = 1_000_000;
     const applied: unknown[] = [];
     const forgotten: string[] = [];
-    const store: PaymentStore = { apply: async (a) => void applied.push(a), subscriptionIdOf: async () => 'sub_1' };
+    const store: PaymentStore = { apply: async (a) => void applied.push(a), subscriptionIdOf: async () => 'sub_1', endedIdOf: async () => null };
     const ended = dodo(record({ status: 'cancelled' }));
     const guard = createPremiumGuard({ store, api, fetchImpl: ended.fetchImpl, now: () => clock, onDowngraded: (id) => forgotten.push(id) });
     assert.equal(await guard(USER), true);
-    assert.deepEqual(applied, [{ kind: 'set-tier', userId: USER.toLowerCase(), tier: 'free' }]);
+    assert.deepEqual(applied, [{ kind: 'set-tier', userId: USER.toLowerCase(), tier: 'free', subscriptionId: 'sub_1' }]);
     assert.deepEqual(forgotten, [USER.toLowerCase()]);
     clock += 60_000;
     assert.equal(await guard(USER), false, 'asked a minute ago: not asked again');
