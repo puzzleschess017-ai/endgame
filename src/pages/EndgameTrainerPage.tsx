@@ -52,7 +52,7 @@ export default function EndgameTrainerPage() {
   const [opened, setStarted] = useState(false);
   const boardWrap = useRef<HTMLDivElement>(null);
   const boardHeight = useBoardHeight(boardWrap);
-  const list = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   // Signing out in the middle of an endgame goes back to the list.
   const started = opened && !locked;
   const [state, setState] = useState<EndgameState>('playing');
@@ -224,7 +224,7 @@ export default function EndgameTrainerPage() {
                 <button type="button" onClick={() => setChapter(null)} aria-label="Back" title="Back" data-testid="endgame-chapters-back" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]">
                   <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </button>
-                <h2 className="min-w-0 flex-1 text-xl font-bold leading-tight text-white tracking-tight">{ENDGAME_GROUPS.find((g) => g.id === chapter)!.label}</h2>
+                <h2 className="min-w-0 flex-1 break-words hyphens-auto text-xl font-bold leading-tight text-white tracking-tight">{ENDGAME_GROUPS.find((g) => g.id === chapter)!.label}</h2>
                 <span className="text-sm font-semibold text-white/60 tabular-nums">{score(chapter)}</span>
               </div>
             )}
@@ -259,42 +259,34 @@ export default function EndgameTrainerPage() {
                 })}
               </ul>
             ) : (
-              <div ref={list} className={LIST_CLASS} style={LIST_STYLE} data-testid="endgame-list">
-                {[...new Set(ENDGAME_LIST.filter((e) => e.group === chapter).map((e) => e.part))].map((part) => (
-                  <div key={part ?? chapter} className="border-white/10 not-first:border-t">
-                    {/* Stays at the top while its endgames scroll by. */}
-                    {part && <h3 className="sticky top-0 z-10 border-b border-white/10 bg-[#222222] px-3.5 py-2 text-[13px] font-bold leading-snug text-white">{part}</h3>}
-                    <ul className="divide-y divide-white/10">
-                      {ENDGAME_LIST.map((item, at) =>
-                        item.group !== chapter || item.part !== part ? null : (
-                          <li key={item.id} data-current={at === index || undefined}>
-                            <button
-                              type="button"
-                              aria-disabled={locked || undefined}
-                              title={locked ? unlockHint(tier, 'premium') : undefined}
-                              onClick={locks.choose('The Endgame Trainer', 'premium', () => open(at, true))}
-                              data-testid={`endgame-${item.id}`}
-                              className={`${ROW_CLASS} min-h-[44px]`}
-                            >
-                              <span className={`min-w-0 flex-1 text-sm font-semibold leading-snug ${locked ? 'text-white/60' : 'text-white'}`}>{item.title}</span>
-                              <span className="shrink-0 text-xs font-semibold text-white/60">{item.goal === 'win' ? 'Win' : 'Draw'}</span>
-                              {locked ? (
-                                <Lock className="h-3.5 w-3.5 shrink-0 text-white/60" aria-hidden="true" />
-                              ) : done[item.id] === 'solved' ? (
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a]">
-                                  <Check className="h-3 w-3" strokeWidth={3} aria-label="Done" />
-                                </span>
-                              ) : (
-                                <span className="h-5 w-5 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
-                              )}
-                            </button>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              <ul ref={list} className={`${LIST_CLASS} divide-y divide-white/10`} style={LIST_STYLE} data-testid="endgame-list">
+                {ENDGAME_LIST.map((item, at) =>
+                  item.group !== chapter ? null : (
+                    <li key={item.id} data-current={at === index || undefined}>
+                      <button
+                        type="button"
+                        aria-disabled={locked || undefined}
+                        title={locked ? unlockHint(tier, 'premium') : undefined}
+                        onClick={locks.choose('The Endgame Trainer', 'premium', () => open(at, true))}
+                        data-testid={`endgame-${item.id}`}
+                        className={`${ROW_CLASS} min-h-[44px]`}
+                      >
+                        <span className={`min-w-0 flex-1 text-sm font-semibold leading-snug ${locked ? 'text-white/60' : 'text-white'}`}>{item.title}</span>
+                        <span className="shrink-0 text-xs font-semibold text-white/60">{item.goal === 'win' ? 'Win' : 'Draw'}</span>
+                        {locked ? (
+                          <Lock className="h-3.5 w-3.5 shrink-0 text-white/60" aria-hidden="true" />
+                        ) : done[item.id] === 'solved' ? (
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a]">
+                            <Check className="h-3 w-3" strokeWidth={3} aria-label="Done" />
+                          </span>
+                        ) : (
+                          <span className="h-5 w-5 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ul>
             )}
             <UnlockNotice notice={locks.notice} />
           </section>
