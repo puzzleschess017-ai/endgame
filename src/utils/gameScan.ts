@@ -10,6 +10,7 @@ import {
   gamePositions,
   MAX_MATE,
   BLUNDER_DROP,
+  COUNTED_DROP,
   scoreOf,
   MOVES_SEEN,
   STILL_A_GAME,
@@ -40,6 +41,17 @@ export interface ScanOptions {
 
 export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, linesDepth: 11, fullDepth: 14, margin: 0.07, sureMargin: 0.03 };
 
+/** What one game holds: the puzzles made of the biggest mistakes, and how many blunders the player made in it in all. */
+export interface Scanned {
+  puzzles: OwnPuzzle[];
+  blunders: number;
+}
+
+/** A blunder as the chess sites count them, in any position, also one that was lost already. `before` and `after` are for the player. */
+export function isBlunder(before: number, after: number, margin = 0): boolean {
+  return winChance(before) - winChance(after) >= COUNTED_DROP - margin;
+}
+
 /** True when the short look says this move may have missed something. `before` and `after` are for the player. */
 export function worthALook(before: number, after: number, margin: number): boolean {
   // A mate in up to MAX_MATE moves (or one more: the short look may count it a move too long) that is no longer there.
@@ -49,7 +61,7 @@ export function worthALook(before: number, after: number, margin: number): boole
 }
 
 /**
- * The chances missed in one game (see findMissed), or null when `stopped` said so on the way.
+ * The chances missed in one game (see findMissed) and the number of blunders, or null when `stopped` said so on the way.
  * `onMove` is called for every position, for the progress bar.
  */
 export async function scanGame(
@@ -58,10 +70,10 @@ export async function scanGame(
   onMove: (done: number, of: number) => void = () => {},
   stopped: () => boolean = () => false,
   options: ScanOptions = SCAN,
-): Promise<OwnPuzzle[] | null> {
+): Promise<Scanned | null> {
   const positions = gamePositions(game.moves);
   const count = positions.length;
-  if (count === 0) return [];
+  if (count === 0) return { puzzles: [], blunders: 0 };
   // The position after the last move: a game often ends with the opponent resigning in it. (Mate or a draw: no look needed.)
   const end = new Chess(positions[count - 1].fen);
   end.move(positions[count - 1].san);
@@ -78,17 +90,21 @@ export async function scanGame(
 
   const full: Array<Verdict | undefined> = positions.map(() => undefined);
   let after: Verdict | null = null;
+  let blunders = 0;
   for (let i = count - 1; i >= 1; i--) {
     if (positions[i].turn !== game.color || quick[i].best === positions[i].uci) continue;
     // A game that ended on this move: with mate there was nothing to find, with a draw the look at the end is "level".
     if (i + 1 === fens.length && end.isCheckmate()) continue;
     const level: Verdict = { cp: 0, mate: null, best: '' };
-    if (!worthALook(scoreOf(quick[i]), -scoreOf(quick[i + 1] ?? level), options.margin)) continue;
+    const seen = [scoreOf(quick[i]), -scoreOf(quick[i + 1] ?? level)] as const;
+    if (!isBlunder(...seen, options.margin) && !worthALook(...seen, options.margin)) continue;
     if (stopped()) return null;
     // Was it really a mistake? One line each, deeper: most of the moves that looked bad for a moment stop here.
     const next = i + 1 < fens.length ? await look(i + 1, options.sureDepth, 1) : level;
     const sure = await look(i, options.sureDepth, 1);
-    if (sure.best === positions[i].uci || !worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
+    if (sure.best === positions[i].uci) continue;
+    if (isBlunder(scoreOf(sure), -scoreOf(next))) blunders += 1;
+    if (!worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
     const lines = await look(i, options.linesDepth, MOVES_SEEN);
     if (!(lines.mate !== null && lines.mate > 0) && !bigMistake(lines, -scoreOf(next))) continue;
     if (stopped()) return null;
@@ -98,7 +114,7 @@ export async function scanGame(
     if (i + 1 < count) full[i + 1] ??= left;
     else after = left;
   }
-  return stopped() ? null : findMissed(game, positions, full, after);
+  return stopped() ? null : { puzzles: findMissed(game, positions, full, after), blunders };
 }
 
 /**

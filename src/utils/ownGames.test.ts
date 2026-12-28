@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it, test } from 'node:test';
 import {
   addGame,
+  blundersIn,
   EMPTY_STORE,
   expectedChances,
   findMissed,
@@ -12,6 +13,7 @@ import {
   isUsername,
   mergeOwnGames,
   newestGame,
+  nextPart,
   parseChessComGames,
   parseLichessGames,
   parseOwnGames,
@@ -33,7 +35,6 @@ import {
   type Verdict,
   chances,
   onlySite,
-  partsOf,
   removePlayer,
   RULES,
   shownSite,
@@ -179,7 +180,8 @@ describe('what rules 4 found', () => {
       puzzles: [found(10, 'h5f7', 300, 100), found(20, 'h5e5', 500, -500), found(30, 'a2a3', 0, -300), found(40, 'b2b3', 100, -400), found(50, 'h2h3', 200, 0, { done: 1 })],
     })!;
     assert.deepEqual(chances(kept).map((p) => [p.puzzleId, Boolean(p.solved)]), [['lichess-g1-50', true], ['lichess-g1-40', false], ['lichess-g1-20', false]]);
-    assert.equal(isSearched(kept, 'lichess', 'g1'), true, 'the game is not searched again');
+    assert.equal(isSearched(kept, 'lichess', 'g1'), false, 'the game is searched again, for the number of blunders');
+    assert.equal(blundersIn(kept), null);
     assert.deepEqual(parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(kept)))), kept);
   });
 });
@@ -194,6 +196,8 @@ describe('games searched by older rules', () => {
     assert.equal(isSearched(now, 'lichess', 'g1'), true);
     assert.equal(hasOldGames(now, 'lichess'), true, 'the other one is still to come');
     const done = withoutOldGames(now, 'lichess');
+    const twice = addGame(addGame(old, game('white', MISSED), [], 3), { ...game('white', MISSED), id: 'g2' }, [], 4);
+    assert.deepEqual(blundersIn(parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(twice))))!), { blunders: 7, games: 2 });
     assert.equal(hasOldGames(done), false);
     assert.equal(newestGame(done, 'lichess'), 40);
     assert.ok(searchOpensAt(done, 7, 2_000) > 0);
@@ -420,10 +424,24 @@ describe('one player at a time', () => {
 });
 
 test('Lichess is asked for a few games first, Chess.com for all at once', () => {
-  assert.deepEqual(partsOf('lichess', 100), [10, 30, 30, 30]);
-  assert.deepEqual(partsOf('lichess', 50), [10, 30, 10]);
-  assert.deepEqual(partsOf('lichess', 10), [10]);
-  assert.deepEqual(partsOf('chesscom', 100), [100]);
+  /** The sizes asked for, when each part comes with `missing` games fewer (aborted ones), from a player with `has` games. */
+  const parts = (site: 'lichess' | 'chesscom', wanted: number, missing = 0, has = Infinity) => {
+    const asked: number[] = [];
+    let got = 0;
+    for (let last = -1; ; ) {
+      const size = nextPart(site, wanted, got, last);
+      if (size === 0) return { asked, got };
+      asked.push(size);
+      last = Math.max(0, Math.min(size, has - got) - missing);
+      got += last;
+    }
+  };
+  assert.deepEqual(parts('lichess', 100), { asked: [10, 30, 30, 30], got: 100 });
+  assert.deepEqual(parts('lichess', 50).asked, [10, 30, 10]);
+  assert.deepEqual(parts('lichess', 10).asked, [10]);
+  assert.deepEqual(parts('chesscom', 100).asked, [100]);
+  assert.deepEqual(parts('lichess', 100, 1).asked, [10, 30, 30, 30, 4, 1], 'games without a move are made up for');
+  assert.equal(parts('lichess', 100, 0, 35).got, 35, 'a player with fewer games');
 });
 
 describe('a new name on an account that had another one', () => {

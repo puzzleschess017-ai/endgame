@@ -102,9 +102,11 @@ export function winChance(score: number): number {
 export const STILL_A_GAME = 0.365;
 /**
  * The move played threw at least this much of the chance to win away: it turned the game round (a win became a level game, or a
- * level game was lost, usually with a piece). Half of it is what Lichess calls a blunder, but that gave more than a puzzle a game.
+ * level game was lost, usually with a piece). Half of it is a blunder too (COUNTED_DROP), but too many of those to solve.
  */
 export const BLUNDER_DROP = 0.3;
+/** What counts as a blunder in the number the page shows: the limit Lichess uses. Only the bigger ones become puzzles. */
+export const COUNTED_DROP = 0.15;
 /** Clearly better, about +1.7 or more: before a mistake from less there was no win to miss. */
 export const TACTIC_WIN = 0.65;
 /** Moves that lose less than this against the best one are right answers too. */
@@ -137,7 +139,7 @@ function thrownAway(p: Pick<OwnPuzzle, 'kind' | 'gain' | 'left'>): number {
 }
 
 /** The version of the rules above: one more when they change, and every puzzle kept is looked at again. */
-export const RULES = 5;
+export const RULES = 6;
 
 export interface OwnPuzzle extends Puzzle {
   gameId: string;
@@ -389,6 +391,8 @@ export interface SearchedGame {
   missed: number;
   /** The rules it was searched by (RULES); missing before there were any here. One searched by older ones is searched again. */
   rules?: number;
+  /** How many blunders the player made in it, those that are no puzzle too. */
+  blunders?: number;
 }
 
 export interface OwnGamesStore {
@@ -482,9 +486,10 @@ export function withChecks(store: OwnGamesStore, checks: Map<string, Check>): Ow
 
 /**
  * Rules 4 are those of today with lower limits, so what they found is only gone through again here, without the engine: the mistakes
- * that are not big enough go out, and so does what is more than PER_GAME of one game.
+ * that are not big enough go out, and so does what is more than PER_GAME of one game. Rules 5 found the same as those of today, but
+ * did not count the blunders: their puzzles stay, and the games are searched again for the number.
  */
-function fromRules4(store: OwnGamesStore): OwnGamesStore {
+function fromRecentRules(store: OwnGamesStore): OwnGamesStore {
   const left = new Map<string, number>();
   const stays = new Set(
     store.puzzles
@@ -499,8 +504,7 @@ function fromRules4(store: OwnGamesStore): OwnGamesStore {
   );
   return {
     ...store,
-    puzzles: store.puzzles.map((p) => (p.checked !== 4 ? p : { ...p, checked: RULES, ...(p.out || (!p.solved && !stays.has(p.puzzleId)) ? { out: true } : {}) })),
-    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, g.rules === 4 ? { ...g, rules: RULES } : g])),
+    puzzles: store.puzzles.map((p) => (p.checked === 5 ? { ...p, checked: RULES } : p.checked !== 4 ? p : { ...p, checked: RULES, ...(p.out || (!p.solved && !stays.has(p.puzzleId)) ? { out: true } : {}) })),
   };
 }
 
@@ -609,6 +613,14 @@ export function isSearched(store: OwnGamesStore | null, site: GameSite, id: stri
   return g !== undefined && !isOld(g);
 }
 
+/** How many blunders the player made in the games kept, or null while that is not known of nearly all of them. */
+export function blundersIn(store: OwnGamesStore): { blunders: number; games: number } | null {
+  const all = Object.values(store.games);
+  const counted = all.filter((g) => g.blunders !== undefined);
+  if (counted.length === 0 || counted.length < all.length * 0.9) return null;
+  return { blunders: counted.reduce((sum, g) => sum + g.blunders!, 0), games: counted.length };
+}
+
 /** After a whole search: the old games it did not reach any more (older than those a search takes) stay as they are. */
 export function withoutOldGames(store: OwnGamesStore, site: GameSite): OwnGamesStore {
   if (!hasOldGames(store, site)) return store;
@@ -616,7 +628,7 @@ export function withoutOldGames(store: OwnGamesStore, site: GameSite): OwnGamesS
 }
 
 /** A game was searched: it is remembered with what was missed in it. What older rules had found in it and these did not is out. */
-export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[]): OwnGamesStore {
+export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[], blunders?: number): OwnGamesStore {
   const known = new Map(store.puzzles.map((p) => [p.puzzleId, p]));
   const ids = new Set(puzzles.map((p) => p.puzzleId));
   const rest = store.puzzles
@@ -625,21 +637,21 @@ export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[
   const before = rest.filter((p) => p.site === game.site && p.gameId === game.id).length;
   return tidy({
     ...store,
-    games: { ...store.games, [gameKey(game.site, game.id)]: { at: game.playedAt, missed: puzzles.length + before, rules: RULES } },
+    games: { ...store.games, [gameKey(game.site, game.id)]: { at: game.playedAt, missed: puzzles.length + before, rules: RULES, ...(blunders !== undefined ? { blunders } : {}) } },
     puzzles: [...puzzles.map((p) => (known.get(p.puzzleId)?.solved ? { ...p, solved: true } : p)), ...rest],
   });
 }
 
 /**
- * How many games to ask for at a time. Lichess sends about 5 games a second, so a hundred at once meant half a minute of
- * waiting before anything happened: the first ten come alone, and the rest while those are searched. Chess.com sends a whole month
- * at once.
+ * How many games to ask for next, 0 when there are enough or there are no more. Lichess sends about 5 games a second, so a hundred at
+ * once meant half a minute of waiting before anything happened: the first ten come alone, and the rest while those are searched.
+ * Games without a move are left out on the way, so it goes on until there are as many as wanted. Chess.com sends a whole month at
+ * once. `got`: how many there are so far; `last`: how many the last part had (nothing: that was all).
  */
-export function partsOf(site: GameSite, games: number): number[] {
-  if (site !== 'lichess') return [games];
-  const parts: number[] = [];
-  for (let left = games; left > 0; left -= parts.at(-1)!) parts.push(Math.min(left, parts.length === 0 ? 10 : 30));
-  return parts;
+export function nextPart(site: GameSite, wanted: number, got: number, last: number): number {
+  if (got === 0 && last !== 0) return site === 'lichess' ? Math.min(wanted, 10) : wanted;
+  if (site !== 'lichess' || last === 0) return 0;
+  return Math.max(0, Math.min(30, wanted - got));
 }
 
 /** When the newest game searched on a site was played (0: none yet, or some have to be searched again by newer rules). */
@@ -818,7 +830,7 @@ function fromStored(raw: unknown): OwnPuzzle | null {
 export function storedOwnGames(store: OwnGamesStore): unknown {
   return {
     players: store.players,
-    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, g.rules ? [g.at, g.missed, g.rules] : [g.at, g.missed]])),
+    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, g.rules ? [g.at, g.missed, g.rules, ...(g.blunders !== undefined ? [g.blunders] : [])] : [g.at, g.missed]])),
     puzzles: store.puzzles.map(toStored),
     ...(store.freeSearchAt > 0 ? { freeSearchAt: store.freeSearchAt } : {}),
     ...(store.removed ? { removed: store.removed } : {}),
@@ -847,14 +859,14 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
   const games: OwnGamesStore['games'] = {};
   for (const [key, g] of Object.entries((v.games ?? {}) as Record<string, unknown>)) {
     if (!/^(?:lichess|chesscom)-[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
-    const [at, missed, rules] = Array.isArray(g) ? g : [(g as SearchedGame | null)?.at, (g as SearchedGame | null)?.missed, (g as SearchedGame | null)?.rules];
-    if (typeof at === 'number' && typeof missed === 'number') games[key] = { at, missed, ...(typeof rules === 'number' && rules > 0 ? { rules } : {}) };
+    const [at, missed, rules, blunders] = Array.isArray(g) ? g : [(g as SearchedGame | null)?.at, (g as SearchedGame | null)?.missed, (g as SearchedGame | null)?.rules, (g as SearchedGame | null)?.blunders];
+    if (typeof at === 'number' && typeof missed === 'number') games[key] = { at, missed, ...(typeof rules === 'number' && rules > 0 ? { rules } : {}), ...(typeof blunders === 'number' && blunders >= 0 ? { blunders } : {}) };
   }
   const puzzles = (Array.isArray(v.puzzles) ? v.puzzles : [])
     .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))
     .filter((p): p is OwnPuzzle => p !== null);
   const freeSearchAt = typeof v.freeSearchAt === 'number' && v.freeSearchAt > 0 ? v.freeSearchAt : 0;
-  return tidy(fromRules4({ players, games, puzzles, freeSearchAt, ...(anyRemoved ? { removed } : {}) }));
+  return tidy(fromRecentRules({ players, games, puzzles, freeSearchAt, ...(anyRemoved ? { removed } : {}) }));
 }
 
 export function loadOwnGames(): OwnGamesStore | null {
