@@ -1032,7 +1032,7 @@ async function startServer() {
     res.redirect(301, `${m[1] ?? ''}/mate-in-2?p=${Number(m[2])}${query.length > 1 ? query : ''}`);
   });
 
-  // Endgame tablebase (Lichess Syzygy, up to 7 pieces). The Board Analysis page no longer asks for it; kept for later use. Answers are kept for a day.
+  // Endgame tablebase (Lichess Syzygy, up to 7 pieces). The Endgame Trainer checks the moves of the player with it. Answers are kept for a day.
   const tablebase = createTablebase({ baseUrl: process.env.TABLEBASE_URL });
   app.get('/api/tablebase', async (req, res) => {
     const lookup = await tablebase.lookup(req.query.fen);

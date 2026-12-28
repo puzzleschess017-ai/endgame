@@ -43,6 +43,7 @@ test('the engine is told the level, the position and how long to think', () => {
     `position fen ${START}`,
     'go depth 7 movetime 400',
   ]);
+  assert.equal(thinkCommands(START, botLevel(8), true)[2], 'go depth 60 movetime 1500');
 });
 
 test('the bot answers with the move of the engine', async () => {
@@ -51,6 +52,15 @@ test('the bot answers with the move of the engine', async () => {
   assert.equal(await bot.move(START, 6), 'e2e4');
   assert.ok(fake.log.includes('setoption name Skill Level value 13'));
   bot.dispose();
+});
+
+test('the bot tells the score of the position with its move', async () => {
+  const bot = new ChessBot(async () => createFakeEngine({ stepMs: 1, cp: -120 }), () => 0.99);
+  assert.deepEqual(await bot.think(START, 8), { move: 'e2e4', score: -120 });
+  bot.dispose();
+  const mating = new ChessBot(async () => createFakeEngine({ stepMs: 1, mate: 3 }), () => 0.99);
+  assert.equal((await mating.think(START, 8))?.score, 9997);
+  mating.dispose();
 });
 
 test('a cancelled request gives no move, and the next one still works', async () => {

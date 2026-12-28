@@ -4594,5 +4594,12 @@
  "Your bishop guards a square in front of the pawn. The white bishop can never chase it away.": "فیل شما خانه‌ای را جلوی پیاده نگه می‌دارد. فیل سفید هرگز نمی‌تواند آن را براند.",
  "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "اسب را نزدیک پیاده نگه دارید. می‌توانید آن را برای پیاده بدهید: یک اسب تنها نمی‌تواند مات کند.",
  "Your rook stands behind your pawn, the black one is stuck in front of it. Walk with your king to the queenside.": "رخ شما پشت پیاده خودتان است و رخ سیاه جلوی آن گیر افتاده است. با شاه به جناح وزیر بروید.",
- "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "رخ سفید جلوی پیاده خودش گیر افتاده است. رخ خود را پشت پیاده نگه دارید و به f2 حمله کنید تا شاه سفید نتواند آزادانه برود."
+ "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "رخ سفید جلوی پیاده خودش گیر افتاده است. رخ خود را پشت پیاده نگه دارید و به f2 حمله کنید تا شاه سفید نتواند آزادانه برود.",
+ "This move gives away the win.": "این حرکت برد را از دست می‌دهد.",
+ "This move gives away the draw.": "این حرکت تساوی را از دست می‌دهد.",
+ "With best play it is only a draw now. Take the move back, or play on and see why.": "با بهترین بازی اکنون فقط مساوی است. حرکت را پس بگیرید یا ادامه دهید و ببینید چرا.",
+ "With best play the position is lost now. Take the move back, or play on and see why.": "با بهترین بازی اکنون وضعیت باخته است. حرکت را پس بگیرید یا ادامه دهید و ببینید چرا.",
+ "Play on": "ادامه بازی",
+ "You held out, but the position is lost. Try again.": "دوام آوردید، اما وضعیت باخته است. دوباره تلاش کنید.",
+ "Shows a good move": "یک حرکت خوب نشان می‌دهد"
 }
