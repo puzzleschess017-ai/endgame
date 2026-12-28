@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import HomePage from './pages/HomePage.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
+import { noteArrival } from './utils/arrival';
 import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import SigningOutCover from './components/SigningOutCover.tsx';
@@ -62,6 +63,7 @@ const PAGES: Record<string, ComponentType> = {
   '/contact': lazy(() => import('./pages/legal/ContactPage.tsx')),
 };
 
+noteArrival();
 initConsent();  // Google Analytics is loaded only for a visitor who accepted cookies
 
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));

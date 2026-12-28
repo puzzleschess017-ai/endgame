@@ -10,6 +10,7 @@
 // remembered in it at the first sign-in, so the same Lichess account opens the same site account also after its email changes.
 // Needs SUPABASE_SERVICE_ROLE_KEY (the same one the payment webhook uses). Nothing else has to be set up: Lichess does not
 // ask apps to register, the client id is just the name of the site.
+import { unpackArrival } from '../src/utils/arrivalWord.ts';
 import crypto from 'node:crypto';
 
 export interface LichessSettings {
@@ -66,6 +67,8 @@ export interface FlowCookie {
   state: string;
   /** Where to go after signing in (a path of this site). */
   next: string;
+  /** Where the visit began (src/utils/arrival.ts), given back to the page as it came; '' when it is not known. */
+  from?: string;
 }
 
 export const FLOW_COOKIE = 'ctg_lichess';
@@ -90,7 +93,7 @@ export function openFlow(key: Buffer, value: string | undefined, nowSeconds: num
     const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as Partial<FlowCookie> & { exp?: unknown };
     if (typeof parsed.exp !== 'number' || parsed.exp < nowSeconds) return null;
     if (typeof parsed.verifier !== 'string' || typeof parsed.state !== 'string' || typeof parsed.next !== 'string') return null;
-    return { verifier: parsed.verifier, state: parsed.state, next: safeNext(parsed.next) };
+    return { verifier: parsed.verifier, state: parsed.state, next: safeNext(parsed.next), from: safeFrom(parsed.from) };
   } catch {
     return null;
   }
@@ -116,6 +119,11 @@ export function clearFlowCookieHeader(secure: boolean): string {
 /** The page to go to afterwards: a path of this site (the same rule as ?next= on the login page), else Home. */
 export function safeNext(next: unknown): string {
   return typeof next === 'string' && /^\/(?!\/)[A-Za-z0-9/_-]*$/.test(next) ? next : '/';
+}
+
+/** The note of the page about where the visit began: only its own shape, "lichess.org~/woodpecker". */
+export function safeFrom(from: unknown): string {
+  return typeof from === 'string' && unpackArrival(from) ? from : '';
 }
 
 export function authorizeUrl(settings: LichessSettings, pkce: Pkce): string {

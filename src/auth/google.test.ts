@@ -9,6 +9,8 @@ describe('googleStartHref', () => {
   });
   it('leaves out next for the home page', () => {
     assert.ok(googleStartHref('https://x.supabase.co', 'https://site.com', '/').endsWith(encodeURIComponent('https://site.com/login')));
+    const noted = new URL(new URL(googleStartHref('https://x.supabase.co', 'https://site.com', '/streak', 'lichess.org~/')).searchParams.get('redirect_to')!);
+    assert.deepEqual([noted.pathname, noted.searchParams.get('next'), noted.searchParams.get('from')], ['/login', '/streak', 'lichess.org~/']);
   });
 });
 

@@ -8,6 +8,7 @@ import {
   newPkce,
   openFlow,
   readCookie,
+  safeFrom,
   safeNext,
   sealFlow,
 } from './lichess.ts';
@@ -45,7 +46,7 @@ describe('PKCE and the authorize address', () => {
 });
 
 describe('the cookie of the flow', () => {
-  const flow = { verifier: 'v', state: 's', next: '/streak' };
+  const flow = { verifier: 'v', state: 's', next: '/streak', from: 'instagram.com~/woodpecker' };
   it('opens what it sealed, for ten minutes', () => {
     const value = sealFlow(settings.cookieKey, flow, 1000);
     assert.deepEqual(openFlow(settings.cookieKey, value, 1100), flow);
@@ -60,6 +61,13 @@ describe('the cookie of the flow', () => {
     assert.equal(openFlow(settings.cookieKey, `${data}.`, 1000), null);
     assert.equal(openFlow(settings.cookieKey, undefined, 1000), null);
     assert.equal(openFlow(settings.cookieKey, 'junk', 1000), null);
+  });
+  it('the note of where the visit began goes through only in its own shape', () => {
+    for (const from of [undefined, '', 'x&next=//evil.com', 'a~b', 'instagram.com~/woodpecker#lichess=1']) {
+      assert.equal(safeFrom(from), '', String(from));
+      assert.equal(openFlow(settings.cookieKey, sealFlow(settings.cookieKey, { ...flow, from }, 1000), 1100)!.from, '');
+    }
+    assert.equal(safeFrom(flow.from), flow.from);
   });
   it('reads one cookie of a header, and only goes to a path of this site', () => {
     assert.equal(readCookie('a=1; ctg_lichess=xyz; b=2', 'ctg_lichess'), 'xyz');
