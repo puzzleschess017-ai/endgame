@@ -39,6 +39,8 @@ import {
   EMPTY_STORE,
   expectedChances,
   gameKey,
+  hasOldGames,
+  isSearched,
   isUsername,
   lineText,
   loadOwnGames,
@@ -53,8 +55,11 @@ import {
   saveShownSite,
   searchOpensAt,
   shownSite,
+  TACTIC_WIN,
   weeklyReport,
+  winChance,
   withChecks,
+  withoutOldGames,
   withPlayer,
   type Check,
   type GameSite,
@@ -106,6 +111,8 @@ type Searched = number | null | false;
 /** What it was: a mate, a fork, a capture… Said only when it is solved: before that it would tell the player what to look for. */
 function missedLabel(p: OwnPuzzle): string {
   if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
+  // From a level position there was no win to miss: the move played was the mistake.
+  if (winChance(p.gain) < TACTIC_WIN) return 'Blunder';
   return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
 }
 
@@ -295,8 +302,7 @@ export default function OwnGamesPage() {
           coming = nextSize ? load(nextSize, Math.min(...list.map((g) => g.playedAt)) - 1) : null;
           // Its error is read above, when its turn comes.
           coming?.catch(() => {});
-          const done = storeRef.current?.games ?? {};
-          const fresh = list.filter((g) => !done[gameKey(where, g.id)] && g.playedAt > newerThan);
+          const fresh = list.filter((g) => !isSearched(storeRef.current, where, g.id) && g.playedAt > newerThan);
           // From the last game it knows onwards: a search that ends early leaves no game out, the next one goes on from there.
           if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
           if (fresh.length === 0) continue;
@@ -340,6 +346,7 @@ export default function OwnGamesPage() {
         }
         save();
         saveFound.current = () => {};
+        if (!failed && !stop.current && newerThan === 0) update((s) => withoutOldGames(s, where));
         if (failed && !stop.current) fail(failed);
         // Someone who left in the middle finds the rest searched on the next visit, not an hour later (and a free account has
         // not used up its search of the week). A search that found no new game does not count as one either.
@@ -384,7 +391,7 @@ export default function OwnGamesPage() {
       const where = whoRef.current;
       const now = storeRef.current;
       const player = now?.players[where];
-      if (!now || !player || (!asked && Date.now() - player.checkedAt < RECHECK_MS)) return;
+      if (!now || !player || (!asked && !hasOldGames(now, where) && Date.now() - player.checkedAt < RECHECK_MS)) return;
       // By itself the page only takes games newer than those it knows, never the older ones that were left out. The button
       // goes back to those too, unless as many games as one search takes are known already.
       const known = Object.keys(now.games).filter((key) => key.startsWith(gameKey(where, ''))).length;
@@ -641,7 +648,7 @@ export default function OwnGamesPage() {
           {phase === 'form' && !busy && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-relaxed">
-                Type your username. The engine goes through your newest games and shows the mates and winning moves you missed.
+                Type your username. The engine goes through your newest games and shows your biggest mistakes: missed mates, missed wins and blunders.
               </p>
               <SettingRow label="Site">
                 <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
@@ -787,7 +794,7 @@ export default function OwnGamesPage() {
 
               {!busy && tier === 'free' && (
                 <>
-                  {opensAt === 0 && Date.now() - lastLook > OFFER_SEARCH_MS && (
+                  {opensAt === 0 && (Date.now() - lastLook > OFFER_SEARCH_MS || hasOldGames(view ?? store)) && (
                     <button
                       type="button"
                       onClick={() => void searchNew(access.counts.at(-1)!, true)}

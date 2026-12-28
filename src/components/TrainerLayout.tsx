@@ -48,6 +48,8 @@ interface TrainerLayoutProps {
   hideBoardControls?: boolean;
   /** On a wide screen the panel stays in view while the page scrolls (for short panels with a clock, like Coordinates). */
   stickyPanel?: boolean;
+  /** The size and the settings of the board stand right under it, above what `belowBoard` holds. */
+  controlsFirst?: boolean;
 }
 
 const ROUND_BUTTON_CLASS =
@@ -73,6 +75,7 @@ export default function TrainerLayout({
   playing = false,
   hideBoardControls = false,
   stickyPanel = false,
+  controlsFirst = false,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { session } = useAuth();
@@ -135,6 +138,8 @@ export default function TrainerLayout({
     return () => window.cancelAnimationFrame(frame);
   }, [setupFirst, playing]);
 
+  const under = belowBoard && <div ref={belowRef}>{belowBoard}</div>;
+
   return (
     <>
       <AppShell username={username} calm>
@@ -149,7 +154,7 @@ export default function TrainerLayout({
           >
             {phoneBar && <div className="lg:hidden">{phoneBar}</div>}
             {board}
-            {belowBoard && <div ref={belowRef}>{belowBoard}</div>}
+            {!controlsFirst && under}
 
             {!hideBoardControls && (
             <div className="flex items-center justify-between px-0.5">
@@ -187,6 +192,7 @@ export default function TrainerLayout({
               </button>
             </div>
             )}
+            {controlsFirst && under}
           </section>
 
           <aside

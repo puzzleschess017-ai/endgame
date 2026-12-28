@@ -552,7 +552,7 @@ export default function LoginPage() {
             </a>
 
             <p className="text-xs font-medium text-white/60 leading-snug">
-              You can try most of the training without an account. A free account keeps your results and opens more options.
+              A free account opens the main trainings and keeps your results on every device.
             </p>
           </div>
         )}

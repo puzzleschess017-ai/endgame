@@ -90,7 +90,7 @@ test('the rating bands follow each other without a gap, and the setup shows the 
   RATING_BANDS.forEach((band, i) => {
     const { minRating, maxRating } = DIFFICULTY_RATING_RANGES[band];
     if (i > 0) assert.equal(minRating, DIFFICULTY_RATING_RANGES[RATING_BANDS[i - 1]].maxRating);
-    const shown = band === 'easy' ? `< ${maxRating}` : band === 'expert' ? `${minRating}+` : `${minRating}–${maxRating - 1}`;
+    const shown = band === 'expert' ? `${minRating}+` : `${minRating}–${maxRating - 1}`;
     assert.ok(panel.includes(`value: '${band}'`) && panel.includes(`range: '${shown}'`), `${band}: ${shown}`);
   });
 });

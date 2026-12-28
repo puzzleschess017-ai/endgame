@@ -1,17 +1,18 @@
 // Goes through a game quickly and finds the chances the player missed. Every position gets a short look (one line, a low
-// depth); only the moves that may have thrown a win or a mate away are then searched properly (three lines, deeper).
+// depth); only the moves that may have been a big mistake are then searched properly (five lines, deeper).
 // Pure code: the engine is handed in as a function, so it is tested with a fake one.
 import { Chess } from 'chess.js';
 import type { EngineLine } from '../engine/uci.ts';
 import {
   capped,
   findMissed,
-  isMissedTactic,
+  bigMistake,
   gamePositions,
   MAX_MATE,
   MISTAKE_DROP,
   scoreOf,
-  TACTIC_WIN,
+  MOVES_SEEN,
+  STILL_A_GAME,
   verdictFromLines,
   winChance,
   type Check,
@@ -28,23 +29,23 @@ export interface ScanOptions {
   quickDepth: number;
   /** The moves that looked like a mistake: is it one? */
   sureDepth: number;
-  /** The mistakes: the best three lines. Most stop here: another move was as good, or nothing was won. */
+  /** The mistakes: the best five lines (MOVES_SEEN). Many stop here: any move would have done, or it was not that bad. */
   linesDepth: number;
   /** What is left is a puzzle unless this last look says otherwise. */
   fullDepth: number;
-  /** How far from the real limits (TACTIC_WIN, MISTAKE_DROP) the short look may be and still ask for the next one. */
+  /** How far from the real limits (STILL_A_GAME, MISTAKE_DROP) the short look may be and still ask for the next one. */
   margin: number;
   sureMargin: number;
 }
 
-export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, linesDepth: 14, fullDepth: 18, margin: 0.07, sureMargin: 0.03 };
+export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, linesDepth: 11, fullDepth: 14, margin: 0.07, sureMargin: 0.03 };
 
 /** True when the short look says this move may have missed something. `before` and `after` are for the player. */
 export function worthALook(before: number, after: number, margin: number): boolean {
   // A mate in up to MAX_MATE moves (or one more: the short look may count it a move too long) that is no longer there.
   const mateScore = 10000 - (MAX_MATE + 1) * 10;
   if (before >= mateScore) return after < 9000;
-  return winChance(before) >= TACTIC_WIN - margin && winChance(before) - winChance(after) >= MISTAKE_DROP - margin;
+  return winChance(before) >= STILL_A_GAME - margin && winChance(before) - winChance(after) >= MISTAKE_DROP - margin;
 }
 
 /**
@@ -88,11 +89,11 @@ export async function scanGame(
     const next = i + 1 < fens.length ? await look(i + 1, options.sureDepth, 1) : level;
     const sure = await look(i, options.sureDepth, 1);
     if (sure.best === positions[i].uci || !worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
-    const lines = await look(i, options.linesDepth, 3);
+    const lines = await look(i, options.linesDepth, MOVES_SEEN);
     const previous = positions[i - 1];
-    if (!(lines.mate !== null && lines.mate > 0) && !isMissedTactic(lines, -scoreOf(next), previous.fen, previous.uci)) continue;
+    if (!(lines.mate !== null && lines.mate > 0) && !bigMistake(lines, -scoreOf(next), previous.fen, previous.uci)) continue;
     if (stopped()) return null;
-    full[i] = await look(i, options.fullDepth, 3);
+    full[i] = await look(i, options.fullDepth, MOVES_SEEN);
     // What the move played left, as deep as the best move: only then can the two be compared.
     const left = i + 1 < fens.length ? await look(i + 1, options.fullDepth - 1, 1) : level;
     if (i + 1 < count) full[i + 1] ??= left;
@@ -110,11 +111,12 @@ export async function recheckPuzzle(p: OwnPuzzle, evaluate: Evaluate, options: S
   const chess = new Chess(p.fen);
   try {
     chess.move({ from: p.moves[0].slice(0, 2), to: p.moves[0].slice(2, 4), promotion: p.moves[0][4] || undefined });
-    const verdict = verdictFromLines(await evaluate(chess.fen(), options.fullDepth, 3));
+    const verdict = verdictFromLines(await evaluate(chess.fen(), options.fullDepth, MOVES_SEEN));
     if (verdict.best !== p.moves[1]) return { stays: false };
     chess.move(p.played);
     const left = chess.isGameOver() ? (chess.isCheckmate() ? 10000 : 0) : -scoreOf(verdictFromLines(await evaluate(chess.fen(), options.fullDepth - 1, 1)));
-    return isMissedTactic(verdict, left, p.fen, p.moves[0]) ? { stays: true, gain: capped(scoreOf(verdict)), left: capped(left) } : { stays: false };
+    const alternatives = bigMistake(verdict, left, p.fen, p.moves[0]);
+    return alternatives ? { stays: true, gain: capped(scoreOf(verdict)), left: capped(left), alternatives } : { stays: false };
   } catch {
     return { stays: false };
   }

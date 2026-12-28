@@ -33,7 +33,9 @@ describe('scanGame', () => {
   });
   it('the mistakes of the opponent are not the player\'s', async () => {
     const { evaluate } = engine(positions[6].fen, mate);
-    assert.deepEqual(await scanGame(game(MISSED, 'black'), evaluate), []);
+    const found = await scanGame(game(MISSED, 'black'), evaluate);
+    // Black's own mistake is the move that allowed the mate.
+    assert.deepEqual(found!.map((p) => p.played), ['Nf6']);
   });
   it('a mate that was played is nothing to find', async () => {
     const played = [...MISSED.slice(0, 6), 'Qxf7#'];
@@ -71,9 +73,10 @@ describe('worthALook', () => {
     assert.equal(worthALook(9980, 9950, 0), false, 'still mating');
     assert.equal(worthALook(400, 0, 0), true);
     assert.equal(worthALook(400, 350, 0), false);
-    assert.equal(worthALook(0, -400, 0), false, 'a level position that got worse is no missed chance');
-    assert.equal(worthALook(130, 0, 0), false);
-    assert.equal(worthALook(130, 0, 0.08), true, 'close to the limit: look again');
+    assert.equal(worthALook(0, -400, 0), true, 'a blunder in a level position');
+    assert.equal(worthALook(-400, -900, 0), false, 'lost already');
+    assert.equal(worthALook(90, 0, 0), false);
+    assert.equal(worthALook(90, 0, 0.08), true, 'close to the limit: look again');
   });
 });
 
@@ -82,13 +85,13 @@ describe('recheckPuzzle', () => {
   const v = (cp: number, best: string) => ({ cp, mate: null, best });
   const found = findMissed(game(MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), { ...v(400, 'h5f7'), pv: ['h5f7'], second: 100 }, v(-50, 'a7a6')], v(0, 'a2a3'));
   const ask = (best: string, cp: number, second: number, left: number): Evaluate => async (fen) => (fen === p[6].fen ? [line(1, [best], cp), line(2, ['a2a3'], second)] : [line(1, ['a7a6'], -left)]);
-  it('an old puzzle stays when it is still the one winning move, and goes when it is not', async () => {
+  it('an old puzzle stays when its move is still the best and the one played a blunder', async () => {
     assert.equal(found.length, 1);
     assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 50, 20))).stays, true);
     assert.equal((await recheckPuzzle(found[0], ask('h5e5', 500, 50, 20))).stays, false, 'another move is best');
-    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 400, 20))).stays, false, 'two winning moves');
-    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 200, 0, 0))).stays, false, 'only a small plus');
-    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 50, 350))).stays, false, 'the move played won too');
+    assert.deepEqual((await recheckPuzzle(found[0], ask('h5f7', 500, 480, 20))).alternatives, ['a2a3'], 'the second good move is right too');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 100, 0, 20))).stays, false, 'a small slip');
+    assert.equal((await recheckPuzzle(found[0], ask('h5f7', 500, 50, 480))).stays, false, 'the move played won too');
   });
   it('a mate and a solved puzzle stay without asking the engine', async () => {
     const never: Evaluate = async () => assert.fail('not asked');
