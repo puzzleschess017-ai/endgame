@@ -666,6 +666,13 @@ async function startServer() {
     res.set('Cache-Control', 'private, no-store');
     let trialDays = paymentStore ? PREMIUM_TRIAL_DAYS : 0;
     const visitor = await tierOf(req.headers.authorization);
+    // A sign-in that has just run out: the page renews it and asks again. Answering as for a stranger would promise free days
+    // to somebody who has had them.
+    if (!visitor.ok && visitor.status === 401) {
+      res.status(401).json({ error: visitor.error });
+      return;
+    }
+    if (!visitor.ok) trialDays = 0;
     if (visitor.ok && visitor.userId && paymentStore) {
       try {
         trialDays = await trialDaysFor(paymentStore, visitor.userId);
