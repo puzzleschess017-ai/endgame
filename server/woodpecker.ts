@@ -10,9 +10,9 @@ export type RatingBand = (typeof RATING_BANDS)[number];
 
 /** The puzzle ratings of each band: from minRating up to, not including, maxRating. The setup shows them (SettingsPanel.tsx). */
 export const DIFFICULTY_RATING_RANGES: Record<string, { minRating: number; maxRating: number }> = {
-  easy: { minRating: 0, maxRating: 1200 },
-  medium: { minRating: 1200, maxRating: 1700 },
-  hard: { minRating: 1700, maxRating: 2200 },
+  easy: { minRating: 600, maxRating: 1400 },
+  medium: { minRating: 1400, maxRating: 1800 },
+  hard: { minRating: 1800, maxRating: 2200 },
   expert: { minRating: 2200, maxRating: 4000 },
 };
 

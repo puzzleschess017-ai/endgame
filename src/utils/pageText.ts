@@ -94,7 +94,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/games': {
     h1: 'Chess Puzzles From Your Own Games',
     paragraphs: [
-      'Type your username on Lichess or Chess.com. The engine goes through your newest games and finds the moves where you had a mate in 1, 2 or 3, or a clearly winning move, and played something else. Each one becomes a puzzle.',
+      'Type your username on Lichess or Chess.com. The engine goes through your newest games and finds your biggest mistakes: a mate you did not see, a win you let go, or a move that lost a piece. Each one becomes a puzzle.',
       'Most players miss the same kind of chance again and again, so your own games are the best puzzles you can get: they come from your openings and your opponents.',
     ],
     sections: [
@@ -102,8 +102,8 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         heading: 'What counts as a missed chance',
         bullets: [
           'A mate in 1, 2 or 3 that you did not play.',
-          'A move that would have left you clearly better, when it was the only good one and the move you played gave a big part of that away.',
-          'Small mistakes, positions with several good moves and defending a lost game are left out, and one game gives at most 3 puzzles.',
+          'A blunder: a move that threw a winning or a level position away.',
+          'Small mistakes, lost positions and moves where nearly anything else was fine are left out. When several moves are good, each of them is a right answer. One game gives at most 5 puzzles.',
         ],
       },
       {

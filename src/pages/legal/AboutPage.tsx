@@ -1,42 +1,38 @@
 // What the site is, what is on it (from the menu, so nothing is forgotten when a training is added) and whose work it uses.
 import { useEffect, type ReactNode } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import { MenuIcon, SITE_PARTS, type SitePart } from '../../components/menuItems';
-import { CARD_CLASS } from '../../components/panelUi';
 import { ABOUT_PARAGRAPHS } from '../../utils/aboutText';
+import { MATE2_COUNT } from '../../matein2/progress';
+import { ENDGAMES_COUNT } from '../../utils/pricing';
 import { pieceCredits } from '../../utils/appearance';
 import { setPageTitle } from '../../utils/pageTitle';
 
 const LINK = 'inline-flex items-center gap-1.5 text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2';
 
-/** The whole card opens the part; the pages on its cards have links of their own. */
+/** A part of the site in one line; the whole line opens it. */
 function Part({ part }: { part: SitePart }) {
   return (
-    <li className="relative rounded-2xl bg-[#171717] border border-white/10 hover:border-[#39ff88] p-4 sm:p-5 flex items-start gap-4" data-testid={`about-${part.id}`}>
-      <MenuIcon id={part.id} size={42} />
-      <div className="min-w-0 flex flex-col gap-1.5">
-        <h3 className="text-lg font-bold leading-tight">
-          <a href={part.href} className="text-white no-underline after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#39ff88]">
-            {part.label}
-          </a>
-        </h3>
-        <p className="text-sm font-medium leading-snug text-white/65">{part.text}</p>
-        {part.items.length > 0 && (
-          <ul className="flex flex-wrap gap-x-4">
-            {part.items.map((item) => (
-              <li key={item.id}>
-                <a href={item.href} className="relative inline-block py-1 text-[13px] font-semibold text-[#39ff88] no-underline hover:underline underline-offset-2">
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <li data-testid={`about-${part.id}`}>
+      <a href={part.href} className="group h-full flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 -mx-2.5 no-underline hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#39ff88]">
+        <MenuIcon id={part.id} size={34} />
+        <span className="min-w-0 flex flex-col">
+          <span className="text-base font-bold leading-snug text-white group-hover:text-[#39ff88]">{part.label}</span>
+          <span className="text-sm font-medium leading-snug text-white/65">{part.text}</span>
+        </span>
+      </a>
     </li>
   );
 }
+
+/** The site in numbers. */
+const NUMBERS: Array<{ value: string; label: string }> = [
+  { value: '120,000+', label: 'puzzles to solve' },
+  { value: String(MATE2_COUNT), label: 'hard mates in 2' },
+  { value: String(ENDGAMES_COUNT), label: 'endgames against Stockfish' },
+  { value: '12', label: 'languages' },
+];
 
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
@@ -51,32 +47,38 @@ export default function AboutPage() {
   useEffect(() => setPageTitle('About | Chess Tactics Guide'), []);
   return (
     <AppShell>
-      <div className="mx-auto w-full max-w-[960px] flex flex-col gap-7 sm:gap-8 text-[15px] font-medium leading-relaxed text-white/80">
-        <header className="flex flex-col gap-3 max-w-[75ch]">
-          <h1 className="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-white [overflow-wrap:anywhere]">About Chess Tactics Guide</h1>
-          <p>{ABOUT_PARAGRAPHS.start}</p>
-          <p>{ABOUT_PARAGRAPHS.today}</p>
+      <div className="mx-auto w-full max-w-[960px] flex flex-col gap-9 sm:gap-12 text-[15px] font-medium leading-relaxed text-white/80">
+        <header className="flex flex-col gap-3 sm:gap-4">
+          <h1 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-white [overflow-wrap:anywhere]">About Chess Tactics Guide</h1>
+          <p className="max-w-[62ch] text-base sm:text-lg leading-relaxed">{ABOUT_PARAGRAPHS.start}</p>
         </header>
 
-        <section className="flex flex-col gap-3 sm:gap-4">
-          <h2 className="text-xl font-bold text-white tracking-tight">What you can do here</h2>
-          <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-y border-white/12 py-5 sm:py-6" data-testid="about-numbers">
+          {NUMBERS.map(({ value, label }) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm font-medium leading-snug text-white/65">{label}</dt>
+              <dd className="text-2xl sm:text-3xl font-bold leading-tight text-white tabular-nums" translate="no">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <section className="flex flex-col gap-2 sm:gap-3">
+          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">What you can do here</h2>
+          <ul className="grid gap-x-10 gap-y-1 sm:grid-cols-2">
             {SITE_PARTS.map((part) => (
               <Part key={part.id} part={part} />
             ))}
           </ul>
         </section>
 
-        <div className={`${CARD_CLASS} sm:!p-7 md:!grid md:grid-cols-2 !gap-x-10 !gap-y-8`}>
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
           <Section id="woodpecker-method" title="What is the Woodpecker method?">
             <p>
               The Woodpecker method trains chess by repetition. It was developed by the Swedish chess player Hans Tikkanen
               and described by him and Axel Smith in their book <em translate="no">The Woodpecker Method</em> (2018). The name comes from
               the bird that keeps hitting the same spot.
-            </p>
-            <p>
-              Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the
-              book, which explains the method in far more depth.
             </p>
             <a href="/guides/woodpecker-method" className={LINK}>
               The Woodpecker Method: A Step-by-Step Guide <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -85,7 +87,6 @@ export default function AboutPage() {
 
           <Section title="Where the puzzles come from">
             <p>{ABOUT_PARAGRAPHS.puzzles}</p>
-            <p>{ABOUT_PARAGRAPHS.mates}</p>
             <a href="https://database.lichess.org/#puzzles" className={LINK}>
               The Lichess puzzle database <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
@@ -97,9 +98,18 @@ export default function AboutPage() {
               Compare the plans <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>
           </Section>
+        </div>
 
-          {/* The licences ask for these names and links. The one to the source of the engine must stay (GPL, see README). */}
-          <Section title="Credits">
+        {/* The licences ask for these names and links. The one to the source of the engine must stay (GPL, see README). */}
+        <details className="group border-y border-white/12 text-sm text-white/70" data-testid="about-credits">
+          <summary className="flex items-center justify-between gap-3 py-3.5 text-[15px] font-bold text-white cursor-pointer list-none [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-[#39ff88]">
+            Credits <ChevronDown className="w-4 h-4 shrink-0 text-white/60 group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="flex flex-col gap-2.5 pb-4 max-w-[80ch]">
+            <p>
+              Chess Tactics Guide is an independent site and is not affiliated with the authors or the publisher of the
+              book, which explains the method in far more depth.
+            </p>
             <p>
               The engine is Stockfish, free software under the GPL. <a href="https://github.com/nmrugg/stockfish.js" className="text-[#39ff88] underline underline-offset-2">Source code</a>
             </p>
@@ -110,8 +120,8 @@ export default function AboutPage() {
             <p>
               Chess pieces: <span translate="no">{pieceCredits()}</span>. <a href="/pieces/licences.txt" className="text-[#39ff88] underline underline-offset-2">Licences</a>
             </p>
-          </Section>
-        </div>
+          </div>
+        </details>
 
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span>Questions, ideas or a bug to report?</span>

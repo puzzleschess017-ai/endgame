@@ -64,6 +64,8 @@ export interface Verdict {
   pv?: string[];
   /** The score of the second-best move (as scoreOf), when the engine looked at more than one. */
   second?: number | null;
+  /** Every move the engine looked at with its score (as scoreOf), the best one first. */
+  moves?: Array<{ uci: string; score: number }>;
 }
 
 /** A move within this much (centipawns) of the best one counts as just as good. */
@@ -77,7 +79,7 @@ export function verdictFromLines(lines: Array<{ cp: number | null; mate: number 
   const good = rest
     .filter((l) => l.pv[0] && (first.mate !== null && first.mate > 0 ? l.mate !== null && l.mate > 0 : top - scoreOf(l) <= AS_GOOD))
     .map((l) => l.pv[0]);
-  return { cp: first.cp, mate: first.mate, best: first.pv[0] ?? '', good, pv: first.pv, second: rest[0] ? scoreOf(rest[0]) : null };
+  return { cp: first.cp, mate: first.mate, best: first.pv[0] ?? '', good, pv: first.pv, second: rest[0] ? scoreOf(rest[0]) : null, moves: lines.filter((l) => l.pv[0]).map((l) => ({ uci: l.pv[0], score: scoreOf(l) })) };
 }
 
 /** A verdict as one number for the side to move (mates are worth far more than any material). */
@@ -96,30 +98,22 @@ export function winChance(score: number): number {
   const cp = Math.max(-2000, Math.min(2000, score));
   return 1 / (1 + Math.exp(-0.00368208 * cp));
 }
-/** Clearly better, about +1.7 or more. A missed tactic is always at least that, and it is one of these: */
-export const TACTIC_WIN = 0.65;
-/** it wins a piece (a knight or a bishop is 3, a rook 5, a pawn 1) ... */
-export const WINS_A_PIECE = 3;
-/** ... or it wins (+3 or more) with at least a rook for a piece, or two pawns ... */
-export const WINNING = 300;
-export const WINS_THE_EXCHANGE = 2;
-/** ... or it is the only move that wins, and the move played threw the whole win away: nothing more than this was left. */
-export const NOTHING_LEFT = 50;
-/** ... the move played threw at least this much of the chance to win away (what Lichess calls a mistake) ... */
+/** A position that was still a game, about -1.5 or more: below that it was lost already, and no move is a big mistake. */
+export const STILL_A_GAME = 0.365;
+/** The move played threw at least this much of the chance to win away: a blunder (the limit Lichess uses). Always a puzzle. */
+export const BLUNDER_DROP = 0.15;
+/** A smaller mistake (what Lichess calls one) is a puzzle only when it missed a clear tactic, see isMissedTactic: */
 export const MISTAKE_DROP = 0.1;
-/** ... or this much, when it still left the player clearly better: up a rook, a slip that keeps two pawns is hardly a miss. */
-export const DROP_STILL_WINNING = 0.15;
+/** the player would have been clearly better, about +1.7 or more, */
+export const TACTIC_WIN = 0.65;
+/** and it wins a piece (a knight or a bishop is 3, a rook 5, a pawn 1). */
+export const WINS_A_PIECE = 3;
+/** Moves that lose less than this against the best one are right answers too. */
+export const RIGHT_DROP = 0.08;
+/** The engine looks at this many moves. When all of them are right, there was nothing to find: any normal move would do. */
+export const MOVES_SEEN = 5;
 /** At most this many puzzles from one game: the biggest misses. */
-export const PER_GAME = 3;
-
-/**
- * Whether going from the best move to another one (scores for the player) is a real loss. Asked twice for every missed tactic: about
- * the move played, and about the second-best move, because a puzzle that calls another winning move wrong is not fair.
- */
-export function throwsAway(best: number, other: number): boolean {
-  const needed = winChance(other) >= TACTIC_WIN ? DROP_STILL_WINNING : MISTAKE_DROP;
-  return winChance(best) - winChance(other) >= needed;
-}
+export const PER_GAME = 5;
 
 /** A score as it is kept with a puzzle: a mate, or a queen up, is 10. */
 export function capped(score: number): number {
@@ -153,23 +147,34 @@ export function materialWon(previousFen: string, opponentMove: string, pv: strin
   return won;
 }
 
+/** A smaller mistake that missed a tactic: the best move wins a piece, and the player was not winning anyway after the move played. */
+function isMissedTactic(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): boolean {
+  if (winChance(scoreOf(v)) < TACTIC_WIN || winChance(playedScore) >= TACTIC_WIN) return false;
+  return materialWon(previousFen, opponentMove, v.pv ?? [v.best]) >= WINS_A_PIECE;
+}
+
 /**
- * A missed tactic: the best move wins something (see TACTIC_WIN), and neither the move played nor any other is about as good.
- * `previousFen` and `opponentMove`: the position and the move that led to the one of the verdict.
+ * Whether the move played was a big mistake in a position worth solving, and which other moves are right answers there: null when it
+ * is no puzzle. `playedScore`: what was left after the move played; `previousFen` and `opponentMove`: the position and the move
+ * that led to the one of the verdict.
  */
-export function isMissedTactic(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): boolean {
-  const best = scoreOf(v);
-  const only = v.second === undefined || v.second === null || throwsAway(best, v.second);
-  if (winChance(best) < TACTIC_WIN || !throwsAway(best, playedScore) || !only) return false;
-  const won = materialWon(previousFen, opponentMove, v.pv ?? [v.best]);
-  if (won >= WINS_A_PIECE || (won >= WINS_THE_EXCHANGE && best >= WINNING)) return true;
-  // A quiet move is only a puzzle when everything hung on it: with a second way to win nobody can say why this one.
-  const second = v.second ?? null;
-  return best >= WINNING && playedScore <= NOTHING_LEFT && (second === null || winChance(second) < TACTIC_WIN);
+export function bigMistake(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): string[] | null {
+  const best = winChance(scoreOf(v));
+  const drop = best - winChance(playedScore);
+  if (best < STILL_A_GAME || drop < MISTAKE_DROP) return null;
+  if (drop < BLUNDER_DROP && !isMissedTactic(v, playedScore, previousFen, opponentMove)) return null;
+  const right = (v.moves ?? []).filter((m) => best - winChance(m.score) < RIGHT_DROP);
+  if (right.length >= MOVES_SEEN) return null;
+  return right.map((m) => m.uci).filter((m) => m !== v.best);
+}
+
+/** How much a missed chance threw away, 0..1, to put the biggest first. A mate counts as everything. */
+function thrownAway(p: Pick<OwnPuzzle, 'kind' | 'gain' | 'left'>): number {
+  return p.kind === 'mate' ? 1 : winChance(p.gain) - winChance(p.left ?? 0);
 }
 
 /** The version of the rules above: one more when they change, and every puzzle kept is looked at again. */
-export const RULES = 3;
+export const RULES = 4;
 
 export interface OwnPuzzle extends Puzzle {
   gameId: string;
@@ -182,7 +187,7 @@ export interface OwnPuzzle extends Puzzle {
   moveNumber: number;
   /** The move the player made in the game. */
   played: string;
-  /** A missed mate, or a missed tactic that won material. */
+  /** A missed mate, or any other big mistake. */
   kind: 'mate' | 'tactic';
   /** For a missed mate: mate in how many moves. */
   mateIn?: number;
@@ -192,6 +197,8 @@ export interface OwnPuzzle extends Puzzle {
   line: string[];
   /** Solved here after it was found. */
   solved?: boolean;
+  /** Other moves that are right answers too (UCI). */
+  alternatives?: string[];
   /** What was left after the move played, in centipawns for the player (not for a missed mate). */
   left?: number;
   /** The rules it was judged by (RULES); a puzzle found by older ones is looked at again (recheckPuzzle). */
@@ -215,9 +222,9 @@ function lineIsLegal(fen: string, uci: string[]): boolean {
 }
 
 /**
- * The chances the player missed in one game, as puzzles: a mate in 1–3 that was not played, or a tactic (one clearly
- * best move that leaves the player well on top) that was not played. Positions with several good moves, and finding a
- * defence in a lost position, are left out.
+ * The big mistakes of the player in one game, as puzzles: a mate in 1–3 that was not played, or a move that threw much away
+ * (bigMistake), from a winning position or a level one. Every good move counts as a right answer. Positions where nearly any
+ * move would do, and those that were lost already, are left out.
  *
  * `verdicts[i]` is the engine's verdict for `positions[i]` (before the i-th move; undefined for a move that needs no
  * look), and `after` the verdict for the final position (null when the game ended in mate or stalemate; then the result
@@ -259,21 +266,20 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
     };
 
     // A mate that was there and not played: the puzzle is the whole mating line.
-    if (v.mate !== null && v.mate > 0 && v.mate <= MAX_MATE && afterScore < 9000) {
+    // With two first moves that mate as fast the line would call one of them wrong: that is judged below, where both are right. (In a
+    // mate in 1 every mate counts.)
+    const manyMates = v.mate !== null && v.mate > 1 && v.second !== undefined && v.second !== null && v.second >= scoreOf(v);
+    if (v.mate !== null && v.mate > 0 && v.mate <= MAX_MATE && afterScore < 9000 && !manyMates) {
       const line = (v.pv ?? [best]).slice(0, 2 * v.mate - 1);
       if (line.length !== 2 * v.mate - 1 || line[0] !== best || !lineIsLegal(p.fen, line)) continue;
-      // Two first moves that mate as fast: the puzzle would call one of them wrong. (In a mate in 1 every mate counts.)
-      if (v.mate > 1 && v.second !== undefined && v.second !== null && v.second >= scoreOf(v)) continue;
       found.push({ ...base, moves: [previous.uci, ...line], themes: ['mate', `mateIn${v.mate}`], numMoves: v.mate, kind: 'mate', mateIn: v.mate, gain: 1000, line });
       continue;
     }
     // Getting mated is no chance; a longer mate counts as a winning move, like any other.
     if (v.mate !== null && v.mate <= 0) continue;
 
-    // A tactic: one clearly best move that left the player well on top, and the move played threw it away. (It does
-    // not matter whether the chance came from the opponent's last move or was there already: a missed capture of a
-    // queen counts too. Defending a lost position does not: the best move has to leave the player clearly better.)
-    if (isMissedTactic(v, afterScore, previous.fen, previous.uci)) {
+    const alternatives = bigMistake(v, afterScore, previous.fen, previous.uci);
+    if (alternatives) {
       const line = (v.pv ?? [best]).slice(0, LINE_KEPT);
       found.push({
         ...base,
@@ -281,14 +287,15 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
         themes: [],
         numMoves: 1,
         kind: 'tactic',
-        gain: Math.min(1000, scoreOf(v)),
+        ...(alternatives.length > 0 ? { alternatives } : {}),
+        gain: capped(scoreOf(v)),
         left: capped(afterScore),
         line: line[0] === best && lineIsLegal(p.fen, line) ? line : [best],
       });
     }
   }
-  // Mates first, then the biggest chances. A position that came up twice (a repetition) is one chance.
-  return withoutRepeats(found).filter((p) => !p.out).sort((a, b) => b.gain - a.gain).slice(0, PER_GAME);
+  // The biggest misses first (a mate is the biggest). A position that came up twice (a repetition) is one chance.
+  return withoutRepeats(found).filter((p) => !p.out).sort((a, b) => thrownAway(b) - thrownAway(a)).slice(0, PER_GAME);
 }
 
 // ---- What the server sends: games from either site, in the same shape ----
@@ -417,6 +424,8 @@ export interface SearchedGame {
   at: number;
   /** How many chances were missed in it. */
   missed: number;
+  /** The rules it was searched by (RULES); missing before there were any here. One searched by older ones is searched again. */
+  rules?: number;
 }
 
 export interface OwnGamesStore {
@@ -445,7 +454,7 @@ function byNewest(a: OwnPuzzle, b: OwnPuzzle): number {
 
 /** Two puzzles, the more impressive miss first: a mate, then the one that threw the most away. */
 export function byImpact(a: OwnPuzzle, b: OwnPuzzle): number {
-  return b.gain - a.gain || (a.mateIn ?? 9) - (b.mateIn ?? 9) || byNewest(a, b);
+  return thrownAway(b) - thrownAway(a) || (a.mateIn ?? 9) - (b.mateIn ?? 9) || byNewest(a, b);
 }
 
 /** The position the player had to find the move in, without the move counters. */
@@ -496,13 +505,14 @@ export interface Check {
   stays: boolean;
   gain?: number;
   left?: number;
+  alternatives?: string[];
 }
 
 export function withChecks(store: OwnGamesStore, checks: Map<string, Check>): OwnGamesStore {
   const puzzles = store.puzzles.map((p) => {
     const c = checks.get(p.puzzleId);
     if (!c) return p;
-    return { ...p, checked: RULES, ...(c.stays ? {} : { out: true }), ...(c.gain !== undefined ? { gain: c.gain } : {}), ...(c.left !== undefined ? { left: c.left } : {}) };
+    return { ...p, checked: RULES, ...(c.stays ? {} : { out: true }), ...(c.gain !== undefined ? { gain: c.gain } : {}), ...(c.left !== undefined ? { left: c.left } : {}), ...(c.alternatives ? { alternatives: c.alternatives } : {}) };
   });
   return { ...store, puzzles };
 }
@@ -527,6 +537,8 @@ const DAY_MS = 86_400_000;
  * that day. The days count and not the hours, so somebody who comes on the same day every week never comes too early.
  */
 export function searchOpensAt(store: OwnGamesStore | null, everyDays: number, now: number): number {
+  // Better rules find more: a search made by the old ones does not use up the week.
+  if (store && hasOldGames(store)) return 0;
   const last = store?.freeSearchAt ?? 0;
   // A search "tomorrow" was written by a device with a wrong clock.
   if (everyDays === 0 || last === 0 || last > now + DAY_MS) return 0;
@@ -597,13 +609,37 @@ export function loadShownGames(): OwnGamesStore | null {
   return store && onlySite(store, shownSite(store));
 }
 
-/** A game was searched: it is remembered with what was missed in it. */
+const isOld = (g: SearchedGame) => (g.rules ?? 0) < RULES;
+
+/** Whether games are kept (of one site, or of any) that were searched by older rules. */
+export function hasOldGames(store: OwnGamesStore, site?: GameSite): boolean {
+  return Object.entries(store.games).some(([k, g]) => (!site || k.startsWith(`${site}-`)) && isOld(g));
+}
+
+/** Whether a game was searched already, by the rules of today. */
+export function isSearched(store: OwnGamesStore | null, site: GameSite, id: string): boolean {
+  const g = store?.games[gameKey(site, id)];
+  return g !== undefined && !isOld(g);
+}
+
+/** After a whole search: the old games it did not reach any more (older than those a search takes) stay as they are. */
+export function withoutOldGames(store: OwnGamesStore, site: GameSite): OwnGamesStore {
+  if (!hasOldGames(store, site)) return store;
+  return { ...store, games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, k.startsWith(`${site}-`) && isOld(g) ? { ...g, rules: RULES } : g])) };
+}
+
+/** A game was searched: it is remembered with what was missed in it. What older rules had found in it and these did not is out. */
 export function addGame(store: OwnGamesStore, game: OwnGame, puzzles: OwnPuzzle[]): OwnGamesStore {
+  const known = new Map(store.puzzles.map((p) => [p.puzzleId, p]));
   const ids = new Set(puzzles.map((p) => p.puzzleId));
+  const rest = store.puzzles
+    .filter((p) => !ids.has(p.puzzleId))
+    .map((p) => (p.site === game.site && p.gameId === game.id && !p.solved && !p.out ? { ...p, out: true, checked: RULES } : p));
+  const before = rest.filter((p) => p.site === game.site && p.gameId === game.id).length;
   return tidy({
     ...store,
-    games: { ...store.games, [gameKey(game.site, game.id)]: { at: game.playedAt, missed: puzzles.length } },
-    puzzles: [...puzzles, ...store.puzzles.filter((p) => !ids.has(p.puzzleId))],
+    games: { ...store.games, [gameKey(game.site, game.id)]: { at: game.playedAt, missed: puzzles.length + before, rules: RULES } },
+    puzzles: [...puzzles.map((p) => (known.get(p.puzzleId)?.solved ? { ...p, solved: true } : p)), ...rest],
   });
 }
 
@@ -619,8 +655,9 @@ export function partsOf(site: GameSite, games: number): number[] {
   return parts;
 }
 
-/** When the newest game searched on a site was played (0: none yet). */
+/** When the newest game searched on a site was played (0: none yet, or some have to be searched again by newer rules). */
 export function newestGame(store: OwnGamesStore, site: GameSite): number {
+  if (hasOldGames(store, site)) return 0;
   return Object.entries(store.games).reduce((max, [k, g]) => (k.startsWith(`${site}-`) ? Math.max(max, g.at) : max), 0);
 }
 
@@ -688,11 +725,15 @@ export function mergeOwnGames(a: unknown, b: unknown): OwnGamesStore {
     else {
       // The copy looked at last knows best; solved in one of them is solved.
       const best = (p.checked ?? 0) > (before.checked ?? 0) ? p : before;
-      puzzles.set(p.puzzleId, { ...best, ...(p.solved || before.solved ? { solved: true } : {}), ...(p.out || before.out ? { out: true } : {}) });
+      puzzles.set(p.puzzleId, { ...best, ...(p.solved || before.solved ? { solved: true } : {}), ...((p.checked ?? 0) === (before.checked ?? 0) && (p.out || before.out) ? { out: true } : {}) });
     }
   }
   const games: OwnGamesStore['games'] = { ...x.games };
-  for (const [key, g] of Object.entries(y.games)) games[key] = games[key] ? { at: Math.max(games[key].at, g.at), missed: Math.max(games[key].missed, g.missed) } : g;
+  for (const [key, g] of Object.entries(y.games)) {
+    const other = games[key];
+    if (!other || (g.rules ?? 0) > (other.rules ?? 0)) games[key] = g;
+    else if ((g.rules ?? 0) === (other.rules ?? 0)) games[key] = { ...other, at: Math.max(other.at, g.at), missed: Math.max(other.missed, g.missed) };
+  }
   return tidy({ players, games, puzzles: [...puzzles.values()], freeSearchAt: Math.max(x.freeSearchAt, y.freeSearchAt), ...(Object.keys(removed).length > 0 ? { removed } : {}) });
 }
 
@@ -711,6 +752,8 @@ interface StoredPuzzle {
   url?: string;
   done?: 1;
   left?: number;
+  /** Other right answers. */
+  or?: string;
   ok?: number;
   out?: 1;
 }
@@ -739,6 +782,7 @@ function toStored(p: OwnPuzzle): StoredPuzzle {
     ...(p.gameUrl !== usualUrl(p.site, p.gameId, ply) ? { url: p.gameUrl } : {}),
     ...(p.solved ? { done: 1 as const } : {}),
     ...(p.left !== undefined ? { left: p.left } : {}),
+    ...(p.alternatives?.length ? { or: p.alternatives.join(' ') } : {}),
     ...(p.checked ? { ok: p.checked } : {}),
     ...(p.out ? { out: 1 as const } : {}),
   };
@@ -773,10 +817,11 @@ function fromStored(raw: unknown): OwnPuzzle | null {
     played: s.played.slice(0, 12),
     kind: mateIn ? 'mate' : 'tactic',
     ...(mateIn ? { mateIn } : {}),
-    gain: typeof s.gain === 'number' && Number.isFinite(s.gain) ? Math.min(1000, Math.max(0, s.gain)) : 0,
+    gain: typeof s.gain === 'number' && Number.isFinite(s.gain) ? capped(s.gain) : 0,
     line: typeof s.line === 'string' && UCI_LIST.test(s.line) ? s.line.split(' ') : moves.slice(1),
     ...(s.done ? { solved: true } : {}),
     ...(typeof s.left === 'number' && Number.isFinite(s.left) ? { left: capped(s.left) } : {}),
+    ...(typeof s.or === 'string' && UCI_LIST.test(s.or) ? { alternatives: s.or.split(' ') } : {}),
     ...(typeof s.ok === 'number' && s.ok > 0 ? { checked: s.ok } : {}),
     ...(s.out ? { out: true } : {}),
   };
@@ -786,7 +831,7 @@ function fromStored(raw: unknown): OwnPuzzle | null {
 export function storedOwnGames(store: OwnGamesStore): unknown {
   return {
     players: store.players,
-    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, [g.at, g.missed]])),
+    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, g.rules ? [g.at, g.missed, g.rules] : [g.at, g.missed]])),
     puzzles: store.puzzles.map(toStored),
     ...(store.freeSearchAt > 0 ? { freeSearchAt: store.freeSearchAt } : {}),
     ...(store.removed ? { removed: store.removed } : {}),
@@ -815,8 +860,8 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
   const games: OwnGamesStore['games'] = {};
   for (const [key, g] of Object.entries((v.games ?? {}) as Record<string, unknown>)) {
     if (!/^(?:lichess|chesscom)-[A-Za-z0-9_-]{1,40}$/.test(key)) continue;
-    const [at, missed] = Array.isArray(g) ? g : [(g as SearchedGame | null)?.at, (g as SearchedGame | null)?.missed];
-    if (typeof at === 'number' && typeof missed === 'number') games[key] = { at, missed };
+    const [at, missed, rules] = Array.isArray(g) ? g : [(g as SearchedGame | null)?.at, (g as SearchedGame | null)?.missed, (g as SearchedGame | null)?.rules];
+    if (typeof at === 'number' && typeof missed === 'number') games[key] = { at, missed, ...(typeof rules === 'number' && rules > 0 ? { rules } : {}) };
   }
   const puzzles = (Array.isArray(v.puzzles) ? v.puzzles : [])
     .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))

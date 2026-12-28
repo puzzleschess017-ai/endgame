@@ -26,7 +26,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'Do I need an account?',
-        a: `No. Without an account you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles, and Puzzle Streak, Puzzle Sprint, the coordinates trainer and Board Analysis are open to everyone. A free account saves your results on every device and opens more options.`,
+        a: `Not to look around: Puzzle Streak, Survival, Sprint, the coordinates trainer, Board Analysis and every lesson are open to everyone, and you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles. For full Woodpecker sets, the blindfold levels, Mate in 2 and your own games you need a free account.`,
       },
       {
         q: 'What is free, and what does Premium add?',
@@ -71,7 +71,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Where do the puzzles come from?',
-        a: 'From the open Lichess puzzle database, rated by thousands of players. You can train classic puzzles of every kind or, with Premium, endgames only, from Easy (under 1200) to Expert (2200 and up).',
+        a: 'From the open Lichess puzzle database, rated by thousands of players. You can train classic puzzles of every kind or, with Premium, endgames only, from Easy (600 to 1400) to Expert (2200 and up).',
       },
       {
         q: 'Is this the official Woodpecker Method?',
@@ -180,7 +180,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Why does a computer analysis show more mistakes?',
-        a: 'An analysis marks every mistake. Here only the moves with one clear answer are kept, because only those make a fair puzzle.',
+        a: 'An analysis marks every mistake, the small ones too. Here only the big ones are kept, and only where there was a right move to find.',
       },
     ],
   },

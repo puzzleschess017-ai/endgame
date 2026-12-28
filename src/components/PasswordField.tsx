@@ -57,7 +57,7 @@ export default function PasswordField({
           onChange={(e) => onChange(e.target.value)}
           placeholder="At least 6 characters"
           autoFocus={autoFocus}
-          className={`${inputClass} !pe-12`}
+          className={`${inputClass} !pe-24 [&::-ms-reveal]:hidden`}
         />
         <button
           type="button"
@@ -68,9 +68,10 @@ export default function PasswordField({
           title={shown ? 'Hide password' : 'Show password'}
           aria-controls={id}
           data-testid={`${id}-eye`}
-          className="absolute inset-y-0 end-0 w-12 inline-flex items-center justify-center rounded-e-xl text-white/60 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]"
+          className="absolute inset-y-0 end-0 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-e-xl text-[13px] font-bold text-white/85 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           {shown ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
+          <span aria-hidden="true">{shown ? 'Hide' : 'Show'}</span>
         </button>
       </div>
     </div>

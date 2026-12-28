@@ -106,7 +106,7 @@ const CYCLES = [
   { label: 'Cycle 4', width: 22, time: '9 min', opacity: 1 },
 ];
 
-const HERO_POINTS = ['No account needed', '120,000+ puzzles', '12 languages'];
+const HERO_POINTS = ['Free to start', '120,000+ puzzles', '12 languages'];
 
 /** The other modes, as links; `id` is the entry of the menu whose icon the card has. A phone shows two in a row, so there one is left out. */
 const MORE = [

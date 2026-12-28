@@ -9,7 +9,7 @@ export const OWN_SET_MAX = 100;
 export const OWN_CYCLES: CycleCountOption[] = [3, 5, 7];
 
 function plain(p: OwnPuzzle): Puzzle {
-  return { puzzleId: p.puzzleId, fen: p.fen, moves: p.moves, rating: p.rating, ratingDeviation: p.ratingDeviation, popularity: p.popularity, themes: p.themes, numMoves: p.numMoves };
+  return { puzzleId: p.puzzleId, fen: p.fen, moves: p.moves, rating: p.rating, ratingDeviation: p.ratingDeviation, popularity: p.popularity, themes: p.themes, numMoves: p.numMoves, ...(p.alternatives?.length ? { alternatives: p.alternatives } : {}) };
 }
 
 /** The newest puzzles (at most OWN_SET_MAX) as a new Woodpecker set. */

@@ -10,5 +10,5 @@ export const ABOUT_PARAGRAPHS = {
     'Most puzzles come from the open Lichess puzzle database, which is released under the CC0 licence. Thank you to Lichess and its community for making this possible.',
   mates:
     'The puzzles of Mate in 2 - Extreme are mostly composed problems, among them the ones from our Instagram reels. A computer checked every one of them: only one first move works.',
-  plans: `Most of the site works without an account. A free account keeps your results on every device and opens more of the training. Premium opens all of it, and the first ${PREMIUM_TRIAL_DAYS} days are free.`,
+  plans: `Puzzle Streak, Survival, Sprint, the daily puzzle, Board Analysis and the lessons are open to everyone. A free account opens Woodpecker, blindfold training and Mate in 2, and keeps your results on every device. Premium opens all of it, and the first ${PREMIUM_TRIAL_DAYS} days are free.`,
 };

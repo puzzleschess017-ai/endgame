@@ -194,9 +194,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   const title = state?.solved ? 'Solved: checkmate!' : state ? `Mate in 2 - ${state.side} to play` : 'Mate in 2';
   const note = state?.solved
     ? `You solved today's puzzle. The next one comes in ${untilNextPuzzle(new Date())}.`
-    : signedIn
-      ? 'A new puzzle every day.'
-      : 'A new puzzle every day. No account needed.';
+    : 'A new puzzle every day.';
   const action = state?.solved ? (
     <span className="flex items-center gap-1.5 text-sm font-bold text-[#39ff88]">
       <CheckCircle2 aria-hidden="true" className="w-4 h-4" /> Solved today
@@ -255,7 +253,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           {badge}
           <span className="text-2xl font-bold text-white tracking-tight">{title}</span>
           <span className="text-sm font-medium text-white/70 leading-relaxed max-w-[48ch]">
-            {signedIn ? 'A new puzzle every day, the same one for everybody.' : 'A new puzzle every day, the same one for everybody. No account needed.'}
+            A new puzzle every day, the same one for everybody.
           </span>
           {state && <DailyStreakNote streak={state.streak} />}
           <span className="mt-1 flex">{action}</span>

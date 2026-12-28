@@ -12,9 +12,9 @@ import { MOTIFS } from '../utils/motifs';
 
 // `spoken` is the label for screen readers: words instead of "<" and "+", which were read (and shown) as raw text.
 const DIFFICULTIES: Array<{ value: Difficulty; label: string; range: string; spoken: string }> = [
-  { value: 'easy', label: 'Easy', range: '< 1200', spoken: 'Easy, rated under 1200' },
-  { value: 'medium', label: 'Medium', range: '1200–1699', spoken: 'Medium, rated 1200 to 1699' },
-  { value: 'hard', label: 'Hard', range: '1700–2199', spoken: 'Hard, rated 1700 to 2199' },
+  { value: 'easy', label: 'Easy', range: '600–1399', spoken: 'Easy, rated 600 to 1399' },
+  { value: 'medium', label: 'Medium', range: '1400–1799', spoken: 'Medium, rated 1400 to 1799' },
+  { value: 'hard', label: 'Hard', range: '1800–2199', spoken: 'Hard, rated 1800 to 2199' },
   { value: 'expert', label: 'Expert', range: '2200+', spoken: 'Expert, rated 2200 and above' },
 ];
 const PUZZLE_MODES: Array<{ value: PuzzleMode; label: string; hint: string }> = [
@@ -77,7 +77,7 @@ export default function SettingsPanel({
 
       {guest && !trialOver && (
         <p className="text-sm font-semibold text-white/80 leading-snug" data-testid="woodpecker-trial-note">
-          {`Solve ${config.puzzleCount} puzzles, then the same ${config.puzzleCount} again, and see how much faster you get. No account needed.`}
+          {`Solve ${config.puzzleCount} puzzles, then the same ${config.puzzleCount} again, and see how much faster you get.`}
         </p>
       )}
 

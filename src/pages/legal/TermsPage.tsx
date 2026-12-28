@@ -14,7 +14,7 @@ export default function TermsPage() {
       <h2>The site</h2>
       <p>
         The site offers chess training: puzzles, the Woodpecker method, blindfold drills, endgame and opening
-        lessons and a board analysis tool. Most of it is free and works without an account. We may change, add or
+        lessons and a board analysis tool. Some parts are open to everyone, others need a free account or Premium. We may change, add or
         remove features at any time, and we do not promise that the site is always available or free of errors.
       </p>
 

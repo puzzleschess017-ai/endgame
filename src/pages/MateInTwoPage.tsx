@@ -362,6 +362,7 @@ export default function MateInTwoPage() {
           />
         </>
       }
+      controlsFirst
       belowBoard={wide ? undefined : finished ? <div ref={underBoard} className="scroll-mb-3">{next}</div> : actions}
       footer={<PageFaq path="/mate-in-2" collapsible />}
       panel={
