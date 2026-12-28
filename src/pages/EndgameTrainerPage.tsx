@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Lock, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Lightbulb, Lock, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { UnlockNotice, useLocks } from '../components/locks';
 import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
@@ -12,15 +12,17 @@ import { PhoneTask, SideDisc } from '../components/PhoneBar';
 import PremiumOffer from '../components/PremiumOffer';
 import TrainerLayout from '../components/TrainerLayout';
 import { useAuth } from '../auth';
-import { ChessBot } from '../engine/bot';
+import { ChessBot, type Thought } from '../engine/bot';
 import { useAppearance } from '../hooks/useAppearance';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useBoardHeight } from '../hooks/useBoardHeight';
 import { useSyncVersion } from '../sync';
 import { ACCESS, unlockHint } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
-import { ENDGAME_GROUPS, ENDGAME_LIST, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
+import { ENDGAME_GROUPS, ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
 import { setPageTitle } from '../utils/pageTitle';
+import { askTablebase, hintMove, inTablebase, verdictOf, verdictOfScore } from '../utils/endgameHelp';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { addXp } from '../utils/xp';
@@ -64,6 +66,16 @@ export default function EndgameTrainerPage() {
   const [tick, setTick] = useState(0);
   const moves = useRef(0);
   const run = useRef(0);
+  /** Goes up with everything that makes an answer still on its way useless: a new start, a move taken back. */
+  const request = useRef(0);
+  /** The last move threw the goal away: the player takes it back or plays on. */
+  const [warning, setWarning] = useState<'draw' | 'lost' | null>(null);
+  /** The goal is gone since this move of the player (played on after the warning), so the next move is no news. */
+  const goneAt = useRef<number | null>(null);
+  /** The answer of the computer to the move of the player, found while that move is checked. */
+  const answer = useRef<Promise<Thought | null> | null>(null);
+  const [hint, setHint] = useState<[Key, Key] | null>(null);
+  const [hinted, setHinted] = useState(false);
   const bot = useRef<ChessBot | null>(null);
   if (!bot.current) bot.current = new ChessBot();
   useEffect(() => {
@@ -72,56 +84,99 @@ export default function EndgameTrainerPage() {
   }, []);
   useEffect(() => setPageTitle('Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide'), []);
 
-  const settle = useCallback(() => {
-    const next = endgameState(game.current, endgame, moves.current);
+  // With too many pieces for the tablebase the score of the engine decides, so it gets its full time: at depth 18, which it reaches
+  // in no time, it takes the win of "distant-opposition" for a draw.
+  const think = useCallback((fen: string) => bot.current!.think(fen, BOT_LEVEL, !inTablebase(fen)), []);
+
+  /** `held`: the moves of the player that count for holding out, and whether the position is lost all the same. */
+  const settle = useCallback((held = 0, lost = false) => {
+    const next = endgameState(game.current, endgame, held, lost);
     setState(next);
     setTick((t) => t + 1);
     if (next === 'done') {
       playMoveSound('success');
       if (saveEndgame(endgame.id)) {
         recordSolvedPuzzle();
-        addXp(ENDGAME_XP);
+        addXp(hinted ? ENDGAME_HINT_XP : ENDGAME_XP);
       }
       setVersion((v) => v + 1);
     }
     return next;
-  }, [endgame]);
+  }, [endgame, hinted]);
 
-  const reply = useCallback(async () => {
-    const id = run.current;
+  /** Checks the move the player has just made and answers it. `playOn`: the check is done, the player wants to go on. */
+  const reply = useCallback(async (playOn = false) => {
+    const id = request.current;
+    const fen = game.current.fen();
     setThinking(true);
     setError(false);
+    setWarning(null);
     try {
-      const uci = await bot.current!.move(game.current.fen(), BOT_LEVEL);
-      if (id !== run.current || !uci) return;
+      if (!playOn || !answer.current) answer.current = think(fen);
+      const thought = answer.current;
+      // It is waited for later; until then a failure is not lost.
+      thought.catch(() => undefined);
+      if (!playOn && moves.current > 0) {
+        let verdict;
+        if (inTablebase(fen)) {
+          const result = await askTablebase(fen);
+          verdict = result && verdictOf(endgame.goal, result.outcome);
+        } else {
+          verdict = verdictOfScore(endgame.goal, (await thought)?.score ?? null);
+        }
+        if (id !== request.current) return;
+        if (verdict === 'kept') goneAt.current = null;
+        else if (verdict && goneAt.current === null) {
+          goneAt.current = moves.current;
+          playMoveSound('error');
+          return setWarning(verdict);
+        }
+        if (settle(moves.current, verdict === 'lost') !== 'playing') return;
+      }
+      const uci = (await thought)?.move;
+      if (id !== request.current || !uci) return;
       const move = game.current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       playMoveSound(move.san.includes('+') ? 'check' : move.captured ? 'capture' : 'move');
       settle();
     } catch {
-      if (id === run.current) setError(true);
+      if (id === request.current) {
+        answer.current = null;
+        setError(true);
+      }
     } finally {
-      if (id === run.current) setThinking(false);
+      if (id === request.current) setThinking(false);
     }
-  }, [settle]);
+  }, [settle, think, endgame]);
+
+  /** Whatever was on its way or shown for the position that was on the board is over. */
+  const clear = () => {
+    request.current += 1;
+    bot.current!.cancel();
+    answer.current = null;
+    setState('playing');
+    setThinking(false);
+    setError(false);
+    setWarning(null);
+    setPending(null);
+    setHint(null);
+    setTick((t) => t + 1);
+  };
 
   /** Puts an endgame on the board; `play`: and starts it. */
   const open = (at: number, play: boolean) => {
     run.current += 1;
-    bot.current!.cancel();
+    clear();
     game.current = new Chess(ENDGAME_LIST[at].fen);
     moves.current = 0;
+    goneAt.current = null;
+    setHinted(false);
     setIndex(at);
     setChapter(ENDGAME_LIST[at].group);
     setStarted(play);
-    setState('playing');
-    setThinking(false);
-    setError(false);
-    setPending(null);
-    setTick((t) => t + 1);
     if (play) markTrainingStart();
   };
   // Where the computer has the first move, it plays it once the endgame has started.
-  const computerToMove = started && state === 'playing' && !thinking && !error && game.current.turn() !== endgame.player[0];
+  const computerToMove = started && state === 'playing' && !thinking && !error && !warning && game.current.turn() !== endgame.player[0];
   useEffect(() => {
     if (computerToMove) void reply();
   }, [computerToMove, reply]);
@@ -131,6 +186,7 @@ export default function EndgameTrainerPage() {
     playMoveSound(move.san.includes('+') ? 'check' : move.captured ? 'capture' : 'move');
     moves.current += 1;
     setPending(null);
+    setHint(null);
     settle();
   };
 
@@ -139,8 +195,19 @@ export default function EndgameTrainerPage() {
     game.current.undo();
     if (game.current.turn() !== endgame.player[0]) game.current.undo();
     moves.current -= 1;
-    setState('playing');
-    setTick((t) => t + 1);
+    if (goneAt.current !== null && moves.current < goneAt.current) goneAt.current = null;
+    clear();
+  };
+
+  const showHint = async () => {
+    const id = request.current;
+    const fen = game.current.fen();
+    setHinted(true);
+    const result = inTablebase(fen) ? await askTablebase(fen) : null;
+    if (id !== request.current || fen !== game.current.fen()) return;
+    const uci = hintMove(result, result?.moves[0]?.outcome === 'win' ? null : ((await think(fen).catch(() => null))?.move ?? null));
+    // The player has not waited for it.
+    if (uci && id === request.current && fen === game.current.fen()) setHint([uci.slice(0, 2) as Key, uci.slice(2, 4) as Key]);
   };
 
   const fen = game.current.fen();
@@ -150,15 +217,70 @@ export default function EndgameTrainerPage() {
   const dests = useMemo(() => (playable ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playable]);
   const last = game.current.history({ verbose: true }).at(-1);
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
-  const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : 'That is only a draw. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
-  // Nothing played yet: there is nothing to start again.
+  const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
+  const gone = endgame.goal === 'win' ? 'This move gives away the win.' : 'This move gives away the draw.';
   // Back from a game, or into a chapter: the endgame that is on the board is in view in the list.
   useEffect(() => {
     const row = list.current?.querySelector<HTMLElement>('[data-current]');
     if (list.current && row) list.current.scrollTop = row.offsetTop - list.current.clientHeight / 2;
   }, [chapter, started, boardHeight]);
 
+  // Nothing played yet: there is nothing to start again.
   const untouched = moves.current === 0 && !thinking;
+  const wide = useMediaQuery('(min-width: 1024px)');
+  // On a phone the warning may end below the edge of the screen: bring all of it into view.
+  const warningBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (warning && !wide) warningBox.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [warning, wide]);
+  const smallButton = `${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40 max-lg:!px-1.5 max-lg:gap-1.5 max-lg:text-[13px] max-lg:leading-tight min-w-0 max-lg:hyphens-auto max-[360px]:!px-1 max-[360px]:text-xs`;
+  // The buttons of the endgame: in the panel on a big screen, right under the board on a phone.
+  const controls = warning ? (
+    <div ref={warningBox} role="alert" className="scroll-mb-3 flex flex-col gap-3 rounded-xl border border-[#ff9a9a]/50 bg-[#ff9a9a]/10 p-4" data-testid="endgame-warning">
+      <div className="flex flex-col gap-1">
+        <p className="text-base font-bold leading-snug text-white">{gone}</p>
+        <p className="text-sm font-medium leading-snug text-white/75">
+          {warning === 'draw' ? 'With best play it is only a draw now. Take the move back, or play on and see why.' : 'With best play the position is lost now. Take the move back, or play on and see why.'}
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={takeBack} className={`${PRIMARY_BUTTON_CLASS} !px-2 leading-tight max-[360px]:text-sm`} data-testid="endgame-warning-back">
+          Take back
+        </button>
+        <button type="button" onClick={() => void reply(true)} className={`${SECONDARY_BUTTON_CLASS} !px-2 leading-tight`} data-testid="endgame-play-on">
+          Play on
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div className="flex flex-col gap-2 lg:gap-3">
+      {state === 'done' && index < ENDGAME_LIST.length - 1 ? (
+        <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-way-on data-testid="endgame-next">
+          Next endgame <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+        </button>
+      ) : state === 'failed' ? (
+        <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
+          Try again
+        </button>
+      ) : error ? (
+        <button type="button" onClick={() => void reply()} className={PRIMARY_BUTTON_CLASS}>
+          Try again
+        </button>
+      ) : null}
+      <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+        <button type="button" onClick={() => void showHint()} disabled={!playable || hint !== null} title="Shows a good move" className={`${smallButton} !text-amber-200 lg:col-span-2`} data-testid="endgame-hint">
+          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
+        </button>
+        <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={smallButton} data-testid="endgame-take-back">
+          <Undo2 className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Take back
+        </button>
+        <button type="button" onClick={() => open(index, true)} disabled={untouched} className={smallButton} data-testid="endgame-again">
+          <RotateCcw className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Start again
+        </button>
+      </div>
+    </div>
+  );
+
   const count = ENDGAME_LIST.filter((e) => done[e.id] === 'solved').length;
 
   const score = (group: EndgameGroup) => {
@@ -179,7 +301,7 @@ export default function EndgameTrainerPage() {
       playing={started && state === 'playing' && run.current}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={started ? <PhoneTask side={endgame.player} text={state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
+      phoneBar={started ? <PhoneTask side={endgame.player} text={warning ? gone : state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
       board={
         <div ref={boardWrap}>
           <ChessboardPanel
@@ -189,7 +311,7 @@ export default function EndgameTrainerPage() {
             dests={dests}
             lastMove={last ? [last.from as Key, last.to as Key] : undefined}
             check={chess.inCheck() ? turn : false}
-            hintArrow={null}
+            hintArrow={hint}
             viewOnly={!playable}
             syncToken={tick}
             boardTheme={appearance.boardTheme}
@@ -208,6 +330,7 @@ export default function EndgameTrainerPage() {
           />
         </div>
       }
+      belowBoard={started && !wide ? controls : undefined}
       panel={
         !started ? (
           <section className={COMPACT_CARD_CLASS} style={boardHeight ? { maxHeight: boardHeight } : undefined} aria-label="Endgame Trainer" data-testid="endgame-trainer">
@@ -314,31 +437,13 @@ export default function EndgameTrainerPage() {
               {endgame.goal === 'draw' && <p className="text-[13px] font-medium text-white/60">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
             </div>
 
-            <p role="status" data-testid="endgame-status" className={`text-base font-bold ${state === 'done' ? 'text-[#39ff88]' : state === 'failed' ? 'text-[#ff9a9a]' : 'text-white/85'}`}>
-              {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
-            </p>
-
-            {state === 'done' && index < ENDGAME_LIST.length - 1 ? (
-              <button type="button" onClick={() => open(index + 1, true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-way-on data-testid="endgame-next">
-                Next endgame <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            ) : state === 'failed' ? (
-              <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
-                Try again
-              </button>
-            ) : error ? (
-              <button type="button" onClick={() => void reply()} className={PRIMARY_BUTTON_CLASS}>
-                Try again
-              </button>
-            ) : null}
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40`}>
-                <Undo2 className="w-4 h-4" aria-hidden="true" /> Take back
-              </button>
-              <button type="button" onClick={() => open(index, true)} disabled={untouched} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40`} data-testid="endgame-again">
-                <RotateCcw className="w-4 h-4" aria-hidden="true" /> Start again
-              </button>
-            </div>
+            {!warning && (
+              <p role="status" data-testid="endgame-status" className={`text-base font-bold ${state === 'done' ? 'text-[#39ff88]' : state === 'failed' ? 'text-[#ff9a9a]' : 'text-white/85'}`}>
+                {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
+              </p>
+            )}
+            {wide && controls}
+            {hinted && done[endgame.id] !== 'solved' && <p className="text-[13px] font-medium text-white/60">{`With the hint: ${ENDGAME_HINT_XP} XP.`}</p>}
             {endgame.lesson && (
               <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
                 <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson

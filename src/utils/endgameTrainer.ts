@@ -90,18 +90,23 @@ export const ENDGAME_LIST: Endgame[] = [
 /** Holding a draw for this many of your own moves is enough. */
 export const HOLD_MOVES = 20;
 export const ENDGAME_XP = 30;
+/** Reached with the hint. */
+export const ENDGAME_HINT_XP = 15;
 export const ENDGAME_STORAGE_KEY = 'ctg_endgames_v1';
 
 export type EndgameState = 'playing' | 'done' | 'failed';
 
-/** How the game stands for the player. `moves`: how many moves the player has made. */
-export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal'>, moves: number): EndgameState {
+/**
+ * How the game stands for the player. `moves`: how many moves the player has made. `lost`: the position is lost with best play,
+ * so holding out long enough is no draw.
+ */
+export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal'>, moves: number, lost = false): EndgameState {
   if (chess.isCheckmate()) {
     const winner = chess.turn() === 'w' ? 'black' : 'white';
     return winner === endgame.player ? 'done' : 'failed';
   }
   if (chess.isDraw()) return endgame.goal === 'draw' ? 'done' : 'failed';
-  if (endgame.goal === 'draw' && moves >= HOLD_MOVES) return 'done';
+  if (endgame.goal === 'draw' && moves >= HOLD_MOVES) return lost ? 'failed' : 'done';
   return 'playing';
 }
 

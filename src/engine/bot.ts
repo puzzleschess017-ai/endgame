@@ -2,7 +2,7 @@
 // (Skill Level, a shallow search and, on the first two levels, now and then a random legal move).
 import { Chess } from 'chess.js';
 import { defaultWorkerFactory, type EngineWorker, type WorkerFactory } from './client.ts';
-import { parseBestMove } from './uci.ts';
+import { parseBestMove, parseInfo, type EngineLine } from './uci.ts';
 
 export interface BotLevel {
   level: number;
@@ -43,10 +43,20 @@ export function randomMove(fen: string, random: () => number = Math.random): str
   return `${move.from}${move.to}${move.promotion ?? ''}`;
 }
 
-/** The UCI commands that make the engine think about `fen` at `level`. */
-export function thinkCommands(fen: string, level: BotLevel): string[] {
-  return [`setoption name Skill Level value ${level.skill}`, `position fen ${fen}`, `go depth ${level.depth} movetime ${level.movetime}`];
+/** The UCI commands that make the engine think about `fen` at `level`. `deep`: for the whole time of the level, however deep it gets. */
+export function thinkCommands(fen: string, level: BotLevel, deep = false): string[] {
+  return [`setoption name Skill Level value ${level.skill}`, `position fen ${fen}`, `go depth ${deep ? 60 : level.depth} movetime ${level.movetime}`];
 }
+
+/** What the engine thinks of a position: its move and the score for the side to move (null: a random move, or no score). */
+export interface Thought {
+  move: string | null;
+  /** In centipawns; a forced mate counts as 10000 minus the moves to it. */
+  score: number | null;
+}
+
+const scoreOf = (line: EngineLine | null): number | null =>
+  line === null ? null : line.mate !== null ? (line.mate > 0 ? 10000 - line.mate : -10000 - line.mate) : line.cp;
 
 export class ChessBot {
   private worker: EngineWorker | null = null;
@@ -56,6 +66,8 @@ export class ChessBot {
   /** Bumped by `cancel()`: an answer for an older request is thrown away. */
   private request = 0;
   private busy: Promise<void> = Promise.resolve();
+  /** The last best line the engine has given in the search that is running. */
+  private line: EngineLine | null = null;
 
   constructor(
     private readonly factory: WorkerFactory = defaultWorkerFactory,
@@ -82,6 +94,7 @@ export class ChessBot {
     this.worker = worker;
     worker.onmessage = (event) => {
       const line = String(event.data).trim();
+      this.line = parseInfo(line) ?? this.line;
       this.waiters = this.waiters.filter((waiter) => !waiter(line));
     };
     worker.onerror = () => {
@@ -111,17 +124,23 @@ export class ChessBot {
    * Requests run one after the other.
    */
   async move(fen: string, levelNumber: number): Promise<string | null> {
+    return (await this.think(fen, levelNumber))?.move ?? null;
+  }
+
+  /** The same with the score of the position; null when the request was cancelled. `deep`: see `thinkCommands`. */
+  async think(fen: string, levelNumber: number, deep = false): Promise<Thought | null> {
     const id = ++this.request;
     const level = botLevel(levelNumber);
     const run = this.busy.then(async () => {
       if (id !== this.request || this.disposed) return null;
-      if (level.randomChance > 0 && this.random() < level.randomChance) return randomMove(fen, this.random);
+      if (level.randomChance > 0 && this.random() < level.randomChance) return { move: randomMove(fen, this.random), score: null };
       await this.start();
       if (!this.worker || id !== this.request) return null;
+      this.line = null;
       const answer = this.waitFor((line) => line.startsWith('bestmove'));
-      for (const command of thinkCommands(fen, level)) this.worker.postMessage(command);
-      const best = parseBestMove(await answer);
-      return id === this.request ? best : null;
+      for (const command of thinkCommands(fen, level, deep)) this.worker.postMessage(command);
+      const move = parseBestMove(await answer);
+      return id === this.request ? { move, score: scoreOf(this.line) } : null;
     });
     this.busy = run.then(
       () => undefined,

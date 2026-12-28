@@ -4594,5 +4594,12 @@
  "Your bishop guards a square in front of the pawn. The white bishop can never chase it away.": "Filiniz piyonun önündeki bir kareyi tutuyor. Beyaz fil onu asla kovamaz.",
  "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "Atı piyonun yakınında tutun. Onu piyon için verebilirsiniz: tek at mat edemez.",
  "Your rook stands behind your pawn, the black one is stuck in front of it. Walk with your king to the queenside.": "Kaleniz piyonunuzun arkasında, siyah kale ise önünde sıkışmış durumda. Şahınızla vezir kanadına yürüyün.",
- "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "Beyaz kale kendi piyonunun önünde sıkışmış durumda. Kalenizi piyonun arkasında tutun ve f2’ye saldırın; böylece beyaz şah rahatça gidemez."
+ "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "Beyaz kale kendi piyonunun önünde sıkışmış durumda. Kalenizi piyonun arkasında tutun ve f2’ye saldırın; böylece beyaz şah rahatça gidemez.",
+ "This move gives away the win.": "Bu hamle kazancı kaçırıyor.",
+ "This move gives away the draw.": "Bu hamle beraberliği kaçırıyor.",
+ "With best play it is only a draw now. Take the move back, or play on and see why.": "En iyi oyunla artık yalnızca berabere. Hamleyi geri alın ya da oynamaya devam edip nedenini görün.",
+ "With best play the position is lost now. Take the move back, or play on and see why.": "En iyi oyunla konum artık kayıp. Hamleyi geri alın ya da oynamaya devam edip nedenini görün.",
+ "Play on": "Devam et",
+ "You held out, but the position is lost. Try again.": "Dayandınız ama konum kayıp. Tekrar deneyin.",
+ "Shows a good move": "İyi bir hamle gösterir"
 }

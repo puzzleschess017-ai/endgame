@@ -42,5 +42,7 @@ test('a draw is held after enough moves; a win still has to be played out', () =
   const chess = new Chess('4k3/8/r7/3KP3/8/8/7R/8 w - - 0 1');
   assert.equal(endgameState(chess, { player: 'black', goal: 'draw' }, HOLD_MOVES - 1), 'playing');
   assert.equal(endgameState(chess, { player: 'black', goal: 'draw' }, HOLD_MOVES), 'done');
+  // Not mated yet, but lost: that is not a draw.
+  assert.equal(endgameState(chess, { player: 'black', goal: 'draw' }, HOLD_MOVES, true), 'failed');
   assert.equal(endgameState(chess, { player: 'white', goal: 'win' }, HOLD_MOVES), 'playing');
 });
