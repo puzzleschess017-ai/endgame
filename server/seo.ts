@@ -370,6 +370,78 @@ export const PAGES: PageMeta[] = [
     priority: 0.7,
   },
   {
+    path: '/endgames/triangulation',
+    title: 'Triangulation in Chess: How to Lose a Move | Chess Tactics Guide',
+    description:
+      'Triangulation in chess explained with diagrams: how a king takes three moves to come back to the same square, passes the move to the opponent and wins.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/reti-endgame',
+    title: 'The Réti Endgame: One King, Two Goals | Chess Tactics Guide',
+    description:
+      'The Réti endgame study explained move by move: how the white king walks down the diagonal, comes closer to both pawns at once and saves a lost game.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/pawn-breakthrough',
+    title: 'Pawn Breakthrough: Three Against Three | Chess Tactics Guide',
+    description:
+      'The pawn breakthrough in chess with diagrams: how three pawns against three win by force, when the trick works and how the defender stops it in time.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/vancura-position',
+    title: 'The Vancura Position: Draw From the Side | Chess Tactics Guide',
+    description:
+      'The Vancura position explained with diagrams: how to draw a rook endgame against a rook pawn by attacking it from the side, and where the king must stand.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/rook-vs-bishop',
+    title: 'Rook vs Bishop Endgame: Find the Safe Corner | Chess Tactics Guide',
+    description:
+      'Rook vs bishop without pawns is normally a draw. See with diagrams which corner is safe for the king, which one loses and how to defend it.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/rook-and-bishop-vs-rook',
+    title: 'Rook and Bishop vs Rook: Draw or Win? | Chess Tactics Guide',
+    description:
+      'Rook and bishop vs rook is a draw with the best defence. Learn the Cochrane defence, the second rank defence and the Philidor position that loses.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/queen-vs-rook',
+    title: 'Queen vs Rook: How to Win It | Chess Tactics Guide',
+    description:
+      'How to win queen vs rook: the key position in which the rook has to leave its king, the checks that win it and the stalemate trick to avoid. With diagrams.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
+    path: '/endgames/opposite-colored-bishops',
+    title: 'Opposite-Colored Bishops: Why So Often a Draw | Chess Tactics Guide',
+    description:
+      'Opposite-colored bishops explained with diagrams: why one extra pawn is a draw, how to stop two connected pawns and when two pawns far apart win.',
+    indexable: true,
+    kind: 'article',
+    priority: 0.7,
+  },
+  {
     path: '/openings',
     title: 'Chess Opening Theory and Lessons | Chess Tactics Guide',
     description:
@@ -873,7 +945,7 @@ PAGES.push(
 );
 
 // The day the lessons (src/theory) last changed. One date for each collection: bump it when you edit a lesson.
-const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-06', '/openings': '2026-12-16', '/tactics': '2026-12-16', '/guides': '2026-12-15', '/world-champions': '2026-12-10' };
+const THEORY_LASTMOD: Record<string, string> = { '/endgames': '2026-12-28', '/openings': '2026-12-16', '/tactics': '2026-12-16', '/guides': '2026-12-15', '/world-champions': '2026-12-10' };
 for (const page of PAGES) {
   const lastmod = THEORY_LASTMOD['/' + page.path.split('/')[1]];
   if (lastmod) page.lastmod = lastmod;
