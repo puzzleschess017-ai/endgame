@@ -75,15 +75,15 @@ describe('worthALook', () => {
     assert.equal(worthALook(400, 350, 0), false);
     assert.equal(worthALook(0, -400, 0), true, 'a blunder in a level position');
     assert.equal(worthALook(-400, -900, 0), false, 'lost already');
-    assert.equal(worthALook(90, 0, 0), false);
-    assert.equal(worthALook(90, 0, 0.08), true, 'close to the limit: look again');
+    assert.equal(worthALook(300, 0, 0), false);
+    assert.equal(worthALook(300, 0, 0.08), true, 'close to the limit: look again');
   });
 });
 
 describe('recheckPuzzle', () => {
   const p = gamePositions(MISSED);
   const v = (cp: number, best: string) => ({ cp, mate: null, best });
-  const found = findMissed(game(MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), { ...v(400, 'h5f7'), pv: ['h5f7'], second: 100 }, v(-50, 'a7a6')], v(0, 'a2a3'));
+  const found = findMissed(game(MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), { ...v(400, 'h5f7'), pv: ['h5f7'], second: 100 }, v(50, 'a7a6')], v(50, 'a2a3'));
   const ask = (best: string, cp: number, second: number, left: number): Evaluate => async (fen) => (fen === p[6].fen ? [line(1, [best], cp), line(2, ['a2a3'], second)] : [line(1, ['a7a6'], -left)]);
   it('an old puzzle stays when its move is still the best and the one played a blunder', async () => {
     assert.equal(found.length, 1);

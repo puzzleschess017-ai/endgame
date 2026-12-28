@@ -103,7 +103,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         bullets: [
           'A mate in 1, 2 or 3 that you did not play.',
           'A blunder: a move that threw a winning or a level position away.',
-          'Small mistakes, lost positions and moves where nearly anything else was fine are left out. When several moves are good, each of them is a right answer. One game gives at most 5 puzzles.',
+          'Small mistakes, lost positions and moves where nearly anything else was fine are left out. When several moves are good, each of them is a right answer. One game gives at most 2 puzzles.',
         ],
       },
       {

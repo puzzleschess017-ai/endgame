@@ -9,7 +9,7 @@ import {
   bigMistake,
   gamePositions,
   MAX_MATE,
-  MISTAKE_DROP,
+  BLUNDER_DROP,
   scoreOf,
   MOVES_SEEN,
   STILL_A_GAME,
@@ -33,7 +33,7 @@ export interface ScanOptions {
   linesDepth: number;
   /** What is left is a puzzle unless this last look says otherwise. */
   fullDepth: number;
-  /** How far from the real limits (STILL_A_GAME, MISTAKE_DROP) the short look may be and still ask for the next one. */
+  /** How far from the real limits (STILL_A_GAME, BLUNDER_DROP) the short look may be and still ask for the next one. */
   margin: number;
   sureMargin: number;
 }
@@ -45,7 +45,7 @@ export function worthALook(before: number, after: number, margin: number): boole
   // A mate in up to MAX_MATE moves (or one more: the short look may count it a move too long) that is no longer there.
   const mateScore = 10000 - (MAX_MATE + 1) * 10;
   if (before >= mateScore) return after < 9000;
-  return winChance(before) >= STILL_A_GAME - margin && winChance(before) - winChance(after) >= MISTAKE_DROP - margin;
+  return winChance(before) >= STILL_A_GAME - margin && winChance(before) - winChance(after) >= BLUNDER_DROP - margin;
 }
 
 /**
@@ -90,8 +90,7 @@ export async function scanGame(
     const sure = await look(i, options.sureDepth, 1);
     if (sure.best === positions[i].uci || !worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
     const lines = await look(i, options.linesDepth, MOVES_SEEN);
-    const previous = positions[i - 1];
-    if (!(lines.mate !== null && lines.mate > 0) && !bigMistake(lines, -scoreOf(next), previous.fen, previous.uci)) continue;
+    if (!(lines.mate !== null && lines.mate > 0) && !bigMistake(lines, -scoreOf(next))) continue;
     if (stopped()) return null;
     full[i] = await look(i, options.fullDepth, MOVES_SEEN);
     // What the move played left, as deep as the best move: only then can the two be compared.
@@ -115,7 +114,7 @@ export async function recheckPuzzle(p: OwnPuzzle, evaluate: Evaluate, options: S
     if (verdict.best !== p.moves[1]) return { stays: false };
     chess.move(p.played);
     const left = chess.isGameOver() ? (chess.isCheckmate() ? 10000 : 0) : -scoreOf(verdictFromLines(await evaluate(chess.fen(), options.fullDepth - 1, 1)));
-    const alternatives = bigMistake(verdict, left, p.fen, p.moves[0]);
+    const alternatives = bigMistake(verdict, left);
     return alternatives ? { stays: true, gain: capped(scoreOf(verdict)), left: capped(left), alternatives } : { stays: false };
   } catch {
     return { stays: false };

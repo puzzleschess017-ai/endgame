@@ -100,69 +100,32 @@ export function winChance(score: number): number {
 }
 /** A position that was still a game, about -1.5 or more: below that it was lost already, and no move is a big mistake. */
 export const STILL_A_GAME = 0.365;
-/** The move played threw at least this much of the chance to win away: a blunder (the limit Lichess uses). Always a puzzle. */
-export const BLUNDER_DROP = 0.15;
-/** A smaller mistake (what Lichess calls one) is a puzzle only when it missed a clear tactic, see isMissedTactic: */
-export const MISTAKE_DROP = 0.1;
-/** the player would have been clearly better, about +1.7 or more, */
+/**
+ * The move played threw at least this much of the chance to win away: it turned the game round (a win became a level game, or a
+ * level game was lost, usually with a piece). Half of it is what Lichess calls a blunder, but that gave more than a puzzle a game.
+ */
+export const BLUNDER_DROP = 0.3;
+/** Clearly better, about +1.7 or more: before a mistake from less there was no win to miss. */
 export const TACTIC_WIN = 0.65;
-/** and it wins a piece (a knight or a bishop is 3, a rook 5, a pawn 1). */
-export const WINS_A_PIECE = 3;
 /** Moves that lose less than this against the best one are right answers too. */
 export const RIGHT_DROP = 0.08;
 /** The engine looks at this many moves. When all of them are right, there was nothing to find: any normal move would do. */
 export const MOVES_SEEN = 5;
 /** At most this many puzzles from one game: the biggest misses. */
-export const PER_GAME = 5;
+export const PER_GAME = 2;
 
 /** A score as it is kept with a puzzle: a mate, or a queen up, is 10. */
 export function capped(score: number): number {
   return Math.max(-1000, Math.min(1000, score));
 }
 
-const PIECE_VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-
-/** The material of one side less that of the other, in pawns. */
-function materialLead(chess: Chess, side: 'w' | 'b'): number {
-  return chess.board().flat().reduce((sum, sq) => sum + (sq ? (sq.color === side ? 1 : -1) * PIECE_VALUE[sq.type] : 0), 0);
-}
-
-/**
- * How much material the engine's line wins for the player. Counted from the position before the opponent's last move, so that
- * just taking back is no gain, and after a quiet reply of the opponent: in the middle of an exchange the count means nothing.
- */
-export function materialWon(previousFen: string, opponentMove: string, pv: string[]): number {
-  const chess = new Chess(previousFen);
-  const side = chess.turn() === 'w' ? 'b' : 'w';
-  const before = materialLead(chess, side);
-  let won = 0;
-  try {
-    [opponentMove, ...pv.slice(0, 8)].forEach((m, i) => {
-      const made = chess.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || undefined });
-      if (i > 0 && i % 2 === 0 && !made.captured) won = materialLead(chess, side) - before;
-    });
-  } catch {
-    // a line that breaks off counts as far as it goes
-  }
-  return won;
-}
-
-/** A smaller mistake that missed a tactic: the best move wins a piece, and the player was not winning anyway after the move played. */
-function isMissedTactic(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): boolean {
-  if (winChance(scoreOf(v)) < TACTIC_WIN || winChance(playedScore) >= TACTIC_WIN) return false;
-  return materialWon(previousFen, opponentMove, v.pv ?? [v.best]) >= WINS_A_PIECE;
-}
-
 /**
  * Whether the move played was a big mistake in a position worth solving, and which other moves are right answers there: null when it
- * is no puzzle. `playedScore`: what was left after the move played; `previousFen` and `opponentMove`: the position and the move
- * that led to the one of the verdict.
+ * is no puzzle. `playedScore`: what was left after the move played.
  */
-export function bigMistake(v: Verdict, playedScore: number, previousFen: string, opponentMove: string): string[] | null {
+export function bigMistake(v: Verdict, playedScore: number): string[] | null {
   const best = winChance(scoreOf(v));
-  const drop = best - winChance(playedScore);
-  if (best < STILL_A_GAME || drop < MISTAKE_DROP) return null;
-  if (drop < BLUNDER_DROP && !isMissedTactic(v, playedScore, previousFen, opponentMove)) return null;
+  if (best < STILL_A_GAME || best - winChance(playedScore) < BLUNDER_DROP) return null;
   const right = (v.moves ?? []).filter((m) => best - winChance(m.score) < RIGHT_DROP);
   if (right.length >= MOVES_SEEN) return null;
   return right.map((m) => m.uci).filter((m) => m !== v.best);
@@ -174,7 +137,7 @@ function thrownAway(p: Pick<OwnPuzzle, 'kind' | 'gain' | 'left'>): number {
 }
 
 /** The version of the rules above: one more when they change, and every puzzle kept is looked at again. */
-export const RULES = 4;
+export const RULES = 5;
 
 export interface OwnPuzzle extends Puzzle {
   gameId: string;
@@ -278,7 +241,7 @@ export function findMissed(game: OwnGame, positions: GamePosition[], verdicts: A
     // Getting mated is no chance; a longer mate counts as a winning move, like any other.
     if (v.mate !== null && v.mate <= 0) continue;
 
-    const alternatives = bigMistake(v, afterScore, previous.fen, previous.uci);
+    const alternatives = bigMistake(v, afterScore);
     if (alternatives) {
       const line = (v.pv ?? [best]).slice(0, LINE_KEPT);
       found.push({
@@ -515,6 +478,30 @@ export function withChecks(store: OwnGamesStore, checks: Map<string, Check>): Ow
     return { ...p, checked: RULES, ...(c.stays ? {} : { out: true }), ...(c.gain !== undefined ? { gain: c.gain } : {}), ...(c.left !== undefined ? { left: c.left } : {}), ...(c.alternatives ? { alternatives: c.alternatives } : {}) };
   });
   return { ...store, puzzles };
+}
+
+/**
+ * Rules 4 are those of today with lower limits, so what they found is only gone through again here, without the engine: the mistakes
+ * that are not big enough go out, and so does what is more than PER_GAME of one game.
+ */
+function fromRules4(store: OwnGamesStore): OwnGamesStore {
+  const left = new Map<string, number>();
+  const stays = new Set(
+    store.puzzles
+      .filter((p) => p.checked === 4 && !p.out && (p.kind === 'mate' || thrownAway(p) >= BLUNDER_DROP))
+      .sort((a, b) => thrownAway(b) - thrownAway(a))
+      .filter((p) => {
+        const key = gameKey(p.site, p.gameId);
+        left.set(key, (left.get(key) ?? 0) + 1);
+        return left.get(key)! <= PER_GAME;
+      })
+      .map((p) => p.puzzleId),
+  );
+  return {
+    ...store,
+    puzzles: store.puzzles.map((p) => (p.checked !== 4 ? p : { ...p, checked: RULES, ...(p.out || (!p.solved && !stays.has(p.puzzleId)) ? { out: true } : {}) })),
+    games: Object.fromEntries(Object.entries(store.games).map(([k, g]) => [k, g.rules === 4 ? { ...g, rules: RULES } : g])),
+  };
 }
 
 /** The store within its limits and in order: the newest puzzles and games stay. */
@@ -867,7 +854,7 @@ export function parseOwnGames(value: unknown): OwnGamesStore | null {
     .map((p) => fromStored(p && typeof p === 'object' && 'puzzleId' in p ? toStored(p as OwnPuzzle) : p))
     .filter((p): p is OwnPuzzle => p !== null);
   const freeSearchAt = typeof v.freeSearchAt === 'number' && v.freeSearchAt > 0 ? v.freeSearchAt : 0;
-  return tidy({ players, games, puzzles, freeSearchAt, ...(anyRemoved ? { removed } : {}) });
+  return tidy(fromRules4({ players, games, puzzles, freeSearchAt, ...(anyRemoved ? { removed } : {}) }));
 }
 
 export function loadOwnGames(): OwnGamesStore | null {

@@ -37,7 +37,6 @@ import {
   removePlayer,
   RULES,
   shownSite,
-  materialWon,
   withChecks,
   withoutOldGames,
 } from './ownGames.ts';
@@ -73,7 +72,7 @@ describe('own games', () => {
   it('finds a missed tactic: a chance the opponent gave, one clear winning move', () => {
     const p = gamePositions(MISSED);
     const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), tactic(400, 100)];
-    const found = findMissed(game('white', MISSED), p, verdicts, v(-50, 'a7a6'));
+    const found = findMissed(game('white', MISSED), p, verdicts, v(50, 'a7a6'));
     assert.equal(found.length, 1);
     assert.deepEqual([found[0].kind, found[0].gain, found[0].moves], ['tactic', 400, ['g8f6', 'h5f7']]);
   });
@@ -81,7 +80,7 @@ describe('own games', () => {
     const p = gamePositions(MISSED);
     const run = (now: Verdict, after: number) =>
       findMissed(game('white', MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), now], v(after, 'a7a6'));
-    assert.equal(run(tactic(400, 100), -50).length, 1, 'a win thrown away');
+    assert.equal(run(tactic(400, 100), 50).length, 1, 'a win thrown away');
     const level = run(tactic(20, -30), 400);
     assert.equal(level.length, 1, 'a piece given away in a level position');
     assert.deepEqual([level[0].gain, level[0].left], [20, -400]);
@@ -89,8 +88,7 @@ describe('own games', () => {
     assert.equal(run(tactic(1200, 100), -900).length, 0, 'still far ahead after the move played');
     assert.equal(run(tactic(-300, -600), 900).length, 0, 'a lost position');
     assert.equal(run(tactic(60, 0), 40).length, 0, 'an inaccuracy');
-    // A mistake that is no blunder counts only when it missed a piece: the pawn of f7 is none.
-    assert.equal(run(tactic(200, 0), -80).length, 0);
+    assert.equal(run(tactic(200, 0), 0).length, 0, 'a mistake that did not turn the game round');
   });
   it('other good moves are right answers too, and with only good moves there is nothing to find', () => {
     const p = gamePositions(MISSED);
@@ -169,6 +167,20 @@ describe('own games', () => {
     assert.equal(isUsername('Magnus_C-1'), true);
     assert.equal(isUsername('a'), false);
     assert.equal(isUsername('../etc'), false);
+  });
+});
+
+describe('what rules 4 found', () => {
+  it('is gone through again without the engine: only the biggest stay, at most two of a game', () => {
+    const found = (ply: number, right: string, gain: number, left: number, more: object = {}) => ({ id: `lichess-g1-${ply}`, fen: gamePositions(MISSED)[5].fen, moves: `g8f6 ${right}`, played: 'Nc3', gain, left, at: 50, vs: 'x', ok: 4, ...more });
+    const kept = parseOwnGames({
+      players: { lichess: { user: 'marko', checkedAt: 60, chosenAt: 5 } },
+      games: { 'lichess-g1': [50, 5, 4] },
+      puzzles: [found(10, 'h5f7', 300, 100), found(20, 'h5e5', 500, -500), found(30, 'a2a3', 0, -300), found(40, 'b2b3', 100, -400), found(50, 'h2h3', 200, 0, { done: 1 })],
+    })!;
+    assert.deepEqual(chances(kept).map((p) => [p.puzzleId, Boolean(p.solved)]), [['lichess-g1-50', true], ['lichess-g1-40', false], ['lichess-g1-20', false]]);
+    assert.equal(isSearched(kept, 'lichess', 'g1'), true, 'the game is not searched again');
+    assert.deepEqual(parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(kept)))), kept);
   });
 });
 
@@ -357,14 +369,6 @@ describe('fair puzzles only', () => {
   const puzzle = (ply: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({ ...base, puzzleId: `lichess-g-${ply}`, moveNumber: Math.floor(ply / 2) + 1, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], ...extra });
   const store = (...puzzles: OwnPuzzle[]): OwnGamesStore => ({ ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 1 } }, games: { 'lichess-g': { at: 5, missed: puzzles.length } }, puzzles });
 
-  it('counts the material a line wins, not a recapture and not half an exchange', () => {
-    // 1... Nxd4 wins a knight that hangs; White has nothing to take back.
-    const fen = '4k3/8/2n5/8/8/8/3N4/4K3 w - - 0 1';
-    assert.equal(materialWon(fen, 'd2b3', ['c6a5', 'e1d2', 'a5b3', 'd2c3']), 3);
-    // White takes a knight and Black takes back: level.
-    assert.equal(materialWon('4k3/2p5/3n4/8/8/8/3R4/4K3 w - - 0 1', 'd2d6', ['c7d6', 'e1e2']), 2);
-    assert.equal(materialWon('4k3/3p4/2n5/8/3N4/8/8/4K3 w - - 0 1', 'd4c6', ['d7c6', 'e1e2']), 0);
-  });
   it('the same position twice in one game is one chance, the first', () => {
     const twice = parseOwnGames(storedOwnGames(store(puzzle(54, { fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 4 22' }), puzzle(50))))!;
     assert.deepEqual(chances(twice).map((p) => p.puzzleId), ['lichess-g-50']);
