@@ -4775,5 +4775,22 @@
  "endgames against Stockfish": "Stockfish'e karşı oyun sonu",
  "languages": "dil",
  "Blunders: {n} in {n} games.": "Ağır hata: {n} ({n} oyunda).",
- "The biggest ones to solve: {n}, at most {n} a game.": "Çözmeniz için en büyükleri: {n}, oyun başına en fazla {n}."
+ "The biggest ones to solve: {n}, at most {n} a game.": "Çözmeniz için en büyükleri: {n}, oyun başına en fazla {n}.",
+ "Mate": "Mat",
+ "Piece": "Taş",
+ "Exchange": "Kalite",
+ "Missed mate": "Kaçan mat",
+ "Missed pin": "Kaçan açmaz",
+ "Missed a piece": "Kaçan taş kazancı",
+ "Missed the exchange": "Kaçan kalite kazancı",
+ "Missed tactics to solve: {n}, at most {n} a game.": "Çözülecek kaçan taktikler: {n}, oyun başına en fazla {n}.",
+ "Type your username. The engine goes through your newest games, counts your blunders and turns the tactics you missed into puzzles.": "Kullanıcı adınızı yazın. Motor en yeni oyunlarınızı tarar, ağır hatalarınızı sayar ve kaçırdığınız taktikleri bulmacaya çevirir.",
+ "The tactics you missed: mates, forks, pins and hanging pieces.": "Kaçırdığınız taktikler: matlar, çatallar, açmazlar ve askıda kalan taşlar.",
+ "Type your Lichess or Chess.com username and get puzzles from your last games: the mates, forks, pins and hanging pieces you missed. No account needed to look.": "Lichess ya da Chess.com kullanıcı adınızı yazın, son oyunlarınızdan bulmacalar alın: kaçırdığınız matlar, çatallar, açmazlar ve askıdaki taşlar. Bakmak için hesap gerekmez.",
+ "Type your username on Lichess or Chess.com. The engine goes through your newest games and finds the tactics you missed: a mate in 1, 2 or 3, a fork, a pin, a piece or the exchange you could have won. Each one becomes a puzzle.": "Lichess ya da Chess.com kullanıcı adınızı yazın. Motor en yeni oyunlarınızı tarar ve kaçırdığınız taktikleri bulur: 1, 2 ya da 3 hamlede mat, çatal, açmaz, kazanabileceğiniz bir taş ya da kalite. Her biri bir bulmaca olur.",
+ "A move that wins a piece or the exchange: with a fork, with a pin, or just by taking what hangs.": "Taş ya da kalite kazandıran hamle: çatalla, açmazla ya da yalnızca askıda olanı alarak.",
+ "Quiet moves, defence and lost positions make no puzzles; the blunders among them are only counted. When several moves are good, each of them is a right answer. One game gives at most 3 puzzles.": "Sakin hamleler, savunma ve kaybedilmiş konumlar bulmaca olmaz; aralarındaki ağır hatalar yalnızca sayılır. Birkaç hamle iyiyse her biri doğru cevaptır. Bir oyundan en fazla 3 bulmaca çıkar.",
+ "An analysis marks every mistake. Here the blunders are counted too, but only a missed tactic becomes a puzzle: a mate, a fork, a pin, a piece or the exchange.": "Analiz her hatayı işaretler. Burada da ağır hatalar sayılır, ama yalnızca kaçan taktik bulmaca olur: mat, çatal, açmaz, taş ya da kalite.",
+ "Nothing due today. Next review in": "Bugün vadesi gelen yok. Sonraki incelemeye kalan süre",
+ "Next review in": "Sonraki incelemeye kalan süre"
 }

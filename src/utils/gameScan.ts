@@ -6,12 +6,12 @@ import type { EngineLine } from '../engine/uci.ts';
 import {
   capped,
   findMissed,
-  bigMistake,
   gamePositions,
   MAX_MATE,
   BLUNDER_DROP,
-  COUNTED_DROP,
+  TACTIC_DROP,
   scoreOf,
+  missedTactic,
   MOVES_SEEN,
   STILL_A_GAME,
   verdictFromLines,
@@ -41,7 +41,7 @@ export interface ScanOptions {
 
 export const SCAN: ScanOptions = { quickDepth: 9, sureDepth: 12, linesDepth: 11, fullDepth: 14, margin: 0.07, sureMargin: 0.03 };
 
-/** What one game holds: the puzzles made of the biggest mistakes, and how many blunders the player made in it in all. */
+/** What one game holds: the puzzles made of the missed tactics, and how many blunders the player made in it in all. */
 export interface Scanned {
   puzzles: OwnPuzzle[];
   blunders: number;
@@ -49,15 +49,25 @@ export interface Scanned {
 
 /** A blunder as the chess sites count them, in any position, also one that was lost already. `before` and `after` are for the player. */
 export function isBlunder(before: number, after: number, margin = 0): boolean {
-  return winChance(before) - winChance(after) >= COUNTED_DROP - margin;
+  return winChance(before) - winChance(after) >= BLUNDER_DROP - margin;
+}
+
+/** The move takes a piece, not a pawn. */
+function takesPiece(fen: string, uci: string): boolean {
+  try {
+    const move = new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || undefined });
+    return Boolean(move.captured) && move.captured !== 'p';
+  } catch {
+    return false;
+  }
 }
 
 /** True when the short look says this move may have missed something. `before` and `after` are for the player. */
 export function worthALook(before: number, after: number, margin: number): boolean {
   // A mate in up to MAX_MATE moves (or one more: the short look may count it a move too long) that is no longer there.
   const mateScore = 10000 - (MAX_MATE + 1) * 10;
-  if (before >= mateScore) return after < 9000;
-  return winChance(before) >= STILL_A_GAME - margin && winChance(before) - winChance(after) >= BLUNDER_DROP - margin;
+  if (before >= mateScore) return after < before;
+  return winChance(before) >= STILL_A_GAME - margin && winChance(before) - winChance(after) >= TACTIC_DROP - margin;
 }
 
 /**
@@ -106,7 +116,8 @@ export async function scanGame(
     if (isBlunder(scoreOf(sure), -scoreOf(next))) blunders += 1;
     if (!worthALook(scoreOf(sure), -scoreOf(next), options.sureMargin)) continue;
     const lines = await look(i, options.linesDepth, MOVES_SEEN);
-    if (!(lines.mate !== null && lines.mate > 0) && !bigMistake(lines, -scoreOf(next))) continue;
+    // Taking a piece may be a tactic whose line is still too short to show it.
+    if (!(lines.mate !== null && lines.mate > 0) && !takesPiece(positions[i].fen, lines.best) && !missedTactic(lines, -scoreOf(next), positions[i].fen)) continue;
     if (stopped()) return null;
     full[i] = await look(i, options.fullDepth, MOVES_SEEN);
     // What the move played left, as deep as the best move: only then can the two be compared.
@@ -126,12 +137,13 @@ export async function recheckPuzzle(p: OwnPuzzle, evaluate: Evaluate, options: S
   const chess = new Chess(p.fen);
   try {
     chess.move({ from: p.moves[0].slice(0, 2), to: p.moves[0].slice(2, 4), promotion: p.moves[0][4] || undefined });
-    const verdict = verdictFromLines(await evaluate(chess.fen(), options.fullDepth, MOVES_SEEN));
+    const asked = chess.fen();
+    const verdict = verdictFromLines(await evaluate(asked, options.fullDepth, MOVES_SEEN));
     if (verdict.best !== p.moves[1]) return { stays: false };
     chess.move(p.played);
     const left = chess.isGameOver() ? (chess.isCheckmate() ? 10000 : 0) : -scoreOf(verdictFromLines(await evaluate(chess.fen(), options.fullDepth - 1, 1)));
-    const alternatives = bigMistake(verdict, left);
-    return alternatives ? { stays: true, gain: capped(scoreOf(verdict)), left: capped(left), alternatives } : { stays: false };
+    const missed = missedTactic(verdict, left, asked);
+    return missed ? { stays: true, gain: capped(scoreOf(verdict)), left: capped(left), ...missed } : { stays: false };
   } catch {
     return { stays: false };
   }

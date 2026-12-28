@@ -13,7 +13,9 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
-import { activeCount, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
+import NextPuzzleClock from '../components/NextPuzzleClock';
+import { usePuzzleDay } from '../hooks/usePuzzleDay';
+import { activeCount, dayKey, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
 
 /** How long "Solved" shows before the next puzzle comes by itself. */
@@ -38,6 +40,12 @@ function asPuzzle(item: ReviewItem): Puzzle {
 /** "Friday 25 December", written the way the language of the page writes it. */
 function niceDay(day: string): string {
   return new Date(`${day}T12:00:00`).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** The day of the next review; when it is the coming one, the same clock as beside the daily puzzle. */
+function NextReview({ day }: { day: string }) {
+  if (day === dayKey(new Date(), 1)) return <NextPuzzleClock className="font-bold text-white" testId="review-clock" />;
+  return <span translate="no">{niceDay(day)}</span>;
 }
 
 /**
@@ -72,10 +80,14 @@ export default function ReviewPage() {
   // A free account has its newest mistakes open; the older ones wait (nothing is deleted) and Premium opens them all.
   const limit = ACCESS[useAuth().tier].review;
   const queue = useMemo(() => openReview(all, limit), [all, limit]);
-  const due = useMemo(() => dueItems(queue, new Date()), [queue]);
+  // The day changes at midnight UTC, with the daily puzzle: what is due then shows up without a reload.
+  const today = usePuzzleDay();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const due = useMemo(() => dueItems(queue, new Date()), [queue, today]);
   const total = activeCount(queue);
   const locked = activeCount(all) - total;
   const next = nextDue(queue, new Date());
+  const soon = next !== null && next === dayKey(new Date(), 1);
 
   const finishOne = useCallback((puzzle: Puzzle, solved: boolean) => {
     saveReview(reviewResult(loadReview(), puzzle.puzzleId, solved, new Date()));
@@ -174,8 +186,9 @@ export default function ReviewPage() {
                   {total === 0 ? (
                     'Nothing to review. The puzzles you miss in Woodpecker, Puzzle Streak, Puzzle Survival, Puzzle Sprint and the daily puzzle will come back here.'
                   ) : (
+                    // When it is the coming day, the same clock as beside the daily puzzle: both come at midnight UTC.
                     <span>
-                      Nothing due today. Next review: <span translate="no">{niceDay(next ?? '')}</span>.
+                      {soon ? 'Nothing due today. Next review in' : 'Nothing due today. Next review:'} {soon ? <NextPuzzleClock className="font-bold text-white" testId="review-clock" /> : <span translate="no">{niceDay(next ?? '')}</span>}
                     </span>
                   )}
                 </p>
@@ -235,7 +248,7 @@ export default function ReviewPage() {
               <p className="text-sm font-medium text-white/70">
                 {next ? (
                   <>
-                    Next review: <span translate="no">{niceDay(next)}</span>.
+                    {soon ? 'Next review in' : 'Next review:'} {soon ? <NextPuzzleClock className="font-bold text-white" testId="review-clock" /> : <span translate="no">{niceDay(next)}</span>}
                   </>
                 ) : (
                   'The queue is empty: every puzzle is learned.'

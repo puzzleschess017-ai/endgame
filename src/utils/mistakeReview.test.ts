@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { puzzleDay } from './daily.ts';
 import { activeCount, addMistake, dayKey, dueItems, isLearned, mergeReview, nextDue, openReview, parseReview, reviewResult, REVIEW_KEPT, storedReview, type ReviewQueue } from './mistakeReview.ts';
 
 const P = { puzzleId: 'abc', fen: '8/8/8/8/8/8/8/8 w - - 0 1', moves: ['e2e4', 'e7e5'], rating: 1500, themes: ['fork'] };
@@ -95,7 +96,11 @@ describe('review queue', () => {
     assert.ok(lines.length > 800 && JSON.stringify(lines).length < 190_000, `${lines.length} lines, ${JSON.stringify(lines).length} characters`);
     assert.ok(lines[0].startsWith(`lichess-aBcD${1000 + REVIEW_KEPT - 1}|`), 'the newest stay');
   });
-  it('dayKey is the local day', () => {
-    assert.equal(dayKey(new Date(2026, 0, 31, 23, 59), 1), '2026-02-01');
+  it('a review is due at the moment the new daily puzzle comes, wherever the player is', () => {
+    assert.equal(dayKey(new Date('2026-01-31T23:59:00Z'), 1), '2026-02-01');
+    const q = addMistake({}, P, new Date('2026-12-28T22:30:00Z'));
+    for (const at of ['2026-12-28T23:59:59Z', '2026-12-29T00:00:00Z']) {
+      assert.equal(dueItems(q, new Date(at)).length === 1, puzzleDay(new Date(at)) === '2026-12-29', at);
+    }
   });
 });

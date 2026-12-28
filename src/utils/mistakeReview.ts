@@ -23,7 +23,7 @@ export interface ReviewItem {
   puzzle: Pick<Puzzle, 'puzzleId' | 'fen' | 'moves' | 'rating' | 'themes'>;
   /** 0, 1 or 2: how many reviews in a row it was solved. */
   box: number;
-  /** The day it is due, YYYY-MM-DD (local). */
+  /** The day it is due, YYYY-MM-DD (UTC). */
   due: string;
   /** When it last changed (ms), so the newer copy wins when two devices merge. */
   at: number;
@@ -31,10 +31,9 @@ export interface ReviewItem {
 
 export type ReviewQueue = Record<string, ReviewItem>;
 
-/** A local day as YYYY-MM-DD, `plus` days after `now`. */
+/** The day as YYYY-MM-DD, `plus` days after `now`: in UTC, so that the reviews come at the same moment as the new daily puzzle (puzzleDay). */
 export function dayKey(now: Date, plus = 0): string {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + plus);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + plus)).toISOString().slice(0, 10);
 }
 
 function isItem(v: unknown): v is ReviewItem {
