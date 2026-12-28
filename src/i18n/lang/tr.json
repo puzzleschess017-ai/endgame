@@ -4588,11 +4588,11 @@
  "Your king is safe only on g7 and h7. Keep the rook behind the pawn and check when the white king comes near.": "Şahınız yalnızca g7 ve h7’de güvende. Kaleyi piyonun arkasında tutun ve beyaz şah yaklaşınca şah çekin.",
  "Keep the rook active behind the white pawns. Every trade of pawns helps you.": "Kaleyi beyaz piyonların arkasında aktif tutun. Her piyon değişimi size yardım eder.",
  "Your pawns already stand well on f7, g6 and h5. Keep the rook active and wait.": "Piyonlarınız f7, g6 ve h5’te zaten iyi duruyor. Kaleyi aktif tutun ve bekleyin.",
- "Your rook stands behind the passed pawn and attacks f2. Keep it there: the white king cannot leave freely.": "Kaleniz geçer piyonun arkasında duruyor ve f2’ye saldırıyor. Orada bırakın: beyaz şah rahatça gidemez.",
- "The black rook is stuck in front of your pawn. Walk with your king to the queenside.": "Siyah kale piyonunuzun önünde sıkışıp kaldı. Şahınızla vezir kanadına yürüyün.",
  "Your king has no moves. Give away the rook, and if White takes it, it is stalemate.": "Şahınızın hamlesi yok. Kaleyi verin: Beyaz alırsa pat olur.",
  "Find the diagonal that covers the square where the pawn wants to promote.": "Piyonun terfi etmek istediği kareyi tutan çaprazı bulun.",
  "Keep the pawns next to each other and lead them with the king.": "Piyonları yan yana tutun ve onlara şahla yol açın.",
  "Your bishop guards a square in front of the pawn. The white bishop can never chase it away.": "Filiniz piyonun önündeki bir kareyi tutuyor. Beyaz fil onu asla kovamaz.",
- "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "Atı piyonun yakınında tutun. Onu piyon için verebilirsiniz: tek at mat edemez."
+ "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "Atı piyonun yakınında tutun. Onu piyon için verebilirsiniz: tek at mat edemez.",
+ "Your rook stands behind your pawn, the black one is stuck in front of it. Walk with your king to the queenside.": "Kaleniz piyonunuzun arkasında, siyah kale ise önünde sıkışmış durumda. Şahınızla vezir kanadına yürüyün.",
+ "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "Beyaz kale kendi piyonunun önünde sıkışmış durumda. Kalenizi piyonun arkasında tutun ve f2’ye saldırın; böylece beyaz şah rahatça gidemez."
 }

@@ -4588,11 +4588,11 @@
  "Your king is safe only on g7 and h7. Keep the rook behind the pawn and check when the white king comes near.": "شاه شما فقط در g7 و h7 امن است. رخ را پشت پیاده نگه دارید و وقتی شاه سفید نزدیک شد کیش بدهید.",
  "Keep the rook active behind the white pawns. Every trade of pawns helps you.": "رخ را پشت پیاده‌های سفید فعال نگه دارید. هر تعویض پیاده به شما کمک می‌کند.",
  "Your pawns already stand well on f7, g6 and h5. Keep the rook active and wait.": "پیاده‌های شما در f7 و g6 و h5 خوب ایستاده‌اند. رخ را فعال نگه دارید و صبر کنید.",
- "Your rook stands behind the passed pawn and attacks f2. Keep it there: the white king cannot leave freely.": "رخ شما پشت پیاده رونده ایستاده و به f2 حمله می‌کند. همان‌جا نگهش دارید: شاه سفید نمی‌تواند آزادانه برود.",
- "The black rook is stuck in front of your pawn. Walk with your king to the queenside.": "رخ سیاه جلوی پیاده شما گیر افتاده است. با شاه به جناح وزیر بروید.",
  "Your king has no moves. Give away the rook, and if White takes it, it is stalemate.": "شاه شما حرکتی ندارد. رخ را بدهید: اگر سفید آن را بگیرد، پات می‌شود.",
  "Find the diagonal that covers the square where the pawn wants to promote.": "قطری را پیدا کنید که خانه ارتقای پیاده را پوشش می‌دهد.",
  "Keep the pawns next to each other and lead them with the king.": "پیاده‌ها را کنار هم نگه دارید و با شاه پیش ببرید.",
  "Your bishop guards a square in front of the pawn. The white bishop can never chase it away.": "فیل شما خانه‌ای را جلوی پیاده نگه می‌دارد. فیل سفید هرگز نمی‌تواند آن را براند.",
- "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "اسب را نزدیک پیاده نگه دارید. می‌توانید آن را برای پیاده بدهید: یک اسب تنها نمی‌تواند مات کند."
+ "Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.": "اسب را نزدیک پیاده نگه دارید. می‌توانید آن را برای پیاده بدهید: یک اسب تنها نمی‌تواند مات کند.",
+ "Your rook stands behind your pawn, the black one is stuck in front of it. Walk with your king to the queenside.": "رخ شما پشت پیاده خودتان است و رخ سیاه جلوی آن گیر افتاده است. با شاه به جناح وزیر بروید.",
+ "The white rook is stuck in front of its own pawn. Keep your rook behind it and attack f2, so the white king cannot leave freely.": "رخ سفید جلوی پیاده خودش گیر افتاده است. رخ خود را پشت پیاده نگه دارید و به f2 حمله کنید تا شاه سفید نتواند آزادانه برود."
 }
