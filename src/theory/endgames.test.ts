@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Chess } from 'chess.js';
+import { ENDGAME_LIST } from '../utils/endgameTrainer.ts';
 import { ENDGAMES, LESSONS, lessonBySlug, lessonForPath, practiceHref } from './endgames.ts';
 
 const diagrams = LESSONS.flatMap((l) => l.sections.flatMap((s) => (s.diagram ? [{ lesson: l.slug, ...s.diagram }] : [])));
@@ -15,12 +16,12 @@ test('slugs are unique and every related lesson exists', () => {
   }
 });
 
-test('every diagram and practice position is a legal position of at most 7 pieces', () => {
+test('every diagram and practice position is a legal position of at most 7 pieces (8 in the breakthrough)', () => {
   const fens = [...diagrams.map((d) => d.fen), ...LESSONS.map((l) => l.practice.fen)];
   for (const fen of fens) {
     const chess = new Chess(fen); // throws for an illegal position
     const pieces = fen.split(' ')[0].replace(/[^a-zA-Z]/g, '').length;
-    assert.ok(pieces <= 7, fen);
+    assert.ok(pieces <= (fen.startsWith('8/ppp5/8/PPP5/') ? 8 : 7), fen);
     assert.ok(chess.moves().length > 0 || chess.isCheckmate() || chess.isStalemate(), fen);
   }
 });
@@ -123,4 +124,40 @@ test('every lesson is in one of the groups of the index, and no group is empty',
   const groups = ENDGAMES.groups;
   for (const lesson of LESSONS) assert.ok(groups.includes(lesson.group), `${lesson.slug}: ${lesson.group}`);
   for (const group of groups) assert.ok(LESSONS.some((l) => l.group === group), group);
+});
+
+test('the lines of the eight newer lessons are playable and end as the text says', () => {
+  const after = (fen: string, line: string) => {
+    const chess = new Chess(`${fen} - - 0 1`);
+    for (const move of line.split(' ')) chess.move(move);
+    return chess;
+  };
+  const board = (chess: Chess) => chess.fen().split(' ').slice(0, 2).join(' ');
+  // The triangle gives the move to Black; hurrying with the pawn is stalemate.
+  const triangle = '2k5/8/p1P5/P2K4/8/8/8/8';
+  assert.equal(board(after(`${triangle} w`, 'Kc4 Kd8 Kd4 Kc8 Kd5')), `${triangle} b`);
+  after(`${triangle} b`, 'Kd8 Kd6 Kc8 c7 Kb7 Kd7');
+  assert.ok(after(`${triangle} w`, 'Kd6 Kd8 c7+ Kc8 Kc6').isStalemate());
+  const reti = '7K/8/k1P5/7p/8/8/8/8 w';
+  assert.equal(board(after(reti, 'Kg7 h4 Kf6')), '8/8/k1P2K2/8/7p/8/8/8 b');
+  after(reti, 'Kg7 h4 Kf6 h3 Ke7 h2 c7 Kb7 Kd7 h1=Q c8=Q+');
+  after(reti, 'Kg7 h4 Kf6 Kb6 Ke5 Kxc6 Kf4 h3 Kg3 h2 Kxh2');
+  const three = '8/ppp5/8/PPP5/6k1/8/8/6K1 w';
+  assert.equal(board(after(three, 'b6 axb6 c6 bxc6 a6')), '8/2p5/Ppp5/8/6k1/8/8/6K1 b');
+  after(three, 'b6 cxb6 a6 bxa6 c6');
+  after('R7/6k1/P4r2/8/2K5/8/8/8 w', 'Kb5 Rf5+ Kb6 Rf6+ Kb7 Rf7+');
+  after('R7/6k1/P4r2/8/2K5/8/8/8 w', 'a7 Ra6 Kb5 Ra1 Kb6 Rb1+');
+  after('R7/5k2/P4r2/8/2K5/8/8/8 w', 'a7 Ra6 Rh8 Rxa7 Rh7+ Kf6 Rxa7');
+  assert.ok(after('7k/1R6/6K1/8/2b5/8/8/8 b', 'Bg8 Rb8').isStalemate());
+  after('3k4/4r3/3K4/3B4/8/8/8/5R2 w', 'Rf8+ Re8 Rf7');
+  const queen = '1k6/1r6/2K5/Q7/8/8/8/8';
+  assert.equal(board(after(`${queen} w`, 'Qe5+ Ka8 Qa1+ Kb8 Qa5')), `${queen} b`);
+  assert.equal(after(`${queen} b`, 'Rb1 Qe5+ Ka7 Qd4+ Kb8 Qh8+ Ka7 Qh7+ Ka8 Qxb1').get('b1')?.type, 'q');
+  assert.equal(after(`${queen} b`, 'Rf7 Qb4+ Ka7 Qa3+ Kb8 Qb3+ Ka7 Qxf7+').get('f7')?.type, 'q');
+  assert.ok(after('7k/6r1/5K2/8/2Q5/8/8/8 b', 'Rg6+ Kxg6').isStalemate());
+  after('8/4kb2/8/3PP3/4KB2/8/8/8 b', 'Bg8 Kd4 Kd7 e6+ Bxe6 dxe6+ Kxe6');
+});
+
+test('the endgame a lesson is played out with is in the Endgame Trainer', () => {
+  for (const lesson of LESSONS) if (lesson.trainer) assert.ok(ENDGAME_LIST.some((e) => e.id === lesson.trainer), lesson.slug);
 });

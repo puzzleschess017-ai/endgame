@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LessonPuzzles from '../../components/LessonPuzzles';
 import type { Motif } from '../../utils/motifs';
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Swords, Trophy } from 'lucide-react';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
@@ -244,6 +244,17 @@ function Index({ collection }: { collection: TheoryCollection }) {
   );
 }
 
+function PremiumBadge() {
+  return (
+    <span
+      data-testid="premium-badge"
+      className="pointer-events-none absolute -top-2 right-2 rounded-[4px] bg-red-600 px-1.5 py-px text-[10px] font-extrabold uppercase leading-none tracking-wide text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+    >
+      Premium
+    </span>
+  );
+}
+
 function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: TheoryCollection }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -269,16 +280,18 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
           Learn the moves
         </a>
       )}
+      {lesson.trainer && (
+        <a href={`/endgame-trainer?endgame=${lesson.trainer}`} className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-endgame-trainer">
+          <Swords className="h-4 w-4" aria-hidden="true" />
+          Play it against Stockfish
+          <PremiumBadge />
+        </a>
+      )}
       {collection.woodpecker && (
         <a href="/woodpecker" className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-woodpecker">
           <Repeat className="h-4 w-4" aria-hidden="true" />
           Woodpecker endgames
-          <span
-            data-testid="premium-badge"
-            className="pointer-events-none absolute -top-2 right-2 rounded-[4px] bg-red-600 px-1.5 py-px text-[10px] font-extrabold uppercase leading-none tracking-wide text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
-          >
-            Premium
-          </span>
+          <PremiumBadge />
         </a>
       )}
     </div>

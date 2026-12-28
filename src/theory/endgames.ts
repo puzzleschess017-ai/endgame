@@ -1,6 +1,7 @@
 // The endgame theory lessons. The first six lessons were checked against the Lichess endgame tablebase; the
 // positions of the later ones (rule of the square, queen against a pawn, the two bishop mates) were checked
-// with chess.js and Stockfish. Edit the text here; the pages, the index and the "practise this" buttons are
+// with chess.js and Stockfish. The eight from "triangulation" on were checked with the tablebase, the breakthrough (8 pieces)
+// with Stockfish. Edit the text here; the pages, the index and the "practise this" buttons are
 // built from it. A lesson also needs an entry in server/seo.ts (a test checks that).
 
 import type { Lesson, TheoryCollection } from './types.ts';
@@ -64,6 +65,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '8/3k4/8/3K4/3P4/8/8/8 b - - 0 1', label: 'Check the opposition position in Board Analysis' },
+    trainer: 'direct-opposition',
     related: ['wrong-colored-bishop', 'lucena-position'],
   },
   {
@@ -117,6 +119,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', label: 'Check the rook mate in Board Analysis' },
+    trainer: 'rook-mate',
     related: ['king-and-queen-vs-king', 'lucena-position'],
   },
   {
@@ -162,6 +165,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', label: 'Check the queen mate in Board Analysis' },
+    trainer: 'queen-mate',
     related: ['king-and-rook-vs-king', 'king-and-pawn-opposition'],
   },
   {
@@ -219,6 +223,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '3K4/3P1k2/8/8/8/8/r7/4R3 w - - 0 1', label: 'Check the Lucena position in Board Analysis' },
+    trainer: 'lucena',
     related: ['philidor-position', 'king-and-rook-vs-king'],
   },
   {
@@ -265,6 +270,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '4k3/8/r7/3KP3/8/8/7R/8 w - - 0 1', label: 'Check the Philidor position in Board Analysis' },
+    trainer: 'philidor',
     related: ['lucena-position', 'king-and-pawn-opposition'],
   },
   {
@@ -313,6 +319,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '7k/8/5K1P/8/8/8/8/5B2 w - - 0 1', label: 'Check the wrong-colored bishop in Board Analysis' },
+    trainer: 'wrong-bishop',
     related: ['king-and-pawn-opposition', 'philidor-position'],
   },
   {
@@ -375,13 +382,14 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '8/8/5k2/8/P7/8/8/7K w - - 0 1', label: 'Check the pawn race in Board Analysis' },
+    trainer: 'square',
     related: ['king-and-pawn-opposition', 'queen-vs-pawn-on-the-seventh'],
   },
   {
     slug: 'queen-vs-pawn-on-the-seventh',
     title: 'Queen vs Pawn on the Seventh Rank',
     summary: 'A queen usually beats a pawn, but a bishop pawn or a rook pawn on the seventh rank can draw by stalemate.',
-    group: 'Drawing resources',
+    group: 'Queen endings',
     kind: 'Draw',
     intro: [
       'A queen against a pawn looks like an easy win, and it is, until the pawn reaches the seventh rank with its king beside it. Then the stalemate tricks begin. This is one of the most useful endgames to know, because the result depends on which pawn it is.',
@@ -430,6 +438,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '8/8/7K/3Q4/8/8/2p5/1k6 w - - 0 1', label: 'Check the queen against the c-pawn in Board Analysis' },
+    trainer: 'queen-pawn',
     related: ['king-and-queen-vs-king', 'rule-of-the-square'],
   },
   {
@@ -482,6 +491,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '7k/5K2/8/8/8/8/4B3/6N1 b - - 0 1', label: 'Check the bishop and knight mate in Board Analysis' },
+    trainer: 'bishop-knight',
     related: ['two-bishops-mate', 'king-and-rook-vs-king'],
   },
   {
@@ -522,6 +532,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '7k/8/4B1K1/6B1/8/8/8/8 w - - 0 1', label: 'Check the two bishops mate in Board Analysis' },
+    trainer: 'two-bishops',
     related: ['bishop-and-knight-mate', 'king-and-queen-vs-king'],
   },
   {
@@ -633,7 +644,448 @@ export const LESSONS: Lesson[] = [
       },
     ],
     practice: { fen: '7k/8/6K1/3Q4/8/8/8/8 w - - 0 1', label: 'Check the stalemate trap in Board Analysis' },
+    trainer: 'rook-stalemate',
     related: ['queen-vs-pawn-on-the-seventh', 'king-and-queen-vs-king'],
+  },
+  {
+    slug: 'triangulation',
+    title: 'Triangulation in Chess: How to Lose a Move',
+    summary: 'Walk a triangle with your king, come back to the same position, and now it is your opponent who has to move.',
+    group: 'Pawn endings',
+    kind: 'Technique',
+    intro: [
+      'Sometimes you would win if only it were your opponent\'s turn. You cannot pass in chess, but a king with more room can take three moves to come back to the same square, while the other king has no way to do it. That is triangulation.',
+    ],
+    sections: [
+      {
+        heading: 'The position to know',
+        paragraphs: [
+          'White is a pawn up, but his king cannot get in directly. After 1.Kc5 Kc7 the black king keeps it out, and after 1.Kd6 Kd8 it does the same. If it were Black\'s turn here, White would win easily.',
+        ],
+        diagram: {
+          fen: '2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1',
+          caption: 'White to move. He has to pass the move to Black.',
+          arrows: [['d5', 'c4'], ['c4', 'd4'], ['d4', 'd5']],
+        },
+      },
+      {
+        heading: 'The triangle',
+        paragraphs: [
+          '1.Kc4 Kd8 2.Kd4 Kc8 3.Kd5. The white king has walked from d5 to c4, d4 and back to d5. The position is the same as at the start, only now it is Black\'s turn.',
+          'Black cannot answer with a triangle of his own. He has to meet Kd5 with Kc8 and Kc5 with Kc7, and that leaves him no room to lose a move.',
+        ],
+      },
+      {
+        heading: 'With Black to move White wins',
+        paragraphs: [
+          'After 3...Kc7 comes 4.Kc5 and next 5.Kb6, which wins the a-pawn. After 3...Kd8 White plays 4.Kd6 Kc8 5.c7 Kb7 6.Kd7 and the pawn promotes.',
+        ],
+        diagram: {
+          fen: '2k5/8/p1P5/P2K4/8/8/8/8 b - - 0 1',
+          caption: 'The same position with Black to move. White wins.',
+        },
+      },
+      {
+        heading: 'The trap',
+        paragraphs: [
+          'Do not hurry with the pawn. After 1.Kd6 Kd8 2.c7+ Kc8 3.Kc6 Black has no move left and the game is a stalemate.',
+        ],
+      },
+      {
+        heading: 'When to look for it',
+        bullets: [
+          'The position would be won if your opponent had to move.',
+          'Nobody has a spare pawn move, so only the kings can change whose turn it is.',
+          'Your king has more free squares than the enemy king.',
+        ],
+      },
+    ],
+    practice: { fen: '2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'triangulation',
+    related: ['king-and-pawn-opposition', 'reti-endgame'],
+  },
+  {
+    slug: 'reti-endgame',
+    title: 'The Réti Endgame: One King, Two Goals',
+    summary: 'The white king looks hopelessly late and still saves the game: the most famous draw in pawn endings.',
+    group: 'Pawn endings',
+    kind: 'Draw',
+    intro: [
+      'Richard Réti published this study in 1921. White\'s king is two moves too late to catch the black pawn, and his own pawn looks lost. He draws all the same, because on the diagonal his king comes closer to both pawns at once.',
+    ],
+    sections: [
+      {
+        heading: 'Only one move draws',
+        paragraphs: [
+          'Running straight down the h-file is too slow, and so is going straight to the c-pawn. The answer is 1.Kg7: the king goes after the h-pawn and towards the c-pawn with the same moves.',
+        ],
+        diagram: {
+          fen: '7K/8/k1P5/7p/8/8/8/8 w - - 0 1',
+          caption: 'White to move. Only 1.Kg7 draws.',
+          arrows: [['h8', 'g7'], ['g7', 'f6'], ['f6', 'e5']],
+        },
+      },
+      {
+        heading: 'If Black runs',
+        paragraphs: [
+          '1...h4 2.Kf6 h3 3.Ke7 h2 4.c7 Kb7 5.Kd7, and both sides get a queen. The game is a draw.',
+        ],
+        diagram: {
+          fen: '8/8/k1P2K2/8/7p/8/8/8 b - - 0 1',
+          caption: 'After 2.Kf6 the king can still help the c-pawn, and it is closer to the h-pawn too.',
+        },
+      },
+      {
+        heading: 'If Black stops the pawn',
+        paragraphs: [
+          '1...h4 2.Kf6 Kb6 3.Ke5. Now White threatens 4.Kd6 to help his pawn, and also 4.Kf4 to catch the other one. After 3...Kxc6 4.Kf4 the king is in the square of the h-pawn and takes it.',
+        ],
+      },
+      {
+        heading: 'What to take from it',
+        bullets: [
+          'A king on the diagonal gets down the board just as fast as a king on a file.',
+          'When one goal is out of reach, look for a second one. Two threats together are worth the missing moves.',
+          'Do not resign a pawn race before you have looked at the diagonal.',
+        ],
+      },
+    ],
+    practice: { fen: '7K/8/k1P5/7p/8/8/8/8 w - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'reti',
+    related: ['rule-of-the-square', 'triangulation'],
+  },
+  {
+    slug: 'pawn-breakthrough',
+    title: 'Pawn Breakthrough: Three Against Three',
+    summary: 'Two pawns are given away and the third one becomes a queen. Learn the pattern once and you will find it in your own games.',
+    group: 'Pawn endings',
+    kind: 'Win',
+    intro: [
+      'Both sides have three pawns, nobody has a passed pawn, and still White wins by force. A breakthrough gives up pawns to clear the way for the last one.',
+    ],
+    sections: [
+      {
+        heading: 'Start in the middle',
+        paragraphs: [
+          'White begins with the middle pawn: 1.b6. If Black takes with the a-pawn, the c-pawn goes forward. If Black takes with the c-pawn, the a-pawn goes forward.',
+        ],
+        diagram: {
+          fen: '8/ppp5/8/PPP5/6k1/8/8/6K1 w - - 0 1',
+          caption: 'White to move wins with 1.b6.',
+          arrows: [['b5', 'b6']],
+        },
+      },
+      {
+        heading: 'The moves',
+        paragraphs: [
+          '1.b6 axb6 2.c6 bxc6 3.a6, and nobody can stop the a-pawn. Or 1.b6 cxb6 2.a6 bxa6 3.c6, and the c-pawn runs through.',
+        ],
+        diagram: {
+          fen: '8/2p5/Ppp5/8/6k1/8/8/6K1 b - - 0 1',
+          caption: 'After 3.a6 Black has two extra pawns and cannot stop the last white one.',
+        },
+      },
+      {
+        heading: 'When it works',
+        bullets: [
+          'Your pawns stand on the fifth rank and the enemy pawns are still on the seventh.',
+          'The enemy king is too far away. Here White wins with the black king on g7, but no longer with the king on f7.',
+          'It is your move. If it is Black\'s turn, 1...b6 ends the danger.',
+        ],
+      },
+      {
+        heading: 'If you are the defender',
+        paragraphs: [
+          'Do not wait. Push the middle pawn yourself or bring your king closer before your opponent gets to play b6.',
+        ],
+      },
+    ],
+    practice: { fen: '8/ppp5/8/PPP5/6k1/8/8/6K1 w - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'breakthrough',
+    related: ['rule-of-the-square', 'reti-endgame'],
+  },
+  {
+    slug: 'vancura-position',
+    title: 'The Vancura Position: Draw From the Side',
+    summary: 'A rook pawn down and still a draw: attack the pawn from the side and give checks when the king comes.',
+    group: 'Rook endings',
+    kind: 'Draw',
+    intro: [
+      'White has a rook pawn on the sixth rank, and his rook stands in front of it. If the black rook only waits behind the pawn, White often wins. If it attacks the pawn from the side, the game is a draw. The defence is named after the Czech player Josef Vancura, whose analysis was published in 1924.',
+    ],
+    sections: [
+      {
+        heading: 'The setup',
+        paragraphs: [
+          'The black rook on f6 attacks the pawn along the rank, so the white rook has to stay on a8 and guard it. The black king waits on g7, far away from the pawn.',
+        ],
+        diagram: {
+          fen: 'R7/6k1/P4r2/8/2K5/8/8/8 w - - 0 1',
+          caption: 'White to move. He cannot make progress: it is a draw.',
+          arrows: [['f6', 'a6']],
+        },
+      },
+      {
+        heading: 'When the white king comes',
+        paragraphs: [
+          'On b5 the king guards the pawn, and the rook on a8 would be free to leave. So Black checks at once: 1.Kb5 Rf5+ 2.Kb6 Rf6+ 3.Kb7 Rf7+. There is no shelter from checks along the ranks, and when the king walks away, the rook attacks the pawn again.',
+        ],
+        diagram: {
+          fen: 'R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1',
+          caption: 'Black to move. Only 1...Rf5+ holds the draw.',
+          arrows: [['f6', 'f5']],
+        },
+      },
+      {
+        heading: 'When the pawn goes to a7',
+        paragraphs: [
+          'After 1.a7 the rook goes behind the pawn with 1...Ra6. The white king can no longer hide in front of its pawn, so when it comes to b6, Black gives checks from behind. In between, the black king moves from g7 to h7 and back.',
+        ],
+      },
+      {
+        heading: 'The king belongs on g7 or h7',
+        paragraphs: [
+          'With the king on f7 the same position is lost. White plays 1.a7 Ra6 2.Rh8, and after 2...Rxa7 3.Rh7+ he wins the rook.',
+        ],
+        diagram: {
+          fen: 'R7/5k2/P4r2/8/2K5/8/8/8 w - - 0 1',
+          caption: 'White to move wins with 1.a7, because the black king stands on f7.',
+          arrows: [['a6', 'a7']],
+        },
+      },
+      {
+        heading: 'What to remember',
+        bullets: [
+          'Bring the rook to the side of the pawn early, while the white king is still far away.',
+          'Attack the pawn, so the white rook is tied to it.',
+          'Give checks only when the king comes to guard the pawn.',
+        ],
+      },
+    ],
+    practice: { fen: 'R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'vancura',
+    related: ['philidor-position', 'lucena-position'],
+  },
+  {
+    slug: 'rook-vs-bishop',
+    title: 'Rook vs Bishop Endgame: Find the Safe Corner',
+    summary: 'A rook against a bishop without pawns is normally a draw. The defender only has to know which corner is safe.',
+    group: 'Rook endings',
+    kind: 'Draw',
+    intro: [
+      'A rook is worth more than a bishop, but without pawns that is usually not enough to win. The defender is in danger only at the edge of the board, and there everything depends on the corner.',
+    ],
+    sections: [
+      {
+        heading: 'The safe corner',
+        paragraphs: [
+          'The safe corner is the one that does not have the colour of your bishop. Here the bishop moves on light squares and the corner h8 is dark. Black plays 1...Bg8, and if White attacks the pinned bishop with 2.Rb8, Black has no move left: stalemate.',
+        ],
+        diagram: {
+          fen: '7k/1R6/6K1/8/2b5/8/8/8 b - - 0 1',
+          caption: 'Black to move. After 1...Bg8 2.Rb8 it is stalemate.',
+          arrows: [['c4', 'g8']],
+        },
+      },
+      {
+        heading: 'The dangerous corner',
+        paragraphs: [
+          'Now the bishop moves on dark squares, and the corner is dark too. The bishop can never stand on g8, White threatens mate on b8, and Black cannot hold out for long.',
+        ],
+        diagram: {
+          fen: '7k/1R6/6K1/8/3b4/8/8/8 b - - 0 1',
+          caption: 'Black to move. The corner has the colour of the bishop, and Black is lost.',
+        },
+      },
+      {
+        heading: 'How to defend',
+        bullets: [
+          'Keep your king in the middle of the board as long as you can.',
+          'If it is driven to the edge, run to the corner that does not have the colour of your bishop.',
+          'When the rook threatens mate on the last rank, put the bishop in between.',
+        ],
+      },
+      {
+        heading: 'How to try to win',
+        paragraphs: [
+          'Drive the king to the edge and keep it away from the safe corner. You have fifty moves for it, and a defender who does not know the right corner often goes wrong.',
+        ],
+      },
+    ],
+    practice: { fen: '7k/1R6/6K1/8/2b5/8/8/8 b - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'rook-bishop',
+    related: ['rook-and-bishop-vs-rook', 'stalemate-tricks'],
+  },
+  {
+    slug: 'rook-and-bishop-vs-rook',
+    title: 'Rook and Bishop vs Rook: Draw or Win?',
+    summary: 'A draw with the best defence, and one of the hardest endings to hold. Two setups save you, and one position is lost.',
+    group: 'Rook endings',
+    kind: 'Draw',
+    intro: [
+      'This ending comes up even between grandmasters, and the stronger side often wins it. With the best defence most positions are a draw, but you need to know what you are aiming for.',
+    ],
+    sections: [
+      {
+        heading: 'The Cochrane defence',
+        paragraphs: [
+          'The black rook pins the bishop to its king from behind, and the black king stands on the other side. When the white king steps out of the pin, the black king goes the opposite way: 1.Kd5 Kf6 or 1.Kf5 Kd6.',
+        ],
+        diagram: {
+          fen: '8/4k3/8/4K3/4B3/8/R7/4r3 w - - 0 1',
+          caption: 'White to move. The bishop is pinned and the black king is free: a draw.',
+          arrows: [['e1', 'e4']],
+        },
+      },
+      {
+        heading: 'The second rank defence',
+        paragraphs: [
+          'King and rook stand side by side, one rank away from the edge. The rook guards the whole rank, so White cannot give a check there, and the black king is not pushed to the edge.',
+        ],
+        diagram: {
+          fen: '8/3rk3/8/3BK3/8/8/8/R7 w - - 0 1',
+          caption: 'White to move. With the right answer every white move is a draw.',
+        },
+      },
+      {
+        heading: 'The position that loses',
+        paragraphs: [
+          'The black king is on the edge, the white king stands right opposite, and the bishop shields it from checks. This is the Philidor position with a bishop, and its win has been known since the 18th century. It begins with 1.Rf8+ Re8 2.Rf7 and takes about twenty moves.',
+        ],
+        diagram: {
+          fen: '3k4/4r3/3K4/3B4/8/8/8/5R2 w - - 0 1',
+          caption: 'White to move wins, but only with 1.Rf8+.',
+          arrows: [['f1', 'f8']],
+        },
+      },
+      {
+        heading: 'How to hold it',
+        bullets: [
+          'Keep your king away from the edge.',
+          'Take up one of the two defences early, before the white king comes close.',
+          'Count the moves. After fifty moves without a capture you can claim a draw.',
+        ],
+      },
+    ],
+    practice: { fen: '8/4k3/8/4K3/4B3/8/R7/4r3 w - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'rook-bishop-rook',
+    related: ['rook-vs-bishop', 'philidor-position'],
+  },
+  {
+    slug: 'queen-vs-rook',
+    title: 'Queen vs Rook: How to Win It',
+    summary: 'The queen wins, but not on her own. The key is one position in which the rook has to leave its king.',
+    group: 'Queen endings',
+    kind: 'Win',
+    intro: [
+      'Queen against rook without pawns is a win, and a hard one: with the best defence it can take more than thirty moves. The plan is always the same. Drive the king to the edge and reach the position below.',
+    ],
+    sections: [
+      {
+        heading: 'The key position',
+        paragraphs: [
+          'The black king and rook stand side by side at the edge of the board. If it is Black\'s turn, he is in zugzwang: the rook has to leave the king, and then a few checks win it.',
+        ],
+        diagram: {
+          fen: '1k6/1r6/2K5/Q7/8/8/8/8 b - - 0 1',
+          caption: 'Black to move. Every move loses.',
+        },
+      },
+      {
+        heading: 'How the rook is won',
+        paragraphs: [
+          'Look for a check that attacks the rook at the same time. After 1...Rb1 comes 2.Qe5+ Ka7 3.Qd4+ Kb8 4.Qh8+ Ka7 5.Qh7+ and the rook on b1 falls. After 1...Rf7 comes 2.Qb4+ Ka7 3.Qa3+ Kb8 4.Qb3+ and the rook on f7 falls.',
+        ],
+      },
+      {
+        heading: 'If it is White\'s turn',
+        paragraphs: [
+          'Then White has to lose a move, and the queen does it with a triangle: 1.Qe5+ Ka8 2.Qa1+ Kb8 3.Qa5. The position is the same, but now it is Black\'s turn.',
+        ],
+        diagram: {
+          fen: '1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1',
+          caption: 'White to move. The queen walks a triangle and passes the move to Black.',
+          arrows: [['a5', 'e5'], ['e5', 'a1'], ['a1', 'a5']],
+        },
+      },
+      {
+        heading: 'Watch out for stalemate',
+        paragraphs: [
+          'With his king in the corner Black may give up the rook on purpose. Here he plays 1...Rg6+, and 2.Kxg6 is stalemate. After 2.Kf7 White still wins.',
+        ],
+        diagram: {
+          fen: '7k/6r1/5K2/8/2Q5/8/8/8 b - - 0 1',
+          caption: 'Black to move. 1...Rg6+ is a trap: taking the rook is stalemate.',
+          arrows: [['g7', 'g6']],
+        },
+      },
+      {
+        heading: 'What to remember',
+        bullets: [
+          'Bring your king. The queen cannot win this without help.',
+          'Before every king move, look where the rook can give a check.',
+          'As the defender, keep the rook close to your king and make White prove the win.',
+        ],
+      },
+    ],
+    practice: { fen: '1k6/1r6/2K5/Q7/8/8/8/8 w - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'queen-rook',
+    related: ['queen-vs-pawn-on-the-seventh', 'triangulation'],
+  },
+  {
+    slug: 'opposite-colored-bishops',
+    title: 'Opposite-Colored Bishops: Why So Often a Draw',
+    summary: 'One bishop can never chase the other away. That is why even two extra pawns are often not enough.',
+    group: 'Drawing resources',
+    kind: 'Draw',
+    intro: [
+      'The two bishops move on squares of different colours and never meet. The defender picks squares that the enemy bishop cannot touch and builds a wall there.',
+    ],
+    sections: [
+      {
+        heading: 'One extra pawn',
+        paragraphs: [
+          'Black plays 1...Bc6 and guards the square in front of the pawn. The white bishop cannot attack it there. If the pawn goes to d7 all the same, Black takes it, and a bishop alone cannot give mate.',
+        ],
+        diagram: {
+          fen: '8/1k6/3PK3/8/8/4B3/8/7b b - - 0 1',
+          caption: 'Black to move. After 1...Bc6 the pawn cannot get past d7.',
+          arrows: [['h1', 'c6']],
+        },
+      },
+      {
+        heading: 'Two connected pawns',
+        paragraphs: [
+          'The pawns on d5 and e5 look unstoppable, but Black holds with 1...Bg8. After 2.d6+ Ke6 his king and bishop control the light squares, and the pawns are stuck. After 2.Kd4 Kd7 3.e6+ Bxe6 he gives the bishop for the last two pawns.',
+        ],
+        diagram: {
+          fen: '8/4kb2/8/3PP3/4KB2/8/8/8 b - - 0 1',
+          caption: 'Black to move. White has two extra pawns, and it is still a draw.',
+          arrows: [['f7', 'g8']],
+        },
+      },
+      {
+        heading: 'Two pawns far apart',
+        paragraphs: [
+          'Here three files lie between the pawns. The king stops one of them, the bishop has to stop the other, and the white king goes where it is needed. White wins. With the pawns on d5 and f5 the same position is a draw.',
+        ],
+        diagram: {
+          fen: '8/3k4/3b4/1P3P2/4K3/8/6B1/8 w - - 0 1',
+          caption: 'White to move wins: the pawns are too far apart.',
+        },
+      },
+      {
+        heading: 'What to remember',
+        bullets: [
+          'If you are a pawn down, an ending with bishops of opposite colours is often your best chance.',
+          'If you are a pawn up, make a second passed pawn far away from the first.',
+          'With queens or rooks on the board it is the other way round: the attacker has an extra piece on his colour, because the other bishop cannot defend there.',
+        ],
+      },
+    ],
+    practice: { fen: '8/4kb2/8/3PP3/4KB2/8/8/8 b - - 0 1', label: 'Check this position in Board Analysis' },
+    trainer: 'opposite-bishops',
+    related: ['wrong-colored-bishop', 'two-knights-vs-king'],
   },
 ];
 
@@ -663,7 +1115,7 @@ export const ENDGAMES: TheoryCollection = {
   name: 'Endgame theory',
   allLabel: 'All endgame lessons',
   lessons: LESSONS,
-  groups: ['Pawn endings', 'Basic checkmates', 'Rook endings', 'Drawing resources'],
+  groups: ['Pawn endings', 'Basic checkmates', 'Rook endings', 'Queen endings', 'Drawing resources'],
   bySlug: lessonBySlug,
   forPath: lessonForPath,
   pathFor: lessonPath,

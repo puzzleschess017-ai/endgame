@@ -44,14 +44,21 @@ export default function EndgameTrainerPage() {
   const syncVersion = useSyncVersion();
   const [version, setVersion] = useState(0);
   const done = useMemo(() => loadEndgames(), [syncVersion, version]);
+  /** The endgame a lesson sends the player to (/endgame-trainer?endgame=lucena), or -1. */
+  const [asked] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('endgame');
+    return ENDGAME_LIST.findIndex((e) => e.id === id);
+  });
   const [index, setIndex] = useState(() => {
+    if (asked >= 0) return asked;
     const saved = loadEndgames();
     return Math.max(0, ENDGAME_LIST.findIndex((e) => saved[e.id] !== 'solved'));
   });
   const endgame = ENDGAME_LIST[index];
   /** The chapter that is open; null: the list of the chapters. */
-  const [chapter, setChapter] = useState<EndgameGroup | null>(null);
-  const [opened, setStarted] = useState(false);
+  const [chapter, setChapter] = useState<EndgameGroup | null>(asked >= 0 ? ENDGAME_LIST[asked].group : null);
+  // Sent by a lesson: it starts at once.
+  const [opened, setStarted] = useState(asked >= 0);
   const boardWrap = useRef<HTMLDivElement>(null);
   const boardHeight = useBoardHeight(boardWrap);
   const list = useRef<HTMLUListElement>(null);
@@ -65,7 +72,7 @@ export default function EndgameTrainerPage() {
   const game = useRef(new Chess(endgame.fen));
   const [tick, setTick] = useState(0);
   const moves = useRef(0);
-  const run = useRef(0);
+  const run = useRef(asked >= 0 ? 1 : 0);
   /** Goes up with everything that makes an answer still on its way useless: a new start, a move taken back. */
   const request = useRef(0);
   /** The last move threw the goal away: the player takes it back or plays on. */
@@ -82,6 +89,9 @@ export default function EndgameTrainerPage() {
     const engine = bot.current;
     return () => engine?.dispose();
   }, []);
+  useEffect(() => {
+    if (asked >= 0 && !locked) markTrainingStart();
+  }, [asked, locked]);
   useEffect(() => setPageTitle('Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide'), []);
 
   // With too many pieces for the tablebase the score of the engine decides, so it gets its full time: at depth 18, which it reaches

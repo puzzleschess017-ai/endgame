@@ -14,7 +14,7 @@ export interface TheoryPart {
 export const THEORY_PARTS: TheoryPart[] = [
   { base: '/openings', label: 'Openings', icon: 'openings', lessons: 24 },
   { base: '/tactics', label: 'Tactics', icon: 'tactics', lessons: 10 },
-  { base: '/endgames', label: 'Endgames', icon: 'endgames', lessons: 12 },
+  { base: '/endgames', label: 'Endgames', icon: 'endgames', lessons: 20 },
 ];
 
 /** True for the page of a part itself (/tactics), not for its lessons (/tactics/fork). */
