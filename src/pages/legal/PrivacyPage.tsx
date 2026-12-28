@@ -28,6 +28,7 @@ export default function PrivacyPage() {
         <li>Your e-mail address, the name you chose and your password (stored only in a protected, hashed form).</li>
         <li>Your plan (Free or Premium) and your training results, so they follow you to other devices.</li>
         <li>If you search your own games: your username there, which games were searched and the puzzles found in them.</li>
+        <li>When you create an account: the site you came from (for example Instagram or Google) and the first page you opened here, so we know where new players find us.</li>
       </ul>
       <p>
         Accounts and results are stored with our service provider Supabase. The site is hosted on Render. Both

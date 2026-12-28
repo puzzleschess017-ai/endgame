@@ -22,5 +22,6 @@ describe('the return from Lichess', () => {
   it('the start address keeps the page to come back to', () => {
     assert.equal(lichessStartHref('/'), '/auth/lichess');
     assert.equal(lichessStartHref('/streak'), '/auth/lichess?next=%2Fstreak');
+    assert.equal(lichessStartHref('/', 'lichess.org~/woodpecker'), '/auth/lichess?from=lichess.org%7E%2Fwoodpecker');
   });
 });

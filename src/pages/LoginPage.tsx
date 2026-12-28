@@ -15,6 +15,8 @@ import { accountReady, useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
+import { currentArrival, saveArrival } from '../utils/arrival';
+import { packArrival } from '../utils/arrivalWord';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 import { loadXp } from '../utils/xp';
@@ -259,6 +261,8 @@ export default function LoginPage() {
 
   // Google refuses to sign in inside the Instagram (and other app) browsers, so the button shows only in a real browser,
   // and only once Google sign-in is switched on in Supabase (VITE_GOOGLE_SIGNIN=1 at build time).
+  const arrival = currentArrival();
+  const from = arrival ? packArrival(arrival) : '';
   const showGoogle = GOOGLE_SIGNIN_ON && !isInAppBrowser(navigator.userAgent);
   // Back from Google: Supabase put the session after the # (or an error), which is traded for a session here.
   useEffect(() => {
@@ -274,6 +278,7 @@ export default function LoginPage() {
     setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
       if (result.ok) {
+        void saveArrival(result.value, 'google', supabaseConfig);
         void accountReady().then(() => goTo(next));
         return;
       }
@@ -293,6 +298,7 @@ export default function LoginPage() {
       setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
         if (result.ok) {
+          void saveArrival(result.value, 'lichess', supabaseConfig);
           void accountReady().then(() => goTo(returned.next));
           return;
         }
@@ -322,7 +328,11 @@ export default function LoginPage() {
         // The loader from the start: the account card would otherwise show for a moment once the session arrives.
         setLeaving(true);
         const result = await auth.signIn(email, password);
-        if (result.ok) goNext();
+        if (result.ok) {
+          // An account whose email had to be confirmed first is still new here.
+          void saveArrival(result.value, 'email', supabaseConfig);
+          goNext();
+        }
         else {
           setLeaving(false);
           setError(result.error);
@@ -330,7 +340,10 @@ export default function LoginPage() {
       } else {
         const result = await auth.signUp(email, password, nameFromEmail(email));
         if (!result.ok) setError(result.error);
-        else if (result.value.session) setAskName(nameFromEmail(email));
+        else if (result.value.session) {
+          void saveArrival(result.value.session, 'email', supabaseConfig);
+          setAskName(nameFromEmail(email));
+        }
         else {
           setMode('signin');
           setPassword('');
@@ -523,7 +536,7 @@ export default function LoginPage() {
             {/* One click, right under the button of the form: no password to think up, and none to forget. */}
             {showGoogle && (
               <a
-                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/')}
+                href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/', from)}
                 data-testid="google-signin"
                 className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
               >
@@ -531,7 +544,7 @@ export default function LoginPage() {
               </a>
             )}
             <a
-              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/')}
+              href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/', from)}
               data-testid="lichess-signin"
               className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
             >

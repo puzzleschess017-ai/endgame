@@ -5,9 +5,10 @@
 /** On once Google is switched on in Supabase: set VITE_GOOGLE_SIGNIN=1 where the site is built (Render). */
 export const GOOGLE_SIGNIN_ON = import.meta.env?.VITE_GOOGLE_SIGNIN === '1';
 
-/** The address that starts the Google sign-in; it comes back to the login page of this site, then to `next`. */
-export function googleStartHref(supabaseUrl: string, origin: string, next: string): string {
-  const back = `${origin}/login${next && next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`;
+/** The address that starts the Google sign-in; it comes back to the login page of this site, then to `next`. `from`: see utils/arrival.ts. */
+export function googleStartHref(supabaseUrl: string, origin: string, next: string, from = ''): string {
+  const query = new URLSearchParams({ ...(next && next !== '/' ? { next } : {}), ...(from ? { from } : {}) }).toString();
+  const back = `${origin}/login${query && `?${query}`}`;
   return `${supabaseUrl.replace(/\/+$/, '')}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}`;
 }
 

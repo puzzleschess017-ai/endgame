@@ -295,6 +295,9 @@ period (`cancel_at_next_billing_date`). The server first checks in Dodo that the
 until the period ends, then Dodo's `subscription.expired` event turns it off. There is no "resume" button: after a cancel
 the person buys Premium again once it has ended. Premium given by hand has no subscription, so the card says there is nothing to cancel. The end of a subscription turns Premium off once (`dodo_subscription_ended` in the app_metadata of the user): Premium given by hand after that stays.
 
+A new account gets one row `ctg_arrival_v1` in `user_data` with where the player came from, the first page opened and how the account was
+made (`src/utils/arrival.ts`), for example `{"from":"lichess.org","page":"/woodpecker","by":"google"}`.
+
 #### Welcome window
 
 The welcome window is **switched off** (`WELCOME_WINDOW = false` in `src/site.ts`): everybody lands on the page they

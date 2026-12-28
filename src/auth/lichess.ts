@@ -22,7 +22,8 @@ export function lichessProblem(search: string): string | null {
   return reason === null ? null : (MESSAGES[reason] ?? MESSAGES.unavailable);
 }
 
-/** The address that starts the sign-in; it comes back to `next` (a path of this site). */
-export function lichessStartHref(next: string): string {
-  return next && next !== '/' ? `/auth/lichess?next=${encodeURIComponent(next)}` : '/auth/lichess';
+/** The address that starts the sign-in; it comes back to `next` (a path of this site). `from`: see utils/arrival.ts. */
+export function lichessStartHref(next: string, from = ''): string {
+  const query = new URLSearchParams({ ...(next && next !== '/' ? { next } : {}), ...(from ? { from } : {}) }).toString();
+  return `/auth/lichess${query && `?${query}`}`;
 }

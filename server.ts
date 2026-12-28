@@ -42,6 +42,7 @@ import {
   newPkce,
   openFlow,
   readCookie,
+  safeFrom,
   safeNext,
   sealFlow,
 } from './server/lichess.ts';
@@ -505,13 +506,13 @@ async function startServer() {
     // The cookie of the flow belongs to one host: start on the host of the site, the one Lichess sends the person back to.
     const wanted = new URL(siteUrl).host;
     if (req.headers.host && req.headers.host !== wanted) {
-      const query = typeof req.query.next === 'string' ? `?next=${encodeURIComponent(req.query.next)}` : '';
-      res.redirect(302, `${siteUrl}/auth/lichess${query}`);
+      const query = new URLSearchParams({ next: safeNext(req.query.next), from: safeFrom(req.query.from) }).toString();
+      res.redirect(302, `${siteUrl}/auth/lichess?${query}`);
       return;
     }
     const pkce = newPkce();
     res.set('Cache-Control', 'no-store');
-    res.append('Set-Cookie', flowCookieHeader(sealFlow(lichess.cookieKey, { verifier: pkce.verifier, state: pkce.state, next: safeNext(req.query.next) }), secureCookies));
+    res.append('Set-Cookie', flowCookieHeader(sealFlow(lichess.cookieKey, { verifier: pkce.verifier, state: pkce.state, next: safeNext(req.query.next), from: safeFrom(req.query.from) }), secureCookies));
     res.redirect(302, authorizeUrl(lichess, pkce));
   });
   app.get('/auth/lichess/callback', async (req, res) => {
@@ -528,7 +529,7 @@ async function startServer() {
     res.set('Cache-Control', 'no-store');
     res.append('Set-Cookie', clearFlowCookieHeader(secureCookies));
     // In the fragment, so the one-time token is never sent to any server or written in a log.
-    res.redirect(302, `/login#lichess=${encodeURIComponent(result.tokenHash)}&next=${encodeURIComponent(flow.next)}`);
+    res.redirect(302, `/login#lichess=${encodeURIComponent(result.tokenHash)}&next=${encodeURIComponent(flow.next)}${flow.from ? `&from=${encodeURIComponent(flow.from)}` : ''}`);
   });
 
   app.use(express.json({ limit: '100kb' }));
