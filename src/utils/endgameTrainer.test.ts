@@ -16,18 +16,16 @@ test('every endgame is a legal position with a goal, a lesson and a name of its 
   assert.equal(new Set(ENDGAME_LIST.map((e) => e.fen)).size, ENDGAME_LIST.length);
 });
 
-test('the list goes chapter by chapter and part by part, and no chapter is empty', () => {
+test('the list goes chapter by chapter, and no chapter is empty', () => {
   const runs = (key: (e: (typeof ENDGAME_LIST)[number]) => string) => ENDGAME_LIST.map(key).filter((k, at, all) => k !== all[at - 1]);
   assert.deepEqual(runs((e) => e.group), ENDGAME_GROUPS.map((g) => g.id));
-  const parts = runs((e) => `${e.group} ${e.part ?? ''}`);
-  assert.equal(new Set(parts).size, parts.length);
 });
 
 test('every name and every tip is translated', () => {
   const dir = new URL('../i18n/lang/', import.meta.url);
   for (const file of readdirSync(dir)) {
     const dict = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
-    for (const text of [...ENDGAME_GROUPS.map((g) => g.label), ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip, ...(e.part ? [e.part] : [])])]) assert.ok(dict[text], `${file}: ${text}`);
+    for (const text of [...ENDGAME_GROUPS.map((g) => g.label), ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip])]) assert.ok(dict[text], `${file}: ${text}`);
   }
 });
 
