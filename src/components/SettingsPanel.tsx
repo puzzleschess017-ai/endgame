@@ -1,19 +1,15 @@
 import type {
-  CycleCountOption,
   Difficulty,
-  PuzzleCountOption,
   PuzzleMode,
   TrainingConfig,
 } from '../types';
-import { ACCESS, tierFor, unlockHint, type Tier } from '../utils/access';
+import { ACCESS, ALL_COUNTS, ALL_CYCLES, tierFor, unlockHint, type Tier } from '../utils/access';
 import GuestTrialEnd from './GuestTrialEnd';
 import { UnlockLinks, LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
 import { SETUP_CARD_CLASS, START_BUTTON_CLASS } from './panelUi';
 import WoodpeckerExplainer from './WoodpeckerExplainer';
 import { MOTIFS } from '../utils/motifs';
 
-const PUZZLE_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
-const CYCLE_COUNTS: CycleCountOption[] = [2, 3, 4, 5, 6, 7, 8, 9];
 // `spoken` is the label for screen readers: words instead of "<" and "+", which were read (and shown) as raw text.
 const DIFFICULTIES: Array<{ value: Difficulty; label: string; range: string; spoken: string }> = [
   { value: 'easy', label: 'Easy', range: '< 1200', spoken: 'Easy, rated under 1200' },
@@ -93,8 +89,8 @@ export default function SettingsPanel({
       <>
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Puzzles</span>
-        <div className="flex-1 min-w-0 grid grid-cols-6 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
-          {PUZZLE_COUNTS.map((count) => {
+        <div className="flex-1 min-w-0 grid grid-cols-4 sm:grid-cols-7 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
+          {ALL_COUNTS.map((count) => {
             const active = config.puzzleCount === count;
             const needs = tierFor((a) => a.woodpecker.counts, count);
             const locked = locks.isLocked(needs);
@@ -122,8 +118,8 @@ export default function SettingsPanel({
 
       <div className="contents">
         <span className={ROW_LABEL_CLASS}>Cycles</span>
-        <div className="flex-1 min-w-0 grid grid-cols-8 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
-          {CYCLE_COUNTS.map((cycles) => {
+        <div className="flex-1 min-w-0 grid grid-cols-7 gap-1 bg-[#0d0d0d] p-1 rounded-xl border border-white/10">
+          {ALL_CYCLES.map((cycles) => {
             const active = config.totalCycles === cycles;
             const needs = tierFor((a) => a.woodpecker.cycles, cycles);
             const locked = locks.isLocked(needs);
