@@ -13,8 +13,10 @@ import { DRILL_KINDS, DRILL_LIMITS, drillLimitLabel, type DrillKind, type DrillL
 export type Tier = 'guest' | 'free' | 'premium';
 export const TIERS: Tier[] = ['guest', 'free', 'premium'];
 
-export const ALL_CYCLES: CycleCountOption[] = [2, 3, 4, 5, 6, 7, 8, 9];
-export const ALL_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500];
+export const ALL_CYCLES: CycleCountOption[] = [3, 4, 5, 6, 7, 8, 9];
+export const ALL_COUNTS: PuzzleCountOption[] = [10, 50, 100, 200, 300, 500, 1000];
+/** The big Woodpecker sets are Premium. */
+const FREE_COUNTS = ALL_COUNTS.filter((count) => count < 500);
 export const ALL_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'mixed'];
 export const ALL_TYPES: PuzzleMode[] = ['classic', 'endgame'];
 export const ALL_LEVELS: BlindfoldLevel[] = [6, 7, 8, 10, 32];
@@ -76,7 +78,7 @@ export interface Access {
 
 export const ACCESS: Record<Tier, Access> = {
   // A guest gets a trial (utils/guestTrial.ts): one Woodpecker set of 5 puzzles, solved twice, and one short Blindfold
-  // round. 5 is the size of the trial only: it is not a choice of an account.
+  // round. 5 puzzles and 2 cycles are the trial only: they are not a choice of an account.
   guest: {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
@@ -86,9 +88,9 @@ export const ACCESS: Record<Tier, Access> = {
     endgames: false,
     review: 50,
   },
-  // Woodpecker is free with an account, all of it but the endgame sets.
+  // Woodpecker is free with an account, all of it but the endgame sets and the sets of 500 and 1000 puzzles.
   free: {
-    woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'] },
+    woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: 100,

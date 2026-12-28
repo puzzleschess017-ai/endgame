@@ -313,8 +313,8 @@ sets the guest choice, so they land on Home as a guest and the window does not c
 |---|---|---|---|
 | Woodpecker type | Classic | Classic | Classic and Endgame |
 | Difficulty | Easy, Medium | all, with Expert and Mixed | all, with Expert and Mixed |
-| Puzzles per cycle | 5 (one trial set) | 10, 50, 100, 200, 300, 500 | 10, 50, 100, 200, 300, 500 |
-| Cycles | 2 | 2 to 9 | 2 to 9 |
+| Puzzles per cycle | 5 (one trial set) | 10, 50, 100, 200, 300 | also 500 and 1000 |
+| Cycles | 2 | 3 to 9 | 3 to 9 |
 | Blindfold mate in 1 | one trial round of 5, up to 6 pieces, 15 s | up to 6 or 7 pieces, 10 and 15 s | all levels, 5, 10 and 15 s |
 | Blindfold with a list of the pieces instead of the board | no | 2 and 3 min | 1, 2 and 3 min |
 | Blindfold mate in 2 and 3 | locked | locked | yes |

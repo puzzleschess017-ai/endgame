@@ -34,7 +34,7 @@ const FREE_POINTS = [
 const PREMIUM_POINTS = [
   `Your own games: the last ${most(ACCESS.premium.games.counts)}, every chance to train`,
   `Mate in 2: all ${MATE2_COUNT} puzzles`,
-  'Endgame Trainer and endgame Woodpecker sets',
+  `Endgame Trainer, endgame Woodpecker sets and sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles`,
   'Blindfold: mate in 1, 2 and 3, all 10 drills',
   `All ${OPENING_LINES_COUNT} opening lines and all your mistakes`,
 ];

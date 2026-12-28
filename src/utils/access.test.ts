@@ -50,12 +50,14 @@ describe('the three tiers', () => {
     for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), false, kind);
     for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), false);
   });
-  it('signed in: all of Woodpecker but the endgame sets', () => {
+  it('signed in: all of Woodpecker but the endgame sets and the sets of 500 and 1000 puzzles', () => {
     const w = ACCESS.free.woodpecker;
     assert.deepEqual(w.types, ['classic']);
     assert.deepEqual(w.difficulties, ALL_DIFFICULTIES);
-    assert.deepEqual(w.counts, ALL_COUNTS);
+    assert.deepEqual(w.counts, [10, 50, 100, 200, 300]);
     assert.deepEqual(w.cycles, ALL_CYCLES);
+    assert.ok(!ALL_CYCLES.includes(2), '2 cycles are the trial of a guest');
+    for (const count of [500, 1000] as const) assert.equal(tierFor((a) => a.woodpecker.counts, count), 'premium');
     assert.equal(tierFor((a) => a.woodpecker.types, 'endgame'), 'premium');
   });
   it('the Endgame Trainer is Premium', () => {
@@ -135,7 +137,9 @@ describe('the three tiers', () => {
   it('every tier has at least what the lower tier has', () => {
     for (const [low, high] of [['guest', 'free'], ['free', 'premium']] as const) {
       const a = ACCESS[low].woodpecker, b = ACCESS[high].woodpecker;
-      for (const key of ['cycles', 'difficulties', 'types'] as const) {
+      // 2 cycles are the trial of a guest, not a choice, like its 5 puzzles.
+      for (const v of a.cycles) assert.ok(b.cycles.includes(v) || (low === 'guest' && v === 2), `${high} lacks ${v} cycles`);
+      for (const key of ['difficulties', 'types'] as const) {
         for (const v of a[key] as unknown[]) assert.ok((b[key] as unknown[]).includes(v), `${high} lacks ${key} ${String(v)}`);
       }
       // The guest's 5 is the size of the trial, not a choice: bigger sets are what an account adds.
@@ -155,7 +159,7 @@ describe('checkWoodpecker', () => {
   it('accepts a setup inside the limits', () => {
     assert.ok(ok(checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2 })));
     assert.ok(!ok(checkWoodpecker('guest', classic)));
-    for (const puzzleCount of ALL_COUNTS) for (const totalCycles of ALL_CYCLES) for (const difficulty of ALL_DIFFICULTIES) {
+    for (const puzzleCount of ACCESS.free.woodpecker.counts) for (const totalCycles of ALL_CYCLES) for (const difficulty of ALL_DIFFICULTIES) {
       assert.ok(ok(checkWoodpecker('free', { puzzleCount, totalCycles, difficulty, puzzleMode: 'classic' })));
     }
   });
@@ -222,7 +226,11 @@ describe('checks the server can make and the clamps', () => {
   it('checkWoodpecker without cycles only checks type, difficulty and count', () => {
     assert.ok(ok(checkWoodpecker('guest', { puzzleCount: 5, difficulty: 'medium', puzzleMode: 'classic' })));
     assert.ok(!ok(checkWoodpecker('guest', { puzzleCount: 50, difficulty: 'medium', puzzleMode: 'classic' })));
-    assert.ok(ok(checkWoodpecker('free', { puzzleCount: 500, difficulty: 'expert', puzzleMode: 'classic' })));
+    assert.ok(ok(checkWoodpecker('free', { puzzleCount: 300, difficulty: 'expert', puzzleMode: 'classic' })));
+    for (const puzzleCount of [500, 1000] as const) {
+      const big = checkWoodpecker('free', { puzzleCount, difficulty: 'easy', puzzleMode: 'classic' });
+      assert.deepEqual([big.ok, !big.ok && big.needs], [false, 'premium']);
+    }
     assert.ok(!ok(checkWoodpecker('free', { puzzleCount: 50, difficulty: 'easy', puzzleMode: 'endgame' })));
     assert.ok(ok(checkWoodpecker('premium', { puzzleCount: 200, difficulty: 'mixed', puzzleMode: 'endgame' })));
   });
