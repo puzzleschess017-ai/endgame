@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-/** A password field with an eye at its end, as on Lichess: a click shows what was typed (the eye is crossed out then), another hides it. */
+/** A password field with an eye at its end: crossed out while the password is hidden, open while it is shown. A click changes that. */
 export default function PasswordField({
   id,
   label,
@@ -70,7 +70,7 @@ export default function PasswordField({
           data-testid={`${id}-eye`}
           className="absolute inset-y-0 end-0 w-12 inline-flex items-center justify-center rounded-e-xl text-white/60 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]"
         >
-          {shown ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
+          {shown ? <Eye className="w-5 h-5" aria-hidden="true" /> : <EyeOff className="w-5 h-5" aria-hidden="true" />}
         </button>
       </div>
     </div>
