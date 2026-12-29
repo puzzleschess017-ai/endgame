@@ -9,6 +9,7 @@ import { Glyph, railColour } from '../../components/RailIcons';
 import { START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
+import { FREE_ENDGAMES } from '../../utils/access';
 import { setPageTitle } from '../../utils/pageTitle';
 import { appPathname } from '../../i18n/paths.ts';
 import { useSyncVersion } from '../../sync';
@@ -284,7 +285,7 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
         <a href={`/endgame-trainer?endgame=${lesson.trainer}`} className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-endgame-trainer">
           <Swords className="h-4 w-4" aria-hidden="true" />
           Play it against Stockfish
-          <PremiumBadge />
+          {!FREE_ENDGAMES.includes(lesson.trainer) && <PremiumBadge />}
         </a>
       )}
       {collection.woodpecker && (

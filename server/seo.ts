@@ -49,8 +49,6 @@ export interface PageMeta {
    * teaches the search engine to ignore all of them.
    */
   lastmod?: string;
-  /** The training of the page is part of Premium: its structured data must not call it free. */
-  premium?: boolean;
   /** The person a page is about (a chess legend): written into its structured data. */
   person?: { name: string; birthDate: string; deathDate?: string; alternateName?: string };
 }
@@ -175,10 +173,9 @@ export const PAGES: PageMeta[] = [
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:
-      'Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.',
+      'Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. One in every chapter is free.',
     indexable: true,
     kind: 'app',
-    premium: true,
     priority: 0.8,
   },
   {
@@ -1074,8 +1071,8 @@ function jsonLd(page: PageMeta, siteUrl: string, language?: PageLanguage): strin
           inLanguage: words.lang,
           applicationCategory: 'GameApplication',
           operatingSystem: 'Any',
-          isAccessibleForFree: !page.premium,
-          offers: page.premium ? PREMIUM_OFFERS : { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
           publisher: { '@type': 'Organization', name: SITE_NAME, url: siteUrl },
         };
   const crumbs = breadcrumb(page, siteUrl, words);

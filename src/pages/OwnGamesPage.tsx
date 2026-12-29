@@ -768,7 +768,13 @@ export default function OwnGamesPage() {
                           : `You missed ${list.length} chances in ${games} games.`}
                   </p>
                   {counted && counted.blunders > 0 && (
-                    <p className="text-[13px] font-semibold text-white/65 leading-snug">{`Missed tactics to solve: ${list.length}, at most ${PER_GAME} a game.`}</p>
+                    <p className="text-[13px] font-semibold text-white/65 leading-snug">
+                      <span>{`Missed tactics to solve: ${list.length}, at most ${PER_GAME} a game.`}</span>{' '}
+                      {/* Why so many blunders make so few puzzles. */}
+                      {list.length > 0 && counted.blunders > list.length && (
+                        <span className="font-medium">In the other blunders there was no tactic to find: you left something hanging, or a quiet move was better.</span>
+                      )}
+                    </p>
                   )}
                 </div>
               )}

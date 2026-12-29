@@ -146,7 +146,12 @@ export function pricingGroups(): PricingGroup[] {
     {
       id: 'endgames',
       title: 'Endgame Trainer',
-      rows: [row('Endgames against Stockfish', (tier) => (ACCESS[tier].endgames ? `All ${ENDGAMES_COUNT} endgames` : false))],
+      rows: [
+        row('Endgames against Stockfish', (tier) => {
+          const { endgames } = ACCESS[tier];
+          return endgames === Infinity ? `All ${ENDGAMES_COUNT} endgames` : tier === 'guest' ? `${endgames} endgame to try` : `${endgames} endgames, one in every chapter`;
+        }),
+      ],
     },
   ];
 }

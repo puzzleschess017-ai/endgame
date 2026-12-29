@@ -227,17 +227,14 @@ describe('renderPage', () => {
     const faq = parsed['@graph'].find((item: { '@type': string }) => item['@type'] === 'FAQPage');
     assert.equal(faq.mainEntity.length, FAQ['/'].items.length);
   });
-  it('calls a training page free, except the one that is part of Premium', () => {
+  it('calls a training page free: each has something to play without Premium', () => {
     const app = (path: string) => {
       const parsed = JSON.parse(renderPage(TEMPLATE, pageFor(path)!, SITE).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
       return (parsed['@graph'] ?? [parsed]).find((item: { '@type': string }) => item['@type'] === 'WebApplication');
     };
-    assert.deepEqual([app('/woodpecker').isAccessibleForFree, app('/woodpecker').offers.price], [true, '0']);
-    const endgames = app('/endgame-trainer');
-    assert.equal(endgames.isAccessibleForFree, false);
-    assert.deepEqual(endgames.offers.map((offer: { price: string }) => offer.price), ['3.99', '24.99']);
+    for (const path of ['/woodpecker', '/mate-in-2', '/endgame-trainer']) assert.deepEqual([app(path).isAccessibleForFree, app(path).offers.price], [true, '0'], path);
     // The rules of the app say the same.
-    assert.deepEqual([ACCESS.guest.endgames, ACCESS.free.endgames], [false, false]);
+    assert.ok(ACCESS.guest.endgames > 0 && ACCESS.guest.mate2.most > 0);
   });
   it('the sitemap gives the daily puzzle the day of today', () => {
     assert.match(sitemapXml(SITE, new Date('2026-12-03T10:00:00Z')), /\/daily<\/loc>\n    <lastmod>2026-12-03<\/lastmod>/);

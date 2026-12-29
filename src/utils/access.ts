@@ -49,6 +49,9 @@ export interface BlindfoldAccess {
 export type GamesCount = 10 | 50 | 100;
 export const ALL_GAMES_COUNTS: GamesCount[] = [10, 50, 100];
 
+/** The endgames of the Endgame Trainer that are not Premium: the best known one of every chapter (ids of utils/endgameTrainer.ts). */
+export const FREE_ENDGAMES: readonly string[] = ['two-rooks', 'direct-opposition', 'queen-pawn', 'lucena', 'wrong-bishop'];
+
 export interface OwnGamesAccess {
   counts: GamesCount[];
   /** Whether the chances found may be solved. A guest only sees the positions. */
@@ -70,8 +73,8 @@ export interface Access {
   mate2: { most: number; per: 'ever' | 'day' };
   /** The lines of every opening in the Opening Trainer: the first one only, or all. */
   openingLines: 'first' | 'all';
-  /** Whether the endgames of the Endgame Trainer may be played. */
-  endgames: boolean;
+  /** How many endgames of the Endgame Trainer may be played: any one of the free ones for a guest's trial, all of those with an account (endgameNeeds). */
+  endgames: number;
   /** How many mistakes stand open in Review Mistakes at a time, the newest ones; Infinity: all of them. */
   review: number;
 }
@@ -85,7 +88,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 3, per: 'ever' },
     openingLines: 'first',
-    endgames: false,
+    endgames: 1,
     review: 50,
   },
   // Woodpecker is free with an account, all of it but the endgame sets and the sets of 500 and 1000 puzzles.
@@ -95,7 +98,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
     openingLines: 'first',
-    endgames: false,
+    endgames: FREE_ENDGAMES.length,
     review: 50,
   },
   premium: {
@@ -104,7 +107,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: { most: Infinity, per: 'ever' },
     openingLines: 'all',
-    endgames: true,
+    endgames: Infinity,
     review: Infinity,
   },
 };
@@ -132,6 +135,15 @@ export const TIER_NAME: Record<Tier, string> = { guest: 'guest', free: 'a signed
 export function unlockHint(tier: Tier, needed: Tier | null): string {
   if (needed === null || TIERS.indexOf(needed) <= TIERS.indexOf(tier)) return '';
   return needed === 'free' ? 'Log in to unlock' : 'Premium';
+}
+
+/**
+ * The lowest plan that may play this endgame. `solved`: whether the visitor has done one. A guest may win any one of the free ones; then
+ * the others ask for an account, and the one that was won stays open.
+ */
+export function endgameNeeds(id: string, solved: (id: string) => boolean): Tier {
+  if (!FREE_ENDGAMES.includes(id)) return 'premium';
+  return solved(id) || FREE_ENDGAMES.filter(solved).length < ACCESS.guest.endgames ? 'guest' : 'free';
 }
 
 export type Check = { ok: true } | { ok: false; reason: string; needs: Tier };
