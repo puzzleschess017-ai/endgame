@@ -21,7 +21,7 @@ import TrainerLayout from '../components/TrainerLayout';
 import { authHeaders, useAuth } from '../auth';
 import { dateLocale } from '../i18n';
 import { UciEngine, EngineMissingError, watchEngineDownload } from '../engine/client';
-import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
+import { AUTO_NEXT_MS, usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
@@ -735,6 +735,18 @@ export default function OwnGamesPage() {
     solver.loadPuzzle(queue[index + 1]);
   };
 
+  // A solved puzzle goes on to the next one by itself, after a moment to see that it was right. A missed one waits for the
+  // button, so the right move can be read. So does one opened again from the solved ones (`solved` in the queue): nothing
+  // comes after it, and it was opened to be looked at.
+  const goesOn = phase === 'result' && outcome?.solved === true && !queue[index]?.solved;
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  useEffect(() => {
+    if (!goesOn) return;
+    const timer = window.setTimeout(() => nextRef.current(), AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [goesOn, index]);
+
   // ---- Woodpecker cycles ----
 
   const [cycles, setCycles] = useState<CycleCountOption>(OWN_CYCLES[1]);
@@ -788,7 +800,7 @@ export default function OwnGamesPage() {
     <TrainerLayout
       setupFirst={!playing}
       playing={phase === 'training' ? index + 1 : phase === 'result' ? 0 : false}
-      belowBoard={!wide && phase === 'result' && outcome ? <div className="grid grid-cols-2 gap-2.5">{solutionButtons}{nextButton}</div> : undefined}
+      belowBoard={!wide && phase === 'result' && outcome && !goesOn ? <div className="grid grid-cols-2 gap-2.5">{solutionButtons}{nextButton}</div> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
@@ -909,7 +921,7 @@ export default function OwnGamesPage() {
                   Back to what was found
                 </button>
               ) : (
-                <p className="text-xs font-medium text-white/55">
+                <p className={`text-xs font-medium text-white/55 ${locks.notice ? GIVES_WAY : ''}`}>
                   {tier === 'guest' ? 'You see the positions without an account; to solve them, create a free one. ' : ''}The search runs in your browser: about half a minute for 10 games.
                 </p>
               )}
@@ -971,7 +983,7 @@ export default function OwnGamesPage() {
                 <button
                   type="button"
                   onClick={() => void searchNew(access.counts.at(-1)!, true)}
-                  className={upNext ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}
+                  className={upNext ? SECONDARY_BUTTON_CLASS : `${PRIMARY_BUTTON_CLASS} lg:!py-2`}
                   data-testid="own-search-again"
                 >
                   {`Search your last ${access.counts.at(-1)!} games`}
@@ -982,7 +994,7 @@ export default function OwnGamesPage() {
                 <div className={`border-b border-white/10 ${removing ? GIVES_WAY : ''}`}>
                   {lines.solved && (
                     <More id="solved" title={`Solved: ${solvedOnes.length}`} open={open} onOpen={setPart}>
-                      <ul className="flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 max-h-[136px]" data-testid="own-solved">
+                      <ul className="flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 max-h-[150px] lg:max-h-[126px]" data-testid="own-solved">
                         {solvedOnes.map((p) => (
                           <SolvedRow key={p.puzzleId} puzzle={p} onSolve={() => start([p])} />
                         ))}
@@ -1090,12 +1102,14 @@ export default function OwnGamesPage() {
                 <span className="text-white/85">{GROUP_TEXT[current.group].name}</span> <span aria-hidden="true">|</span> <span>{momentOf(current)}</span>{' '}
                 <span className="notranslate text-white/85">{current.opponent}</span>
               </p>
-              {phase === 'training' && (
-                <p className="text-base font-bold text-white" aria-live="polite">
-                  {taskOf(current, solver.playerColor)}
+              {(phase === 'training' || goesOn) && (
+                // Solved: only this line changes, so nothing jumps before the next puzzle comes.
+                <p className={`flex items-center gap-2 text-base font-bold ${goesOn ? 'text-[#39ff88]' : 'text-white'}`} aria-live="polite" data-testid="own-task">
+                  {goesOn && <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />}
+                  <span>{goesOn ? praise(current) : taskOf(current, solver.playerColor)}</span>
                 </p>
               )}
-              {phase === 'result' && outcome && (
+              {phase === 'result' && outcome && !goesOn && (
                 <div className="flex flex-col gap-2.5" role="status" data-testid="own-result">
                   {outcome.solved ? (
                     <p className="flex items-center gap-2 font-bold text-[#39ff88]">
@@ -1136,7 +1150,7 @@ export default function OwnGamesPage() {
                   </div>
                 </div>
               )}
-              {phase === 'training' && (
+              {(phase === 'training' || goesOn) && (
                 <button type="button" onClick={finish} className={SECONDARY_BUTTON_CLASS}>
                   Back to your games
                 </button>
@@ -1320,17 +1334,17 @@ function Report({ store }: { store: OwnGamesStore }) {
   const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.blunders / w.games : 0));
   const top = Math.max(...rates, 0.01);
   return (
-    <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2.5">
-      <div className="min-w-0 flex flex-col">
-        <p className="text-sm font-bold text-white">{`This week: ${now.blunders} blunders in ${now.games} games`}</p>
+    <section aria-label="Weekly report" data-testid="own-report" className="flex flex-wrap items-end justify-between gap-x-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2">
+      <p className="w-full text-sm font-bold text-white">{`This week: ${now.blunders} blunders in ${now.games} games`}</p>
+      <div className="min-w-0 flex-1 flex flex-col">
         <p className="text-[13px] font-medium text-white/60">{`Last week: ${last.blunders} blunders in ${last.games} games`}</p>
         {trend !== null && trend !== 0 && (
           <p className={`text-[13px] font-bold ${trend < 0 ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}>{trend < 0 ? `${-trend}% fewer per game` : `${trend}% more per game`}</p>
         )}
       </div>
-      <div className="flex items-end gap-1 h-10 shrink-0" aria-hidden="true">
+      <div className="flex items-end gap-[3px] h-9 shrink-0" aria-hidden="true">
         {weeks.map((w, i) => (
-          <span key={w.start} className={`w-2 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games >= REPORT_LEAST ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
+          <span key={w.start} className={`w-1.5 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games >= REPORT_LEAST ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
         ))}
       </div>
     </section>
