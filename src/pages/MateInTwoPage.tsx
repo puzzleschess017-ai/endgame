@@ -7,7 +7,7 @@ import type { Key } from 'chessground/types';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lightbulb, Lock, Swords, XCircle } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import FollowInstagram, { SubscribeYouTube } from '../components/FollowInstagram';
-import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, SETUP_CARD_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
@@ -25,6 +25,7 @@ import {
   loadToday,
   MATE2_HINT_XP,
   MATE2_XP,
+  nextIndex,
   playedOn,
   saveMateProgress,
   saveMissed,
@@ -53,6 +54,8 @@ const A_DAY = ACCESS.free.mate2.most;
 const REPLY_MS = 450;
 const ESCAPE_MS = 2400;
 const MISS_MS = 900;
+/** How long the mate stays on the board before the next puzzle comes by itself: longer than elsewhere, it took a while to find. */
+const NEXT_MS = 1500;
 
 type Promotion = 'q' | 'r' | 'b' | 'n';
 /** first: White's first move is awaited; second: Black has defended, the mate is awaited; wait: a move is being answered. */
@@ -206,8 +209,11 @@ export default function MateInTwoPage() {
   };
 
   const hinted = hints.first || hints.second;
+  /** This solve was the first one. A puzzle that had its mark already was opened to be looked at. */
+  const [fresh, setFresh] = useState(false);
   const solved = () => {
     setPhase('solved');
+    setFresh(!progress[position.setup]);
     if (!progress[position.setup]) {
       recordSolvedPuzzle();
       addXp(hinted ? MATE2_HINT_XP : MATE2_XP);
@@ -291,7 +297,20 @@ export default function MateInTwoPage() {
   };
 
   const done = phase === 'solved';
-  const finished = done || solutionOpen;
+  /** The next one to play, and whether it is closed: the last one of the trial, or of the day, has been played, and the way on is an account, or Premium. */
+  const upNext = nextIndex(index, SETUPS, progress);
+  const lastOne = isShut(upNext);
+  // A solved puzzle goes on to the next one by itself, after a moment to see the mate. Any button stops it: "Show solution" to
+  // read the lines, a number or an arrow to go elsewhere.
+  const goesOn = done && fresh && !lastOne;
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    if (!goesOn) return;
+    const wait = window.setTimeout(() => openRef.current(upNext), NEXT_MS);
+    return () => window.clearTimeout(wait);
+  }, [goesOn, upNext]);
+  const finished = (done && !goesOn) || solutionOpen;
   // On a big screen the way on from a locked puzzle stands in the panel, in the place of the text and the buttons of an open one, so
   // the panel keeps its height. On a phone the panel is under the board, out of sight: there it is a box, under the board after a
   // puzzle and on the board itself when the puzzle is locked.
@@ -310,8 +329,6 @@ export default function MateInTwoPage() {
   );
   const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
   const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={guestText} /> : <PremiumOffer from="mate2" text={lockedText} />;
-  /** The next one is closed: the last one of the trial, or of the day, has been played, and the way on is an account, or Premium. */
-  const lastOne = isShut((index + 1) % MATE_POSITIONS.length);
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
   const actions = !finished && !locked && (
     <div className="flex gap-2" data-testid="mate2-actions">
@@ -337,6 +354,7 @@ export default function MateInTwoPage() {
       </button>
     </div>
   );
+  const todayText = <span data-testid="mate2-today">{`${played.today.size} of ${A_DAY} free puzzles today.`}</span>;
   const next = lastOne ? (
     wide ? (
       <>
@@ -348,12 +366,12 @@ export default function MateInTwoPage() {
     )
   ) : (
     <>
-      <button type="button" onClick={() => open(index + 1)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
+      <button type="button" onClick={() => open(upNext)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
         Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </button>
       {tier === 'free' && (
-        <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today">
-          <span>{`${played.today.size} of ${A_DAY} free puzzles today.`}</span> <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
+        <p className="mt-2 text-center text-[13px] font-semibold text-white/65">
+          {todayText} <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
         </p>
       )}
     </>
@@ -418,7 +436,7 @@ export default function MateInTwoPage() {
       belowBoard={wide ? undefined : finished ? <div ref={underBoard} className="scroll-mb-3">{next}</div> : actions}
       footer={<PageFaq path="/mate-in-2" collapsible />}
       panel={
-        <section aria-label="Mate in 2" data-testid="mate2" className={CARD_CLASS}>
+        <section aria-label="Mate in 2" data-testid="mate2" className={SETUP_CARD_CLASS}>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-bold text-white tracking-tight">Mate in 2</h2>
@@ -432,13 +450,16 @@ export default function MateInTwoPage() {
                 <span className="text-[13px] font-semibold text-white/60" data-testid="mate2-views">{`${position.views}K views on Instagram`}</span>
               )}
             </div>
-            {!finished && !note && (wide || !locked) && (
+            {!finished && !done && !note && (wide || !locked) && (
               // The text of an open puzzle and that of a locked one lie in the same cell and one is hidden: whichever is longer in a
               // language, the panel is as high for both, and the numbers under it stay where they are.
               <div className="grid text-sm leading-snug">
-                <p className={`[grid-area:1/1] font-medium text-white/75 ${locked ? 'invisible' : ''}`} data-testid="mate2-slow">
-                  <strong className="font-bold text-amber-300">{hinted ? `With the hint: ${MATE2_HINT_XP} XP.` : `Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
-                </p>
+                <div className={`[grid-area:1/1] flex flex-col gap-0.5 ${locked ? 'invisible' : ''}`}>
+                  <p className="font-medium text-white/75" data-testid="mate2-slow">
+                    <strong className="font-bold text-amber-300">{hinted ? `With the hint: ${MATE2_HINT_XP} XP.` : `Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
+                  </p>
+                  {tier === 'free' && <p className="text-[13px] font-semibold text-white/60">{todayText}</p>}
+                </div>
                 {wide && tier !== 'premium' && (
                   <p className={`[grid-area:1/1] font-semibold text-white ${locked ? '' : 'invisible'}`} data-testid="mate2-locked">
                     {lockedText}
@@ -458,12 +479,12 @@ export default function MateInTwoPage() {
           )}
 
           {done && (
-            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]" data-testid="mate2-solved">
+            <p className="flex items-center gap-2 text-lg font-bold text-[#39ff88]" role="status" data-testid="mate2-solved">
               <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" /> Checkmate! Well done.
             </p>
           )}
 
-          {(solutionOpen || done) && (
+          {finished && (
             <div className="rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 text-sm font-medium text-white/80" data-testid="mate2-solution">
               <p className="font-bold text-white">
                 <span>Solution</span>: <span translate="no">1. {position.key}</span>
@@ -491,7 +512,7 @@ export default function MateInTwoPage() {
           )}
 
           {/* On a big screen the solution takes the place of the numbers, so the panel always fits without scrolling. */}
-          <div className={`flex flex-col gap-2 border-t border-white/10 pt-4 ${finished ? 'lg:hidden' : ''}`}>
+          <div className={`flex flex-col gap-2 border-t border-white/10 pt-4 lg:pt-3 ${finished ? 'lg:hidden' : ''}`}>
             <p className="flex items-center justify-between gap-3 text-sm font-bold text-white">
               <span className="flex items-center gap-2">
                 <Swords className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
@@ -536,8 +557,12 @@ export default function MateInTwoPage() {
                     aria-current={i === index ? 'true' : undefined}
                     data-result={result}
                     data-locked={shut || undefined}
-                    onClick={() => open(i)}
-                    className={`min-h-[34px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+                    onClick={() => {
+                      open(i);
+                      // On a phone the numbers are under the board, and the chosen puzzle would be out of sight.
+                      if (!wide) document.querySelector('.board-shell')?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                    }}
+                    className={`min-h-[34px] lg:min-h-[32px] rounded-lg border text-[13px] font-bold tabular-nums cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
                       i === index
                         ? 'bg-[#39ff88] border-[#39ff88] text-[#0a0a0a]'
                         : shut

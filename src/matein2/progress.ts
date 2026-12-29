@@ -159,6 +159,15 @@ export function saveMateProgress(progress: MateProgress): void {
   }
 }
 
+/** The next puzzle after `index` that has no mark yet, from the first one again after the last. When all have one, simply the next. */
+export function nextIndex(index: number, setups: readonly string[], progress: MateProgress): number {
+  for (let step = 1; step < setups.length; step++) {
+    const at = (index + step) % setups.length;
+    if (!progress[setups[at]]) return at;
+  }
+  return (index + 1) % setups.length;
+}
+
 /** The puzzle an address asks for ("?p=12"), as an index in a list of `count`; the first unsolved one without it. */
 export function startIndex(search: string, setups: readonly string[], progress: MateProgress): number {
   const asked = Number(new URLSearchParams(search).get('p'));
