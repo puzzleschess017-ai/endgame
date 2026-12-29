@@ -30,7 +30,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, every blindfold level and drill, and every line of the Opening Trainer.`,
+        a: `Training is free. A free account gets all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, every blindfold level and drill, and every line of the Opening Trainer.`,
       },
       {
         q: 'Is it right for my level?',

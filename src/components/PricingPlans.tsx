@@ -17,17 +17,18 @@ import {
 import { ACCESS } from '../utils/access';
 import { MATE2_COUNT } from '../matein2/progress';
 import { loadPlan, savePlan } from '../utils/planChoice';
-import { OPENING_LINES_COUNT } from '../utils/pricing';
+import { ENDGAMES_COUNT, OPENING_LINES_COUNT } from '../utils/pricing';
 
 export type PlanId = 'free' | 'monthly' | 'yearly';
 
 const most = (list: number[]) => Math.max(...list);
 
-/** Five short lines a plan, so the two cards are on the first screen of a laptop; everything else is in the table under them. */
+/** Six short lines a plan, so the two cards are on the first screen of a laptop; everything else is in the table under them. */
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
   `Your own games: ${most(ACCESS.free.games.counts)} a week, every chance to solve`,
   `Mate in 2: ${ACCESS.free.mate2.most} new puzzles a day`,
+  `Endgame Trainer: ${ACCESS.free.endgames} endgames`,
   `Woodpecker: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, ${most(ACCESS.free.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, up to 7 pieces',
 ];
@@ -35,7 +36,8 @@ const FREE_POINTS = [
 const PREMIUM_POINTS = [
   `Your own games: the last ${most(ACCESS.premium.games.counts)}, every chance to train`,
   `Mate in 2: all ${MATE2_COUNT} puzzles`,
-  `Endgame Trainer, endgame Woodpecker sets and sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles`,
+  `Endgame Trainer: all ${ENDGAMES_COUNT} endgames`,
+  `Woodpecker: endgame sets and sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles`,
   'Blindfold: mate in 1, 2 and 3, all 10 drills',
   `All ${OPENING_LINES_COUNT} opening lines and all your mistakes`,
 ];

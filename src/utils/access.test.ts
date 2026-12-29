@@ -19,7 +19,9 @@ import {
   clampBlindfold,
   clampDrill,
   clampDrillLimit,
+  endgameNeeds,
   ENGINE_TIER,
+  FREE_ENDGAMES,
   checkBlindfoldMate,
   checkGamesCount,
   checkWoodpecker,
@@ -60,8 +62,16 @@ describe('the three tiers', () => {
     for (const count of [500, 1000] as const) assert.equal(tierFor((a) => a.woodpecker.counts, count), 'premium');
     assert.equal(tierFor((a) => a.woodpecker.types, 'endgame'), 'premium');
   });
-  it('the Endgame Trainer is Premium', () => {
-    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].endgames), [false, false, true]);
+  it('the Endgame Trainer: one to try for a guest, the free ones with an account, all with Premium', () => {
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].endgames), [1, FREE_ENDGAMES.length, Infinity]);
+    const needs = (id: string, ...solved: string[]) => endgameNeeds(id, (done) => solved.includes(done));
+    for (const id of FREE_ENDGAMES) assert.equal(needs(id), 'guest', id);
+    // A guest who has won one of them keeps it; the others ask for an account.
+    assert.equal(needs('lucena', 'lucena'), 'guest');
+    assert.equal(needs('two-rooks', 'lucena'), 'free');
+    // One that was won with Premium is no trial, and it stays Premium.
+    assert.equal(needs('two-rooks', 'philidor'), 'guest');
+    assert.equal(needs('philidor', 'philidor'), 'premium');
   });
   it('signed in: Blindfold mate in 1 with up to 6 or 7 pieces and only 10 or 15 seconds', () => {
     assert.equal(canOpenBlindfold('free'), true);

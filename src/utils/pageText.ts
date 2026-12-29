@@ -149,7 +149,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   },
   '/endgame-trainer': {
     h1: 'Endgame Trainer',
-    paragraphs: ['Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. Win them or hold the draw. Part of Premium.'],
+    paragraphs: ['Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. One in every chapter is free.'],
     start: { href: '/endgame-trainer', label: 'Start training' },
   },
   '/opening-trainer': {

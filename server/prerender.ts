@@ -151,7 +151,7 @@ function appTexts(daily?: DailyToday): Record<string, AppText> {
     '/pricing': {
       h1: 'Free and Premium',
       paragraphs: [
-        `Training is free. Premium finds the chances you miss in your own games and trains them until you see them, and it opens the Endgame Trainer and every Woodpecker, Blindfold and Opening Trainer option. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). The first ${PREMIUM_TRIAL_DAYS} days are free. Payment is handled by Dodo Payments, and you can cancel at any time.`,
+        `Training is free. Premium finds the chances you miss in your own games and trains them until you see them, and it opens every endgame of the Endgame Trainer and every Woodpecker, Blindfold and Opening Trainer option. Premium costs ${PREMIUM_MONTHLY_LABEL} a month, or ${PREMIUM_YEARLY_LABEL} a year (save ${yearlySavingPercent()}%). The first ${PREMIUM_TRIAL_DAYS} days are free. Payment is handled by Dodo Payments, and you can cancel at any time.`,
         'What each kind of visitor gets:',
       ],
       bullets: pricingBullets(),

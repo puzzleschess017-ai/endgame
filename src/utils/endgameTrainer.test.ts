@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { lessonBySlug } from '../theory/endgames.ts';
+import { FREE_ENDGAMES } from './access.ts';
 import { ENDGAME_GROUPS, ENDGAME_LIST, HOLD_MOVES, endgameState } from './endgameTrainer.ts';
 
 test('every endgame is a legal position with a goal, a lesson and a name of its own', () => {
@@ -45,4 +46,9 @@ test('a draw is held after enough moves; a win still has to be played out', () =
   // Not mated yet, but lost: that is not a draw.
   assert.equal(endgameState(chess, { player: 'black', goal: 'draw' }, HOLD_MOVES, true), 'failed');
   assert.equal(endgameState(chess, { player: 'white', goal: 'win' }, HOLD_MOVES), 'playing');
+});
+
+test('one endgame of every chapter is free', () => {
+  const free = FREE_ENDGAMES.map((id) => ENDGAME_LIST.find((e) => e.id === id)?.group);
+  assert.deepEqual(free, ENDGAME_GROUPS.map((g) => g.id));
 });
