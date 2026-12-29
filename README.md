@@ -116,10 +116,10 @@ tested without a browser lives in `src/utils/`; run all its tests with
 Blindfold gets random mate puzzles from `GET /api/puzzles/blindfold?maxPieces=8&count=10&mateIn=2` (`mateIn` is 1, 2 or 3 and 1 when missing: a mate in N is a puzzle with 2N moves, and for 2 and 3 also with Lichess's `mateInN` tag, about 9,200 and 3,300 puzzles, no new data; `maxPieces` is 6, 7, 8, 10 or 32 = any; pieces are counted after the opponent's first move; the list of eligible ids is built once in memory by `server/blindfold.ts`). Run its tests with `npx tsx --test server/*.test.ts`.
 
 Streak, Survival and Sprint get their puzzles from `GET /api/puzzles/ladder`: one random puzzle per rung, easy first, from every
-puzzle in the database. For Survival (`start=500&step=20&count=30`) and Sprint (`start=600&step=30`) the rungs are ratings
-(start, start + step, ...). Streak follows a curve (`curve=streak&start=1&step=1`, `STREAK_CURVE` in `src/utils/streak.ts`): the
-rungs are the numbers of the puzzles in the run, the first one is aimed at 800, the 10th at 1050, the 50th at 1830 and the 100th at
-2340, each may be 40 easier or harder (`STREAK_SPREAD`), and the texts of the page take their numbers from the same curve.
+puzzle in the database. For Sprint (`start=600&step=30&count=30`) the rungs are ratings (start, start + step, ...). Streak and
+Survival follow the same curve (`curve=streak&start=1&step=1`, `STREAK_CURVE` in `src/utils/streak.ts`): the rungs are the
+numbers of the puzzles in the run, the first one is aimed at 800, the 10th at 1050, the 50th at 1830 and the 100th at 2340, each
+may be 40 easier or harder (`STREAK_SPREAD`), and the texts of both pages take their numbers from the curve.
 `src/utils/ladderFeed.ts` asks for the next batch before the current one runs out, and
 `src/hooks/usePuzzleSolver.ts` plays a puzzle on the board (opponent's replies, promotion, first
 wrong move reported to the page).

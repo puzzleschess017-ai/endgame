@@ -14,7 +14,7 @@ export interface LadderRow {
 }
 
 export interface LadderParams {
-  /** The rungs are ratings; with `streak` they are the numbers of the puzzles in a run, and the curve of Streak gives the ratings. */
+  /** The rungs are ratings; with `streak` (Streak and Survival) they are the numbers of the puzzles in a run, and its curve gives the ratings. */
   curve?: 'streak';
   start: number;
   step: number;

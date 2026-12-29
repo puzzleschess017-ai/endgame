@@ -1828,7 +1828,6 @@
  "See every past daily puzzle and its solution": "همه معماهای روزانه گذشته و پاسخ‌هایشان را ببینید",
  "Today's puzzle: Black to play and mate in 2.": "معمای امروز: سیاه بازی می‌کند و در ۲ حرکت مات می‌کند.",
  "How Puzzle Streak works": "زنجیره معما چگونه کار می‌کند",
- "The first puzzle is easy, rated about 500.": "اولین معما آسان است، با ریتینگ حدود ۵۰۰.",
  "You may skip one puzzle per run.": "در هر دور می‌توانید از یک معما بگذرید.",
  "One wrong move ends the streak, and your best streak is saved.": "یک حرکت اشتباه زنجیره را تمام می‌کند و بهترین زنجیره شما ذخیره می‌شود.",
  "Why train with a puzzle streak?": "چرا با زنجیره معما تمرین کنیم؟",
@@ -4372,7 +4371,6 @@
   "Chess Library: Openings, Endgames, Motifs": "کتابخانه شطرنج: گشایش، آخر بازی، موتیف",
   "Chess Endgame Trainer: Play Against Stockfish": "مربی آخر بازی: در برابر Stockfish بازی کنید",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "تاکتیک کور: پوزیسیون را به خاطر بسپارید، مهره‌ها ناپدید می‌شوند، سپس مات در ۱، ۲ یا ۳ را در ذهن پیدا کنید. یک دور رایگان بدون حساب.",
-  "Every puzzle you solve makes the next one about 20 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۰ امتیاز ریتینگ سخت‌تر می‌کند.",
   "Check any position, and train openings and endgames.": "هر پوزیسیونی را بررسی کنید و گشایش و آخر بازی تمرین کنید.",
   "Short lessons and the best games of the champions.": "درس‌های کوتاه و بهترین بازی‌های قهرمانان.",
   "Chess tools: a free board editor, a free analysis board with the Stockfish engine, and trainers for openings and endgames.": "ابزارهای شطرنج: ویرایشگر رایگان صفحه، صفحه تحلیل رایگان با موتور Stockfish و مربی‌های گشایش و آخر بازی.",
@@ -4835,6 +4833,6 @@
  "The first puzzle is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "ریتینگ معمای اول حدود {n}، معمای شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n} و شمارهٔ {n} حدود {n} است.",
  "The rating climbs fast at first and more slowly later.": "سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود.",
  "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "ریتینگ معمای اول حدود {n} است و هر معما از قبلی سخت‌تر است: سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود. ریتینگ معمای شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n} و شمارهٔ {n} حدود {n} است.",
- "In Survival you have {n} lives instead of one, and the puzzles start easier, at about {n}, and get about {n} rating points harder one by one. One mistake does not end the run, so you can reach harder puzzles.": "در بقا به جای یک جان {n} جان دارید و معماها آسان‌تر، از حدود {n}، شروع می‌شوند و هر معما حدود {n} امتیاز سخت‌تر است. یک اشتباه دور را تمام نمی‌کند، پس می‌توانید به معماهای سخت‌تر برسید.",
- "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.": "بقای معما دو اشتباه را می‌بخشد، پس برای دورهای طولانی‌تر و بازیکنانی که هنوز تاکتیکشان را می‌سازند مناسب است. زنجیره معما با اولین اشتباه تمام می‌شود و با معماهای سخت‌تری شروع می‌شود، پس هر حرکت مهم است."
+ "The puzzles are equally hard in both. Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake, so every move counts.": "سختی معماها در هر دو یکسان است. بقای معما دو اشتباه را می‌بخشد، پس برای دورهای طولانی‌تر و بازیکنانی که هنوز تاکتیکشان را می‌سازند مناسب است. زنجیره معما با اولین اشتباه تمام می‌شود، پس هر حرکت مهم است.",
+ "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "معماها به یک شکل سخت‌تر می‌شوند: ریتینگ معمای اول حدود {n} و معمای شمارهٔ {n} حدود {n} است. تفاوت در جان‌هاست: در بقا به جای یک جان {n} جان دارید، پس یک اشتباه دور را تمام نمی‌کند و می‌توانید به معماهای سخت‌تر برسید."
 }

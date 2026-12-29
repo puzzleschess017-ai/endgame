@@ -16,6 +16,12 @@ export interface PageText {
   start?: { href: string; label: string };
 }
 
+/** The puzzles of Streak and Survival, which are equally hard. */
+const HOW_HARD = [
+  `The first puzzle is rated about ${streakTarget(1)}, the 10th about ${streakTarget(10)}, the 50th about ${streakTarget(50)} and the 100th about ${streakTarget(100)}.`,
+  'The rating climbs fast at first and more slowly later.',
+];
+
 export const TRAINING_TEXTS: Record<string, PageText> = {
   '/woodpecker': {
     h1: 'Woodpecker Method Online: Free Chess Puzzles',
@@ -50,8 +56,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'How Puzzle Streak works',
         bullets: [
-          `The first puzzle is rated about ${streakTarget(1)}, the 10th about ${streakTarget(10)}, the 50th about ${streakTarget(50)} and the 100th about ${streakTarget(100)}.`,
-          'The rating climbs fast at first and more slowly later.',
+          ...HOW_HARD,
           'You may skip one puzzle per run.',
           'One wrong move ends the streak, and your best streak is saved.',
         ],
@@ -124,8 +129,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'How Puzzle Survival works',
         bullets: [
-          'The first puzzle is easy, rated about 500.',
-          'Every puzzle you solve makes the next one about 20 rating points harder.',
+          ...HOW_HARD,
           'A wrong move costs one of your 3 lives; the run ends when all 3 are gone.',
           'Your best run is saved, so you can try to beat it.',
         ],
@@ -133,7 +137,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'Survival or Streak?',
         paragraphs: [
-          'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.',
+          'The puzzles are equally hard in both. Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake, so every move counts.',
         ],
       },
     ],
