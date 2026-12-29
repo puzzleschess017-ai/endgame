@@ -94,24 +94,24 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/games': {
     h1: 'Chess Puzzles From Your Own Games',
     paragraphs: [
-      'Type your username on Lichess or Chess.com. The engine goes through your newest games and finds the tactics you missed: a mate in 1, 2 or 3, a fork, a pin, a piece or the exchange you could have won. Each one becomes a puzzle.',
+      'Type your username on Lichess or Chess.com. The engine goes through your newest games and turns the tactics in them into puzzles: the ones you missed, the ones you found and the ones your opponent had.',
       'Most players miss the same kind of chance again and again, so your own games are the best puzzles you can get: they come from your openings and your opponents.',
     ],
     sections: [
       {
-        heading: 'What counts as a missed chance',
+        heading: 'What becomes a puzzle',
         bullets: [
-          'A mate in 1, 2 or 3 that you did not play.',
-          'A move that wins a piece or the exchange: with a fork, with a pin, or just by taking what hangs.',
-          'Quiet moves, defence and lost positions make no puzzles; the blunders among them are only counted. When several moves are good, each of them is a right answer. One game gives at most 3 puzzles.',
+          'A moment when one move wins and no other one does: a mate, a fork, a pin, a sacrifice.',
+          'You play the whole combination, to the mate or until you have won what it wins.',
+          'Taking a piece that hangs, or taking back, is no puzzle. Your blunders are counted too, but only those with a tactic in them become puzzles.',
         ],
       },
       {
         heading: 'What is free',
         bullets: [
-          `Without an account you see what you missed in your last ${ACCESS.guest.games.counts[0]} games.`,
-          `With a free account you search your last ${ACCESS.free.games.counts[0]} games once a week and solve every chance found in them.`,
-          `Premium searches up to ${Math.max(...ACCESS.premium.games.counts)} games, opens every puzzle, trains them in Woodpecker cycles and counts your missed chances week by week.`,
+          `Without an account you see the tactics in your last ${ACCESS.guest.games.counts[0]} games.`,
+          `With a free account you search your last ${ACCESS.free.games.counts[0]} games once a week and solve every puzzle found in them.`,
+          `Premium searches up to ${Math.max(...ACCESS.premium.games.counts)} games, opens every puzzle, trains them in Woodpecker cycles and counts your blunders week by week.`,
         ],
       },
     ],

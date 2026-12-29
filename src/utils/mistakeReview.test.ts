@@ -85,6 +85,14 @@ describe('review queue', () => {
     assert.deepEqual(parseReview(JSON.parse(JSON.stringify(q))), q);
     assert.deepEqual(parseReview(['', 'x|y', 7, null, 'a|8/8/8/8/8/8/8/8 w - - 0 1|e2e4 e7e5|x||0|soon|1']), {});
   });
+  it('other right last moves are kept, also by a page that does not know them yet', () => {
+    const q = addMistake({}, { ...P, alternatives: ['e7e6', 'd7d5'] }, day(10));
+    const lines = storedReview(q);
+    assert.equal(lines[0].split('|').length, 8);
+    assert.deepEqual(parseReview(lines), q);
+    assert.deepEqual(parseReview(JSON.parse(JSON.stringify(q))), q);
+    assert.equal('alternatives' in addMistake({}, P, day(10)).abc.puzzle, false);
+  });
   it('only the themes that are counted are kept', () => {
     assert.deepEqual(addMistake({}, { ...P, themes: ['crushing', 'fork', 'middlegame'] }, day(10)).abc.puzzle.themes, ['fork']);
   });

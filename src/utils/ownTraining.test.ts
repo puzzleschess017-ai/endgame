@@ -20,6 +20,7 @@ const puzzle = (n: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({
   playedAt: n,
   moveNumber: 18,
   played: 'Rd2',
+  group: 'missed',
   kind: 'tactic',
   gain: 300,
   line: ['d1d8', 'f8e7', 'd8d7', 'e7e6'],

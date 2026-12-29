@@ -20,7 +20,7 @@ const REVIEW_ROOM = 185_000;
 const LEARNED_KEPT = 300;
 
 export interface ReviewItem {
-  puzzle: Pick<Puzzle, 'puzzleId' | 'fen' | 'moves' | 'rating' | 'themes'>;
+  puzzle: Pick<Puzzle, 'puzzleId' | 'fen' | 'moves' | 'rating' | 'themes' | 'alternatives'>;
   /** 0, 1 or 2: how many reviews in a row it was solved. */
   box: number;
   /** The day it is due, YYYY-MM-DD (UTC). */
@@ -59,10 +59,14 @@ function isItem(v: unknown): v is ReviewItem {
 /** The only themes a review needs: those the statistics count (utils/motifStats.ts). */
 const COUNTED = new Set<string>(MOTIFS.map((m) => m.value));
 
+/** Other right last moves stand among the themes: a page that was open before they were kept hands them on. */
+const OTHERS = 'or:';
+
 /** One puzzle as a line of text: a third of the room it takes as an object. Of a learned one only the marker is kept. */
 function toLine(item: ReviewItem): string {
   const p = item.puzzle;
-  const parts = isLearned(item) ? [p.puzzleId, '', '', 0, ''] : [p.puzzleId, p.fen, p.moves.join(' '), p.rating, p.themes.join(' ')];
+  const themes = [...p.themes, ...(p.alternatives?.length ? [OTHERS + p.alternatives.join(',')] : [])];
+  const parts = isLearned(item) ? [p.puzzleId, '', '', 0, ''] : [p.puzzleId, p.fen, p.moves.join(' '), p.rating, themes.join(' ')];
   return [...parts, item.box, item.due, item.at].join('|');
 }
 
@@ -70,9 +74,18 @@ function fromLine(line: unknown): ReviewItem | null {
   if (typeof line !== 'string') return null;
   const parts = line.split('|');
   if (parts.length !== 8) return null;
-  const [puzzleId, fen, moves, rating, themes, box, due, at] = parts;
+  const [puzzleId, fen, moves, rating, words, box, due, at] = parts;
+  const themes = words ? words.split(' ') : [];
+  const others = themes.find((t) => t.startsWith(OTHERS));
   const item: ReviewItem = {
-    puzzle: { puzzleId, fen, moves: moves ? moves.split(' ') : [], rating: Number(rating), themes: themes ? themes.split(' ') : [] },
+    puzzle: {
+      puzzleId,
+      fen,
+      moves: moves ? moves.split(' ') : [],
+      rating: Number(rating),
+      themes: themes.filter((t) => t !== others),
+      ...(others ? { alternatives: others.slice(OTHERS.length).split(',') } : {}),
+    },
     box: Number(box),
     due,
     at: Number(at),
@@ -111,6 +124,7 @@ export function parseReview(value: unknown): ReviewQueue {
           moves: item.puzzle.moves,
           rating: typeof item.puzzle.rating === 'number' ? item.puzzle.rating : 0,
           themes: Array.isArray(item.puzzle.themes) ? item.puzzle.themes.filter((t) => COUNTED.has(t)) : [],
+          ...(Array.isArray(item.puzzle.alternatives) && item.puzzle.alternatives.length > 0 ? { alternatives: item.puzzle.alternatives } : {}),
         },
         box: Math.floor(item.box),
         due: item.due,
@@ -148,7 +162,14 @@ export function openReview(queue: ReviewQueue, limit: number): ReviewQueue {
 /** A puzzle was missed (anywhere): it is due tomorrow, from the first step. */
 export function addMistake(queue: ReviewQueue, puzzle: ReviewItem['puzzle'], now: Date): ReviewQueue {
   const item: ReviewItem = {
-    puzzle: { puzzleId: puzzle.puzzleId, fen: puzzle.fen, moves: [...puzzle.moves], rating: puzzle.rating, themes: puzzle.themes.filter((t) => COUNTED.has(t)) },
+    puzzle: {
+      puzzleId: puzzle.puzzleId,
+      fen: puzzle.fen,
+      moves: [...puzzle.moves],
+      rating: puzzle.rating,
+      themes: puzzle.themes.filter((t) => COUNTED.has(t)),
+      ...(puzzle.alternatives?.length ? { alternatives: [...puzzle.alternatives] } : {}),
+    },
     box: 0,
     due: dayKey(now, REVIEW_STEPS[0]),
     at: now.getTime(),

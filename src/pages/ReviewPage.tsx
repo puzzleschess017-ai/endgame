@@ -34,6 +34,7 @@ function asPuzzle(item: ReviewItem): Puzzle {
     popularity: 0,
     themes: item.puzzle.themes,
     numMoves: Math.max(1, Math.ceil((item.puzzle.moves.length - 1) / 2)),
+    ...(item.puzzle.alternatives ? { alternatives: item.puzzle.alternatives } : {}),
   };
 }
 

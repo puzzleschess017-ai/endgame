@@ -73,11 +73,11 @@ export function pricingGroups(): PricingGroup[] {
       id: 'games',
       title: 'Your own games',
       rows: [
-        row('Games searched for missed chances', (tier) => {
+        row('Games searched for tactics', (tier) => {
           const { counts, everyDays, training } = ACCESS[tier].games;
           return training ? `Up to ${Math.max(...counts)}` : everyDays > 0 ? `Last ${Math.max(...counts)}, once a week` : `Last ${Math.max(...counts)}`;
         }),
-        row('Missed chances to solve', (tier) => (ACCESS[tier].games.solve ? 'All of them' : false)),
+        row('Puzzles from them to solve', (tier) => (ACCESS[tier].games.solve ? 'All of them' : false)),
         row('New games searched by themselves', (tier) => ACCESS[tier].games.training),
         row('Woodpecker cycles with them', (tier) => ACCESS[tier].games.training),
         row('Weekly report', (tier) => ACCESS[tier].games.training),

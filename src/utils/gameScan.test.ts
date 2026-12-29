@@ -1,119 +1,149 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { Chess } from 'chess.js';
 import type { EngineLine } from '../engine/uci.ts';
-import { isBlunder, recheckPuzzle, scanGame as scan, SCAN, worthALook, type Evaluate } from './gameScan.ts';
-import { findMissed, gamePositions, type OwnGame } from './ownGames.ts';
+import { isBlunder, recheckPuzzle, scanGame, SCAN, type Evaluate } from './gameScan.ts';
+import { gamePositions, RULES, type OwnGame, type OwnPuzzle } from './ownGames.ts';
 
-/** The queen takes the pawn with check and then the knight, which Black forgets to win back. */
-const WINS_A_KNIGHT = ['h5e5', 'f8e7', 'e5f6', 'a7a6'];
-/** Only the puzzles of a game. */
-const scanGame = async (...args: Parameters<typeof scan>) => (await scan(...args))?.puzzles ?? null;
-
-const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3', 'g6'];
 const game = (moves: string[], color: 'white' | 'black' = 'white'): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'Ana', moves, playedAt: 5 });
 const line = (multipv: number, pv: string[], cp: number | null, mate: number | null = null): EngineLine => ({ multipv, depth: 1, cp, mate, pv });
 
-/** An engine that knows one position (Qxf7# is on) and calls everything else level. Counts what it is asked. */
-function engine(mateFen: string, answer: EngineLine[]) {
+/** The position after these moves. */
+function after(...moves: string[]): string {
+  const chess = new Chess();
+  for (const m of moves) chess.move(m);
+  return chess.fen();
+}
+
+/** An engine that knows some positions and calls everything else level. Writes down what it is asked. */
+function engine(known: Record<string, EngineLine[]>) {
   const asked: Array<{ fen: string; depth: number; lines: number }> = [];
   const evaluate: Evaluate = async (fen, depth, lines) => {
     asked.push({ fen, depth, lines });
-    return fen === mateFen ? answer.slice(0, lines) : [line(1, ['a7a6'], 0)];
+    return known[fen]?.slice(0, lines) ?? [line(1, [new Chess(fen).moves({ verbose: true })[0].lan], 0)];
   };
   return { asked, evaluate };
 }
 
-describe('scanGame', () => {
-  const positions = gamePositions(MISSED);
-  const mate = [line(1, ['h5f7'], null, 1), line(2, ['h5e5'], 100)];
+// Qxf7# is on after these.
+const MATE_IS_ON = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6'];
+const mate = { [after(...MATE_IS_ON)]: [line(1, ['h5f7'], null, 1), line(2, ['h5e5'], 100)] };
 
-  it('finds a missed mate, and searches only that move properly', async () => {
-    const { asked, evaluate } = engine(positions[6].fen, mate);
-    const found = await scanGame(game(MISSED), evaluate);
-    assert.equal(found?.length, 1);
-    assert.deepEqual([found![0].kind, found![0].mateIn, found![0].played, found![0].moveNumber, found![0].opponent], ['mate', 1, 'Nc3', 4, 'Ana']);
-    const long = asked.filter((a) => a.depth === SCAN.fullDepth);
-    assert.deepEqual(long.map((a) => a.fen), [positions[6].fen]);
-    assert.equal(asked.filter((a) => a.depth === SCAN.quickDepth).length, MISSED.length + 1, 'every position, and the last one on the board');
+// White took the pawn that was not free: the queen comes with a double attack and Black mates.
+const TRAP = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nd4', 'Nxe5'];
+const trap = {
+  [after(...TRAP)]: [line(1, ['d8g5', 'e5f7', 'g5g2'], 500), line(2, ['d7d6'], -60)],
+  [after(...TRAP, 'Qg5', 'Nxf7')]: [line(1, ['g5g2', 'h1f1', 'g2e4'], 800), line(2, ['e8f7'], 150)],
+  [after(...TRAP, 'Qg5', 'Nxf7', 'Qxg2', 'Rf1')]: [line(1, ['g2e4', 'c4e2', 'd4f3'], null, 2), line(2, ['e8f7'], 300)],
+  [after(...TRAP, 'Qg5', 'Nxf7', 'Qxg2', 'Rf1', 'Qxe4+', 'Be2')]: [line(1, ['d4f3'], null, 1), line(2, ['e4e2'], 200)],
+};
+
+const find = async (g: OwnGame, known: Record<string, EngineLine[]>) => (await scanGame(g, engine(known).evaluate))!.puzzles;
+
+describe('whose chance it was', () => {
+  it('a mate the player did not play is missed, and only that moment is looked at properly', async () => {
+    const { asked, evaluate } = engine(mate);
+    const [p, ...more] = (await scanGame(game([...MATE_IS_ON, 'Nc3', 'g6']), evaluate))!.puzzles;
+    assert.equal(more.length, 0);
+    assert.deepEqual([p.group, p.kind, p.mateIn, p.played, p.moveNumber, p.opponent, p.checked], ['missed', 'mate', 1, 'Nc3', 4, 'Ana', RULES]);
+    assert.deepEqual([p.moves, p.fen], [['g8f6', 'h5f7'], after(...MATE_IS_ON.slice(0, -1))]);
+    assert.equal(p.left, 0);
+    assert.deepEqual(asked.filter((a) => a.depth === SCAN.fullDepth).map((a) => a.fen), [after(...MATE_IS_ON)]);
+    assert.equal(asked.filter((a) => a.depth === SCAN.quickDepth).length, 9, 'every position, and the last one on the board');
   });
-  it('the mistakes of the opponent are not the player\'s', async () => {
-    const { evaluate } = engine(positions[6].fen, mate);
-    const found = await scan(game(MISSED, 'black'), evaluate);
-    // Black's own mistake is the move that allowed the mate: a blunder, but there was no tactic to find.
-    assert.deepEqual(found, { puzzles: [], blunders: 1 });
+  it('one that was played is found', async () => {
+    const [p] = await find(game([...MATE_IS_ON, 'Qxf7#']), mate);
+    assert.deepEqual([p.group, p.played, p.left], ['found', 'Qxf7#', undefined]);
   });
-  it('a mate that was played is nothing to find', async () => {
-    const played = [...MISSED.slice(0, 6), 'Qxf7#'];
-    const { evaluate } = engine(positions[6].fen, mate);
-    assert.deepEqual(await scanGame(game(played), evaluate), []);
+  it('the opponent\'s is against the player, whether it was played or not', async () => {
+    const [missed] = await find(game([...MATE_IS_ON, 'Nc3', 'g6'], 'black'), mate);
+    const [played] = await find(game([...MATE_IS_ON, 'Qxf7#'], 'black'), mate);
+    assert.deepEqual([missed.group, missed.left, played.group, played.left], ['against', 0, 'against', undefined]);
   });
-  it('the last move is judged by the position it leads to: a win that the opponent resigned to is not a mistake', async () => {
-    const moves = MISSED.slice(0, 7);
-    const winning = [line(1, WINS_A_KNIGHT, 900), line(2, ['a2a3'], 100)];
-    const before = gamePositions(moves)[6].fen;
-    // Level afterwards: the win was thrown away.
-    const lost = await scanGame(game(moves), engine(before, winning).evaluate);
-    assert.equal(lost?.length, 1);
-    // Still lost for the side to move afterwards: nothing was missed.
-    const kept: Evaluate = async (fen, _depth, lines) => (fen === before ? winning.slice(0, lines) : [line(1, ['a7a6'], fen.includes(' b ') ? -900 : 0)]);
-    assert.deepEqual(await scanGame(game(moves), kept), []);
+  it('the mate that ends a game that was won anyway is nothing to find', async () => {
+    const won = { ...mate, [after(...MATE_IS_ON.slice(0, 4))]: [line(1, ['f1c4'], 700)] };
+    assert.equal((await find(game([...MATE_IS_ON, 'Qxf7#']), won)).length, 0);
+    assert.equal((await find(game([...MATE_IS_ON, 'Nc3']), won)).length, 1, 'but one that was missed is');
   });
+});
+
+describe('the combination', () => {
+  it('is played to its end, for as long as there is one right move', async () => {
+    const [p] = await find(game([...TRAP, 'Ne6'], 'black'), trap);
+    assert.deepEqual(p.moves, ['f3e5', 'd8g5', 'e5f7', 'g5g2', 'h1f1', 'g2e4', 'c4e2', 'd4f3']);
+    assert.deepEqual([p.kind, p.mateIn, p.numMoves, p.group, p.played], ['mate', 4, 4, 'missed', 'Ne6']);
+  });
+  it('stops where another move is as good, and keeps how it goes on', async () => {
+    const known = { ...trap, [after(...TRAP, 'Qg5', 'Nxf7')]: [line(1, ['g5g2', 'h1f1'], 800), line(2, ['a7a6'], 780)] };
+    const [p] = await find(game([...TRAP, 'Ne6'], 'black'), known);
+    assert.deepEqual([p.moves, p.kind, p.numMoves, p.gain, p.alternatives], [['f3e5', 'd8g5'], 'tactic', 1, 500, undefined]);
+    assert.deepEqual(p.line, ['d8g5', 'e5f7', 'g5g2']);
+  });
+  it('ends with taking what was won, also when that can be done in two ways', async () => {
+    const known = {
+      ...trap,
+      [after(...TRAP)]: [line(1, ['d8g5', 'e1g1', 'd7d5'], 500), line(2, ['d7d6'], -60)],
+      [after(...TRAP, 'Qg5', 'O-O')]: [line(1, ['d7d5'], 420), line(2, ['g5e5'], 400), line(3, ['h7h5'], 390), line(4, ['a7a6'], 0)],
+    };
+    const [p] = await find(game([...TRAP, 'Ne6'], 'black'), known);
+    assert.deepEqual(p.moves, ['f3e5', 'd8g5', 'e1g1', 'g5e5'], 'the one that takes the knight');
+    assert.deepEqual(p.alternatives, ['d7d5', 'h7h5']);
+  });
+  it('taking what hangs is none', async () => {
+    const hangs = ['e4', 'e5', 'Nf3', 'Nc6', 'a3', 'a6', 'Ng5'];
+    const known = { [after(...hangs)]: [line(1, ['d8g5'], 400), line(2, ['d7d6'], 0)] };
+    assert.equal((await find(game([...hangs, 'd6'], 'black'), known)).length, 0);
+  });
+  it('nothing was missed when the move played wins as well', async () => {
+    const known = { [after(...TRAP)]: trap[after(...TRAP)], [after(...TRAP, 'd6')]: [line(1, ['e5f3'], -480)] };
+    assert.equal((await find(game([...TRAP, 'd6'], 'black'), known)).length, 0);
+  });
+});
+
+describe('a search', () => {
   it('stops when asked to, and a game without moves has nothing in it', async () => {
-    const { evaluate } = engine('', []);
-    assert.equal(await scanGame(game(MISSED), evaluate, undefined, () => true), null);
-    assert.deepEqual(await scanGame(game([]), evaluate), []);
+    const { evaluate } = engine({});
+    assert.equal(await scanGame(game([...MATE_IS_ON, 'Nc3']), evaluate, undefined, () => true), null);
+    assert.deepEqual(await scanGame(game([]), evaluate), { puzzles: [], blunders: 0 });
   });
-  it('reports how far it is', async () => {
-    const { evaluate } = engine('', []);
+  it('says how far it is', async () => {
     const seen: number[] = [];
-    await scanGame(game(MISSED), evaluate, (done, of) => seen.push(done / of));
-    assert.equal(seen.length, MISSED.length + 1);
+    await scanGame(game([...MATE_IS_ON, 'Nc3']), engine({}).evaluate, (done, of) => seen.push(done / of));
     assert.equal(seen.at(-1), 1);
+    assert.deepEqual(seen, [...seen].sort((a, b) => a - b), 'never back');
   });
 });
 
 describe('the number of blunders', () => {
-  it('counts every blunder, also a smaller one and one in a lost position, but not a slip', () => {
+  it('counts every blunder, also one in a lost position, but not a slip', () => {
     assert.equal(isBlunder(150, -50), true);
     assert.equal(isBlunder(-300, -700), true);
     assert.equal(isBlunder(50, -50), false);
     assert.equal(isBlunder(1500, 900), false, 'still far ahead');
   });
-  it('is there beside the puzzles', async () => {
-    const { evaluate } = engine(gamePositions(MISSED)[6].fen, [line(1, ['h5f7'], null, 1), line(2, ['h5e5'], 100)]);
-    assert.equal((await scan(game(MISSED), evaluate))?.blunders, 1);
+  it('is that of the player, not of the opponent', async () => {
+    const count = async (color: 'white' | 'black') => (await scanGame(game([...MATE_IS_ON, 'Nc3', 'g6'], color), engine(mate).evaluate))?.blunders;
+    assert.equal(await count('white'), 1, 'the mate that was not played');
+    assert.equal(await count('black'), 1, 'the move that allowed it');
   });
 });
 
-describe('worthALook', () => {
-  it('a mate that is gone, or a clear win that is gone, within a margin', () => {
-    assert.equal(worthALook(9980, 500, 0), true);
-    assert.equal(worthALook(9980, 9980, 0), false, 'still mating just as fast');
-    assert.equal(worthALook(400, 0, 0), true);
-    assert.equal(worthALook(400, 350, 0), false);
-    assert.equal(worthALook(0, -400, 0), true, 'a blunder in a level position');
-    assert.equal(worthALook(-400, -900, 0), false, 'lost already');
-    assert.equal(worthALook(150, 50, 0), false);
-    assert.equal(worthALook(150, 50, 0.08), true, 'close to the limit: look again');
+describe('a puzzle of older rules, looked at again', () => {
+  const old = async (): Promise<OwnPuzzle> => {
+    const [p] = await find(game([...TRAP, 'Ne6'], 'black'), trap);
+    return { ...p, moves: ['f3e5', 'd8g5'], line: ['d8g5'], kind: 'tactic', mateIn: undefined, numMoves: 1, checked: RULES - 1, alternatives: ['a7a6'] };
+  };
+  it('gets the whole combination', async () => {
+    const now = await recheckPuzzle(await old(), engine(trap).evaluate);
+    assert.deepEqual([now?.moves.length, now?.kind, now?.mateIn, now?.checked, now?.alternatives, now?.left], [8, 'mate', 4, RULES, undefined, 0]);
   });
-});
-
-describe('recheckPuzzle', () => {
-  const p = gamePositions(MISSED);
-  const v = (cp: number, best: string) => ({ cp, mate: null, best });
-  const found = findMissed(game(MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), { ...v(400, 'h5e5'), pv: WINS_A_KNIGHT, second: 100 }, v(50, 'a7a6')], v(50, 'a2a3'));
-  const ask = (best: string, cp: number, second: number, left: number): Evaluate => async (fen) => (fen === p[6].fen ? [line(1, best === 'h5e5' ? WINS_A_KNIGHT : [best], cp), line(2, ['a2a3'], second)] : [line(1, ['a7a6'], -left)]);
-  it('an old puzzle stays when its move is still the best and the one played a blunder', async () => {
-    assert.equal(found.length, 1);
-    assert.equal((await recheckPuzzle(found[0], ask('h5e5', 500, 50, 20))).stays, true);
-    assert.equal((await recheckPuzzle(found[0], ask('g1f3', 500, 50, 20))).stays, false, 'another move is best');
-    assert.deepEqual((await recheckPuzzle(found[0], ask('h5e5', 500, 480, 20))).alternatives, ['a2a3'], 'the second good move is right too');
-    assert.equal((await recheckPuzzle(found[0], ask('h5e5', 100, 0, 20))).stays, false, 'a small slip');
-    assert.equal((await recheckPuzzle(found[0], ask('h5e5', 500, 50, 480))).stays, false, 'the move played won too');
+  it('is out when another move is as good', async () => {
+    const known = { [after(...TRAP)]: [line(1, ['d8g5'], 500), line(2, ['d7d6'], 450)] };
+    assert.equal(await recheckPuzzle(await old(), engine(known).evaluate), null);
   });
-  it('a mate and a solved puzzle stay without asking the engine', async () => {
+  it('stays as it is when it was solved, without asking the engine', async () => {
+    const solved = { ...(await old()), solved: true };
     const never: Evaluate = async () => assert.fail('not asked');
-    assert.equal((await recheckPuzzle({ ...found[0], kind: 'mate' }, never)).stays, true);
-    assert.equal((await recheckPuzzle({ ...found[0], solved: true }, never)).stays, true);
+    assert.deepEqual(await recheckPuzzle(solved, never), { ...solved, checked: RULES });
   });
 });

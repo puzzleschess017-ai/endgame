@@ -181,7 +181,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Why does a computer analysis show more mistakes?',
-        a: 'An analysis marks every mistake. Here the blunders are counted too, but only a missed tactic becomes a puzzle: a mate, a fork, a pin, a piece or the exchange.',
+        a: 'An analysis marks every mistake. Here the blunders are counted too, but only a real tactic becomes a puzzle: a moment when one move wins and no other one does.',
       },
     ],
   },

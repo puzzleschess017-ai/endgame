@@ -201,10 +201,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
       const expectedUci = puzzle.moves[index];
       const playedUci = `${orig}${dest}${promotion ?? ''}`;
       const isLastMove = index === puzzle.moves.length - 1;
-      // A puzzle may name other moves that are just as good for its last move (puzzles from the player's own games).
-      const alternatives = (puzzle as Puzzle & { alternatives?: string[] }).alternatives;
-      const correct =
-        playedUci === expectedUci || (isLastMove && test.isCheckmate()) || (isLastMove && Array.isArray(alternatives) && alternatives.includes(playedUci));
+      const correct = playedUci === expectedUci || (isLastMove && (test.isCheckmate() || puzzle.alternatives?.includes(playedUci) === true));
 
       if (!correct) {
         settledRef.current = true;

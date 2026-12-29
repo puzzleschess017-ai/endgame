@@ -463,7 +463,7 @@ export default function LoginPage() {
               <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signin' ? 'Welcome' : buying ? 'Create your account' : 'Create your free account'}</h1>
               {waiting > 0 && (
                 <p data-testid="auth-waiting" className="mt-2 text-sm font-bold text-[#39ff88] leading-snug">
-                  {waiting === 1 ? 'The chance you missed is waiting for you.' : `The ${waiting} chances you missed are waiting for you.`}
+                  {waiting === 1 ? 'A puzzle from your games is waiting for you.' : `${waiting} puzzles from your games are waiting for you.`}
                 </p>
               )}
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">

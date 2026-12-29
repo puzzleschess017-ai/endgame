@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { CheckCircle2, ChevronDown, ChevronRight, ExternalLink, Lock, Search, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Lock, Search, XCircle } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import PageFaq from '../components/PageFaq';
 import { PhoneTask } from '../components/PhoneBar';
-import { MISSED_LABEL, missedKind } from '../utils/missedKind';
-import { TACTIC_KINDS, type TacticKind } from '../utils/tactic';
 import PremiumOffer from '../components/PremiumOffer';
 import { LockMark, LOCKED_CLASS, UnlockNotice, useLocks } from '../components/locks';
 import {
@@ -25,22 +23,27 @@ import { dateLocale } from '../i18n';
 import { UciEngine, EngineMissingError, watchEngineDownload } from '../engine/client';
 import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import type { CycleCountOption, Puzzle } from '../types';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
 import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
 import { recheckPuzzle, scanGame, type Evaluate, type Scanned } from '../utils/gameScan';
+import { solutionPositions } from '../utils/solution';
+import type { TacticKind } from '../utils/tactic';
 import { takeGamesStart } from '../utils/gamesStart';
 import { goTo } from '../utils/goTo';
+import { playMoveSound } from '../utils/sound';
 import {
   addGame,
   blundersIn,
   byImpact,
   chances,
   EMPTY_STORE,
-  expectedChances,
+  expectedPuzzles,
   gameKey,
+  GROUPS,
   hasOldGames,
   isSearched,
   isUsername,
@@ -49,7 +52,6 @@ import {
   newestGame,
   nextPart,
   onlySite,
-  PER_GAME,
   removePlayer,
   REPORT_LEAST,
   RULES,
@@ -64,6 +66,7 @@ import {
   withPlayer,
   type Check,
   type GameSite,
+  type Group,
   type OwnGame,
   type OwnGamesStore,
   type OwnPuzzle,
@@ -91,6 +94,9 @@ const INPUT_CLASS =
 const LINK_CLASS =
   'text-[13px] font-semibold text-white/70 hover:text-white underline underline-offset-4 cursor-pointer disabled:opacity-60 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
+/** The buttons under a result, two in a row. */
+const RESULT_BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} !px-2 flex items-center justify-center gap-1.5 text-center leading-tight`;
+
 type Phase = 'form' | 'list' | 'training' | 'result';
 
 interface SearchState {
@@ -109,32 +115,46 @@ interface SearchState {
 /** How a search ended: how many games it went through, null when it was stopped before that was known, false when it failed. */
 type Searched = number | null | false;
 
-const TACTIC_LABEL: Record<TacticKind, { name: string; missed: string }> = {
-  mate: { name: 'Mate', missed: 'Missed mate' },
-  fork: { name: 'Fork', missed: 'Missed fork' },
-  pin: { name: 'Pin', missed: 'Missed pin' },
-  piece: { name: 'Piece', missed: 'Missed a piece' },
-  exchange: { name: 'Exchange', missed: 'Missed the exchange' },
+/** The three kinds of puzzles, one button each. */
+const GROUP_TEXT: Record<Group, { name: string; about: string }> = {
+  missed: { name: 'You missed', about: 'You played another move.' },
+  found: { name: 'You found', about: 'You played it in the game.' },
+  against: { name: 'Against you', about: 'Your opponent had it.' },
 };
 
-const tacticKind = (p: OwnPuzzle): TacticKind => (p.kind === 'mate' ? 'mate' : (p.tactic ?? 'piece'));
+const TACTIC_NAME: Record<TacticKind, string> = { mate: 'Mate', fork: 'Fork', pin: 'Pin', piece: 'Wins a piece', exchange: 'Wins the exchange' };
 
-/** What it was: a mate, a fork, a capture… Said only when it is solved: before that it would tell the player what to look for. */
-function missedLabel(p: OwnPuzzle): string {
-  if (p.kind === 'mate') return `Missed mate in ${p.mateIn}`;
-  if (p.tactic) return TACTIC_LABEL[p.tactic].missed;
-  return MISSED_LABEL[missedKind(p.fen, p.moves[0] ?? '', p.line[0] ?? p.moves[1] ?? '')];
+/** What it was: a mate, a fork, a pin… Said only when it is over: before that it would tell the player what to look for. */
+function nameOf(p: OwnPuzzle): string {
+  if (p.mateIn) return `Mate in ${p.mateIn}`;
+  return p.tactic ? TACTIC_NAME[p.tactic] : 'Tactic';
 }
 
-/** A score for the player, as every chess site writes it: "+4.8". */
+/** Which moment of which game it is, before the name of the opponent. */
+function momentOf(p: OwnPuzzle): string {
+  return p.group === 'against' ? `Move ${p.moveNumber}, you play for` : `Move ${p.moveNumber} against`;
+}
+
+/** What a right answer hears. */
+const praise = (p: OwnPuzzle) => (p.numMoves > 1 ? 'Solved!' : 'That is the move.');
+
+/** What happened in the game. */
+function inTheGame(p: OwnPuzzle): string {
+  if (p.group === 'found') return 'You found it in the game.';
+  if (p.group === 'missed') return `In the game you played ${p.played}.`;
+  return p.left === undefined ? 'Your opponent found it in the game.' : `In the game your opponent played ${p.played}.`;
+}
+
+/** A score as every chess site writes it: "+4.8". Between marks that keep the sign in front in Persian too. */
 function pawns(score: number): string {
   const value = (score / 100).toFixed(1);
-  return score > 0 ? `+${value}` : value.replace('-', '−');
+  return `\u2066${score > 0 ? `+${value}` : value.replace('-', '−')}\u2069`;
 }
 
-/** The task while solving, the same for a mate and for any other winning move, as in a real game. */
-function taskOf(side: 'white' | 'black'): string {
-  return `Find the best move for ${side === 'white' ? 'White' : 'Black'}`;
+/** The task. Of a mate the fastest is the right one, so it says in how many moves; for the rest the player has to see what there is, as in a game. */
+function taskOf(p: OwnPuzzle, side: 'white' | 'black'): string {
+  const who = side === 'white' ? 'White' : 'Black';
+  return p.mateIn ? `Find the mate in ${p.mateIn} for ${who}` : `Find the best move for ${who}`;
 }
 
 /** The position of a puzzle as the player had it, for looking at (not playable). */
@@ -163,10 +183,23 @@ function evaluator(engine: UciEngine): Evaluate {
 }
 
 /**
+ * How many engines search side by side: half the cores, and on a phone at most two. A search the page started by itself takes fewer, as
+ * the player is solving something meanwhile.
+ */
+function enginesFor(quiet: boolean): number {
+  const phone = window.matchMedia('(pointer: coarse)').matches;
+  const most = quiet || phone ? 2 : 4;
+  return Math.max(1, Math.min(most, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+}
+
+/** How fast the solution plays by itself. */
+const STEP_MS = 700;
+
+/**
  * Puzzles from your games: your recent games on Lichess and Chess.com, searched by the engine in this browser
- * (src/utils/gameScan.ts). Everybody can see the positions; solving them needs an account, which searches 10 games once a
- * week. Premium searches more games, whenever the player likes, trains them in Woodpecker cycles and has a weekly report.
- * The limits are in src/utils/access.ts.
+ * (src/utils/gameScan.ts): the combinations the player missed, those the player found, and those the opponent had. Everybody can see the
+ * positions; solving them needs an account, which searches 10 games once a week. Premium searches more games, whenever the player likes,
+ * trains them in Woodpecker cycles and has a weekly report. The limits are in src/utils/access.ts.
  */
 export default function OwnGamesPage() {
   useEffect(() => setPageTitle('Chess Puzzles From Your Own Games | Chess Tactics Guide'), []);
@@ -222,7 +255,8 @@ export default function OwnGamesPage() {
   /** The page was left. */
   const left = useRef(false);
   const loading = useRef<AbortController | null>(null);
-  const engineRef = useRef<UciEngine | null>(null);
+  /** The engines, the first of them for everything; the others only help a search. */
+  const engines = useRef<UciEngine[]>([]);
   const saveFound = useRef<() => void>(() => {});
   const stopSearch = useCallback(() => {
     stop.current = true;
@@ -234,7 +268,7 @@ export default function OwnGamesPage() {
       left.current = true;
       stopSearch();
       saveFound.current();
-      engineRef.current?.dispose();
+      for (const engine of engines.current) engine.dispose();
     };
   }, [stopSearch]);
 
@@ -320,14 +354,14 @@ export default function OwnGamesPage() {
           if (newerThan > 0) fresh.sort((a, b) => a.playedAt - b.playedAt);
           known += list.length - fresh.length;
           if (fresh.length === 0) continue;
-          engineRef.current ??= new UciEngine(undefined, 3);
+          engines.current[0] ??= new UciEngine(undefined, 3);
           // The engine is downloaded once; on a slow connection that takes a while, so the page says how far it is.
           const unwatch = watchEngineDownload((loaded) => {
             if (!stop.current) setSearch({ site: where, games: 0, game: 0, part: 0, quiet, engine: loaded });
           });
           try {
             // "Stop here" does not wait for the download, which goes on for the next search.
-            await Promise.race([engineRef.current.start(), stopped]);
+            await Promise.race([engines.current[0].start(), stopped]);
           } catch (err) {
             if (stop.current) return null;
             return fail(err instanceof EngineMissingError ? 'The engine is not available here right now.' : 'The engine could not be downloaded. Check your connection and try again.');
@@ -335,29 +369,57 @@ export default function OwnGamesPage() {
             unwatch();
           }
           if (stop.current) break;
-          const evaluate = evaluator(engineRef.current);
           // How many there will be in all: those here, and those still to come. The ones searched before count as done: a search of
           // 100 games goes from 11 to 100 when 10 are known, not from 1 to 90.
           const total = coming ? games : got;
+          const base = known + searched;
+          const results: Array<Scanned | undefined> = [];
+          /** How much of every game an engine is at is done. */
+          const parts = new Map<number, number>();
+          let taken = 0;
+          let done = 0;
+          let kept = 0;
           let shownAt = 0;
-          for (let i = 0; i < fresh.length && !stop.current; i++) {
-            const at = known + searched + 1;
-            const result = await scanGame(
-              fresh[i],
-              evaluate,
-              (move, of) => {
-                if (Date.now() - shownAt < 120) return;
-                shownAt = Date.now();
-                setSearch({ site: where, games: total, game: at, part: move / of, quiet });
-              },
-              () => stop.current,
-            );
-            if (!result) break;
-            batch.push([fresh[i], result]);
+          const progress = () => {
+            if (Date.now() - shownAt < 120) return;
+            shownAt = Date.now();
+            const all = done + [...parts.values()].reduce((sum, part) => sum + part, 0);
+            setSearch({ site: where, games: total, game: Math.min(total, base + Math.floor(all) + 1), part: all % 1, quiet });
+          };
+          const keep = (i: number) => {
+            const { puzzles, blunders } = results[i]!;
+            batch.push([fresh[i], results[i]!]);
             searched += 1;
             if (Date.now() - savedAt > SAVE_EVERY_MS) save();
-            else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], result.puzzles, result.blunders));
-          }
+            else setStore((s) => addGame(s ?? EMPTY_STORE, fresh[i], puzzles, blunders));
+          };
+          /** One engine takes one game after another, for as long as there are any. */
+          const work = async (engine: UciEngine) => {
+            const evaluate = evaluator(engine);
+            while (taken < fresh.length && !stop.current) {
+              const i = taken++;
+              const onMove = (move: number, of: number) => {
+                parts.set(i, move / of);
+                progress();
+              };
+              // A game the engine cannot make sense of holds nothing, and the search goes on.
+              const result = await scanGame(fresh[i], evaluate, onMove, () => stop.current).catch((): Scanned => ({ puzzles: [], blunders: 0 }));
+              parts.delete(i);
+              if (!result) return;
+              done += 1;
+              results[i] = result;
+              // New games are kept one after another: when the search ends early, the next one goes on from the last of them.
+              if (newerThan === 0) keep(i);
+              else while (results[kept]) keep(kept++);
+            }
+          };
+          // The first engine is at work while the others start. One that does not start is not missed.
+          const wanted = Math.min(enginesFor(quiet), fresh.length);
+          while (engines.current.length < wanted) engines.current.push(new UciEngine());
+          const helpers: Array<Promise<void>> = [];
+          for (const engine of engines.current.slice(1, wanted)) void engine.start().then(() => helpers.push(work(engine)), () => {});
+          await work(engines.current[0]);
+          await Promise.all(helpers);
         }
         save();
         saveFound.current = () => {};
@@ -376,6 +438,7 @@ export default function OwnGamesPage() {
         }
         return searched;
       } finally {
+        for (const engine of engines.current.splice(1)) engine.dispose();
         running.current = null;
         setSearch(null);
         over();
@@ -453,7 +516,7 @@ export default function OwnGamesPage() {
     setReplacing(false);
     setNote(null);
     setError(null);
-    setSelectedId(null);
+    setLook(null);
   };
   /** What goes on for the player shown until now stops; what it found is kept. */
   const pause = async () => {
@@ -499,15 +562,15 @@ export default function OwnGamesPage() {
     };
     saveFound.current = save;
     try {
-      engineRef.current ??= new UciEngine(undefined, 3);
-      await engineRef.current.start();
-      const evaluate = evaluator(engineRef.current);
+      engines.current[0] ??= new UciEngine(undefined, 3);
+      await engines.current[0].start();
+      const evaluate = evaluator(engines.current[0]);
       let savedAt = Date.now();
       for (let i = 0; i < todo.length && !stop.current; i++) {
         setChecking({ done: i + 1, of: todo.length });
-        const stays = await recheckPuzzle(todo[i], evaluate);
+        const now = await recheckPuzzle(todo[i], evaluate);
         if (stop.current) break;
-        checks.set(todo[i].puzzleId, stays);
+        checks.set(todo[i].puzzleId, now);
         if (Date.now() - savedAt > SAVE_EVERY_MS) {
           save();
           savedAt = Date.now();
@@ -548,29 +611,42 @@ export default function OwnGamesPage() {
 
   // ---- What was found ----
 
-  // The newest game first; for a guest, who can only look, the biggest misses first.
+  // The newest game first; for a guest, who can only look, the most impressive one first. Those found by older rules wait until they are
+  // looked at again.
   const list = useMemo(() => {
-    const found = view ? chances(view) : [];
+    const found = view ? chances(view).filter((p) => p.solved || (p.checked ?? 0) >= RULES) : [];
     return access.solve ? found : found.sort(byImpact);
   }, [view, access]);
-  const unsolved = useMemo(() => (access.solve ? list.filter((p) => !p.solved) : []), [list, access]);
-  /** Only the puzzles of one tactic, when the player chose one. */
-  const [only, setOnly] = useState<TacticKind | null>(null);
-  const kinds = TACTIC_KINDS.map((kind) => ({ kind, count: unsolved.filter((p) => tacticKind(p) === kind).length })).filter((k) => k.count > 0);
-  const chosen = only && kinds.some((k) => k.kind === only) ? only : null;
-  const open = useMemo(() => (chosen ? unsolved.filter((p) => tacticKind(p) === chosen) : unsolved), [unsolved, chosen]);
+  const groups = useMemo(
+    () =>
+      GROUPS.map((group) => {
+        const all = list.filter((p) => p.group === group);
+        return { group, all, open: access.solve ? all.filter((p) => !p.solved) : [] };
+      }),
+    [list, access],
+  );
+  /** The one to go on with: the first that has something left. */
+  const upNext = groups.find((g) => g.open.length > 0);
   const solvedOnes = useMemo(() => (access.solve ? list.filter((p) => p.solved) : []), [list, access]);
   const games = Object.keys(view?.games ?? {}).length;
-  /** All the blunders, of which the puzzles are only the biggest. */
   const counted = useMemo(() => (view ? blundersIn(view) : null), [view]);
   /** A free account searches once a week: when the next search opens, 0 when it may search now. */
   const opensAt = searchOpensAt(store, access.everyDays, Date.now());
   const lastLook = store?.players[who]?.checkedAt ?? 0;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** What a guest looks at: the puzzles of one button, one after another. */
+  const [look, setLook] = useState<{ group: Group; at: number } | null>(null);
+  const looked = groups.find((g) => g.group === look?.group)?.all ?? [];
   // While the page goes through new games by itself the board keeps its position, and does not change with every chance found.
   const firstId = useRef<string | null>(null);
-  if (!newGames) firstId.current = (open[0] ?? list[0])?.puzzleId ?? null;
-  const shown = list.find((p) => p.puzzleId === selectedId) ?? list.find((p) => p.puzzleId === firstId.current) ?? list[0] ?? null;
+  if (!newGames) firstId.current = (upNext?.open[0] ?? groups.find((g) => g.all.length > 0)?.all[0])?.puzzleId ?? null;
+  /** The board shows this one, and its group is `shownAll`. */
+  const shown = looked[(look?.at ?? 0) % (looked.length || 1)] ?? list.find((p) => p.puzzleId === firstId.current) ?? list[0] ?? null;
+  const shownAll = groups.find((g) => g.group === shown?.group)?.all ?? [];
+  const lookAtOne = (group: Group, at: number) => {
+    setLook({ group, at });
+    // On a phone the board is under the panel.
+    document.querySelector('.board-shell')?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
 
   // ---- Solving one by one ----
 
@@ -603,18 +679,42 @@ export default function OwnGamesPage() {
     setScore({ solved: 0, missed: 0 });
     setQueue(puzzles);
     setIndex(0);
+    setStep(null);
     setOutcome(null);
     setPhase('training');
     solver.loadPuzzle(puzzles[0]);
   };
   const finish = () => {
     if (score.solved + score.missed > 0) recordRunEnd('streak', score.missed);
-    setSelectedId(null);
+    setStep(null);
     setPhase('list');
   };
+
+  // ---- The solution on the board, once it is over ----
+
+  /** How many moves of the line are on the board; null: the board is as the player left it. */
+  const [step, setStep] = useState<number | null>(null);
+  const line = useMemo(() => (queue[index] ? solutionPositions({ fen: queue[index].fen, moves: [queue[index].moves[0], ...queue[index].line] }) : []), [queue, index]);
+  /** It plays by itself until somebody steps through it. */
+  const [playsLine, setPlaysLine] = useState(false);
+  useEffect(() => {
+    if (!playsLine || step === null) return;
+    if (step >= line.length - 1) return setPlaysLine(false);
+    const timer = window.setTimeout(() => {
+      setStep(step + 1);
+      playMoveSound('move');
+    }, STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [playsLine, step, line]);
+  const showLine = (at: number, plays = false) => {
+    setStep(Math.max(1, Math.min(line.length - 1, at)));
+    setPlaysLine(plays);
+  };
+
   const next = () => {
     if (index + 1 >= queue.length) return finish();
     setIndex(index + 1);
+    setStep(null);
     setOutcome(null);
     setPhase('training');
     solver.loadPuzzle(queue[index + 1]);
@@ -639,22 +739,50 @@ export default function OwnGamesPage() {
   const taken = before && isUsername(user.trim()) && user.trim().toLowerCase() !== before.toLowerCase() ? before : null;
   const current = queue[index];
   const playing = phase === 'training' || phase === 'result';
+  /** On a phone the panel is under the board: what comes after an answer stands between the two. */
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const nextButton = (
+    <button type="button" onClick={next} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="own-next">
+      {index + 1 < queue.length ? 'Next puzzle' : 'Finish'}
+    </button>
+  );
+  const solutionButtons =
+    step === null ? (
+      <button type="button" onClick={() => showLine(1, true)} className={RESULT_BUTTON_CLASS} data-testid="own-show">
+        <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" /> Show solution
+      </button>
+    ) : (
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={() => showLine(step - 1)} disabled={step <= 1} aria-label="Previous move" className={RESULT_BUTTON_CLASS} data-testid="own-step-back">
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => showLine(step + 1)} disabled={step >= line.length - 1} aria-label="Next move" className={RESULT_BUTTON_CLASS} data-testid="own-step-on">
+          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
+    );
   const setSize = Math.min(list.length, OWN_SET_MAX);
-  const board = playing || !shown || phase === 'form' ? solver.boardProps : { ...solver.boardProps, ...positionOf(shown) };
+  const inLine = phase === 'result' && step !== null ? line[step] : undefined;
+  const board = inLine
+    ? { ...solver.boardProps, fen: inLine.fen, lastMove: inLine.lastMove, turnColor: inLine.turnColor, check: inLine.check && inLine.turnColor, dests: new Map<Key, Key[]>(), hintArrow: null, viewOnly: true }
+    : playing || !shown || phase === 'form'
+      ? solver.boardProps
+      : { ...solver.boardProps, ...positionOf(shown) };
 
   return (
     <TrainerLayout
       setupFirst={!playing}
-      playing={phase === 'training'}
+      playing={phase === 'training' ? index + 1 : phase === 'result' ? 0 : false}
+      belowBoard={!wide && phase === 'result' && outcome ? <div className="grid grid-cols-2 gap-2.5">{solutionButtons}{nextButton}</div> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
       phoneBar={
         // It stays after the answer, so the board does not jump up and down between two puzzles.
         !playing || !current ? undefined : phase === 'result' && outcome ? (
-          <PhoneTask text={outcome.solved ? 'That is the move.' : 'Not this time.'} right={`${index + 1}/${queue.length}`} />
+          <PhoneTask text={outcome.solved ? praise(current) : 'Not this time.'} right={`${index + 1}/${queue.length}`} />
         ) : (
-          <PhoneTask side={solver.playerColor} text={taskOf(solver.playerColor)} right={`${index + 1}/${queue.length}`} />
+          <PhoneTask side={solver.playerColor} text={taskOf(current, solver.playerColor)} right={`${index + 1}/${queue.length}`} />
         )
       }
       footer={phase === 'form' && !busy ? <PageFaq path="/games" collapsible /> : undefined}
@@ -663,14 +791,14 @@ export default function OwnGamesPage() {
         <div className={COMPACT_CARD_CLASS} data-testid="own-games">
           {/* On a phone the panel is under the board: while solving, the result and "Next puzzle" come first there. */}
           <div className={playing ? 'max-lg:sr-only' : 'flex flex-col gap-2'}>
-            <h2 className="text-lg font-bold text-white tracking-tight">What you missed in your games</h2>
+            <h2 className="text-lg font-bold text-white tracking-tight">Tactics from your games</h2>
             {phase === 'list' && store && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
           </div>
 
           {phase === 'form' && !busy && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-relaxed">
-                Type your username. The engine goes through your newest games, counts your blunders and turns the tactics you missed into puzzles.
+                Type your username. The engine goes through your newest games and turns the tactics in them into puzzles: those you missed, those you found and those your opponent had.
               </p>
               <SettingRow label="Site">
                 <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`}>
@@ -738,7 +866,7 @@ export default function OwnGamesPage() {
                 </p>
               )}
               <button type="submit" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="own-analyse">
-                <Search className="w-4 h-4" aria-hidden="true" /> Show what I missed
+                <Search className="w-4 h-4" aria-hidden="true" /> Search my games
               </button>
               {games > 0 ? (
                 <button type="button" onClick={() => setPhase('list')} className={SECONDARY_BUTTON_CLASS}>
@@ -746,7 +874,7 @@ export default function OwnGamesPage() {
                 </button>
               ) : (
                 <p className="text-xs font-medium text-white/55">
-                  {tier === 'guest' ? 'You see what you missed without an account; to solve it, create a free one. ' : ''}The search runs in your browser: about half a minute for 10 games.
+                  {tier === 'guest' ? 'You see the positions without an account; to solve them, create a free one. ' : ''}The search runs in your browser: about half a minute for 10 games.
                 </p>
               )}
             </form>
@@ -758,22 +886,11 @@ export default function OwnGamesPage() {
             <>
               {!busy && games > 0 && (
                 <div className="flex flex-col gap-0.5" role="status" data-testid="own-summary">
-                  <p className="text-base font-bold text-white leading-snug">
-                    {counted && counted.blunders > 0
-                      ? `Blunders: ${counted.blunders} in ${counted.games} games.`
-                      : list.length === 0
-                        ? `Nothing missed in ${games} games. Well played!`
-                        : list.length === 1
-                          ? `You missed 1 chance in ${games} games.`
-                          : `You missed ${list.length} chances in ${games} games.`}
-                  </p>
+                  <p className="text-base font-bold text-white leading-snug">{list.length > 0 ? `Tactics: ${list.length} in ${games} games.` : `No tactics found in ${games} games.`}</p>
                   {counted && counted.blunders > 0 && (
-                    <p className="text-[13px] font-semibold text-white/65 leading-snug">
-                      <span>{`Missed tactics to solve: ${list.length}, at most ${PER_GAME} a game.`}</span>{' '}
-                      {/* Why so many blunders make so few puzzles. */}
-                      {list.length > 0 && counted.blunders > list.length && (
-                        <span className="font-medium">In the other blunders there was no tactic to find: you left something hanging, or a quiet move was better.</span>
-                      )}
+                    // Why so many blunders make so few puzzles.
+                    <p className="text-[13px] font-medium text-white/65 leading-snug">
+                      <span className="font-semibold">{`Your blunders: ${counted.blunders}.`}</span> <span>Only a real tactic becomes a puzzle, not a piece that was left hanging.</span>
                     </p>
                   )}
                 </div>
@@ -795,50 +912,40 @@ export default function OwnGamesPage() {
                   {error}
                 </p>
               )}
-              {!busy && kinds.length > 1 && (
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tactics" data-testid="own-kinds">
-                  {kinds.map(({ kind, count: n }) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      aria-pressed={chosen === kind}
-                      onClick={() => setOnly(chosen === kind ? null : kind)}
-                      data-testid={`own-kind-${kind}`}
-                      className={`min-h-[34px] inline-flex items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-                        chosen === kind ? 'bg-[#39ff88] border-[#39ff88] text-black' : 'bg-[#0d0d0d] border-white/15 text-white/85 hover:border-white/45'
-                      }`}
-                    >
-                      <span>{TACTIC_LABEL[kind].name}</span> <span className="tabular-nums opacity-70">{n}</span>
-                    </button>
+              {/* Three buttons, each starts its puzzles. Everything else waits in the lines below. */}
+              {list.length > 0 && (
+                <div className="flex flex-col gap-2" data-testid="own-groups">
+                  {groups.map(({ group, all, open }) => (
+                    <GroupButton
+                      key={group}
+                      group={group}
+                      solved={all.length - open.length}
+                      of={all.length}
+                      locked={!access.solve}
+                      first={group === upNext?.group}
+                      looked={!access.solve && shown?.group === group}
+                      onPress={() => (access.solve ? start(open) : lookAtOne(group, 0))}
+                    />
                   ))}
                 </div>
               )}
-              {/* One big button, and the puzzles under it. Everything else waits in the lines below. */}
-              {!busy && access.training && open.length > 0 && (
-                <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
-                  {open.length === 1 ? 'Solve 1 puzzle' : `Solve ${open.length} puzzles`}
-                </button>
-              )}
-              {!busy && tier === 'free' && open.length > 0 && (
-                <button type="button" onClick={() => start(open)} className={PRIMARY_BUTTON_CLASS} data-testid="own-train">
-                  {open.length === 1 ? 'Solve your free puzzle' : `Solve your ${open.length} free puzzles`}
-                </button>
-              )}
-              {!busy && list.length > 0 && access.solve && unsolved.length === 0 && (
-                <p className="flex items-center gap-2 text-sm font-bold text-[#39ff88]" data-testid="own-all-solved">
-                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> You solved them all.
-                </p>
-              )}
-              {(access.solve ? open : list).length > 0 && (
-                <Rows
-                  puzzles={access.solve ? open : list}
-                  className={tier === 'guest' ? 'max-h-[190px]' : 'max-h-[186px]'}
-                  testId="own-list"
-                  open={access.solve}
-                  shownId={shown?.puzzleId}
-                  onSelect={setSelectedId}
-                  onSolve={(p) => start([p])}
-                />
+              {!busy && !access.solve && shown && (
+                <div className="flex items-center justify-between gap-3 text-[13px] font-semibold" data-testid="own-look">
+                  <p className="min-w-0 truncate text-white/65">
+                    <span>{momentOf(shown)}</span> <span className="notranslate text-white">{shown.opponent}</span>
+                  </p>
+                  {shownAll.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => lookAtOne(shown.group, shownAll.indexOf(shown) + 1)}
+                      data-testid="own-look-next"
+                      className="shrink-0 min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-white/20 pl-3 pr-1.5 tabular-nums text-white hover:border-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                    >
+                      {`${shownAll.indexOf(shown) + 1}/${shownAll.length}`} <span className="sr-only">Next puzzle</span>
+                      <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               )}
 
               {!busy && tier === 'guest' && list.length > 0 && (
@@ -851,7 +958,7 @@ export default function OwnGamesPage() {
                     <button
                       type="button"
                       onClick={() => void searchNew(access.counts.at(-1)!, true)}
-                      className={open.length > 0 ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}
+                      className={upNext ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}
                       data-testid="own-search-again"
                     >
                       {`Search your last ${access.counts.at(-1)!} games`}
@@ -865,7 +972,11 @@ export default function OwnGamesPage() {
                 <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
                   {solvedOnes.length > 0 && (
                     <More id="solved" title={`Solved: ${solvedOnes.length}`} part={part} onPart={setPart}>
-                      <Rows puzzles={solvedOnes} className="max-h-[150px]" testId="own-solved" open shownId={shown?.puzzleId} onSelect={setSelectedId} onSolve={(p) => start([p])} />
+                      <ul className="flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 max-h-[150px]" data-testid="own-solved">
+                        {solvedOnes.map((p) => (
+                          <SolvedRow key={p.puzzleId} puzzle={p} onSolve={() => start([p])} />
+                        ))}
+                      </ul>
                     </More>
                   )}
                   {access.training && list.length >= OWN_SET_MIN && (
@@ -941,24 +1052,26 @@ export default function OwnGamesPage() {
 
           {playing && current && (
             <div className="flex flex-col gap-3">
-              <div className="grid grid-cols-3 gap-2.5">
+              {/* Not on a phone: the line above the board says which puzzle it is, and the answer comes closer to the board. */}
+              <div className="grid grid-cols-3 gap-2.5 max-lg:hidden">
                 <StatTile label="Puzzle" value={`${index + 1} / ${queue.length}`} />
                 <StatTile label="Solved" value={String(score.solved)} tone="good" />
-                <StatTile label="Missed" value={String(score.missed)} />
+                <StatTile label="Incorrect" value={String(score.missed)} />
               </div>
               <p className="text-[13px] font-semibold text-white/60">
-                <span>{`Move ${current.moveNumber} against`}</span> <span className="notranslate text-white/85">{current.opponent}</span>
+                <span className="text-white/85">{GROUP_TEXT[current.group].name}</span> <span aria-hidden="true">|</span> <span>{momentOf(current)}</span>{' '}
+                <span className="notranslate text-white/85">{current.opponent}</span>
               </p>
               {phase === 'training' && (
                 <p className="text-base font-bold text-white" aria-live="polite">
-                  {taskOf(solver.playerColor)}
+                  {taskOf(current, solver.playerColor)}
                 </p>
               )}
               {phase === 'result' && outcome && (
                 <div className="flex flex-col gap-2.5" role="status" data-testid="own-result">
                   {outcome.solved ? (
                     <p className="flex items-center gap-2 font-bold text-[#39ff88]">
-                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> That is the move.
+                      <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> {praise(current)}
                     </p>
                   ) : (
                     <p className="flex items-center gap-2 font-bold text-rose-300">
@@ -966,30 +1079,38 @@ export default function OwnGamesPage() {
                       {outcome.answer ? `Not this time: the move was ${outcome.answer}.` : 'Not this time.'}
                     </p>
                   )}
-                  <p className="text-sm font-medium text-white/70">{`In the game you played ${current.played}.`}</p>
+                  <p className="text-sm font-medium text-white/70">
+                    {(current.mateIn || current.tactic) && (
+                      <>
+                        <span className="font-bold text-white">{nameOf(current)}</span>.{' '}
+                      </>
+                    )}
+                    <span>{inTheGame(current)}</span>
+                  </p>
                   {current.kind === 'tactic' && current.left !== undefined && (
                     // Both scores: seen alone, the right move only keeps what was there, and the miss does not show.
                     <div className="grid grid-cols-2 gap-2.5" data-testid="own-scores">
                       <StatTile label="After the right move" value={pawns(current.gain)} tone="good" />
-                      <StatTile label="After your move" value={pawns(current.left)} tone="bad" />
+                      <StatTile label={current.group === 'against' ? 'After the move played' : 'After your move'} value={pawns(current.left)} tone="bad" />
                     </div>
                   )}
                   {current.line.length > 1 && (
                     <p className="text-sm font-medium text-white/85">
-                      <span className="text-white/60">Best line:</span> <span className="notranslate font-semibold" data-testid="own-line">{lineText(current)}</span>
+                      <span className="text-white/60">Best line:</span> <span className="notranslate font-semibold" dir="ltr" data-testid="own-line">{lineText(current)}</span>
                     </p>
                   )}
-                  <button type="button" onClick={next} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="own-next">
-                    {index + 1 < queue.length ? 'Next puzzle' : 'Finish'}
-                  </button>
-                  <a href={current.gameUrl} target="_blank" rel="noopener noreferrer" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-1.5 no-underline`}>
-                    Open the game <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                  {wide && nextButton}
+                  <div className={wide ? 'grid grid-cols-2 gap-2.5' : ''} data-testid="own-solution">
+                    {wide && solutionButtons}
+                    <a href={current.gameUrl} target="_blank" rel="noopener noreferrer" className={`${RESULT_BUTTON_CLASS} no-underline`}>
+                      Open the game <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
               )}
               {phase === 'training' && (
                 <button type="button" onClick={finish} className={SECONDARY_BUTTON_CLASS}>
-                  Back to the list
+                  Back to your games
                 </button>
               )}
             </div>
@@ -1003,11 +1124,11 @@ export default function OwnGamesPage() {
 /** What Premium would add for this player, with their own numbers. */
 function offerText(store: OwnGamesStore): string {
   const most = Math.max(...ACCESS.premium.games.counts);
-  const expected = expectedChances(store, most);
+  const expected = expectedPuzzles(store, most);
   if (expected !== null && expected > chances(store).length) {
-    return `Premium searches your last ${most} games, any day you like: about ${expected} chances, trained in cycles until you see them at once.`;
+    return `Premium searches your last ${most} games, any day you like: about ${expected} puzzles, trained in cycles until you see them at once.`;
   }
-  return `Premium searches your last ${most} games and trains what you missed in cycles until you see it at once.`;
+  return `Premium searches your last ${most} games and trains the tactics in them in cycles until you see them at once.`;
 }
 
 /** Whose games these are. With a player on both sites it is a choice: one at a time. */
@@ -1052,23 +1173,28 @@ function More<T extends string>({ id, title, part, onPart, children }: { id: T; 
   );
 }
 
-interface RowsProps {
-  puzzles: OwnPuzzle[];
-  className: string;
-  testId: string;
-  open: boolean;
-  shownId?: string;
-  onSelect: (id: string) => void;
-  onSolve: (p: OwnPuzzle) => void;
-}
-
-function Rows({ puzzles, className, testId, open, shownId, onSelect, onSolve }: RowsProps) {
+/** One of the three kinds: pressing it starts what is left of it; a guest only looks at the positions. */
+function GroupButton({ group, solved, of, locked, first, looked, onPress }: { group: Group; solved: number; of: number; locked: boolean; /** The one to go on with. */ first: boolean; /** Its position is on the board. */ looked: boolean; onPress: () => void }) {
+  const over = of === 0 || (!locked && solved === of);
+  const { name, about } = GROUP_TEXT[group];
   return (
-    <ul className={`flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 ${className}`} data-testid={testId}>
-      {puzzles.map((p) => (
-        <Row key={p.puzzleId} puzzle={p} open={open} selected={shownId === p.puzzleId} onSelect={() => onSelect(p.puzzleId)} onSolve={() => onSolve(p)} />
-      ))}
-    </ul>
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={over}
+      aria-pressed={locked ? looked : undefined}
+      data-testid={`own-group-${group}`}
+      className={`w-full min-h-[60px] flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left rtl:text-right transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] ${
+        first ? 'btn-shine bg-[#39ff88] border-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d] cursor-pointer' : over ? 'bg-[#0d0d0d] border-white/10 text-white/60' : `text-white cursor-pointer ${looked ? 'bg-[#222222] border-white/45' : 'bg-[#0d0d0d] border-white/20 hover:border-white'}`
+      }`}
+    >
+      <span className="flex-1 min-w-0">
+        <span className="block text-base font-bold leading-tight">{name}</span>
+        <span className={`block text-[13px] font-medium leading-snug ${first ? 'text-[#0d0d0d]/75' : 'text-white/60'}`}>{about}</span>
+      </span>
+      <span className="shrink-0 text-lg font-bold tabular-nums">{locked ? of : `${solved}/${of}`}</span>
+      {of > 0 && (locked ? <Lock className="w-4 h-4 shrink-0 text-white/45" aria-hidden="true" /> : over ? <CheckCircle2 className="w-5 h-5 shrink-0 text-[#39ff88]" aria-hidden="true" /> : <ChevronRight className="w-5 h-5 shrink-0 rtl:rotate-180" aria-hidden="true" />)}
+    </button>
   );
 }
 
@@ -1129,7 +1255,7 @@ function NewGames({ search, onStop }: { search: SearchState; onStop: () => void 
   return (
     <div className="flex items-center gap-2 text-[13px] font-semibold text-white/65" data-testid="own-new-games">
       <span className="w-3 h-3 shrink-0 rounded-full border-2 border-white/25 border-t-[#39ff88] animate-spin" aria-hidden="true" />
-      <span className="flex-1 min-w-0 truncate">{`Searching your new games: ${search.game} of ${search.games}`}</span>
+      <span className="flex-1 min-w-0 truncate">{`Searching your games: ${search.game} of ${search.games}`}</span>
       <button type="button" onClick={onStop} className="shrink-0 hover:text-white underline underline-offset-4 cursor-pointer" data-testid="own-stop">
         Stop here
       </button>
@@ -1137,54 +1263,39 @@ function NewGames({ search, onStop }: { search: SearchState; onStop: () => void 
   );
 }
 
-/** One missed chance: the move and the game, and what it was once it is solved. Pressing it shows the position; one that may be solved starts at once. */
-function Row({ puzzle: p, open, selected, onSelect, onSolve }: { puzzle: OwnPuzzle; open: boolean; selected: boolean; onSelect: () => void; onSolve: () => void }) {
-  const Icon = p.solved ? CheckCircle2 : open ? null : Lock;
+/** One that is solved: what it was and from which game. Pressing it starts it again. */
+function SolvedRow({ puzzle: p, onSolve }: { puzzle: OwnPuzzle; onSolve: () => void }) {
   return (
     <li>
       <button
         type="button"
-        onClick={open ? onSolve : onSelect}
-        aria-pressed={selected}
+        onClick={onSolve}
         data-testid="own-row"
-        data-open={open || undefined}
-        className={`w-full flex items-center gap-2.5 rounded-lg border px-3 py-1.5 text-left text-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
-          selected && !open ? 'bg-[#222222] border-white/30' : 'bg-[#0d0d0d] border-white/10 hover:border-white/40'
-        }`}
+        className="w-full flex items-center gap-2.5 rounded-lg border border-white/10 bg-[#0d0d0d] px-3 py-1.5 text-left rtl:text-right text-sm cursor-pointer hover:border-white/40 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
       >
-        {Icon && <Icon className={`w-4 h-4 shrink-0 ${p.solved ? 'text-[#39ff88]' : 'text-white/45'}`} aria-hidden="true" />}
-        {p.solved ? (
-          <>
-            <span className="font-bold whitespace-nowrap text-white">{missedLabel(p)}</span>
-            {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{pawns(p.gain)}</span>}
-            <span className="ml-auto min-w-0 truncate text-xs font-semibold text-white/50 notranslate">{p.opponent}</span>
-          </>
-        ) : (
-          <>
-            <span className={`font-bold whitespace-nowrap ${open ? 'text-white' : 'text-white/75'}`}>{`Move ${p.moveNumber} against`}</span>
-            <span className={`min-w-0 truncate font-semibold notranslate ${open ? 'text-white/75' : 'text-white/60'}`}>{p.opponent}</span>
-            {open && <ChevronRight className="ml-auto w-4 h-4 shrink-0 text-white/50" aria-hidden="true" />}
-          </>
-        )}
+        <CheckCircle2 className="w-4 h-4 shrink-0 text-[#39ff88]" aria-hidden="true" />
+        <span className="font-bold whitespace-nowrap text-white">{nameOf(p)}</span>
+        {p.kind === 'tactic' && <span className="font-bold tabular-nums text-[#39ff88]">{pawns(p.gain)}</span>}
+        <span className="ml-auto rtl:ml-0 rtl:mr-auto min-w-0 truncate text-xs font-semibold text-white/50 notranslate">{p.opponent}</span>
       </button>
     </li>
   );
 }
 
-/** Premium: this week against last week, and the last eight weeks as bars (chances missed per game). */
+/** Premium: this week against last week, and the last eight weeks as bars (blunders per game). */
 function Report({ store }: { store: OwnGamesStore }) {
   const weeks = weeklyReport(store, Date.now());
   if (weeks.every((w) => w.games === 0)) return null;
   const [last, now] = weeks.slice(-2);
   const trend = reportTrend([last, now]);
   // A week with one or two games says nothing: one bad game there would make every other week look like nothing.
-  const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.missed / w.games : 0));
+  const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.blunders / w.games : 0));
   const top = Math.max(...rates, 0.01);
   return (
     <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2.5">
       <div className="min-w-0 flex flex-col">
-        <p className="text-sm font-bold text-white">{`This week: ${now.missed} missed in ${now.games} games`}</p>
-        <p className="text-[13px] font-medium text-white/60">{`Last week: ${last.missed} missed in ${last.games} games`}</p>
+        <p className="text-sm font-bold text-white">{`This week: ${now.blunders} blunders in ${now.games} games`}</p>
+        <p className="text-[13px] font-medium text-white/60">{`Last week: ${last.blunders} blunders in ${last.games} games`}</p>
         {trend !== null && trend !== 0 && (
           <p className={`text-[13px] font-bold ${trend < 0 ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}>{trend < 0 ? `${-trend}% fewer per game` : `${trend}% more per game`}</p>
         )}
