@@ -252,7 +252,7 @@ export default function SettingsPanel({
           text="You played your free trial set. Create a free account to keep your results and train with bigger sets."
         />
         <div className="flex flex-col gap-2" data-testid="still-open">
-          <p className="text-[13px] font-semibold text-white/75">Open without an account:</p>
+          <p className="text-[13px] font-semibold text-white/75">Play without an account:</p>
           <div className="grid grid-cols-3 gap-1.5">
             {STILL_OPEN.map(({ href, label }) => (
               <a
