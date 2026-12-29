@@ -32,6 +32,8 @@ export function useLocks(tier: Tier) {
   };
 }
 
+export type Locks = ReturnType<typeof useLocks>;
+
 /** Small lock in the corner of a locked choice (the button must be `relative`). `small` is for the low, dense buttons. */
 export function LockMark({ small = false }: { small?: boolean }) {
   return (

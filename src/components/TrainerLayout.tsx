@@ -50,6 +50,8 @@ interface TrainerLayoutProps {
   stickyPanel?: boolean;
   /** The size and the settings of the board stand right under it, above what `belowBoard` holds. */
   controlsFirst?: boolean;
+  /** A page to choose from, in the whole width: while it is given, there is no board and no panel, and it has the heading (h1). */
+  instead?: ReactNode;
 }
 
 const ROUND_BUTTON_CLASS =
@@ -76,6 +78,7 @@ export default function TrainerLayout({
   hideBoardControls = false,
   stickyPanel = false,
   controlsFirst = false,
+  instead,
 }: TrainerLayoutProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { session } = useAuth();
@@ -98,7 +101,7 @@ export default function TrainerLayout({
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [!instead]);
   // On a phone a button of the panel starts a run or goes back to the setup, and the end of a run puts new buttons under the
   // board: bring what comes next into view.
   const last = useRef({ setupFirst, playing });
@@ -144,7 +147,8 @@ export default function TrainerLayout({
     <>
       <AppShell username={username} calm>
         {/* The board is the page, so the heading is for screen readers and search engines; the text under the trainer repeats it. */}
-        {text && <h1 className="sr-only">{text.h1}</h1>}
+        {text && !instead && <h1 className="sr-only">{text.h1}</h1>}
+        {instead ?? (
         <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8 pt-1 xl:pt-0">
           <section
             ref={boardRef}
@@ -202,6 +206,7 @@ export default function TrainerLayout({
             }`}
           >{panel}</aside>
         </div>
+        )}
         {text && !session && <PageAbout text={text} />}
         {/* Not on a big screen: there the board, the panel and the links at the bottom fill the window without scrolling. */}
         {footer && <div className="xl:hidden">{footer}</div>}

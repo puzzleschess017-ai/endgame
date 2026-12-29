@@ -43,16 +43,23 @@ export function PremiumOfferLink({ from, text }: { from: OfferPlace; text: strin
   );
 }
 
-function Offer({ text, from }: { text: ReactNode; from: OfferPlace }) {
+interface OfferProps {
+  text: ReactNode;
+  from: OfferPlace;
+  /** In the whole width of a page: the button stands next to the text, not under it. */
+  wide?: boolean;
+}
+
+function Offer({ text, from, wide = false }: OfferProps) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3.5" data-testid="premium-offer">
-      <p className="text-sm font-semibold text-white leading-snug">{text}</p>
-      <PremiumOfferButton from={from} />
+    <div className={`flex flex-col gap-2.5 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3.5 ${wide ? 'sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5' : ''}`} data-testid="premium-offer">
+      <p className={`text-sm font-semibold text-white leading-snug ${wide ? 'sm:text-[15px]' : ''}`}>{text}</p>
+      <PremiumOfferButton from={from} className={wide ? 'sm:!w-auto sm:shrink-0 sm:px-6' : ''} />
     </div>
   );
 }
 
-export default function PremiumOffer({ guests = false, ...offer }: { text: ReactNode; from: OfferPlace; guests?: boolean }) {
+export default function PremiumOffer({ guests = false, ...offer }: OfferProps & { guests?: boolean }) {
   const { tier } = useAuth();
   return tier === 'free' || (guests && tier === 'guest') ? <Offer {...offer} /> : null;
 }
