@@ -1,4 +1,4 @@
-# The squares of the board in the reminder email (server/boardImage.ts): every piece on every kind of square, in one picture.
+# The squares of the board in the daily email (server/boardImage.ts): every piece on every kind of square, in one picture.
 # 13 across: no piece, then wK wQ wR wB wN wP bK bQ bR bB bN bP. 4 down: light, dark, light and dark of the last move.
 # The colours and the pieces are the ones the site starts with (src/utils/appearance.ts). Needs Playwright and Pillow.
 #   python3 scripts/make-board-tiles.py

@@ -75,6 +75,9 @@ function DailyMailBox({ checked, onChange }: { checked: boolean; onChange: (want
   );
 }
 
+/** Nobody waits longer than this at "Signing you in…" for something that is only good to know. */
+const soon = <T,>(answer: Promise<T>, otherwise: T): Promise<T> => Promise.race([answer, new Promise<T>((resolve) => window.setTimeout(resolve, 5000, otherwise))]);
+
 /** What a new account is still asked, on a screen of its own, and where it goes then. */
 interface Ask {
   /** The name to suggest ('': the one on the profile), or null when it is not asked: with Lichess it is the username there. */
@@ -322,9 +325,9 @@ export default function LoginPage() {
   const arrive = async (session: AuthSession, by: 'email' | 'google' | 'lichess', next: string) => {
     void saveArrival(session, by, supabaseConfig);
     const answer = takeAnswer();
-    const [isNew, canSend] = await Promise.all([isNewAccount(session, supabaseConfig), resetIsOn(), accountReady()]);
+    const [isNew, canSend] = await Promise.all([soon(isNewAccount(session, supabaseConfig), false), soon(resetIsOn(), false), accountReady()]);
     // Made with Lichess a moment ago, and now with Google and the same email: that is the same account.
-    if (!isNew || (await hasAnswered())) return goTo(next);
+    if (!isNew || (await soon(hasAnswered(), false))) return goTo(next);
     if (canSend && answer !== null) answerDailyMail(answer);
     const askMail = canSend && answer === null && by !== 'email';
     // Nothing stands between somebody who is buying Premium and the payment page.
