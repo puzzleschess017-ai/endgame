@@ -10,9 +10,10 @@
 //   4. every email has a link that turns them off (src/pages/UnsubscribePage.tsx). It is signed, so nobody can turn off somebody else's
 // Needs the two keys of the password email (server/passwordReset.ts). Without them nobody is asked and nothing is sent.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { DATE_LOCALES, isLocalizedLang, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
 import { solvePuzzle } from '../src/utils/dailyArchive.ts';
-import { boardPictureUrl } from './boardImage.ts';
+import { boardPng } from './boardImage.ts';
 import { dayKey } from './daily.ts';
 import { translator } from './i18n.ts';
 import type { ResetSettings } from './passwordReset.ts';
@@ -96,10 +97,21 @@ function dayOfStart(tz: string, now: number): string {
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** A picture inside the email, shown by its content_id. An address of the site instead would show nothing while the server sleeps. */
+interface Picture {
+  filename: string;
+  content: string;
+  content_id: string;
+  content_type: 'image/png';
+}
+
+const picture = (name: string, png: Buffer): Picture => ({ filename: `${name}.png`, content: png.toString('base64'), content_id: name, content_type: 'image/png' });
+
 export interface Email {
   subject: string;
   html: string;
   text: string;
+  attachments: Picture[];
 }
 
 export interface EmailParts {
@@ -129,7 +141,8 @@ export function dailyEmail({ lang, siteUrl, day, puzzle, mark, offUrl }: EmailPa
   const off = t('Do not send me any more');
   // The address of the day: today it opens the daily puzzle, later the same puzzle in the archive (server.ts).
   const link = `${siteUrl}${localizedPath(lang, '/daily')}/${day}?utm_source=daily-mail&utm_medium=email#mail=${mark}`;
-  const picture = boardPictureUrl(siteUrl, { fen, last: moves[0].slice(0, 4), flipped: side === 'Black' });
+  const board = boardPng({ fen, last: moves[0].slice(0, 4), flipped: side === 'Black' });
+  const logo = fs.readFileSync(new URL('../public/favicon-96.png', import.meta.url));
 
   const html = `<!doctype html>
 <html lang="${lang}" dir="${lang === 'fa' ? 'rtl' : 'ltr'}">
@@ -138,17 +151,17 @@ export function dailyEmail({ lang, siteUrl, day, puzzle, mark, offUrl }: EmailPa
 <div style="display:none;max-height:0;overflow:hidden">${escapeHtml(task)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0f3"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px"><tr><td style="padding:26px 24px">
-<img src="${escapeHtml(siteUrl)}/icon-192.png" width="44" height="44" alt="Chess Tactics Guide" style="display:block;border:0;border-radius:10px;margin:0 0 18px">
+<img src="cid:logo" width="44" height="44" alt="Chess Tactics Guide" style="display:block;border:0;border-radius:10px;margin:0 0 18px">
 <h1 style="margin:0 0 8px;font-size:23px;line-height:1.3;color:#0d0d0d">${escapeHtml(title)}</h1>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.5;color:#3a3f47">${escapeHtml(task)}</p>
-<a href="${escapeHtml(link)}" style="display:block;margin:0 0 20px"><img src="${escapeHtml(picture)}" width="432" alt="${escapeHtml(`${title}. ${task}`)}" style="display:block;width:100%;max-width:432px;height:auto;border:0;border-radius:8px;margin:0 auto"></a>
+<a href="${escapeHtml(link)}" style="display:block;margin:0 0 20px"><img src="cid:board" width="432" alt="${escapeHtml(`${title}. ${task}`)}" style="display:block;width:100%;max-width:432px;height:auto;border:0;border-radius:8px;margin:0 auto"></a>
 <p style="margin:0 0 22px;text-align:center"><a href="${escapeHtml(link)}" style="display:inline-block;background:#39ff88;color:#0d0d0d;font-size:17px;font-weight:bold;text-decoration:none;padding:15px 40px;border-radius:10px">${escapeHtml(button)}</a></p>
 <p style="margin:0;padding-top:16px;border-top:1px solid #e3e6ea;font-size:13px;line-height:1.6;color:#6b717b;text-align:center">${escapeHtml(why)} <a href="${escapeHtml(offUrl)}" style="color:#1a6b3f;white-space:nowrap">${escapeHtml(off)}</a></p>
 </td></tr></table>
 </td></tr></table>
 </body>
 </html>`;
-  return { subject, html, text: [title, task, link, why, `${off}: ${offUrl}`].join('\n\n') };
+  return { subject, html, text: [title, task, link, why, `${off}: ${offUrl}`].join('\n\n'), attachments: [picture('logo', logo), picture('board', board)] };
 }
 
 // ---- The accounts and the sending ----

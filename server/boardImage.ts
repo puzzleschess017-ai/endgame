@@ -1,8 +1,7 @@
-// A chess position as a PNG, for the reminder email (server/reminders.ts): mail programs show neither SVG nor a web page.
+// A chess position as a PNG, for the daily email (server/dailyMail.ts): mail programs show neither SVG nor a web page.
 // The board is put together from ready squares (server/board-tiles.png, made by scripts/make-board-tiles.py) with nothing but zlib.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { Chess } from 'chess.js';
 
 const TILE = 64;
 const ACROSS = 13;
@@ -42,24 +41,6 @@ export interface BoardPicture {
   last?: string;
   /** Black at the bottom. */
   flipped?: boolean;
-}
-
-/** Reads the query of /api/board.png; null when it does not say a position. */
-export function parseBoardPicture(query: Record<string, unknown>): BoardPicture | null {
-  const { fen, last, side } = query;
-  if (typeof fen !== 'string' || fen.length > 100) return null;
-  if (last !== undefined && (typeof last !== 'string' || !/^([a-h][1-8]){2}$/.test(last))) return null;
-  try {
-    new Chess(fen);
-  } catch {
-    return null;
-  }
-  return { fen, ...(last ? { last } : {}), flipped: side === 'black' };
-}
-
-/** The address of the picture, as parseBoardPicture reads it. */
-export function boardPictureUrl(siteUrl: string, { fen, last, flipped }: BoardPicture): string {
-  return `${siteUrl}/api/board.png?${new URLSearchParams({ fen, ...(last ? { last } : {}), ...(flipped ? { side: 'black' } : {}) })}`;
 }
 
 export function boardPng({ fen, last = '', flipped = false }: BoardPicture): Buffer {

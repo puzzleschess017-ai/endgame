@@ -49,7 +49,6 @@ import {
 import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
 import { translateHtml, translator } from './server/i18n.ts';
 import { cleanEmail, createResetLimiter, loadResetSettings, RESET_FAILED, sendPasswordReset } from './server/passwordReset.ts';
-import { boardPng, parseBoardPicture } from './server/boardImage.ts';
 import { createDailyMails, MOST_A_DAY } from './server/dailyMail.ts';
 import { isLocalizedLang, splitLangPath, type SiteLang } from './src/i18n/paths.ts';
 import {
@@ -720,16 +719,6 @@ async function startServer() {
     setTimeout(() => void dailyMails.run(), 60_000).unref();
     setInterval(() => void dailyMails.run(), 30 * 60_000).unref();
   }
-
-  // A position as a picture, for the emails.
-  app.get('/api/board.png', (req, res) => {
-    const picture = parseBoardPicture(req.query);
-    if (!picture) {
-      res.status(400).json({ error: 'fen must be a chess position.' });
-      return;
-    }
-    res.type('png').set('Cache-Control', 'public, max-age=31536000, immutable').set('Cross-Origin-Resource-Policy', 'cross-origin').send(boardPng(picture));
-  });
 
   // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up), and the free
   // days a new subscription starts with: 0 for an account that has had them.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import zlib from 'node:zlib';
-import { boardPictureUrl, boardPng, parseBoardPicture } from './boardImage.ts';
+import { boardPng } from './boardImage.ts';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SIZE = 512;
@@ -51,17 +51,6 @@ describe('the picture of a position', () => {
       const unmarked = corners(boardPng({ fen, flipped }));
       const changed = marked.flatMap((row, down) => row.flatMap((colour, across) => (colour === unmarked[down][across] ? [] : [`${across}${down}`])));
       assert.deepEqual(changed.sort(), [`${x}${y}`, `${fromX}${fromY}`].sort());
-    }
-  });
-
-  it('reads its own address again, and nothing that is not a position', () => {
-    for (const picture of [{ fen: START, flipped: false }, { fen: START, last: 'e2e4', flipped: true }]) {
-      const url = new URL(boardPictureUrl('https://www.chesstacticsguide.com', picture));
-      assert.equal(url.pathname, '/api/board.png');
-      assert.deepEqual(parseBoardPicture(Object.fromEntries(url.searchParams)), picture);
-    }
-    for (const query of [{}, { fen: 'x' }, { fen: [START] }, { fen: START, last: 'e9e4' }, { fen: START, last: ['e2e4'] }, { fen: `${START}${' '.repeat(90)}` }, { fen: '8/8/8/8/8/8/8/8 w - - 0 1' }]) {
-      assert.equal(parseBoardPicture(query), null, JSON.stringify(query));
     }
   });
 });

@@ -390,7 +390,7 @@ With the same two keys (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) every new
 Log in tab, which has no such box, is asked once on the screen after it. That is the only place: afterwards the link in every email
 turns it off (`/unsubscribe`), and so does the *Unsubscribe* button of Gmail and others.
 
-- **What is sent**: the position of the day as a picture (`GET /api/board.png`, `server/boardImage.ts`), in the language of the player.
+- **What is sent**: the position of the day as a picture (`server/boardImage.ts`, inside the email), in the language of the player.
   The button opens `/daily/<day>`, which is the daily puzzle on that day and its page in the archive later.
 - **When**: once a day, from 9 to 21 o'clock where the player lives, but not when the puzzle of the day is solved already, and not to
   somebody who has not been on the site for 30 days (it goes on with the next visit).

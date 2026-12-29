@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { LOCALIZED_LANGS, type SiteLang } from '../src/i18n/paths.ts';
+import { boardPng } from './boardImage.ts';
 import { createDailyMails, DAILY_MAIL_KEY, dailyEmail, dueDay, parseDailyMail, signFor, type DailyMail } from './dailyMail.ts';
 import { loadResetSettings } from './passwordReset.ts';
 
@@ -252,8 +253,11 @@ describe('the email', () => {
     const email = dailyEmail(parts);
     assert.equal(email.subject, 'Daily puzzle, 6 January: mate in 2');
     assert.match(email.html, /Black to play\. Can you find the mate\?/);
-    const picture = new URL(plain(email.html.match(/src="([^"]+board\.png[^"]+)"/)![1]));
-    assert.deepEqual(Object.fromEntries(picture.searchParams), { fen: '5rk1/1p3ppp/pq1Q1b2/8/8/1P3N2/P4PPP/3R2K1 b - - 3 27', last: 'd3d6', side: 'black' });
+    // The pictures are in the email itself: nothing is loaded from the site, which may be asleep.
+    assert.deepEqual([...email.html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]), ['cid:logo', 'cid:board']);
+    assert.deepEqual(email.attachments.map((p) => [p.content_id, p.filename]), [['logo', 'logo.png'], ['board', 'board.png']]);
+    assert.equal(email.attachments[1].content, boardPng({ fen: '5rk1/1p3ppp/pq1Q1b2/8/8/1P3N2/P4PPP/3R2K1 b - - 3 27', last: 'd3d6', flipped: true }).toString('base64'));
+    assert.ok(JSON.stringify(email).length < 90_000);
     const link = `${SITE}/daily/2026-01-06?utm_source=daily-mail&utm_medium=email#mail=id.sign`;
     // The picture and the button go to the same place.
     assert.equal(plain(email.html).split(`href="${link}"`).length, 3);
