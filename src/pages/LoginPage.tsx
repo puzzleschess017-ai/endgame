@@ -96,19 +96,25 @@ function AskNew({ name, mail, onDone }: { name: string | null; mail: boolean; on
   const [wantsMail, setWantsMail] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // It stays on the screen until the next page is ready: a second click must not go there twice.
+  const done = useRef(false);
+  const finish = () => {
+    if (!done.current) onDone(wantsMail);
+    done.current = true;
+  };
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
     const next = draft.trim();
     if (!next || next === name) {
-      onDone(wantsMail);
+      finish();
       return;
     }
     setBusy(true);
     setError(null);
     const result = await auth.rename(next);
-    if (result.ok) onDone(wantsMail);
+    if (result.ok) finish();
     else {
       setBusy(false);
       setError(result.error);
@@ -150,7 +156,7 @@ function AskNew({ name, mail, onDone }: { name: string | null; mail: boolean; on
         {busy ? 'Saving…' : 'Continue'}
       </button>
       {!mail && (
-        <button type="button" onClick={() => onDone(wantsMail)} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
+        <button type="button" onClick={finish} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
           Skip
         </button>
       )}
@@ -293,8 +299,12 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // A new account was just made.
   const [ask, setAsk] = useState<Ask | null>(null);
-  // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
-  const [leaving, setLeaving] = useState(false);
+  // Signed in and on the way to the next page: the CTG loader, instead of the form or the account card flashing up first. So it is there
+  // from the first moment when somebody comes back from Google or Lichess.
+  const [leaving, setLeaving] = useState(() => {
+    const google = parseOAuthHash(window.location.hash);
+    return (google !== null && !('error' in google)) || parseLichessHash(window.location.hash) !== null;
+  });
   const [wantsMail, setWantsMail] = useState(true);
   // The box for the daily puzzle and "Forgot password?" are there when the server can send emails (null: not known yet). `forgot` holds
   // what to say first (the link has expired).
@@ -463,11 +473,16 @@ export default function LoginPage() {
             mail={ask.mail}
             onDone={(wanted) => {
               if (ask.mail) answerDailyMail(wanted);
-              setLeaving(true);
-              void accountReady().then(() => goTo(ask.next));
+              // The loader only when it takes a while: for a moment it would just flash.
+              const wait = window.setTimeout(() => setLeaving(true), 400);
+              void accountReady().then(() => {
+                window.clearTimeout(wait);
+                goTo(ask.next);
+              });
             }}
           />
-        ) : signedIn ? (
+        ) : signedIn && !busy ? (
+          // Not while an account is being made: the form stays until the next question is ready.
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
               <span className="w-11 h-11 rounded-xl bg-[#39ff88]/15 flex items-center justify-center shrink-0">
@@ -656,7 +671,7 @@ export default function LoginPage() {
             )}
           </div>
         )}
-        {!leaving && signedIn && ask === null && state.status !== 'loading' && state.tier === 'free' && (
+        {!leaving && signedIn && !busy && ask === null && state.status !== 'loading' && state.tier === 'free' && (
           <a
             href="/pricing?from=account"
             data-testid="account-get-premium"
