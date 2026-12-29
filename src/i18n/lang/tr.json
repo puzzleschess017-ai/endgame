@@ -1828,7 +1828,6 @@
  "See every past daily puzzle and its solution": "Geçmiş tüm günlük bulmacaları ve çözümlerini görün",
  "Today's puzzle: Black to play and mate in 2.": "Bugünün bulmacası: Siyah oynar ve 2 hamlede mat eder.",
  "How Puzzle Streak works": "Bulmaca Serisi nasıl işler",
- "The first puzzle is easy, rated about 500.": "İlk bulmaca kolaydır, yaklaşık 500 reytinglidir.",
  "You may skip one puzzle per run.": "Her turda bir bulmacayı atlayabilirsiniz.",
  "One wrong move ends the streak, and your best streak is saved.": "Tek yanlış hamle seriyi bitirir ve en iyi seriniz kaydedilir.",
  "Why train with a puzzle streak?": "Neden bulmaca serisiyle çalışmalı?",
@@ -4372,7 +4371,6 @@
   "Chess Library: Openings, Endgames, Motifs": "Satranç Kütüphanesi: Açılış, Oyun Sonu, Motif",
   "Chess Endgame Trainer: Play Against Stockfish": "Oyun Sonu Antrenörü: Stockfish'e Karşı Oynayın",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "Kör taktik: konumu ezberleyin, taşlar kaybolsun, sonra 1, 2 veya 3 hamlede matı kafanızda bulun. Hesap açmadan ücretsiz bir tur deneyin.",
-  "Every puzzle you solve makes the next one about 20 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 20 reyting puanı zorlaştırır.",
   "Check any position, and train openings and endgames.": "İstediğiniz konumu kontrol edin, açılış ve oyun sonu çalışın.",
   "Short lessons and the best games of the champions.": "Kısa dersler ve şampiyonların en iyi oyunları.",
   "Chess tools: a free board editor, a free analysis board with the Stockfish engine, and trainers for openings and endgames.": "Satranç araçları: ücretsiz tahta editörü, Stockfish motorlu ücretsiz analiz tahtası, açılış ve oyun sonu antrenörleri.",
@@ -4835,6 +4833,6 @@
  "The first puzzle is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "İlk bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir.",
  "The rating climbs fast at first and more slowly later.": "Zorluk başta hızlı, sonra daha yavaş artar.",
  "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "İlk bulmaca yaklaşık {n} reytinglidir ve her bulmaca bir öncekinden zordur: zorluk başta hızlı, sonra daha yavaş artar. {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir.",
- "In Survival you have {n} lives instead of one, and the puzzles start easier, at about {n}, and get about {n} rating points harder one by one. One mistake does not end the run, so you can reach harder puzzles.": "Hayatta Kalma modunda bir yerine {n} canınız var; bulmacalar daha kolay, yaklaşık {n} reytingden başlar ve her biri yaklaşık {n} puan daha zordur. Tek hata denemeyi bitirmez, bu yüzden daha zor bulmacalara ulaşabilirsiniz.",
- "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.": "Bulmaca Hayatta Kalma iki hatayı affeder, bu yüzden daha uzun turlara ve taktiklerini hâlâ geliştiren oyunculara uygundur. Bulmaca Serisi ilk hatada biter ve daha zor bulmacalarla başlar, bu yüzden her hamle önemlidir."
+ "The puzzles are equally hard in both. Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake, so every move counts.": "Bulmacalar ikisinde de aynı zorluktadır. Bulmaca Hayatta Kalma iki hatayı affeder, bu yüzden daha uzun turlara ve taktiklerini hâlâ geliştiren oyunculara uygundur. Bulmaca Serisi ilk hatada biter, bu yüzden her hamle önemlidir.",
+ "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "Bulmacalar aynı şekilde zorlaşır: ilki yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir. Fark canlardadır: Hayatta Kalma modunda bir yerine {n} canınız var, bu yüzden tek hata denemeyi bitirmez ve daha zor bulmacalara ulaşabilirsiniz."
 }

@@ -7,7 +7,7 @@ import { MATE2_COUNT } from '../matein2/progress.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL } from './premium.ts';
 import { OPENING_LINES_COUNT } from './pricing.ts';
 import { streakTarget } from './streak.ts';
-import { SURVIVAL_LADDER, SURVIVAL_STRIKES } from './survival.ts';
+import { SURVIVAL_STRIKES } from './survival.ts';
 
 export interface FaqItem {
   q: string;
@@ -133,7 +133,7 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'How is Puzzle Survival different from Puzzle Streak?',
-        a: `In Survival you have ${SURVIVAL_STRIKES} lives instead of one, and the puzzles start easier, at about ${SURVIVAL_LADDER.start}, and get about ${SURVIVAL_LADDER.step} rating points harder one by one. One mistake does not end the run, so you can reach harder puzzles.`,
+        a: `The puzzles get harder in the same way: the first one is rated about ${streakTarget(1)} and the 50th about ${streakTarget(50)}. The difference is the lives: in Survival you have ${SURVIVAL_STRIKES} instead of one, so one mistake does not end the run and you can reach harder puzzles.`,
       },
       {
         q: 'Is there a time limit?',

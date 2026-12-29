@@ -4,7 +4,7 @@
 import type { Puzzle } from '../types';
 
 export interface LadderBatchRequest {
-  /** The rungs are the numbers of the puzzles in a Streak run, not ratings (utils/streak.ts). */
+  /** The rungs are the numbers of the puzzles in a run of Streak or Survival, not ratings (utils/streak.ts). */
   curve?: 'streak';
   start: number;
   step: number;

@@ -2,11 +2,13 @@
 // Survival has no clock: you may get three puzzles wrong, the third mistake ends the run, and the score is how many
 // puzzles you solved before that. The puzzles start easy and get harder one by one.
 
+import { STREAK_LADDER } from './streak.ts';
+
 /** The run ends with this mistake. */
 export const SURVIVAL_STRIKES = 3;
 
-/** Survival starts easy (about 500) and gets about 20 rating points harder with every puzzle. */
-export const SURVIVAL_LADDER = { start: 500, step: 20, batchSize: 30 } as const;
+/** The puzzles are as hard as in Streak (`STREAK_CURVE`): only the lives make the difference. */
+export const SURVIVAL_LADDER = STREAK_LADDER;
 
 export const SURVIVAL_BEST_STORAGE_KEY = 'ctg_survival_best_v1';
 

@@ -12,6 +12,7 @@ const store = new Map<string, string>();
 } as Storage;
 
 const s = await import('./survival.ts');
+const { STREAK_LADDER } = await import('./streak.ts');
 
 beforeEach(() => store.clear());
 
@@ -48,7 +49,6 @@ test('a broken saved value reads as no record', () => {
   assert.equal(s.loadSurvivalBest(), 0);
 });
 
-test('the ladder starts easy and climbs', () => {
-  assert.equal(s.SURVIVAL_LADDER.start, 500);
-  assert.ok(s.SURVIVAL_LADDER.step > 0);
+test('the puzzles are as hard as in Streak', () => {
+  assert.equal(s.SURVIVAL_LADDER, STREAK_LADDER);
 });

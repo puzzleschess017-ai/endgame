@@ -5,7 +5,7 @@ import { runsClosed } from './runOwner.ts';
 
 export const STREAK_BEST_STORAGE_KEY = 'ctg_streak_best_v1';
 
-/** How hard a run is: the rating to aim at for these puzzles of it. It climbs fast at first and more slowly later. */
+/** How hard a run of Streak or Survival is: the rating to aim at for these puzzles of it. It climbs fast at first and more slowly later. */
 export const STREAK_CURVE: ReadonlyArray<readonly [puzzle: number, rating: number]> = [
   [1, 800],
   [10, 1050],
