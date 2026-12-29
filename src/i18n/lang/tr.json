@@ -4844,9 +4844,14 @@
  "You get the daily puzzle with your account on Chess Tactics Guide.": "Günün bulmacası, Chess Tactics Guide hesabınızla birlikte gelir.",
  "Do not send me any more": "Artık göndermeyin",
  "If you want the daily puzzle by email: your language, your time zone, when you were last here and the last daily puzzle you solved, so it comes in the morning, and only while you use the site.": "Günün bulmacasını e-postayla istiyorsanız: diliniz, saat diliminiz, buraya en son ne zaman geldiğiniz ve en son çözdüğünüz günün bulmacası; böylece bulmaca sabahları ve yalnızca siteyi kullandığınız sürece gelir.",
- "The daily puzzle is sent through Resend too, and every email has a link that turns it off.": "Günün bulmacası da Resend aracılığıyla gönderilir ve her e-postada onu kapatan bir bağlantı vardır.",
  "Daily puzzle by email | Chess Tactics Guide": "E-postayla günün bulmacası | Chess Tactics Guide",
  "It is off: we will not send you any more.": "Kapatıldı: artık göndermeyeceğiz.",
  "This link does not work. Please use the one in the newest email.": "Bu bağlantı çalışmıyor. Lütfen en son e-postadaki bağlantıyı kullanın.",
- "Your account is ready": "Hesabınız hazır"
+ "Your account is ready": "Hesabınız hazır",
+ "Thanks for signing up!": "Kaydolduğunuz için teşekkürler!",
+ "Your account is ready, and your results are saved on every device.": "Hesabınız hazır ve sonuçlarınız her cihazda saklanıyor.",
+ "From tomorrow a new puzzle comes to this address every morning.": "Yarından itibaren her sabah bu adrese yeni bir bulmaca gelecek.",
+ "You get this email because an account was made with this address on Chess Tactics Guide.": "Bu e-postayı, bu adresle Chess Tactics Guide üzerinde bir hesap açıldığı için alıyorsunuz.",
+ "Do not send me the daily puzzle": "Günün bulmacasını göndermeyin",
+ "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "Hoş geldiniz e-postası ve günün bulmacası da Resend aracılığıyla gönderilir ve her bulmaca e-postasında onu kapatan bir bağlantı vardır."
 }

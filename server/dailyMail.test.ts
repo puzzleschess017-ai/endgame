@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { LOCALIZED_LANGS, type SiteLang } from '../src/i18n/paths.ts';
 import { boardPng } from './boardImage.ts';
-import { createDailyMails, DAILY_MAIL_KEY, dailyEmail, dueDay, parseDailyMail, signFor, type DailyMail } from './dailyMail.ts';
+import { createDailyMails, DAILY_MAIL_KEY, dueDay, parseDailyMail, signFor, type DailyMail } from './dailyMail.ts';
+import { dailyEmail, welcomeEmail } from './emails.ts';
 import { loadResetSettings } from './passwordReset.ts';
 
 const SITE = 'https://www.chesstacticsguide.com';
@@ -245,7 +246,53 @@ describe('the sending', () => {
   });
 });
 
-describe('the email', () => {
+describe('the thanks for signing up', () => {
+  const page = { lang: 'sr', tz: 'Europe/Belgrade', solved: '' };
+
+  it('go out at once and only once, to everybody who makes an account', async () => {
+    const { w, mails } = world([account(ANA, 'ana@example.com'), account(BO, 'bo@example.com')]);
+    // Only here: an old account, or a new one that has not answered yet.
+    await mails.tell(ANA, page);
+    assert.equal(w.mails.length, 0);
+    await mails.tell(ANA, { ...page, on: true });
+    // Bo took the tick away and has solved today's puzzle.
+    await mails.tell(BO, { ...page, on: false, solved: '2026-01-05' });
+    const [ana, bo] = w.mails.map((mail) => mail.body);
+    assert.deepEqual([ana.to, bo.to, ana.subject, bo.subject], [['ana@example.com'], ['bo@example.com'], 'Hvala na registraciji!', 'Hvala na registraciji!']);
+    assert.match(ana.text, /Od sutra ti svakog jutra/);
+    assert.ok(ana.text.includes(`${SITE}/sr/daily?utm_source=welcome-mail`) && ana.text.includes(`#u=${ANA}&t=${signFor('off', ANA, 'service')}`) && ana.headers['List-Unsubscribe']);
+    // Nothing more comes to Bo: there is nothing to turn off, and nothing is promised.
+    assert.ok(!/Od sutra/.test(bo.text) && !bo.text.includes('unsubscribe') && bo.headers === undefined);
+    assert.ok(bo.text.includes(`${SITE}/sr/woodpecker?utm_source=welcome-mail`));
+    for (const on of [false, true, undefined]) await mails.tell(ANA, { ...page, on });
+    assert.equal(w.mails.length, 2);
+    // The first puzzle still comes in the morning.
+    w.now += 13 * HOUR;
+    assert.equal(await mails.run(), 1);
+  });
+
+  it('never stand in the way of the answer, and leave emails for the others', async () => {
+    const loud = console.error;
+    console.error = () => {};
+    try {
+      const { w, mails, users } = world([account(ANA, 'ana@example.com')]);
+      w.mailStatus = 500;
+      assert.equal(await mails.tell(ANA, { ...page, on: true }), 'on');
+      assert.equal(kept(users[0]).state, 'on');
+    } finally {
+      console.error = loud;
+    }
+    const people = Array.from({ length: 60 }, (_, i) => account(`${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`, `u${i}@example.com`));
+    const { w, mails } = world(people, 90);
+    for (const { id } of people.slice(0, 50)) assert.equal(await mails.tell(id, { ...page, on: true }), 'on');
+    assert.equal(w.mails.length, 45);
+    w.now += DAY;
+    for (const { id } of people.slice(50)) await mails.tell(id, { ...page, on: true });
+    assert.equal(w.mails.length, 55);
+  });
+});
+
+describe('the emails', () => {
   const parts = { lang: 'en' as SiteLang, siteUrl: SITE, day: '2026-01-06', puzzle: PUZZLE, mark: 'id.sign', offUrl: `${SITE}/unsubscribe?lang=en#u=1&t=2` };
   const plain = (html: string) => html.replace(/&amp;/g, '&');
 
@@ -265,10 +312,11 @@ describe('the email', () => {
   });
 
   it('is written in every language of the site, every word of it', () => {
-    const lines = (lang: SiteLang) => {
-      const email = dailyEmail({ ...parts, lang });
-      return [email.subject, ...email.text.split('\n\n').filter((line) => !line.startsWith('http')).map((line) => line.replace(/: http.*/, ''))];
-    };
+    const lines = (lang: SiteLang) =>
+      [dailyEmail({ ...parts, lang }), welcomeEmail({ ...parts, lang, daily: true, solved: false }), welcomeEmail({ ...parts, lang, daily: false, solved: true })].flatMap((email) => {
+        const button = email.html.match(/border-radius:10px">([^<]+)<\/a>/)![1];
+        return [email.subject, button, ...email.text.split('\n\n').filter((line) => !line.startsWith('http')).map((line) => line.replace(/: http.*/, ''))];
+      });
     for (const lang of LOCALIZED_LANGS) {
       const [mine, english] = [lines(lang), lines('en')];
       assert.equal(mine.length, english.length);

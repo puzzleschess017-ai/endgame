@@ -1,4 +1,4 @@
-// A chess position as a PNG, for the daily email (server/dailyMail.ts): mail programs show neither SVG nor a web page.
+// A chess position as a PNG, for the daily email (server/emails.ts): mail programs show neither SVG nor a web page.
 // The board is put together from ready squares (server/board-tiles.png, made by scripts/make-board-tiles.py) with nothing but zlib.
 import fs from 'node:fs';
 import zlib from 'node:zlib';

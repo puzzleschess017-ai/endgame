@@ -4844,9 +4844,14 @@
  "You get the daily puzzle with your account on Chess Tactics Guide.": "معمای روز را همراه با حساب خود در Chess Tactics Guide دریافت می‌کنید.",
  "Do not send me any more": "دیگر نفرستید",
  "If you want the daily puzzle by email: your language, your time zone, when you were last here and the last daily puzzle you solved, so it comes in the morning, and only while you use the site.": "اگر معمای روز را با ایمیل بخواهید: زبان شما، منطقهٔ زمانی شما، آخرین باری که اینجا بودید و آخرین معمای روزی که حل کرده‌اید، تا صبح‌ها و فقط تا وقتی از سایت استفاده می‌کنید برسد.",
- "The daily puzzle is sent through Resend too, and every email has a link that turns it off.": "معمای روز نیز از طریق Resend فرستاده می‌شود و در هر ایمیل پیوندی برای خاموش کردن آن هست.",
  "Daily puzzle by email | Chess Tactics Guide": "معمای روز با ایمیل | Chess Tactics Guide",
  "It is off: we will not send you any more.": "خاموش شد: دیگر برایتان نمی‌فرستیم.",
  "This link does not work. Please use the one in the newest email.": "این پیوند کار نمی‌کند. لطفاً پیوند تازه‌ترین ایمیل را باز کنید.",
- "Your account is ready": "حساب شما آماده است"
+ "Your account is ready": "حساب شما آماده است",
+ "Thanks for signing up!": "از ثبت‌نام شما سپاسگزاریم!",
+ "Your account is ready, and your results are saved on every device.": "حساب شما آماده است و نتایج شما در همهٔ دستگاه‌ها ذخیره می‌شود.",
+ "From tomorrow a new puzzle comes to this address every morning.": "از فردا هر روز صبح یک معمای تازه به این نشانی می‌آید.",
+ "You get this email because an account was made with this address on Chess Tactics Guide.": "این ایمیل را دریافت می‌کنید چون با این نشانی حسابی در Chess Tactics Guide ساخته شده است.",
+ "Do not send me the daily puzzle": "معمای روز را نفرستید",
+ "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "ایمیل خوشامدگویی و معمای روز نیز از طریق Resend فرستاده می‌شوند و در هر ایمیل معمای روز پیوندی برای خاموش کردن آن هست."
 }
