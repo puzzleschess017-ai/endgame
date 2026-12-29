@@ -4834,5 +4834,19 @@
  "The rating climbs fast at first and more slowly later.": "سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود.",
  "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "ریتینگ معمای اول حدود {n} است و هر معما از قبلی سخت‌تر است: سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود. ریتینگ معمای شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n} و شمارهٔ {n} حدود {n} است.",
  "The puzzles are equally hard in both. Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake, so every move counts.": "سختی معماها در هر دو یکسان است. بقای معما دو اشتباه را می‌بخشد، پس برای دورهای طولانی‌تر و بازیکنانی که هنوز تاکتیکشان را می‌سازند مناسب است. زنجیره معما با اولین اشتباه تمام می‌شود، پس هر حرکت مهم است.",
- "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "معماها به یک شکل سخت‌تر می‌شوند: ریتینگ معمای اول حدود {n} و معمای شمارهٔ {n} حدود {n} است. تفاوت در جان‌هاست: در بقا به جای یک جان {n} جان دارید، پس یک اشتباه دور را تمام نمی‌کند و می‌توانید به معماهای سخت‌تر برسید."
+ "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "معماها به یک شکل سخت‌تر می‌شوند: ریتینگ معمای اول حدود {n} و معمای شمارهٔ {n} حدود {n} است. تفاوت در جان‌هاست: در بقا به جای یک جان {n} جان دارید، پس یک اشتباه دور را تمام نمی‌کند و می‌توانید به معماهای سخت‌تر برسید.",
+ "Email me the daily puzzle": "معمای روز را برایم ایمیل کنید",
+ "Daily puzzle by email": "معمای روز با ایمیل",
+ "That did not work. Please try again later.": "انجام نشد. لطفاً بعداً دوباره تلاش کنید.",
+ "Daily puzzle, {date}: mate in 2": "معمای روز، {date}: مات در ۲",
+ "White to play. Can you find the mate?": "نوبت سفید است. می‌توانید مات را پیدا کنید؟",
+ "Black to play. Can you find the mate?": "نوبت سیاه است. می‌توانید مات را پیدا کنید؟",
+ "You get the daily puzzle with your account on Chess Tactics Guide.": "معمای روز را همراه با حساب خود در Chess Tactics Guide دریافت می‌کنید.",
+ "Do not send me any more": "دیگر نفرستید",
+ "If you want the daily puzzle by email: your language, your time zone, when you were last here and the last daily puzzle you solved, so it comes in the morning, and only while you use the site.": "اگر معمای روز را با ایمیل بخواهید: زبان شما، منطقهٔ زمانی شما، آخرین باری که اینجا بودید و آخرین معمای روزی که حل کرده‌اید، تا صبح‌ها و فقط تا وقتی از سایت استفاده می‌کنید برسد.",
+ "The daily puzzle is sent through Resend too, and every email has a link that turns it off.": "معمای روز نیز از طریق Resend فرستاده می‌شود و در هر ایمیل پیوندی برای خاموش کردن آن هست.",
+ "Daily puzzle by email | Chess Tactics Guide": "معمای روز با ایمیل | Chess Tactics Guide",
+ "It is off: we will not send you any more.": "خاموش شد: دیگر برایتان نمی‌فرستیم.",
+ "This link does not work. Please use the one in the newest email.": "این پیوند کار نمی‌کند. لطفاً پیوند تازه‌ترین ایمیل را باز کنید.",
+ "Your account is ready": "حساب شما آماده است"
 }

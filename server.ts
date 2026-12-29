@@ -49,6 +49,7 @@ import {
 import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml } from './server/seo.ts';
 import { translateHtml, translator } from './server/i18n.ts';
 import { cleanEmail, createResetLimiter, loadResetSettings, RESET_FAILED, sendPasswordReset } from './server/passwordReset.ts';
+import { createDailyMails, MOST_A_DAY } from './server/dailyMail.ts';
 import { isLocalizedLang, splitLangPath, type SiteLang } from './src/i18n/paths.ts';
 import {
   RATING_BANDS,
@@ -659,6 +660,66 @@ async function startServer() {
     else res.json({ ok: true });
   });
 
+  // The daily puzzle by email (see server/dailyMail.ts): on with the same keys as the password email.
+  const dailyMails = reset
+    ? createDailyMails({
+        settings: reset,
+        limit: Number(process.env.DAILY_MAIL_LIMIT) || MOST_A_DAY,
+        puzzleOf: (day) => {
+          try {
+            return pickDailyPuzzle(getDb(), day) ?? null;
+          } catch (err) {
+            console.error('[daily mail] no puzzle:', err instanceof Error ? err.message : err);
+            return null;
+          }
+        },
+      })
+    : null;
+  // A signed-in player is here, or a new account answers whether it wants it. Back comes how it stands: on, off, new (never asked) or closed.
+  app.post('/api/daily-mail', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!dailyMails) {
+      res.json({ state: 'closed' });
+      return;
+    }
+    const visitor = await tierOf(req.headers.authorization);
+    if (!visitor.ok || !visitor.userId) {
+      res.status(401).json({ error: 'Sign in first.' });
+      return;
+    }
+    try {
+      const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? (req.body as Record<string, unknown>) : {};
+      res.json({ state: await dailyMails.tell(visitor.userId, body) });
+    } catch (err) {
+      console.error('[daily mail]', err instanceof Error ? err.message : err);
+      res.status(502).json({ error: 'The account could not be reached.' });
+    }
+  });
+  // From an email: `off` by the page /unsubscribe and by the "Unsubscribe" button of the mail program, `opened` by the page of the
+  // puzzle. Only a POST changes anything, because mail programs open the links of an email to check them.
+  for (const what of ['off', 'opened'] as const) {
+    app.post(`/api/daily-mail/${what}`, async (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      try {
+        const ok = dailyMails !== null && (await dailyMails[what](req.query.u, req.query.t));
+        res.status(ok ? 200 : 400).json({ ok });
+      } catch (err) {
+        console.error('[daily mail]', err instanceof Error ? err.message : err);
+        res.status(502).json({ ok: false });
+      }
+    });
+  }
+  // Rings the bell: .github/workflows/daily-mail.yml calls it every hour, so that the emails also go out while nobody is on the site
+  // and the server would sleep. Anybody may ring: it only sends what is due anyway.
+  app.post('/api/daily-mail/run', (_req, res) => {
+    res.set('Cache-Control', 'no-store').json({ ok: true });
+    void dailyMails?.run();
+  });
+  if (dailyMails) {
+    setTimeout(() => void dailyMails.run(), 60_000).unref();
+    setInterval(() => void dailyMails.run(), 30 * 60_000).unref();
+  }
+
   // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up), and the free
   // days a new subscription starts with: 0 for an account that has had them.
   app.get('/api/premium', async (req, res) => {
@@ -1013,6 +1074,13 @@ async function startServer() {
   // The e-books are gone from the site: old links and search results go to Home, in every language.
   app.get(/^(\/[a-z]{2})?\/ebooks\/?$/, (req, res) => {
     res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');
+  });
+
+  // The address of today (/daily/2026-12-30, from the daily email) opens the daily puzzle; from tomorrow it is a page of the archive.
+  app.get(/^(\/[a-z]{2})?\/daily\/\d{4}-\d{2}-\d{2}\/?$/, (req, res, next) => {
+    const m = req.path.match(/^(\/[a-z]{2})?\/daily\/([\d-]{10})/)!;
+    if (m[2] !== dayKey(new Date())) return next();
+    res.set('Cache-Control', 'no-store').redirect(302, `${m[1] ?? ''}/daily` + req.originalUrl.slice(req.path.length));
   });
 
   // The daily blindfold puzzle is gone from the site: old links go to Blindfold Tactics, in every language.

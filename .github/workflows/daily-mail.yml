@@ -1,0 +1,14 @@
+# The daily puzzle by email (server/dailyMail.ts) is sent by the server of the site. While nobody is on the site the server may sleep,
+# so this calls it every hour: it wakes up and sends what is due. The call needs no key and sends nothing twice.
+name: Daily puzzle by email
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: curl --fail --silent --show-error --max-time 150 --retry 3 --retry-delay 20 --retry-all-errors -X POST https://www.chesstacticsguide.com/api/daily-mail/run

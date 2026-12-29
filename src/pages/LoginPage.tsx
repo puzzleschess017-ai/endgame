@@ -15,8 +15,9 @@ import { accountReady, useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
-import { currentArrival, saveArrival } from '../utils/arrival';
+import { currentArrival, isNewAccount, saveArrival } from '../utils/arrival';
 import { packArrival } from '../utils/arrivalWord';
+import { answerDailyMail, hasAnswered, rememberAnswer, takeAnswer } from '../utils/dailyMail';
 import { forgetBuying, wantsToBuy, type Buying } from '../utils/planChoice';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../utils/premium';
 import { nameFromEmail } from '../utils/signup';
@@ -28,9 +29,9 @@ type Mode = 'signin' | 'signup';
 const INPUT_CLASS =
   'w-full rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
 
-/** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
+/** The card of the Login / Create account form: tighter than the usual card, and more so on a low screen, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
-  'bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
+  'bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 [@media(max-height:700px)]:p-4 [@media(max-height:700px)]:gap-2 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 const PLAN_NAME = { free: 'Free', premium: 'Premium' } as const;
 
@@ -56,11 +57,43 @@ function tabClass(active: boolean, tone: 'blue' | 'green'): string {
 }
 
 /**
- * Right after a new account is made: "What should we call you?". The sign-up form asks only for the email and the
- * password; the name is asked here, as one field on a screen of its own. Skip keeps the name taken from the email.
+ * "Email me the daily puzzle" (server/dailyMail.ts): ticked from the start. A new account is asked once, here; afterwards the emails are
+ * turned off with the link in them.
  */
-function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => void }) {
+function DailyMailBox({ checked, onChange }: { checked: boolean; onChange: (wanted: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2.5 py-0.5 text-[13px] font-semibold leading-snug text-white cursor-pointer">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        data-testid="daily-mail-box"
+        className="w-[18px] h-[18px] shrink-0 accent-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
+      />
+      <span>Email me the daily puzzle</span>
+    </label>
+  );
+}
+
+/** Nobody waits longer than this at "Signing you in…" for something that is only good to know. */
+const soon = <T,>(answer: Promise<T>, otherwise: T): Promise<T> => Promise.race([answer, new Promise<T>((resolve) => window.setTimeout(resolve, 5000, otherwise))]);
+
+/** What a new account is still asked, on a screen of its own, and where it goes then. */
+interface Ask {
+  /** The name to suggest ('': the one on the profile), or null when it is not asked: with Lichess it is the username there. */
+  name: string | null;
+  /** The form had no box for the daily puzzle. */
+  mail: boolean;
+  next: string;
+}
+
+/**
+ * Right after a new account is made: "What should we call you?". The sign-up form asks only for the email and the
+ * password, and Google gives the full name; the name is asked here, as one field on a screen of its own. Skip keeps the suggested one.
+ */
+function AskNew({ name, mail, onDone }: { name: string | null; mail: boolean; onDone: (wantsMail: boolean) => void }) {
   const [draft, setDraft] = useState('');
+  const [wantsMail, setWantsMail] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,14 +101,14 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
     e.preventDefault();
     if (busy) return;
     const next = draft.trim();
-    if (!next || next === suggestion) {
-      onDone();
+    if (!next || next === name) {
+      onDone(wantsMail);
       return;
     }
     setBusy(true);
     setError(null);
     const result = await auth.rename(next);
-    if (result.ok) onDone();
+    if (result.ok) onDone(wantsMail);
     else {
       setBusy(false);
       setError(result.error);
@@ -84,23 +117,30 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
 
   return (
     <form onSubmit={save} className={FORM_CARD_CLASS} data-testid="ask-name">
-      <div>
-        <h1 className="text-xl font-bold text-white tracking-tight">What should we call you?</h1>
-        <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">Your account is ready. Pick the name shown on your profile.</p>
-      </div>
-      <input
-        id="ask-name-input"
-        type="text"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={suggestion}
-        aria-label="Your name"
-        autoComplete="nickname"
-        autoCapitalize="words"
-        maxLength={32}
-        autoFocus
-        className={INPUT_CLASS}
-      />
+      {name === null ? (
+        <h1 className="text-xl font-bold text-white tracking-tight">Your account is ready</h1>
+      ) : (
+        <>
+          <div>
+            <h1 className="text-xl font-bold text-white tracking-tight">What should we call you?</h1>
+            <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">Your account is ready. Pick the name shown on your profile.</p>
+          </div>
+          <input
+            id="ask-name-input"
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={name}
+            aria-label="Your name"
+            autoComplete="nickname"
+            autoCapitalize="words"
+            maxLength={32}
+            autoFocus
+            className={INPUT_CLASS}
+          />
+        </>
+      )}
+      {mail && <DailyMailBox checked={wantsMail} onChange={setWantsMail} />}
       {error && (
         <p className="text-sm font-semibold text-red-300" role="alert">
           {error}
@@ -109,9 +149,11 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
       <button type="submit" disabled={busy} className={`${PRIMARY_BUTTON_CLASS} disabled:opacity-60`} data-testid="ask-name-save">
         {busy ? 'Saving…' : 'Continue'}
       </button>
-      <button type="button" onClick={onDone} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
-        Skip
-      </button>
+      {!mail && (
+        <button type="button" onClick={() => onDone(wantsMail)} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
+          Skip
+        </button>
+      )}
     </form>
   );
 }
@@ -249,12 +291,14 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  // A new account was just made: ask for the name (holds the name taken from the email, shown as the suggestion).
-  const [askName, setAskName] = useState<string | null>(null);
+  // A new account was just made.
+  const [ask, setAsk] = useState<Ask | null>(null);
   // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
   const [leaving, setLeaving] = useState(false);
-  // "Forgot password?": shown when the server can send emails. `forgot` holds what to say first (the link has expired).
-  const [canReset, setCanReset] = useState(false);
+  const [wantsMail, setWantsMail] = useState(true);
+  // The box for the daily puzzle and "Forgot password?" are there when the server can send emails (null: not known yet). `forgot` holds
+  // what to say first (the link has expired).
+  const [canMail, setCanMail] = useState<boolean | null>(null);
   const [forgot, setForgot] = useState<{ expired: string | null } | null>(null);
   const [resetToken, setResetToken] = useState(() => parseResetHash(window.location.hash));
 
@@ -263,7 +307,7 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    void resetIsOn().then(setCanReset);
+    void resetIsOn().then(setCanMail);
     // The token is taken out of the address, so it does not stay in the history of the browser.
     if (parseResetHash(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
@@ -273,6 +317,30 @@ export default function LoginPage() {
   const arrival = currentArrival();
   const from = arrival ? packArrival(arrival) : '';
   const showGoogle = GOOGLE_SIGNIN_ON && !isInAppBrowser(navigator.userAgent);
+
+  /**
+   * Signed in: on to the next page. A new account made with Google is asked for its name first. The answer about the daily puzzle was
+   * given in the form, or is asked here as well: the Log in tab, which also makes accounts with Google and Lichess, has no box for it.
+   */
+  const arrive = async (session: AuthSession, by: 'email' | 'google' | 'lichess', next: string) => {
+    void saveArrival(session, by, supabaseConfig);
+    const answer = takeAnswer();
+    const [isNew, canSend] = await Promise.all([soon(isNewAccount(session, supabaseConfig), false), soon(resetIsOn(), false), accountReady()]);
+    // Made with Lichess a moment ago, and now with Google and the same email: that is the same account.
+    if (!isNew || (await soon(hasAnswered(), false))) return goTo(next);
+    if (canSend && answer !== null) answerDailyMail(answer);
+    const askMail = canSend && answer === null && by !== 'email';
+    // Nothing stands between somebody who is buying Premium and the payment page.
+    if (next !== '/pricing' && (by === 'google' || askMail)) {
+      setAsk({ name: by === 'google' ? '' : null, mail: askMail, next });
+      setBusy(false);
+      setLeaving(false);
+      return;
+    }
+    goTo(next);
+  };
+  /** Before leaving for Google or Lichess. */
+  const beforeLeaving = () => rememberAnswer(mode === 'signup' && canMail ? wantsMail : null);
   // Back from Google: Supabase put the session after the # (or an error), which is traded for a session here.
   useEffect(() => {
     const google = parseOAuthHash(window.location.hash);
@@ -286,11 +354,7 @@ export default function LoginPage() {
     setBusy(true);
     setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
-      if (result.ok) {
-        void saveArrival(result.value, 'google', supabaseConfig);
-        void accountReady().then(() => goTo(next));
-        return;
-      }
+      if (result.ok) return void arrive(result.value, 'google', next);
       setBusy(false);
       setLeaving(false);
       setError(result.error);
@@ -306,11 +370,7 @@ export default function LoginPage() {
       setBusy(true);
       setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
-        if (result.ok) {
-          void saveArrival(result.value, 'lichess', supabaseConfig);
-          void accountReady().then(() => goTo(returned.next));
-          return;
-        }
+        if (result.ok) return void arrive(result.value, 'lichess', returned.next);
         setBusy(false);
         setLeaving(false);
         setError(result.error);
@@ -344,11 +404,8 @@ export default function LoginPage() {
         // The loader from the start: the account card would otherwise show for a moment once the session arrives.
         setLeaving(true);
         const result = await auth.signIn(email, password);
-        if (result.ok) {
-          // An account whose email had to be confirmed first is still new here.
-          void saveArrival(result.value, 'email', supabaseConfig);
-          goNext();
-        }
+        // An account whose email had to be confirmed first is still new here.
+        if (result.ok) void arrive(result.value, 'email', nextPath(window.location.search));
         else {
           setLeaving(false);
           setError(result.error);
@@ -358,13 +415,15 @@ export default function LoginPage() {
         const result = await auth.signUp(email, password, nameFromEmail(email));
         if (result.ok && result.value.session) {
           void saveArrival(result.value.session, 'email', supabaseConfig);
+          if (canMail) answerDailyMail(wantsMail);
           if (buying) goNext();
-          else setAskName(nameFromEmail(email));
+          else setAsk({ name: nameFromEmail(email), mail: false, next: nextPath(window.location.search) });
           return;
         }
         setLeaving(false);
         if (!result.ok) setError(result.error);
         else {
+          rememberAnswer(canMail ? wantsMail : null);
           setMode('signin');
           setPassword('');
           setNotice(`We sent a confirmation link to ${email.trim()}. Open it, then come back here and sign in.`);
@@ -398,8 +457,16 @@ export default function LoginPage() {
           />
         ) : forgot !== null ? (
           <AskForLink email={email} onEmail={setEmail} expired={forgot.expired} onBack={() => setForgot(null)} />
-        ) : askName !== null && signedIn ? (
-          <AskName suggestion={askName} onDone={goNext} />
+        ) : ask !== null && signedIn ? (
+          <AskNew
+            name={ask.name === '' ? state.name : ask.name}
+            mail={ask.mail}
+            onDone={(wanted) => {
+              if (ask.mail) answerDailyMail(wanted);
+              setLeaving(true);
+              void accountReady().then(() => goTo(ask.next));
+            }}
+          />
         ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
@@ -486,7 +553,7 @@ export default function LoginPage() {
               </button>
             </div>
 
-            <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
+            <form onSubmit={submit} noValidate className="flex flex-col gap-2.5 [@media(max-height:700px)]:gap-2">
               <div className="flex flex-col gap-1">
                 <label htmlFor="auth-email" className="text-[13px] font-bold text-white">
                   Email
@@ -510,7 +577,7 @@ export default function LoginPage() {
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 inputClass={INPUT_CLASS}
                 aside={
-                  mode === 'signin' && canReset ? (
+                  mode === 'signin' && canMail ? (
                     <button
                       type="button"
                       data-testid="forgot-open"
@@ -526,6 +593,13 @@ export default function LoginPage() {
                   ) : undefined
                 }
               />
+
+              {/* Its place is kept until it is known whether the server can send emails, so that the button does not move. */}
+              {mode === 'signup' && canMail !== false && (
+                <div className={canMail === null ? 'invisible' : undefined}>
+                  <DailyMailBox checked={wantsMail} onChange={setWantsMail} />
+                </div>
+              )}
 
               {error && (
                 <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
@@ -559,6 +633,7 @@ export default function LoginPage() {
             {showGoogle && (
               <a
                 href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/', from)}
+                onClick={beforeLeaving}
                 data-testid="google-signin"
                 className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
               >
@@ -567,20 +642,21 @@ export default function LoginPage() {
             )}
             <a
               href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/', from)}
+              onClick={beforeLeaving}
               data-testid="lichess-signin"
               className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
             >
               <span aria-hidden="true">♞</span> Continue with Lichess
             </a>
 
-            {!buying && (
+            {mode === 'signin' && !buying && (
               <p className="text-xs font-medium text-white/60 leading-snug">
                 A free account opens the main trainings and keeps your results on every device.
               </p>
             )}
           </div>
         )}
-        {!leaving && signedIn && askName === null && state.status !== 'loading' && state.tier === 'free' && (
+        {!leaving && signedIn && ask === null && state.status !== 'loading' && state.tier === 'free' && (
           <a
             href="/pricing?from=account"
             data-testid="account-get-premium"

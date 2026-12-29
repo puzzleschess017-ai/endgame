@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage.tsx';
 import './index.css';
 import './sync';  // keeps the results of a signed-in visitor on the account
 import { noteArrival } from './utils/arrival';
+import { noteMailVisit, watchDailyMail } from './utils/dailyMail';
 import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import SigningOutCover from './components/SigningOutCover.tsx';
@@ -51,6 +52,7 @@ const PAGES: Record<string, ComponentType> = {
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).
   '/tablebase': lazy(() => import('./pages/AnalysisPage.tsx')),
   '/login': lazy(() => import('./pages/LoginPage.tsx')),
+  '/unsubscribe': lazy(() => import('./pages/UnsubscribePage.tsx')),
   '/endgames': lazy(() => import('./pages/theory/EndgameTheoryPage.tsx')),
   '/openings': lazy(() => import('./pages/theory/OpeningTheoryPage.tsx')),
   '/tactics': lazy(() => import('./pages/theory/TacticsTheoryPage.tsx')),
@@ -65,6 +67,8 @@ const PAGES: Record<string, ComponentType> = {
 };
 
 noteArrival();
+noteMailVisit();
+watchDailyMail();
 initConsent();  // Google Analytics is loaded only for a visitor who accepted cookies
 
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.tsx'));

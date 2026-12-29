@@ -91,6 +91,20 @@ export function accountAge(accessToken: string, createdAt: unknown): number | nu
   }
 }
 
+/** True when the account of this sign-in has just been made. */
+export async function isNewAccount(session: AuthSession, config: { url: string; key: string }, doFetch: typeof fetch = (...args) => fetch(...args)): Promise<boolean> {
+  try {
+    const response = await doFetch(`${config.url.replace(/\/+$/, '')}/rest/v1/profiles?select=created_at&id=eq.${encodeURIComponent(session.userId)}`, {
+      headers: { apikey: config.key, Authorization: `Bearer ${session.accessToken}` },
+    });
+    const rows = (response.ok ? await response.json() : null) as Array<{ created_at?: unknown }> | null;
+    const age = accountAge(session.accessToken, Array.isArray(rows) ? rows[0]?.created_at : undefined);
+    return age !== null && age <= NEW_ACCOUNT_SECONDS;
+  } catch {
+    return false;
+  }
+}
+
 /** After a sign-in: saves the arrival when the account has just been made. Best effort, and never twice for an account. */
 export async function saveArrival(
   session: AuthSession | null,
@@ -100,16 +114,11 @@ export async function saveArrival(
   arrival: Arrival | null = current,
 ): Promise<boolean> {
   if (!session || !arrival) return false;
-  const base = `${config.url.replace(/\/+$/, '')}/rest/v1`;
-  const headers = { apikey: config.key, Authorization: `Bearer ${session.accessToken}` };
+  if (!(await isNewAccount(session, config, doFetch))) return false;
   try {
-    const response = await doFetch(`${base}/profiles?select=created_at&id=eq.${encodeURIComponent(session.userId)}`, { headers });
-    const rows = (response.ok ? await response.json() : null) as Array<{ created_at?: unknown }> | null;
-    const age = accountAge(session.accessToken, Array.isArray(rows) ? rows[0]?.created_at : undefined);
-    if (age === null || age > NEW_ACCOUNT_SECONDS) return false;
-    const saved = await doFetch(`${base}/user_data?on_conflict=user_id,key`, {
+    const saved = await doFetch(`${config.url.replace(/\/+$/, '')}/rest/v1/user_data?on_conflict=user_id,key`, {
       method: 'POST',
-      headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      headers: { apikey: config.key, Authorization: `Bearer ${session.accessToken}`, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify([{ user_id: session.userId, key: ARRIVAL_KEY, value: { ...arrival, by } }]),
       keepalive: true,
     });
