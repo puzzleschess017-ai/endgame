@@ -9,6 +9,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
+import { DailyMailOffer } from './DailyMail';
 import FollowInstagram from './FollowInstagram';
 import GuestTrialEnd from './GuestTrialEnd';
 import { useAuth } from '../auth';
@@ -359,6 +360,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
             <FollowInstagram />
           </div>
         )}
+
+        {finished && <DailyMailOffer />}
 
         {day && finished && (
           <ShareButton

@@ -2,7 +2,7 @@
 // reloads when it changes: every string is then looked up once, with no state to pass around.
 // Keys are the English texts themselves; a text without a translation shows in English.
 import { DICTIONARY } from './dictionary';
-import { localizedPath, splitLangPath } from './paths.ts';
+import { DATE_LOCALES, localizedPath, splitLangPath } from './paths.ts';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English', native: 'English', short: 'EN' },
@@ -42,6 +42,9 @@ function detect(): LangCode {
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (isLang(saved)) return saved;
+    // From an email to a page whose address has no language (/unsubscribe?lang=sr). A language chosen in this browser goes first.
+    const asked = new URLSearchParams(window.location.search).get('lang');
+    if (isLang(asked)) return asked;
   } catch {
     // ignore storage errors
   }
@@ -50,11 +53,7 @@ function detect(): LangCode {
 
 export const currentLang: LangCode = detect();
 
-/** The locale for dates in the chosen language (Serbian is written in Latin letters on this site). */
-const DATE_LOCALES: Record<LangCode, string> = {
-  en: 'en-GB', ru: 'ru-RU', hi: 'hi-IN', es: 'es-ES', de: 'de-DE', ja: 'ja-JP', zh: 'zh-CN',
-  fr: 'fr-FR', pt: 'pt-PT', sr: 'sr-Latn-RS', tr: 'tr-TR', fa: 'fa-IR',
-};
+/** The locale for dates in the chosen language. */
 export const dateLocale: string = DATE_LOCALES[currentLang];
 
 /** Languages written from right to left. */

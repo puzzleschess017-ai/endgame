@@ -5,6 +5,7 @@ import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
 import PasswordField from '../components/PasswordField';
 import { CARD_CLASS, LOGIN_BUTTON_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { DailyMailBox, DailyMailSwitch } from '../components/DailyMail';
 import { auth, supabaseConfig, useAuth } from '../auth';
 import type { AuthSession } from '../auth/client';
 import { GOOGLE_SIGNIN_ON, googleStartHref, isInAppBrowser, parseOAuthHash } from '../auth/google';
@@ -15,8 +16,9 @@ import { accountReady, useSyncState } from '../sync';
 import { signOutToHome } from '../utils/signOut';
 import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
-import { currentArrival, saveArrival } from '../utils/arrival';
+import { currentArrival, isNewAccount, saveArrival } from '../utils/arrival';
 import { packArrival } from '../utils/arrivalWord';
+import { answerDailyMail, rememberAnswer, takeAnswer } from '../utils/dailyMail';
 import { forgetBuying, wantsToBuy, type Buying } from '../utils/planChoice';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../utils/premium';
 import { nameFromEmail } from '../utils/signup';
@@ -28,9 +30,9 @@ type Mode = 'signin' | 'signup';
 const INPUT_CLASS =
   'w-full rounded-xl bg-[#0d0d0d] border border-white/20 focus:border-[#39ff88] focus:ring-2 focus:ring-[#39ff88]/25 focus:outline-none px-3.5 py-2 text-[15px] font-semibold text-white placeholder:text-white/40 min-h-[42px]';
 
-/** The card of the Login / Create account form: tighter than the usual card, so the whole form fits on one screen. */
+/** The card of the Login / Create account form: tighter than the usual card, and more so on a low screen, so the whole form fits on one screen. */
 const FORM_CARD_CLASS =
-  'bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
+  'bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-3 [@media(max-height:700px)]:p-4 [@media(max-height:700px)]:gap-2 shadow-[0_16px_44px_rgba(0,0,0,0.45)]';
 
 const PLAN_NAME = { free: 'Free', premium: 'Premium' } as const;
 
@@ -58,9 +60,11 @@ function tabClass(active: boolean, tone: 'blue' | 'green'): string {
 /**
  * Right after a new account is made: "What should we call you?". The sign-up form asks only for the email and the
  * password; the name is asked here, as one field on a screen of its own. Skip keeps the name taken from the email.
+ * `mail`: this account has not been asked about the daily puzzle by email yet, so the box for it is here.
  */
-function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => void }) {
+function AskName({ suggestion, mail, onDone }: { suggestion: string; mail: boolean; onDone: (wantsMail: boolean) => void }) {
   const [draft, setDraft] = useState('');
+  const [wantsMail, setWantsMail] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,13 +73,13 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
     if (busy) return;
     const next = draft.trim();
     if (!next || next === suggestion) {
-      onDone();
+      onDone(wantsMail);
       return;
     }
     setBusy(true);
     setError(null);
     const result = await auth.rename(next);
-    if (result.ok) onDone();
+    if (result.ok) onDone(wantsMail);
     else {
       setBusy(false);
       setError(result.error);
@@ -101,6 +105,7 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
         autoFocus
         className={INPUT_CLASS}
       />
+      {mail && <DailyMailBox checked={wantsMail} onChange={setWantsMail} />}
       {error && (
         <p className="text-sm font-semibold text-red-300" role="alert">
           {error}
@@ -109,9 +114,11 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
       <button type="submit" disabled={busy} className={`${PRIMARY_BUTTON_CLASS} disabled:opacity-60`} data-testid="ask-name-save">
         {busy ? 'Saving…' : 'Continue'}
       </button>
-      <button type="button" onClick={onDone} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
-        Skip
-      </button>
+      {!mail && (
+        <button type="button" onClick={() => onDone(wantsMail)} className="self-center py-2 text-sm font-semibold text-white/60 hover:text-white" data-testid="ask-name-skip">
+          Skip
+        </button>
+      )}
     </form>
   );
 }
@@ -251,10 +258,15 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
   // A new account was just made: ask for the name (holds the name taken from the email, shown as the suggestion).
   const [askName, setAskName] = useState<string | null>(null);
+  /** Where a new account that is asked for its name goes then, when that is not in the address any more (back from Google or Lichess). */
+  const [nextAfterName, setNextAfterName] = useState<string | null>(null);
   // Signed in and on the way to the next page: the CTG loader, instead of the account card flashing up first.
   const [leaving, setLeaving] = useState(false);
-  // "Forgot password?": shown when the server can send emails. `forgot` holds what to say first (the link has expired).
-  const [canReset, setCanReset] = useState(false);
+  // "Email me the daily puzzle" in the form that makes an account: ticked, and whoever does not want it takes the tick away.
+  const [wantsMail, setWantsMail] = useState(true);
+  // It and "Forgot password?" are there when the server can send emails (null: not known yet). `forgot` holds what to say first (the link
+  // has expired).
+  const [canMail, setCanMail] = useState<boolean | null>(null);
   const [forgot, setForgot] = useState<{ expired: string | null } | null>(null);
   const [resetToken, setResetToken] = useState(() => parseResetHash(window.location.hash));
 
@@ -263,7 +275,7 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    void resetIsOn().then(setCanReset);
+    void resetIsOn().then(setCanMail);
     // The token is taken out of the address, so it does not stay in the history of the browser.
     if (parseResetHash(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }, []);
@@ -273,6 +285,27 @@ export default function LoginPage() {
   const arrival = currentArrival();
   const from = arrival ? packArrival(arrival) : '';
   const showGoogle = GOOGLE_SIGNIN_ON && !isInAppBrowser(navigator.userAgent);
+
+  /**
+   * Signed in: on to the next page. An account that has just been made answers about the daily puzzle: with what was chosen in the form,
+   * or, made with Google or Lichess from the Log in tab, where there is no box for it, on a screen of its own.
+   */
+  const arrive = async (session: AuthSession, by: 'email' | 'google' | 'lichess', next: string) => {
+    void saveArrival(session, by, supabaseConfig);
+    const answer = takeAnswer();
+    const [isNew, canSend] = await Promise.all([isNewAccount(session, supabaseConfig), resetIsOn(), accountReady()]);
+    if (isNew && canSend && answer !== null) answerDailyMail(answer);
+    if (isNew && canSend && answer === null && by !== 'email' && next !== '/pricing') {
+      setNextAfterName(next);
+      setAskName(auth.getState().name);
+      setBusy(false);
+      setLeaving(false);
+      return;
+    }
+    goTo(next);
+  };
+  /** Before leaving for Google or Lichess. */
+  const beforeLeaving = () => rememberAnswer(mode === 'signup' && canMail ? wantsMail : null);
   // Back from Google: Supabase put the session after the # (or an error), which is traded for a session here.
   useEffect(() => {
     const google = parseOAuthHash(window.location.hash);
@@ -286,11 +319,7 @@ export default function LoginPage() {
     setBusy(true);
     setLeaving(true);
     void auth.signInWithRefreshToken(google.refreshToken).then((result) => {
-      if (result.ok) {
-        void saveArrival(result.value, 'google', supabaseConfig);
-        void accountReady().then(() => goTo(next));
-        return;
-      }
+      if (result.ok) return void arrive(result.value, 'google', next);
       setBusy(false);
       setLeaving(false);
       setError(result.error);
@@ -306,11 +335,7 @@ export default function LoginPage() {
       setBusy(true);
       setLeaving(true);
       void auth.signInWithTokenHash(returned.token).then((result) => {
-        if (result.ok) {
-          void saveArrival(result.value, 'lichess', supabaseConfig);
-          void accountReady().then(() => goTo(returned.next));
-          return;
-        }
+        if (result.ok) return void arrive(result.value, 'lichess', returned.next);
         setBusy(false);
         setLeaving(false);
         setError(result.error);
@@ -344,11 +369,8 @@ export default function LoginPage() {
         // The loader from the start: the account card would otherwise show for a moment once the session arrives.
         setLeaving(true);
         const result = await auth.signIn(email, password);
-        if (result.ok) {
-          // An account whose email had to be confirmed first is still new here.
-          void saveArrival(result.value, 'email', supabaseConfig);
-          goNext();
-        }
+        // An account whose email had to be confirmed first is still new here.
+        if (result.ok) void arrive(result.value, 'email', nextPath(window.location.search));
         else {
           setLeaving(false);
           setError(result.error);
@@ -358,6 +380,7 @@ export default function LoginPage() {
         const result = await auth.signUp(email, password, nameFromEmail(email));
         if (result.ok && result.value.session) {
           void saveArrival(result.value.session, 'email', supabaseConfig);
+          if (canMail) answerDailyMail(wantsMail);
           if (buying) goNext();
           else setAskName(nameFromEmail(email));
           return;
@@ -365,6 +388,7 @@ export default function LoginPage() {
         setLeaving(false);
         if (!result.ok) setError(result.error);
         else {
+          rememberAnswer(canMail ? wantsMail : null);
           setMode('signin');
           setPassword('');
           setNotice(`We sent a confirmation link to ${email.trim()}. Open it, then come back here and sign in.`);
@@ -399,7 +423,15 @@ export default function LoginPage() {
         ) : forgot !== null ? (
           <AskForLink email={email} onEmail={setEmail} expired={forgot.expired} onBack={() => setForgot(null)} />
         ) : askName !== null && signedIn ? (
-          <AskName suggestion={askName} onDone={goNext} />
+          <AskName
+            suggestion={askName}
+            mail={nextAfterName !== null}
+            onDone={(wanted) => {
+              if (nextAfterName === null) return goNext();
+              answerDailyMail(wanted);
+              goTo(nextAfterName);
+            }}
+          />
         ) : signedIn ? (
           <div className={CARD_CLASS} data-testid="account">
             <div className="flex items-center gap-3">
@@ -448,6 +480,7 @@ export default function LoginPage() {
             <a href="/" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
               Continue
             </a>
+            <DailyMailSwitch />
             <button
               type="button"
               data-testid="sign-out"
@@ -486,7 +519,7 @@ export default function LoginPage() {
               </button>
             </div>
 
-            <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
+            <form onSubmit={submit} noValidate className="flex flex-col gap-2.5 [@media(max-height:700px)]:gap-2">
               <div className="flex flex-col gap-1">
                 <label htmlFor="auth-email" className="text-[13px] font-bold text-white">
                   Email
@@ -510,7 +543,7 @@ export default function LoginPage() {
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 inputClass={INPUT_CLASS}
                 aside={
-                  mode === 'signin' && canReset ? (
+                  mode === 'signin' && canMail ? (
                     <button
                       type="button"
                       data-testid="forgot-open"
@@ -526,6 +559,13 @@ export default function LoginPage() {
                   ) : undefined
                 }
               />
+
+              {/* Its place is kept until it is known whether the server can send emails, so that the button does not move. */}
+              {mode === 'signup' && canMail !== false && (
+                <div className={canMail === null ? 'invisible' : undefined}>
+                  <DailyMailBox checked={wantsMail} onChange={setWantsMail} />
+                </div>
+              )}
 
               {error && (
                 <p role="alert" data-testid="auth-error" className={ERROR_CLASS}>
@@ -559,6 +599,7 @@ export default function LoginPage() {
             {showGoogle && (
               <a
                 href={googleStartHref(supabaseConfig.url, window.location.origin, new URLSearchParams(window.location.search).get('next') ?? '/', from)}
+                onClick={beforeLeaving}
                 data-testid="google-signin"
                 className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2.5 no-underline !bg-white !text-[#1f1f1f] !border-white hover:!bg-white/90`}
               >
@@ -567,13 +608,14 @@ export default function LoginPage() {
             )}
             <a
               href={lichessStartHref(new URLSearchParams(window.location.search).get('next') ?? '/', from)}
+              onClick={beforeLeaving}
               data-testid="lichess-signin"
               className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
             >
               <span aria-hidden="true">♞</span> Continue with Lichess
             </a>
 
-            {!buying && (
+            {mode === 'signin' && !buying && (
               <p className="text-xs font-medium text-white/60 leading-snug">
                 A free account opens the main trainings and keeps your results on every device.
               </p>

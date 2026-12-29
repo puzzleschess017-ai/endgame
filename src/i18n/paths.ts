@@ -6,6 +6,12 @@ export const LOCALIZED_LANGS = ['ru', 'hi', 'es', 'de', 'ja', 'zh', 'fr', 'pt', 
 export type LocalizedLang = (typeof LOCALIZED_LANGS)[number];
 export type SiteLang = 'en' | LocalizedLang;
 
+/** The locale for dates in each language (Serbian is written in Latin letters on this site). */
+export const DATE_LOCALES: Record<SiteLang, string> = {
+  en: 'en-GB', ru: 'ru-RU', hi: 'hi-IN', es: 'es-ES', de: 'de-DE', ja: 'ja-JP', zh: 'zh-CN',
+  fr: 'fr-FR', pt: 'pt-PT', sr: 'sr-Latn-RS', tr: 'tr-TR', fa: 'fa-IR',
+};
+
 export function isLocalizedLang(code: string): code is LocalizedLang {
   return (LOCALIZED_LANGS as readonly string[]).includes(code);
 }
@@ -27,7 +33,7 @@ export function localizedPath(lang: SiteLang, path: string): string {
 // every day (the archive) or private to a visitor (sign-in, statistics). The server sends /ru/pricing to /pricing.
 const ENGLISH_ONLY = new Set([
   '/pricing', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
-  '/login', '/statistics', '/badges', '/levels', '/review',
+  '/login', '/statistics', '/badges', '/levels', '/review', '/unsubscribe',
 ]);
 
 /** True for a page that has an address in every language: not the daily archive nor an annotated champion's game. */
