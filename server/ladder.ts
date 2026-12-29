@@ -1,6 +1,8 @@
 // "Ladder" of puzzles for Streak, Survival and Sprint: one puzzle per rung, easy first.
 // Uses every puzzle in the database (not only endgames).
 import type Database from 'better-sqlite3';
+import type { LadderCurve } from '../src/utils/ladderFeed.ts';
+import { SPRINT_LADDER, SPRINT_SPREAD, sprintTarget } from '../src/utils/sprint.ts';
 import { STREAK_LADDER, STREAK_SPREAD, streakTarget } from '../src/utils/streak.ts';
 
 export interface LadderRow {
@@ -14,8 +16,8 @@ export interface LadderRow {
 }
 
 export interface LadderParams {
-  /** The rungs are ratings; with `streak` (Streak and Survival) they are the numbers of the puzzles in a run, and its curve gives the ratings. */
-  curve?: 'streak';
+  /** With a curve the rungs are the numbers of the puzzles in a run, and the curve gives the ratings. Without one they are the ratings. */
+  curve?: LadderCurve;
   start: number;
   step: number;
   count: number;
@@ -24,7 +26,12 @@ export interface LadderParams {
 }
 
 const LADDER_LIMITS = { minStart: 0, maxStart: 3200, minStep: 5, maxStep: 100 };
-const STREAK_LIMITS = { minStart: STREAK_LADDER.start, maxStart: STREAK_LADDER.maxStart, minStep: 1, maxStep: 1 };
+/** `streak` is the curve of Streak and Survival. */
+const CURVES: Record<LadderCurve, { target: (n: number) => number; spread: number; maxStart: number }> = {
+  streak: { target: streakTarget, spread: STREAK_SPREAD, maxStart: STREAK_LADDER.maxStart },
+  sprint: { target: sprintTarget, spread: SPRINT_SPREAD, maxStart: SPRINT_LADDER.maxStart },
+};
+const isCurve = (value: unknown): value is LadderCurve => typeof value === 'string' && Object.hasOwn(CURVES, value);
 const MAX_COUNT = 60;
 
 /** Longest solution (in plies, opponent's first move included) that a ladder will use. */
@@ -38,14 +45,14 @@ const MANY = 500;
 /** Target rating of every rung: start, start + step, start + 2 * step ... */
 export function ladderTargets({ curve, start, step, count }: LadderParams): number[] {
   const rungs = Array.from({ length: count }, (_, i) => start + i * step);
-  return curve ? rungs.map(streakTarget) : rungs;
+  return curve ? rungs.map(CURVES[curve].target) : rungs;
 }
 
 /** Returns null when the query string is not a valid ladder request. */
 export function parseLadderParams(query: Record<string, unknown>): LadderParams | null {
   const { curve } = query;
-  if (curve !== undefined && curve !== 'streak') return null;
-  const L = curve ? STREAK_LIMITS : LADDER_LIMITS;
+  if (curve !== undefined && !isCurve(curve)) return null;
+  const L = curve ? { minStart: 1, maxStart: CURVES[curve].maxStart, minStep: 1, maxStep: 1 } : LADDER_LIMITS;
   const start = Number(query.start ?? (curve ? L.minStart : 500));
   const step = Number(query.step ?? (curve ? L.minStep : 30));
   const count = Number(query.count ?? 30);
@@ -116,7 +123,7 @@ function pickNear(
 export function pickLadderPuzzles(database: Database.Database, params: LadderParams): LadderRow[] {
   const used = new Set<string>();
   const out: LadderRow[] = [];
-  const halfWindow = params.curve ? STREAK_SPREAD : Math.ceil(params.step / 2);
+  const halfWindow = params.curve ? CURVES[params.curve].spread : Math.ceil(params.step / 2);
   for (const target of ladderTargets(params)) {
     const row = pickNear(database, target, halfWindow, used, params.seed ? rungRandom(params.seed, target) : Math.random);
     if (!row) continue;

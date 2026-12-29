@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Database from 'better-sqlite3';
 import { parseLadderParams, pickLadderPuzzles, type LadderParams } from './ladder.ts';
+import { SPRINT_SPREAD, sprintTarget } from '../src/utils/sprint.ts';
 import { STREAK_SPREAD, streakLadderAfter, streakTarget } from '../src/utils/streak.ts';
 
 function sample(): Database.Database {
@@ -28,14 +29,16 @@ test('a run that is taken up in the middle goes on with the same puzzles', () =>
   assert.deepEqual(ids(db, { start: 500 + 40 * 11, step: 40, count: 19, seed: 99 }), whole.slice(11));
 });
 
-test('Streak: every puzzle is near the curve, and they come easy to hard', () => {
+test('with a curve every puzzle is near it, and they come easy to hard', () => {
   const db = sample();
-  for (let seed = 1; seed <= 20; seed++) {
-    for (const start of [1, 31, 61, 91]) {
-      const ratings = pickLadderPuzzles(db, { curve: 'streak', start, step: 1, count: 30, seed }).map((r) => r.rating);
-      assert.equal(ratings.length, 30);
-      ratings.forEach((rating, i) => assert.ok(Math.abs(rating - streakTarget(start + i)) <= STREAK_SPREAD, `puzzle ${start + i}: ${rating}`));
-      assert.deepEqual(ratings, [...ratings].sort((a, b) => a - b));
+  for (const [curve, target, spread] of [['streak', streakTarget, STREAK_SPREAD], ['sprint', sprintTarget, SPRINT_SPREAD]] as const) {
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const start of [1, 31, 61, 91]) {
+        const ratings = pickLadderPuzzles(db, { curve, start, step: 1, count: 30, seed }).map((r) => r.rating);
+        assert.equal(ratings.length, 30);
+        ratings.forEach((rating, i) => assert.ok(Math.abs(rating - target(start + i)) <= spread, `${curve}, puzzle ${start + i}: ${rating}`));
+        assert.deepEqual(ratings, [...ratings].sort((a, b) => a - b));
+      }
     }
   }
 });
@@ -59,11 +62,12 @@ test('no puzzle comes back again and again', () => {
   assert.ok(often < 100, `the eight most frequent ones make up ${often} of 400`);
 });
 
-test('the rungs of Streak are numbers of puzzles', () => {
+test('with a curve the rungs are numbers of puzzles', () => {
   assert.deepEqual(parseLadderParams({ curve: 'streak', start: '31', step: '1', count: '30', seed: '7' }), { curve: 'streak', start: 31, step: 1, count: 30, seed: 7 });
   assert.deepEqual(parseLadderParams({ curve: 'streak' }), { curve: 'streak', start: 1, step: 1, count: 30 });
   for (const bad of [{ start: '0' }, { start: '500' }, { step: '25' }, { start: '1.5' }, { count: '61' }]) assert.equal(parseLadderParams({ curve: 'streak', ...bad }), null, JSON.stringify(bad));
-  assert.equal(parseLadderParams({ curve: 'other' }), null);
+  assert.deepEqual(parseLadderParams({ curve: 'sprint', start: '61' }), { curve: 'sprint', start: 61, step: 1, count: 30 });
+  for (const curve of ['other', '', 'toString', ['streak']]) assert.equal(parseLadderParams({ curve }), null, String(curve));
   assert.equal(parseLadderParams({ start: '1', step: '1' }), null, 'without the curve a step of one rating point is refused');
 });
 
