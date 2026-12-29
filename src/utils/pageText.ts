@@ -4,7 +4,7 @@
 import { HUB_DESCRIPTIONS } from './hubText.ts';
 import { ACCESS } from './access.ts';
 import { DAILY_RULES } from './dailyRules.ts';
-import { STREAK_LADDER } from './streak.ts';
+import { streakTarget } from './streak.ts';
 
 export interface PageText {
   h1: string;
@@ -50,8 +50,8 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'How Puzzle Streak works',
         bullets: [
-          'The first puzzle is easy, rated about 500.',
-          `Every puzzle you solve makes the next one about ${STREAK_LADDER.step} rating points harder.`,
+          `The first puzzle is rated about ${streakTarget(1)}, the 10th about ${streakTarget(10)}, the 50th about ${streakTarget(50)} and the 100th about ${streakTarget(100)}.`,
+          'The rating climbs fast at first and more slowly later.',
           'You may skip one puzzle per run.',
           'One wrong move ends the streak, and your best streak is saved.',
         ],
@@ -133,7 +133,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       {
         heading: 'Survival or Streak?',
         paragraphs: [
-          'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.',
+          'Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.',
         ],
       },
     ],

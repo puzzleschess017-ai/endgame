@@ -1,9 +1,11 @@
-// Endless supply of puzzles that get harder one by one, for Streak and Sprint.
+// Endless supply of puzzles that get harder one by one, for Streak, Survival and Sprint.
 // The server builds the puzzles in batches (/api/puzzles/ladder); this class asks for the next
 // batch before the current one runs out, so the player never waits between puzzles.
 import type { Puzzle } from '../types';
 
 export interface LadderBatchRequest {
+  /** The rungs are the numbers of the puzzles in a Streak run, not ratings (utils/streak.ts). */
+  curve?: 'streak';
   start: number;
   step: number;
   count: number;
@@ -16,8 +18,8 @@ export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]
 /** Same limit as the server (server/ladder.ts). */
 export const LADDER_MAX_START = 3200;
 
-export async function fetchLadderBatch({ start, step, count, seed }: LadderBatchRequest): Promise<Puzzle[]> {
-  const response = await fetch(`/api/puzzles/ladder?start=${start}&step=${step}&count=${count}${seed ? `&seed=${seed}` : ''}`);
+export async function fetchLadderBatch({ curve, start, step, count, seed }: LadderBatchRequest): Promise<Puzzle[]> {
+  const response = await fetch(`/api/puzzles/ladder?${curve ? `curve=${curve}&` : ''}start=${start}&step=${step}&count=${count}${seed ? `&seed=${seed}` : ''}`);
   if (!response.ok) {
     let message = `Could not load puzzles (${response.status})`;
     try {
@@ -33,10 +35,15 @@ export async function fetchLadderBatch({ start, step, count, seed }: LadderBatch
 }
 
 export interface LadderFeedOptions {
-  /** Rating of the first rung. */
+  curve?: 'streak';
+  /** Rating of the first rung (with a curve: the number of the puzzle). */
   start: number;
   /** Rating added with every rung. */
   step: number;
+  /** The last batch starts here at the latest; there are no harder puzzles. */
+  maxStart?: number;
+  /** So many puzzles of the first batch were played already. */
+  skip?: number;
   /** Puzzles per request. */
   batchSize?: number;
   seed?: number;
@@ -46,7 +53,10 @@ export interface LadderFeedOptions {
 }
 
 export class LadderFeed {
+  private readonly curve: 'streak' | undefined;
   private readonly step: number;
+  private readonly maxStart: number;
+  private skip: number;
   private readonly seed: number | undefined;
   private readonly batchSize: number;
   private readonly prefetchBelow: number;
@@ -58,8 +68,11 @@ export class LadderFeed {
   private exhausted = false;
 
   constructor(options: LadderFeedOptions) {
+    this.curve = options.curve;
     this.nextStart = options.start;
     this.step = options.step;
+    this.maxStart = options.maxStart ?? LADDER_MAX_START;
+    this.skip = options.skip ?? 0;
     this.seed = options.seed;
     this.batchSize = options.batchSize ?? 30;
     this.prefetchBelow = options.prefetchBelow ?? 8;
@@ -92,7 +105,8 @@ export class LadderFeed {
     if (this.pending) return this.pending;
     if (this.exhausted) return Promise.resolve();
     const request: LadderBatchRequest = {
-      start: Math.min(this.nextStart, LADDER_MAX_START),
+      ...(this.curve ? { curve: this.curve } : {}),
+      start: Math.min(this.nextStart, this.maxStart),
       step: this.step,
       count: this.batchSize,
       ...(this.seed ? { seed: this.seed } : {}),
@@ -100,14 +114,11 @@ export class LadderFeed {
     const run = async () => {
       const batch = await this.fetchBatch(request);
       this.nextStart += this.batchSize * this.step;
-      let added = 0;
-      for (const puzzle of batch) {
-        if (this.seen.has(puzzle.puzzleId)) continue;
-        this.seen.add(puzzle.puzzleId);
-        this.queue.push(puzzle);
-        added++;
-      }
-      if (added === 0 || request.start >= LADDER_MAX_START) this.exhausted = true;
+      const fresh = batch.filter((puzzle) => !this.seen.has(puzzle.puzzleId));
+      for (const puzzle of fresh) this.seen.add(puzzle.puzzleId);
+      this.queue.push(...fresh.slice(this.skip));
+      this.skip = 0;
+      if (fresh.length === 0 || request.start >= this.maxStart) this.exhausted = true;
     };
     this.pending = run().finally(() => {
       this.pending = null;

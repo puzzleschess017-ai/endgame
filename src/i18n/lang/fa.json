@@ -1834,7 +1834,6 @@
  "Why train with a puzzle streak?": "چرا با زنجیره معما تمرین کنیم؟",
  "Start a streak": "شروع یک زنجیره",
  "How Puzzle Survival works": "بقای معما چگونه کار می‌کند",
- "Every puzzle you solve makes the next one about 25 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۵ امتیاز ریتینگ سخت‌تر می‌کند.",
  "A wrong move costs one of your 3 lives; the run ends when all 3 are gone.": "هر حرکت اشتباه یکی از ۳ جان شما را می‌گیرد؛ وقتی هر ۳ تمام شوند دور به پایان می‌رسد.",
  "Your best run is saved, so you can try to beat it.": "بهترین دور شما ذخیره می‌شود، تا بتوانید رکوردش را بشکنید.",
  "Survival or Streak?": "بقا یا زنجیره؟",
@@ -2483,7 +2482,6 @@
  "With no clock you can take your time and calculate every move, as in a real game. Because the puzzles keep getting harder, every streak ends where your tactical vision ends, and beating your best streak shows that you are improving.": "بدون ساعت می‌توانید وقت بگذارید و هر حرکت را محاسبه کنید، مانند بازی واقعی. چون معماها مدام سخت‌تر می‌شوند، هر زنجیره جایی تمام می‌شود که دید تاکتیکی شما تمام می‌شود، و شکستن بهترین زنجیره نشان می‌دهد پیشرفت می‌کنید.",
  "Chess puzzle survival: solve tactics puzzles that get harder one by one, with 3 lives and no clock. Every wrong move costs a life. How far can you get?": "بقای معمای شطرنج: معماهای تاکتیکی حل کنید که یکی‌یکی سخت‌تر می‌شوند، با ۳ جان و بدون ساعت. هر حرکت اشتباه یک جان می‌گیرد. تا کجا می‌توانید پیش بروید؟",
  "Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.": "معماهای شطرنجی حل کنید که یکی‌یکی سخت‌تر می‌شوند. ۳ جان دارید و ساعتی در کار نیست: هر حرکت اشتباه یک جان می‌گیرد و وقتی آخرین جان تمام شود دور به پایان می‌رسد.",
- "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.": "بقای معما دو اشتباه را می‌بخشد، پس برای دورهای طولانی‌تر و بازیکنانی که هنوز تاکتیکشان را می‌سازند مناسب است. زنجیره معما با اولین اشتباه تمام می‌شود و سریع‌تر بالا می‌رود، پس هر حرکت مهم است.",
  "Learn chess board coordinates against the clock: a square is named, you click it as fast as you can. Makes notation, puzzles and blindfold chess easier.": "مختصات صفحه شطرنج را در برابر ساعت یاد بگیرید: نام خانه‌ای گفته می‌شود و شما با بیشترین سرعت روی آن کلیک می‌کنید. نمادنویسی، معما و شطرنج کور را آسان‌تر می‌کند.",
  "Practise the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.": "نام خانه‌ها را در برابر ساعت تمرین کنید: نام خانه‌ای گفته می‌شود و شما با بیشترین سرعت روی صفحه کلیکش می‌کنید. از بر دانستن مختصات نمادنویسی، معما و شطرنج کور را آسان‌تر می‌کند.",
  "Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills.": "تمرین رایگان شطرنج کور: موقعیت را به خاطر بسپارید، سپس بدون دیدن مهره‌ها مات در ۱، ۲ یا ۳ حرکت را پیدا کنید. به‌علاوه تمرین‌های تجسم.",
@@ -4337,7 +4335,6 @@
   "Blindfold Tactics: mate in {n}": "تاکتیک کور: مات در {n}",
   "puzzles that get harder one by one, with one life or three, or as many as you can solve against the clock.": "معماهایی که یکی‌یکی سخت‌تر می‌شوند، با یک جان یا سه جان، یا هر تعداد که بتوانید در برابر ساعت حل کنید.",
   "why these methods work, and how to plan your training with them.": "چرا این روش‌ها جواب می‌دهند و چگونه تمرینتان را با آن‌ها برنامه‌ریزی کنید.",
-  "In Survival you have 3 lives instead of one, and the puzzles get harder more slowly, about 20 rating points per puzzle. One mistake does not end the run, so you can reach harder puzzles.": "در بقا به جای یک جان ۳ جان دارید و معماها آهسته‌تر سخت می‌شوند، حدود ۲۰ امتیاز برای هر معما. یک اشتباه دور را تمام نمی‌کند، پس می‌توانید به معماهای سخت‌تر برسید.",
   "Why are these puzzles so hard?": "چرا این معماها این‌قدر سخت‌اند؟",
   "They are composed so that the obvious moves fail. Even strong players need several minutes for one. Do not hurry: there is no clock, and one puzzle solved slowly teaches more than ten guessed.": "طوری طراحی شده‌اند که حرکت‌های بدیهی جواب ندهند. حتی بازیکنان قوی برای هر کدام به چند دقیقه نیاز دارند. عجله نکنید: ساعتی در کار نیست و یک معما که آهسته حل شود بیش از ده معمای حدسی یاد می‌دهد.",
   "Even strong players need several minutes for one, so solve them slowly.": "حتی بازیکنان قوی برای هر کدام به چند دقیقه نیاز دارند، پس آهسته حلشان کنید.",
@@ -4375,7 +4372,6 @@
   "Chess Library: Openings, Endgames, Motifs": "کتابخانه شطرنج: گشایش، آخر بازی، موتیف",
   "Chess Endgame Trainer: Play Against Stockfish": "مربی آخر بازی: در برابر Stockfish بازی کنید",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "تاکتیک کور: پوزیسیون را به خاطر بسپارید، مهره‌ها ناپدید می‌شوند، سپس مات در ۱، ۲ یا ۳ را در ذهن پیدا کنید. یک دور رایگان بدون حساب.",
-  "The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 25 rating points harder. After 20 solved puzzles you are around 1000, after 40 around 1500.": "معمای اول آسان است، با ریتینگ حدود ۵۰۰، و هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۵ امتیاز سخت‌تر می‌کند. پس از حل ۲۰ معما حدود ۱۰۰۰ هستید؛ پس از ۴۰، حدود ۱۵۰۰.",
   "Every puzzle you solve makes the next one about 20 rating points harder.": "هر معمایی که حل می‌کنید معمای بعدی را حدود ۲۰ امتیاز ریتینگ سخت‌تر می‌کند.",
   "Check any position, and train openings and endgames.": "هر پوزیسیونی را بررسی کنید و گشایش و آخر بازی تمرین کنید.",
   "Short lessons and the best games of the champions.": "درس‌های کوتاه و بهترین بازی‌های قهرمانان.",
@@ -4835,5 +4831,10 @@
  "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "نام کاربری Lichess یا Chess.com خود را بنویسید و از بازی‌های اخیر معما بگیرید: تاکتیک‌هایی که از دست دادید، پیدا کردید یا به حریف دادید. برای دیدن حساب لازم نیست.",
  "Only real tactics become puzzles.": "فقط تاکتیک واقعی معما می‌شود.",
  "Premium searches your last {n} games, any day you like: about {n} puzzles.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد: حدود {n} معما.",
- "Premium searches your last {n} games, any day you like.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد."
+ "Premium searches your last {n} games, any day you like.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد.",
+ "The first puzzle is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "ریتینگ معمای اول حدود {n}، معمای شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n} و شمارهٔ {n} حدود {n} است.",
+ "The rating climbs fast at first and more slowly later.": "سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود.",
+ "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "ریتینگ معمای اول حدود {n} است و هر معما از قبلی سخت‌تر است: سختی ابتدا تند و بعد آهسته‌تر بالا می‌رود. ریتینگ معمای شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n}، شمارهٔ {n} حدود {n} و شمارهٔ {n} حدود {n} است.",
+ "In Survival you have {n} lives instead of one, and the puzzles start easier, at about {n}, and get about {n} rating points harder one by one. One mistake does not end the run, so you can reach harder puzzles.": "در بقا به جای یک جان {n} جان دارید و معماها آسان‌تر، از حدود {n}، شروع می‌شوند و هر معما حدود {n} امتیاز سخت‌تر است. یک اشتباه دور را تمام نمی‌کند، پس می‌توانید به معماهای سخت‌تر برسید.",
+ "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.": "بقای معما دو اشتباه را می‌بخشد، پس برای دورهای طولانی‌تر و بازیکنانی که هنوز تاکتیکشان را می‌سازند مناسب است. زنجیره معما با اولین اشتباه تمام می‌شود و با معماهای سخت‌تری شروع می‌شود، پس هر حرکت مهم است."
 }

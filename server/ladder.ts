@@ -1,6 +1,7 @@
-// "Ladder" of puzzles for Streak and Sprint: one puzzle per step of rating, easy first.
+// "Ladder" of puzzles for Streak, Survival and Sprint: one puzzle per rung, easy first.
 // Uses every puzzle in the database (not only endgames).
 import type Database from 'better-sqlite3';
+import { STREAK_LADDER, STREAK_SPREAD, streakTarget } from '../src/utils/streak.ts';
 
 export interface LadderRow {
   puzzle_id: string;
@@ -13,6 +14,8 @@ export interface LadderRow {
 }
 
 export interface LadderParams {
+  /** The rungs are ratings; with `streak` they are the numbers of the puzzles in a run, and the curve of Streak gives the ratings. */
+  curve?: 'streak';
   start: number;
   step: number;
   count: number;
@@ -20,42 +23,43 @@ export interface LadderParams {
   seed?: number;
 }
 
-export const LADDER_LIMITS = {
-  minStart: 0,
-  maxStart: 3200,
-  minStep: 5,
-  maxStep: 100,
-  maxCount: 60,
-};
+const LADDER_LIMITS = { minStart: 0, maxStart: 3200, minStep: 5, maxStep: 100 };
+const STREAK_LIMITS = { minStart: STREAK_LADDER.start, maxStart: STREAK_LADDER.maxStart, minStep: 1, maxStep: 1 };
+const MAX_COUNT = 60;
 
-/** Longest solution (in plies, opponent's first move included) that Streak and Sprint will use. */
+/** Longest solution (in plies, opponent's first move included) that a ladder will use. */
 const MAX_MOVES_PER_PUZZLE = 8;
 const MAX_RAND_KEY = 2147483647;
+/** How many puzzles are taken from a random place, to choose one of them. */
+const NEAR = 8;
+/** From this many puzzles on, a window of ratings counts as full (`puzzlesFrom`). */
+const MANY = 500;
 
 /** Target rating of every rung: start, start + step, start + 2 * step ... */
-export function ladderTargets({ start, step, count }: LadderParams): number[] {
-  return Array.from({ length: count }, (_, i) => start + i * step);
+export function ladderTargets({ curve, start, step, count }: LadderParams): number[] {
+  const rungs = Array.from({ length: count }, (_, i) => start + i * step);
+  return curve ? rungs.map(streakTarget) : rungs;
 }
 
 /** Returns null when the query string is not a valid ladder request. */
 export function parseLadderParams(query: Record<string, unknown>): LadderParams | null {
-  const start = Number(query.start ?? 500);
-  const step = Number(query.step ?? 30);
+  const { curve } = query;
+  if (curve !== undefined && curve !== 'streak') return null;
+  const L = curve ? STREAK_LIMITS : LADDER_LIMITS;
+  const start = Number(query.start ?? (curve ? L.minStart : 500));
+  const step = Number(query.step ?? (curve ? L.minStep : 30));
   const count = Number(query.count ?? 30);
-  const L = LADDER_LIMITS;
   if (!Number.isInteger(start) || start < L.minStart || start > L.maxStart) return null;
   if (!Number.isInteger(step) || step < L.minStep || step > L.maxStep) return null;
-  if (!Number.isInteger(count) || count < 1 || count > L.maxCount) return null;
-  if (query.seed === undefined) return { start, step, count };
+  if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) return null;
+  const params: LadderParams = { ...(curve ? { curve } : {}), start, step, count };
+  if (query.seed === undefined) return params;
   const seed = Number(query.seed);
   if (!Number.isInteger(seed) || seed < 1 || seed > MAX_RAND_KEY) return null;
-  return { start, step, count, seed };
+  return { ...params, seed };
 }
 
-/**
- * Random numbers that depend only on the seed and the rung (mulberry32), not on the request: a run that is taken up again
- * asks for other batches, and still gets the same puzzles.
- */
+/** Random numbers that depend only on the seed and the rung (mulberry32), so every batch of a run always has the same puzzles. */
 function rungRandom(seed: number, target: number): () => number {
   let state = (Math.imul(seed, 0x9e3779b1) ^ Math.imul(target + 1, 0x85ebca6b)) >>> 0;
   return () => {
@@ -67,8 +71,31 @@ function rungRandom(seed: number, target: number): () => number {
   };
 }
 
+/** Some puzzles between two ratings, from a random place on (`pivot`) in the order of the random keys. */
+function puzzlesFrom(database: Database.Database, lo: number, hi: number, pivot: number): LadderRow[] {
+  const { found } = database
+    .prepare('SELECT count(*) AS found FROM (SELECT 1 FROM puzzles WHERE rating >= ? AND rating <= ? LIMIT ?)')
+    .get(lo, hi, MANY) as { found: number };
+  // Among many, SQLite is quickest along the random keys: it stops at the first ones that fit. `+rating` keeps it from reading
+  // and sorting everything between the two ratings, which is right only where there is little.
+  const rating = found < MANY ? 'rating' : '+rating';
+  const query = (side: '>=' | '<') =>
+    database.prepare(`
+      SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
+      FROM puzzles
+      WHERE ${rating} >= ? AND ${rating} <= ?
+        AND (length(moves) - length(replace(moves, ' ', '')) + 1) <= ${MAX_MOVES_PER_PUZZLE}
+        AND rand_key ${side} ?
+      ORDER BY rand_key ASC
+      LIMIT ${NEAR}
+    `).all(lo, hi, pivot) as LadderRow[];
+  const rows = query('>=');
+  // From the beginning only where the end was reached: these are the same few puzzles every time.
+  return rows.length < NEAR ? [...rows, ...query('<')] : rows;
+}
+
 /**
- * One random puzzle close to `target`. The window starts at +/- half a step and doubles until a
+ * One random puzzle close to `target`. The window starts at +/- `halfWindow` and doubles until a
  * puzzle is found (the extremes of the rating range have few puzzles).
  */
 function pickNear(
@@ -78,25 +105,9 @@ function pickNear(
   usedIds: Set<string>,
   random: () => number,
 ): LadderRow | null {
-  const sql = `
-    SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes
-    FROM puzzles
-    WHERE rating >= ? AND rating <= ?
-      AND (length(moves) - length(replace(moves, ' ', '')) + 1) <= ${MAX_MOVES_PER_PUZZLE}
-      AND rand_key >= ?
-    ORDER BY rand_key ASC
-    LIMIT 8
-  `;
-  const sqlWrap = sql.replace('rand_key >= ?', 'rand_key < ?');
   for (let window = Math.max(5, halfWindow); window <= 400; window *= 2) {
     const pivot = 1 + Math.floor(random() * (MAX_RAND_KEY - 1));
-    const lo = target - window;
-    const hi = target + window;
-    const rows = [
-      ...(database.prepare(sql).all(lo, hi, pivot) as LadderRow[]),
-      ...(database.prepare(sqlWrap).all(lo, hi, pivot) as LadderRow[]),
-    ];
-    const fresh = rows.filter((r) => !usedIds.has(r.puzzle_id));
+    const fresh = puzzlesFrom(database, target - window, target + window, pivot).filter((r) => !usedIds.has(r.puzzle_id));
     if (fresh.length > 0) return fresh[Math.floor(random() * fresh.length)];
   }
   return null;
@@ -105,8 +116,9 @@ function pickNear(
 export function pickLadderPuzzles(database: Database.Database, params: LadderParams): LadderRow[] {
   const used = new Set<string>();
   const out: LadderRow[] = [];
+  const halfWindow = params.curve ? STREAK_SPREAD : Math.ceil(params.step / 2);
   for (const target of ladderTargets(params)) {
-    const row = pickNear(database, target, Math.ceil(params.step / 2), used, params.seed ? rungRandom(params.seed, target) : Math.random);
+    const row = pickNear(database, target, halfWindow, used, params.seed ? rungRandom(params.seed, target) : Math.random);
     if (!row) continue;
     used.add(row.puzzle_id);
     out.push(row);

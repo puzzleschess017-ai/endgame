@@ -79,6 +79,25 @@ test('returns null when the ladder has no more puzzles', async () => {
   assert.equal(log.length, calls, 'no more requests once exhausted');
 });
 
+test('a run that is taken up again leaves out what was played', async () => {
+  const log: LadderBatchRequest[] = [];
+  const feed = new LadderFeed({ curve: 'streak', start: 31, step: 1, batchSize: 5, skip: 3, seed: 7, prefetchBelow: 0, fetchBatch: fakeFetch(log) });
+  const got: number[] = [];
+  for (let i = 0; i < 4; i++) got.push((await feed.next())!.rating);
+  assert.deepEqual(got, [34, 35, 36, 37]);
+  assert.deepEqual(log[0], { curve: 'streak', start: 31, step: 1, count: 5, seed: 7 });
+  assert.equal(log[1].start, 36);
+});
+
+test('the ladder ends after the batch at maxStart', async () => {
+  const log: LadderBatchRequest[] = [];
+  const feed = new LadderFeed({ curve: 'streak', start: 1, step: 1, maxStart: 9, batchSize: 5, prefetchBelow: 0, fetchBatch: fakeFetch(log) });
+  let count = 0;
+  while (await feed.next()) count++;
+  assert.deepEqual(log.map((r) => r.start), [1, 6, 9]);
+  assert.equal(count, 13);
+});
+
 test('a failed request throws when the queue is empty and can be retried', async () => {
   let fail = true;
   const feed = new LadderFeed({
