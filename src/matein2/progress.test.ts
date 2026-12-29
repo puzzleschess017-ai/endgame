@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MATE_POSITIONS } from './positions.ts';
-import { isLocked, mergeMateProgress, mergeToday, parseMissed, playedOn, withPlayed } from './progress.ts';
+import { isLocked, mergeMateProgress, mergeToday, nextIndex, parseMissed, playedOn, withPlayed } from './progress.ts';
 import { mergeData, SYNCED_KEYS } from '../sync/data.ts';
 
 test('the mate in 2 marks are kept on the account, and solved on either device stays solved', () => {
@@ -9,6 +9,14 @@ test('the mate in 2 marks are kept on the account, and solved on either device s
   assert.deepEqual(mergeMateProgress({ a: 'shown', b: 'solved' }, { a: 'solved', c: 'shown', d: 7 }), { a: 'solved', b: 'solved', c: 'shown' });
   assert.deepEqual(mergeData('mate2', null, { a: 'solved' }, 'reconcile'), { a: 'solved' });
   assert.deepEqual(mergeMateProgress('nonsense', null), {});
+});
+
+test('the next puzzle is the next one without a mark, and after the last one the search starts again', () => {
+  const setups = ['a', 'b', 'c', 'd'];
+  assert.equal(nextIndex(0, setups, {}), 1);
+  assert.equal(nextIndex(0, setups, { a: 'solved', b: 'solved', c: 'shown' }), 3);
+  assert.equal(nextIndex(3, setups, { a: 'solved', d: 'solved' }), 1);
+  assert.equal(nextIndex(3, setups, { a: 'solved', b: 'solved', c: 'solved', d: 'solved' }), 0, 'all have one: simply the next');
 });
 
 test('the puzzle of a YouTube Short is open to a free account, wherever it stands in the list', () => {
