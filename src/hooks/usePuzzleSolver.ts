@@ -16,6 +16,9 @@ import { recordMotifResult } from '../utils/motifStats';
 import { recordMistake } from '../utils/mistakeReview';
 
 
+/** How long "Solved" shows where the next puzzle comes by itself (Review, Your Games). */
+export const AUTO_NEXT_MS = 900;
+
 const SETUP_MOVE_DELAY_MS = 200;
 const REPLY_DELAY_MS = 280;
 

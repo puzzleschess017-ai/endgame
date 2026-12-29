@@ -8,7 +8,7 @@ import { dateLocale } from '../i18n';
 import { ACCESS } from '../utils/access';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, StatTile } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';
-import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
+import { AUTO_NEXT_MS, usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import type { Puzzle } from '../types';
 import { readSavedUsername } from '../utils/profile';
@@ -17,9 +17,6 @@ import NextPuzzleClock from '../components/NextPuzzleClock';
 import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { activeCount, dayKey, dueItems, loadReview, nextDue, openReview, reviewResult, saveReview, REVIEW_EVENT, type ReviewItem } from '../utils/mistakeReview';
 import { setPageTitle } from '../utils/pageTitle';
-
-/** How long "Solved" shows before the next puzzle comes by itself. */
-const AUTO_NEXT_MS = 900;
 
 type Phase = 'start' | 'playing' | 'result' | 'done';
 

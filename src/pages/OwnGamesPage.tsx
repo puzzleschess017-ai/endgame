@@ -9,7 +9,7 @@ import { PhoneTask } from '../components/PhoneBar';
 import PremiumOffer from '../components/PremiumOffer';
 import { LockMark, LOCKED_CLASS, UnlockNotice, useLocks } from '../components/locks';
 import {
-  COMPACT_CARD_CLASS,
+  SETUP_CARD_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   SEGMENT_FRAME_CLASS,
@@ -21,7 +21,7 @@ import TrainerLayout from '../components/TrainerLayout';
 import { authHeaders, useAuth } from '../auth';
 import { dateLocale } from '../i18n';
 import { UciEngine, EngineMissingError, watchEngineDownload } from '../engine/client';
-import { usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
+import { AUTO_NEXT_MS, usePuzzleSolver, type FailedInfo } from '../hooks/usePuzzleSolver';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
@@ -98,6 +98,13 @@ const LINK_CLASS =
 const RESULT_BUTTON_CLASS = `${SECONDARY_BUTTON_CLASS} !px-2 flex items-center justify-center gap-1.5 text-center leading-tight`;
 
 type Phase = 'form' | 'list' | 'training' | 'result';
+
+/** What opens under the three buttons, in this order. */
+const LINES = ['solved', 'cycles', 'report'] as const;
+type Line = (typeof LINES)[number];
+
+/** On a low screen these make room for what is open, so that nothing has to be scrolled. */
+const GIVES_WAY = 'lg:[@media(max-height:760px)]:hidden';
 
 interface SearchState {
   site: GameSite;
@@ -509,7 +516,7 @@ export default function OwnGamesPage() {
   // ---- Another player, or none ----
 
   const [removing, setRemoving] = useState(false);
-  const [part, setPart] = useState<'solved' | 'cycles' | 'report' | null>(null);
+  const [part, setPart] = useState<Line | null>(null);
   const closeAll = () => {
     setRemoving(false);
     setPart(null);
@@ -633,6 +640,14 @@ export default function OwnGamesPage() {
   /** A free account searches once a week: when the next search opens, 0 when it may search now. */
   const opensAt = searchOpensAt(store, access.everyDays, Date.now());
   const lastLook = store?.players[who]?.checkedAt ?? 0;
+  /** It is time for the next free search: a button says so. */
+  const offerSearch = tier === 'free' && opensAt === 0 && store !== null && (Date.now() - lastLook > OFFER_SEARCH_MS || hasOldGames(view ?? store));
+  const twoPlayers = SITES.every((s) => store?.players[s]);
+  /** What was found is summed up, with the name of the player: not while a search says how far it is. */
+  const summed = phase === 'list' && store !== null && !busy && games > 0;
+  /** The lines under the buttons: those there is something in, and the one that is open. */
+  const lines: Record<Line, boolean> = { solved: solvedOnes.length > 0, cycles: access.training && list.length >= OWN_SET_MIN, report: access.training && games > 0 };
+  const open = part && lines[part] ? part : null;
   /** What a guest looks at: the puzzles of one button, one after another. */
   const [look, setLook] = useState<{ group: Group; at: number } | null>(null);
   const looked = groups.find((g) => g.group === look?.group)?.all ?? [];
@@ -720,6 +735,18 @@ export default function OwnGamesPage() {
     solver.loadPuzzle(queue[index + 1]);
   };
 
+  // A solved puzzle goes on to the next one by itself, after a moment to see that it was right. A missed one waits for the
+  // button, so the right move can be read. So does one opened again from the solved ones (`solved` in the queue): nothing
+  // comes after it, and it was opened to be looked at.
+  const goesOn = phase === 'result' && outcome?.solved === true && !queue[index]?.solved;
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  useEffect(() => {
+    if (!goesOn) return;
+    const timer = window.setTimeout(() => nextRef.current(), AUTO_NEXT_MS);
+    return () => window.clearTimeout(timer);
+  }, [goesOn, index]);
+
   // ---- Woodpecker cycles ----
 
   const [cycles, setCycles] = useState<CycleCountOption>(OWN_CYCLES[1]);
@@ -773,7 +800,7 @@ export default function OwnGamesPage() {
     <TrainerLayout
       setupFirst={!playing}
       playing={phase === 'training' ? index + 1 : phase === 'result' ? 0 : false}
-      belowBoard={!wide && phase === 'result' && outcome ? <div className="grid grid-cols-2 gap-2.5">{solutionButtons}{nextButton}</div> : undefined}
+      belowBoard={!wide && phase === 'result' && outcome && !goesOn ? <div className="grid grid-cols-2 gap-2.5">{solutionButtons}{nextButton}</div> : undefined}
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
@@ -788,16 +815,37 @@ export default function OwnGamesPage() {
       footer={phase === 'form' && !busy ? <PageFaq path="/games" collapsible /> : undefined}
       board={<ChessboardPanel {...board} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />}
       panel={
-        <div className={COMPACT_CARD_CLASS} data-testid="own-games">
-          {/* On a phone the panel is under the board: while solving, the result and "Next puzzle" come first there. */}
-          <div className={playing ? 'max-lg:sr-only' : 'flex flex-col gap-2'}>
-            <h2 className="text-lg font-bold text-white tracking-tight">Tactics from your games</h2>
-            {phase === 'list' && store && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
+        // Everything has to fit on a low laptop screen without scrolling (625 pixels), so there is little room between the parts.
+        <div className={`${SETUP_CARD_CLASS} !gap-2`} data-testid="own-games">
+          {/* While solving, the puzzle and the answer have the room. */}
+          <div className={playing ? 'sr-only' : 'flex flex-col gap-1.5'}>
+            <h2 className="text-lg font-bold text-white tracking-tight leading-tight">Tactics from your games</h2>
+            {phase === 'list' && store && (twoPlayers || !summed) && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
+            {summed && (
+              <div className="flex flex-col gap-0.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-base font-bold text-white leading-snug" role="status" data-testid="own-summary">
+                    {list.length > 0 ? `Tactics: ${list.length} in ${games} games.` : `No tactics found in ${games} games.`}
+                  </p>
+                  {!twoPlayers && store?.players[who] && (
+                    <p className="shrink-0 max-w-[45%] truncate text-[13px] font-semibold text-white/60 notranslate" title={`${store.players[who]!.user} (${SITE_LABEL[who]})`} data-testid="own-players">
+                      {store.players[who]!.user}
+                    </p>
+                  )}
+                </div>
+                {counted && counted.blunders > 0 && (
+                  // Why so many blunders make so few puzzles.
+                  <p className="text-[13px] font-medium text-white/65 leading-snug" data-testid="own-blunders">
+                    <span className="font-semibold">{`Your blunders: ${counted.blunders}.`}</span> <span>Only real tactics become puzzles.</span>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {phase === 'form' && !busy && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
-              <p className="text-sm font-medium text-white/75 leading-relaxed">
+              <p className="text-sm font-medium text-white/75 leading-snug">
                 Type your username. The engine goes through your newest games and turns the tactics in them into puzzles: those you missed, those you found and those your opponent had.
               </p>
               <SettingRow label="Site">
@@ -873,7 +921,7 @@ export default function OwnGamesPage() {
                   Back to what was found
                 </button>
               ) : (
-                <p className="text-xs font-medium text-white/55">
+                <p className={`text-xs font-medium text-white/55 ${locks.notice ? GIVES_WAY : ''}`}>
                   {tier === 'guest' ? 'You see the positions without an account; to solve them, create a free one. ' : ''}The search runs in your browser: about half a minute for 10 games.
                 </p>
               )}
@@ -884,27 +932,10 @@ export default function OwnGamesPage() {
 
           {phase === 'list' && store && (
             <>
-              {!busy && games > 0 && (
-                <div className="flex flex-col gap-0.5" role="status" data-testid="own-summary">
-                  <p className="text-base font-bold text-white leading-snug">{list.length > 0 ? `Tactics: ${list.length} in ${games} games.` : `No tactics found in ${games} games.`}</p>
-                  {counted && counted.blunders > 0 && (
-                    // Why so many blunders make so few puzzles.
-                    <p className="text-[13px] font-medium text-white/65 leading-snug">
-                      <span className="font-semibold">{`Your blunders: ${counted.blunders}.`}</span> <span>Only a real tactic becomes a puzzle, not a piece that was left hanging.</span>
-                    </p>
-                  )}
-                </div>
-              )}
               {newGames ? <NewGames search={newGames} onStop={stopSearch} /> : !busy && note && <p className="text-[13px] font-semibold text-white/65">{note}</p>}
               {checking && !busy && (
                 <p className="text-[13px] font-semibold text-white/65 tabular-nums" data-testid="own-checking">
                   {`Checking the puzzles once more: ${checking.done} of ${checking.of}`}
-                </p>
-              )}
-              {!busy && opensAt > 0 && (
-                <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
-                  <span>Next free search:</span>{' '}
-                  <span className="notranslate text-white">{new Date(opensAt).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                 </p>
               )}
               {!busy && error && (
@@ -914,7 +945,7 @@ export default function OwnGamesPage() {
               )}
               {/* Three buttons, each starts its puzzles. Everything else waits in the lines below. */}
               {list.length > 0 && (
-                <div className="flex flex-col gap-2" data-testid="own-groups">
+                <div className="flex flex-col gap-1.5" data-testid="own-groups">
                   {groups.map(({ group, all, open }) => (
                     <GroupButton
                       key={group}
@@ -939,7 +970,7 @@ export default function OwnGamesPage() {
                       type="button"
                       onClick={() => lookAtOne(shown.group, shownAll.indexOf(shown) + 1)}
                       data-testid="own-look-next"
-                      className="shrink-0 min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-white/20 pl-3 pr-1.5 tabular-nums text-white hover:border-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                      className="shrink-0 min-h-[34px] lg:min-h-[30px] inline-flex items-center gap-1 rounded-lg border border-white/20 pl-3 pr-1.5 tabular-nums text-white hover:border-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
                     >
                       {`${shownAll.indexOf(shown) + 1}/${shownAll.length}`} <span className="sr-only">Next puzzle</span>
                       <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
@@ -948,40 +979,31 @@ export default function OwnGamesPage() {
                 </div>
               )}
 
-              {!busy && tier === 'guest' && list.length > 0 && (
-                <GuestTrialEnd path="/games" text="Can you find them now? A free account opens them and keeps your games." />
+              {!busy && offerSearch && (
+                <button
+                  type="button"
+                  onClick={() => void searchNew(access.counts.at(-1)!, true)}
+                  className={upNext ? SECONDARY_BUTTON_CLASS : `${PRIMARY_BUTTON_CLASS} lg:!py-2`}
+                  data-testid="own-search-again"
+                >
+                  {`Search your last ${access.counts.at(-1)!} games`}
+                </button>
               )}
 
-              {!busy && tier === 'free' && (
-                <>
-                  {opensAt === 0 && (Date.now() - lastLook > OFFER_SEARCH_MS || hasOldGames(view ?? store)) && (
-                    <button
-                      type="button"
-                      onClick={() => void searchNew(access.counts.at(-1)!, true)}
-                      className={upNext ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS}
-                      data-testid="own-search-again"
-                    >
-                      {`Search your last ${access.counts.at(-1)!} games`}
-                    </button>
-                  )}
-                  <PremiumOffer from="games" text={offerText(view ?? store)} />
-                </>
-              )}
-
-              {!busy && games > 0 && (
-                <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
-                  {solvedOnes.length > 0 && (
-                    <More id="solved" title={`Solved: ${solvedOnes.length}`} part={part} onPart={setPart}>
-                      <ul className="flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 max-h-[150px]" data-testid="own-solved">
+              {!busy && Object.values(lines).some(Boolean) && (
+                <div className={`border-b border-white/10 ${removing ? GIVES_WAY : ''}`}>
+                  {lines.solved && (
+                    <More id="solved" title={`Solved: ${solvedOnes.length}`} open={open} onOpen={setPart}>
+                      <ul className="flex flex-col gap-1.5 overflow-y-auto pr-1 -mr-1 max-h-[150px] lg:max-h-[126px]" data-testid="own-solved">
                         {solvedOnes.map((p) => (
                           <SolvedRow key={p.puzzleId} puzzle={p} onSolve={() => start([p])} />
                         ))}
                       </ul>
                     </More>
                   )}
-                  {access.training && list.length >= OWN_SET_MIN && (
-                    <More id="cycles" title="Repeat them all, faster each time" part={part} onPart={setPart}>
-                      <p className="text-[13px] font-medium text-white/70 leading-snug">This is the Woodpecker method: the same puzzles in several cycles, solved ones too.</p>
+                  {lines.cycles && (
+                    <More id="cycles" title="Repeat them all, faster each time" open={open} onOpen={setPart}>
+                      <p className={`text-[13px] font-medium text-white/70 leading-snug ${GIVES_WAY}`}>This is the Woodpecker method: the same puzzles in several cycles, solved ones too.</p>
                       {!replacing ? (
                         <SettingRow label="Cycles">
                           <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
@@ -997,27 +1019,45 @@ export default function OwnGamesPage() {
                           You have a Woodpecker set in progress. This set takes its place.
                         </p>
                       )}
-                      <button type="button" onClick={trainInCycles} className={SECONDARY_BUTTON_CLASS} data-testid="own-cycles">
-                        {replacing ? 'Replace it and start' : `Train these ${setSize} in cycles`}
-                      </button>
-                      {replacing && (
-                        <button type="button" onClick={() => setReplacing(false)} className={LINK_CLASS}>
-                          Keep the set in progress
+                      <div className={replacing ? 'grid grid-cols-2 gap-2.5' : 'flex'}>
+                        <button type="button" onClick={trainInCycles} className={replacing ? RESULT_BUTTON_CLASS : SECONDARY_BUTTON_CLASS} data-testid="own-cycles">
+                          {replacing ? 'Replace it and start' : `Train these ${setSize} in cycles`}
                         </button>
-                      )}
+                        {replacing && (
+                          <button type="button" onClick={() => setReplacing(false)} className={RESULT_BUTTON_CLASS}>
+                            Keep the set in progress
+                          </button>
+                        )}
+                      </div>
                     </More>
                   )}
-                  {access.training && view && (
-                    <More id="report" title="Weekly report" part={part} onPart={setPart}>
+                  {lines.report && view && (
+                    <More id="report" title="Weekly report" open={open} onOpen={setPart}>
                       <Report store={view} />
                     </More>
                   )}
                 </div>
               )}
 
+              {!busy && list.length > 0 && tier === 'guest' && (
+                <div className={removing ? GIVES_WAY : ''}>
+                  <GuestTrialEnd path="/games" text="Can you find them now? A free account opens them and keeps your games." tight />
+                </div>
+              )}
+              {!busy && tier === 'free' && (
+                <div className={open || removing ? GIVES_WAY : ''}>
+                  <PremiumOffer from="games" text={offerText(view ?? store)} tight />
+                </div>
+              )}
+
               {!busy && games > 0 && !removing && (
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2" data-testid="own-links">
-                  {tier !== 'guest' && opensAt === 0 && (
+                <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 lg:gap-y-1 ${opensAt > 0 ? 'justify-between' : ''} ${open ? GIVES_WAY : ''}`} data-testid="own-links">
+                  {opensAt > 0 && (
+                    <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
+                      <span>Next free search:</span> <span className="notranslate text-white">{new Date(opensAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long' })}</span>
+                    </p>
+                  )}
+                  {tier !== 'guest' && opensAt === 0 && !offerSearch && (
                     <button type="button" onClick={() => void searchNew(access.counts.at(-1)!, true)} disabled={search !== null} data-testid="own-newer" className={LINK_CLASS}>
                       {search ? LOOKING : 'Look for new games'}
                     </button>
@@ -1062,12 +1102,14 @@ export default function OwnGamesPage() {
                 <span className="text-white/85">{GROUP_TEXT[current.group].name}</span> <span aria-hidden="true">|</span> <span>{momentOf(current)}</span>{' '}
                 <span className="notranslate text-white/85">{current.opponent}</span>
               </p>
-              {phase === 'training' && (
-                <p className="text-base font-bold text-white" aria-live="polite">
-                  {taskOf(current, solver.playerColor)}
+              {(phase === 'training' || goesOn) && (
+                // Solved: only this line changes, so nothing jumps before the next puzzle comes.
+                <p className={`flex items-center gap-2 text-base font-bold ${goesOn ? 'text-[#39ff88]' : 'text-white'}`} aria-live="polite" data-testid="own-task">
+                  {goesOn && <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />}
+                  <span>{goesOn ? praise(current) : taskOf(current, solver.playerColor)}</span>
                 </p>
               )}
-              {phase === 'result' && outcome && (
+              {phase === 'result' && outcome && !goesOn && (
                 <div className="flex flex-col gap-2.5" role="status" data-testid="own-result">
                   {outcome.solved ? (
                     <p className="flex items-center gap-2 font-bold text-[#39ff88]">
@@ -1108,7 +1150,7 @@ export default function OwnGamesPage() {
                   </div>
                 </div>
               )}
-              {phase === 'training' && (
+              {(phase === 'training' || goesOn) && (
                 <button type="button" onClick={finish} className={SECONDARY_BUTTON_CLASS}>
                   Back to your games
                 </button>
@@ -1126,9 +1168,9 @@ function offerText(store: OwnGamesStore): string {
   const most = Math.max(...ACCESS.premium.games.counts);
   const expected = expectedPuzzles(store, most);
   if (expected !== null && expected > chances(store).length) {
-    return `Premium searches your last ${most} games, any day you like: about ${expected} puzzles, trained in cycles until you see them at once.`;
+    return `Premium searches your last ${most} games, any day you like: about ${expected} puzzles.`;
   }
-  return `Premium searches your last ${most} games and trains the tactics in them in cycles until you see them at once.`;
+  return `Premium searches your last ${most} games, any day you like.`;
 }
 
 /** Whose games these are. With a player on both sites it is a choice: one at a time. */
@@ -1144,7 +1186,7 @@ function Players({ store, who, onChoose }: { store: OwnGamesStore; who: GameSite
   return (
     <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Player" data-testid="own-players">
       {players.map((p) => (
-        <button key={p.site} type="button" aria-pressed={p.site === who} onClick={() => onChoose(p.site)} data-testid={`own-player-${p.site}`} className={`${segmentClass(p.site === who, true, true)} min-w-0 !h-auto py-1.5 flex flex-col items-center leading-tight notranslate`}>
+        <button key={p.site} type="button" aria-pressed={p.site === who} onClick={() => onChoose(p.site)} data-testid={`own-player-${p.site}`} className={`${segmentClass(p.site === who, true, true)} min-w-0 !h-auto py-1.5 lg:py-1 flex flex-col items-center leading-tight notranslate`}>
           <span className="max-w-full truncate">{p.user}</span>
           <span className="text-[11px] font-semibold opacity-75">{SITE_LABEL[p.site]}</span>
         </button>
@@ -1153,22 +1195,22 @@ function Players({ store, who, onChoose }: { store: OwnGamesStore; who: GameSite
   );
 }
 
-/** A line that opens: what is not needed every time. One is open at a time. */
-function More<T extends string>({ id, title, part, onPart, children }: { id: T; title: string; part: string | null; onPart: (part: T | null) => void; children: ReactNode }) {
-  const isOpen = part === id;
+/** A line that opens: what is not needed every time. One is open at a time, and on a low screen it takes the place of those under it. */
+function More({ id, title, open, onOpen, children }: { id: Line; title: string; open: Line | null; onOpen: (line: Line | null) => void; children: ReactNode }) {
+  const isOpen = open === id;
   return (
-    <div>
+    <div className={`border-t border-white/10 ${open && LINES.indexOf(id) > LINES.indexOf(open) ? GIVES_WAY : ''}`}>
       <button
         type="button"
         aria-expanded={isOpen}
-        onClick={() => onPart(isOpen ? null : id)}
+        onClick={() => onOpen(isOpen ? null : id)}
         data-testid={`own-more-${id}`}
-        className="w-full flex items-center justify-between gap-3 py-2.5 text-left text-sm font-semibold text-white/85 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+        className="w-full flex items-center justify-between gap-3 py-3 lg:py-2 text-left text-sm font-semibold text-white/85 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
       >
         {title}
         <ChevronDown className={`w-4 h-4 shrink-0 text-white/60 ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {isOpen && <div className="flex flex-col gap-2.5 pb-3">{children}</div>}
+      {isOpen && <div className="flex flex-col gap-2.5 pb-3 lg:gap-2 lg:pb-2">{children}</div>}
     </div>
   );
 }
@@ -1184,13 +1226,13 @@ function GroupButton({ group, solved, of, locked, first, looked, onPress }: { gr
       disabled={over}
       aria-pressed={locked ? looked : undefined}
       data-testid={`own-group-${group}`}
-      className={`w-full min-h-[60px] flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left rtl:text-right transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] ${
+      className={`w-full min-h-[52px] lg:min-h-[46px] flex items-center gap-3 rounded-xl border px-3.5 py-1 text-left rtl:text-right transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] ${
         first ? 'btn-shine bg-[#39ff88] border-[#39ff88] hover:bg-[#5cff9d] text-[#0d0d0d] cursor-pointer' : over ? 'bg-[#0d0d0d] border-white/10 text-white/60' : `text-white cursor-pointer ${looked ? 'bg-[#222222] border-white/45' : 'bg-[#0d0d0d] border-white/20 hover:border-white'}`
       }`}
     >
       <span className="flex-1 min-w-0">
-        <span className="block text-base font-bold leading-tight">{name}</span>
-        <span className={`block text-[13px] font-medium leading-snug ${first ? 'text-[#0d0d0d]/75' : 'text-white/60'}`}>{about}</span>
+        <span className="block text-[15px] font-bold leading-tight">{name}</span>
+        <span className={`block text-xs font-medium leading-snug ${first ? 'text-[#0d0d0d]/75' : 'text-white/60'}`}>{about}</span>
       </span>
       <span className="shrink-0 text-lg font-bold tabular-nums">{locked ? of : `${solved}/${of}`}</span>
       {of > 0 && (locked ? <Lock className="w-4 h-4 shrink-0 text-white/45" aria-hidden="true" /> : over ? <CheckCircle2 className="w-5 h-5 shrink-0 text-[#39ff88]" aria-hidden="true" /> : <ChevronRight className="w-5 h-5 shrink-0 rtl:rotate-180" aria-hidden="true" />)}
@@ -1292,17 +1334,17 @@ function Report({ store }: { store: OwnGamesStore }) {
   const rates = weeks.map((w) => (w.games >= REPORT_LEAST ? w.blunders / w.games : 0));
   const top = Math.max(...rates, 0.01);
   return (
-    <section aria-label="Weekly report" data-testid="own-report" className="flex items-end justify-between gap-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2.5">
-      <div className="min-w-0 flex flex-col">
-        <p className="text-sm font-bold text-white">{`This week: ${now.blunders} blunders in ${now.games} games`}</p>
+    <section aria-label="Weekly report" data-testid="own-report" className="flex flex-wrap items-end justify-between gap-x-4 rounded-xl bg-[#0d0d0d] border border-white/10 px-3.5 py-2">
+      <p className="w-full text-sm font-bold text-white">{`This week: ${now.blunders} blunders in ${now.games} games`}</p>
+      <div className="min-w-0 flex-1 flex flex-col">
         <p className="text-[13px] font-medium text-white/60">{`Last week: ${last.blunders} blunders in ${last.games} games`}</p>
         {trend !== null && trend !== 0 && (
           <p className={`text-[13px] font-bold ${trend < 0 ? 'text-[#39ff88]' : 'text-[#ff7a7a]'}`}>{trend < 0 ? `${-trend}% fewer per game` : `${trend}% more per game`}</p>
         )}
       </div>
-      <div className="flex items-end gap-1 h-10 shrink-0" aria-hidden="true">
+      <div className="flex items-end gap-[3px] h-9 shrink-0" aria-hidden="true">
         {weeks.map((w, i) => (
-          <span key={w.start} className={`w-2 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games >= REPORT_LEAST ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
+          <span key={w.start} className={`w-1.5 rounded-sm ${i === weeks.length - 1 ? 'bg-[#39ff88]' : 'bg-white/30'}`} style={{ height: `${w.games >= REPORT_LEAST ? Math.max(12, (rates[i] / top) * 100) : 5}%` }} />
         ))}
       </div>
     </section>

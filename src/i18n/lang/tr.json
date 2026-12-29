@@ -4809,7 +4809,6 @@
  "Tactics: {n} in {n} games.": "Taktik: {n} ({n} oyunda).",
  "No tactics found in {n} games.": "{n} oyunda taktik bulunamadı.",
  "Your blunders: {n}.": "Ağır hatalarınız: {n}.",
- "Only a real tactic becomes a puzzle, not a piece that was left hanging.": "Yalnızca gerçek bir taktik bulmaca olur, askıda kalan bir taş değil.",
  "Tactics from your games": "Oyunlarınızdan taktikler",
  "Type your username. The engine goes through your newest games and turns the tactics in them into puzzles: those you missed, those you found and those your opponent had.": "Kullanıcı adınızı yazın. Motor en yeni oyunlarınızı inceler ve içlerindeki taktikleri bulmacaya dönüştürür: kaçırdıklarınız, bulduklarınız ve rakibinizde olanlar.",
  "Search my games": "Oyunlarımı tara",
@@ -4818,8 +4817,6 @@
  "After the move played": "Oynanan hamleden sonra",
  "This week: {n} blunders in {n} games": "Bu hafta: {n#2} oyunda {n#1} ağır hata",
  "Last week: {n} blunders in {n} games": "Geçen hafta: {n#2} oyunda {n#1} ağır hata",
- "Premium searches your last {n} games, any day you like: about {n} puzzles, trained in cycles until you see them at once.": "Premium son {n} oyununuzu istediğiniz gün tarar: yaklaşık {n} bulmaca, onları hemen görene kadar turlar halinde çalışırsınız.",
- "Premium searches your last {n} games and trains the tactics in them in cycles until you see them at once.": "Premium son {n} oyununuzu tarar ve içlerindeki taktikleri hemen görene kadar turlar halinde çalıştırır.",
  "Your last {n} games hide about {n} tactics": "Son {n} oyununuzda yaklaşık {n} taktik saklı",
  "The tactics you missed, the ones you found and the ones your opponent had.": "Kaçırdığınız, bulduğunuz ve rakibinizde olan taktikler.",
  "A puzzle from your games is waiting for you.": "Oyunlarınızdan bir bulmaca sizi bekliyor.",
@@ -4835,5 +4832,8 @@
  "An analysis marks every mistake. Here the blunders are counted too, but only a real tactic becomes a puzzle: a moment when one move wins and no other one does.": "Analiz her hatayı işaretler. Burada da ağır hatalar sayılır, ama yalnızca gerçek bir taktik bulmaca olur: tek bir hamlenin kazandırdığı, başka hiçbirinin kazandırmadığı an.",
  "Games searched for tactics": "Taktik aranan oyunlar",
  "Puzzles from them to solve": "Onlardan çözülecek bulmacalar",
- "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "Lichess ya da Chess.com kullanıcı adınızı yazın, son oyunlarınızdan bulmacalar alın: kaçırdığınız, bulduğunuz ve izin verdiğiniz taktikler. Bakmak için hesap gerekmez."
+ "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "Lichess ya da Chess.com kullanıcı adınızı yazın, son oyunlarınızdan bulmacalar alın: kaçırdığınız, bulduğunuz ve izin verdiğiniz taktikler. Bakmak için hesap gerekmez.",
+ "Only real tactics become puzzles.": "Sadece gerçek taktik bulmaca olur.",
+ "Premium searches your last {n} games, any day you like: about {n} puzzles.": "Premium son {n} oyununuzu istediğiniz gün tarar: yaklaşık {n} bulmaca.",
+ "Premium searches your last {n} games, any day you like.": "Premium son {n} oyununuzu istediğiniz gün tarar."
 }
