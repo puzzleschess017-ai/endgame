@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import LevelBadge from './LevelBadge';
 import ReviewButton from './ReviewButton';
-import { LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, LogOut } from 'lucide-react';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
@@ -329,7 +329,7 @@ interface SidebarProps {
  */
 export default function Sidebar({ username: savedName }: SidebarProps) {
   const path = currentPath();
-  const { session } = useAuth();
+  const { session, tier, status } = useAuth();
   return (
     <>
     <Rail path={path} signedIn={Boolean(session)} />
@@ -361,6 +361,19 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
               room for both; a level up still shows as a message). It never appears later, so nothing moves. */}
           {/* Review only for someone signed in. The level too, and for a guest once they have played something; on a
               training page a guest has Create account there instead (no room for both on a phone). */}
+          {/* Premium is the last of the tabs under this row, out of sight on a phone: an account without it has a crown here. The narrowest
+              phones have no room for it. */}
+          {tier === 'free' && status === 'ready' && path !== '/pricing' && (
+            <a
+              href="/pricing?from=top"
+              data-testid="topbar-premium"
+              title="Get Premium"
+              aria-label="Get Premium"
+              className="sm:hidden max-[359px]:hidden w-9 h-9 inline-flex items-center justify-center shrink-0 rounded-full border border-amber-300/50 bg-amber-300/10 text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300"
+            >
+              <Crown className="w-[18px] h-[18px]" strokeWidth={2} aria-hidden="true" />
+            </a>
+          )}
           {session && <ReviewButton compact />}
           {/* A guest's level only from a tablet on: on a phone Log in and Sign up need the room. */}
           <span className={session ? 'contents' : 'max-sm:hidden contents'}>

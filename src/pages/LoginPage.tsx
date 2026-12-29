@@ -17,6 +17,8 @@ import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
 import { currentArrival, saveArrival } from '../utils/arrival';
 import { packArrival } from '../utils/arrivalWord';
+import { forgetBuying, wantsToBuy, type Buying } from '../utils/planChoice';
+import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../utils/premium';
 import { nameFromEmail } from '../utils/signup';
 import { setPageTitle } from '../utils/pageTitle';
 import { loadXp } from '../utils/xp';
@@ -112,6 +114,13 @@ function AskName({ suggestion, onDone }: { suggestion: string; onDone: () => voi
       </button>
     </form>
   );
+}
+
+/** What comes after the sign-up for somebody who is buying Premium. */
+function buyingText({ plan, trialDays }: Buying): string {
+  if (trialDays === 0) return 'Step 1 of 2. The payment page comes next.';
+  const price = plan === 'monthly' ? `${PREMIUM_MONTHLY_LABEL} a month` : `${PREMIUM_YEARLY_LABEL} a year`;
+  return `Step 1 of 2. The payment page comes next: Premium is free for ${trialDays} days, then ${price}. Cancel before that and you pay nothing.`;
 }
 
 const ERROR_CLASS = 'text-sm font-semibold text-[#ffd2cc] bg-[#401a22] border border-[#8f3848] rounded-xl px-3.5 py-2.5';
@@ -312,6 +321,13 @@ export default function LoginPage() {
     if (problem) setError(problem);
   }, []);
 
+  // On the way to Premium, from the buy button of the Pricing page: the form says what comes next, and nothing but the account is asked.
+  // Whoever is here for another reason is not buying any more: the payment page must not open by itself later.
+  const [buying] = useState(() => ((parseLichessHash(window.location.hash)?.next ?? nextPath(window.location.search)) === '/pricing' ? wantsToBuy() : null));
+  useEffect(() => {
+    if (!buying) forgetBuying();
+  }, [buying]);
+
   const goNext = () => {
     setLeaving(true);
     void accountReady().then(() => goTo(nextPath(window.location.search)));
@@ -338,12 +354,16 @@ export default function LoginPage() {
           setError(result.error);
         }
       } else {
+        if (buying) setLeaving(true);
         const result = await auth.signUp(email, password, nameFromEmail(email));
-        if (!result.ok) setError(result.error);
-        else if (result.value.session) {
+        if (result.ok && result.value.session) {
           void saveArrival(result.value.session, 'email', supabaseConfig);
-          setAskName(nameFromEmail(email));
+          if (buying) goNext();
+          else setAskName(nameFromEmail(email));
+          return;
         }
+        setLeaving(false);
+        if (!result.ok) setError(result.error);
         else {
           setMode('signin');
           setPassword('');
@@ -440,14 +460,16 @@ export default function LoginPage() {
         ) : (
           <div className={FORM_CARD_CLASS}>
             <div>
-              <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signup' ? 'Create your free account' : 'Welcome'}</h1>
+              <h1 className="text-xl font-bold text-white tracking-tight">{mode === 'signin' ? 'Welcome' : buying ? 'Create your account' : 'Create your free account'}</h1>
               {waiting > 0 && (
                 <p data-testid="auth-waiting" className="mt-2 text-sm font-bold text-[#39ff88] leading-snug">
                   {waiting === 1 ? 'The chance you missed is waiting for you.' : `The ${waiting} chances you missed are waiting for you.`}
                 </p>
               )}
               <p className="mt-1 text-[13px] font-medium text-white/75 leading-snug">
-                {mode === 'signup'
+                {buying
+                  ? buyingText(buying)
+                  : mode === 'signup'
                   ? 'Your puzzles, streak and XP are saved on every device.'
                   : playedAsGuest && waiting === 0
                     ? 'You will see your account as you left it. What you played as a guest is only kept with a new account.'
@@ -551,14 +573,16 @@ export default function LoginPage() {
               <span aria-hidden="true">♞</span> Continue with Lichess
             </a>
 
-            <p className="text-xs font-medium text-white/60 leading-snug">
-              A free account opens the main trainings and keeps your results on every device.
-            </p>
+            {!buying && (
+              <p className="text-xs font-medium text-white/60 leading-snug">
+                A free account opens the main trainings and keeps your results on every device.
+              </p>
+            )}
           </div>
         )}
         {!leaving && signedIn && askName === null && state.status !== 'loading' && state.tier === 'free' && (
           <a
-            href="/pricing"
+            href="/pricing?from=account"
             data-testid="account-get-premium"
             className="flex items-center justify-center gap-2 rounded-2xl border border-amber-300/30 bg-[#171717] px-5 py-3.5 text-sm font-bold text-amber-300 no-underline hover:bg-[#202020]"
           >

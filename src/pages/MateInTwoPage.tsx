@@ -1,7 +1,7 @@
 // "Mate in 2": the composed problems of the Instagram reels, one after another. White's first move is usually a quiet one,
 // so a wrong try is answered with the move that lets Black escape, and after the right one Black defends and the mate has
 // to be found too. The rules are in src/matein2/solve.ts.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lightbulb, Lock, Swords, XCircle } from 'lucide-react';
@@ -12,11 +12,28 @@ import TrainerLayout from '../components/TrainerLayout';
 import PageFaq from '../components/PageFaq';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
-import PremiumOffer, { PremiumOfferButton } from '../components/PremiumOffer';
+import NextPuzzleClock from '../components/NextPuzzleClock';
+import PremiumOffer, { PremiumOfferButton, PremiumOfferLink } from '../components/PremiumOffer';
 import { useAuth } from '../auth';
-import { isLocked, loadMateProgress, loadMissed, MATE2_HINT_XP, MATE2_XP, saveMateProgress, saveMissed, startIndex, withMateResult, type MateResult } from '../matein2/progress';
+import {
+  isLocked,
+  loadMateProgress,
+  loadMissed,
+  loadToday,
+  MATE2_HINT_XP,
+  MATE2_XP,
+  playedOn,
+  saveMateProgress,
+  saveMissed,
+  saveToday,
+  startIndex,
+  withMateResult,
+  withPlayed,
+  type MateResult,
+} from '../matein2/progress';
 import { answerFirstMove, solutionLines, startFen } from '../matein2/solve';
 import { useSyncVersion } from '../sync';
 import { ACCESS } from '../utils/access';
@@ -31,6 +48,8 @@ const SETUPS = MATE_POSITIONS.map((position) => position.setup);
 /** How many numbers the list shows at once. */
 const GROUP = 40;
 const PAGES = Math.ceil(MATE_POSITIONS.length / GROUP);
+/** How many new puzzles a free account may play a day. */
+const A_DAY = ACCESS.free.mate2.most;
 const REPLY_MS = 450;
 const ESCAPE_MS = 2400;
 const MISS_MS = 900;
@@ -95,22 +114,29 @@ export default function MateInTwoPage() {
   const [index, setIndex] = useState(() => startIndex(window.location.search, SETUPS, progress));
   // The marks are kept on the account too: when a sync brings marks from another device, they are read again.
   const syncVersion = useSyncVersion();
+  // The new puzzles a free account has played today; at midnight UTC, with the new daily puzzle, it may play as many again.
+  const day = usePuzzleDay();
+  const [today, setToday] = useState(loadToday);
   useEffect(() => {
-    if (syncVersion > 0) setProgress(loadMateProgress());
+    if (syncVersion === 0) return;
+    setProgress(loadMateProgress());
+    setToday(loadToday());
   }, [syncVersion]);
   const position = MATE_POSITIONS[index];
   // The time on a puzzle counts from when it is shown (src/utils/activity.ts).
   useEffect(() => markTrainingStart(), [index]);
   const { tier } = useAuth();
-  // A guest may play any few puzzles: solved, missed or shown, each counts. Then the others ask for a free account.
+  const guest = tier === 'guest';
+  // A guest may play any few puzzles, a free account a few new ones a day: solved, missed or shown, each counts. Then the others ask
+  // for an account, or for Premium.
   const [missed, setMissed] = useState(loadMissed);
-  const played = useMemo(() => new Set([...Object.keys(progress), ...missed]).size, [progress, missed]);
-  const isShut = (at: number) => isLocked(tier, at, MATE_POSITIONS[at], played);
+  const played = useMemo(() => ({ ever: new Set([...Object.keys(progress), ...(guest ? missed : [])]), today: playedOn(day, today) }), [progress, guest, missed, day, today]);
+  const isShut = (at: number) => isLocked(tier, MATE_POSITIONS[at], played);
   // A guest's last puzzle counts from the first wrong move, but it stays open until another one is opened: it can be tried again
   // and solved, and its solution can be read.
   const [begun, setBegun] = useState(() => !isShut(index));
-  // The position is shown, but it can not be played or solved without an account (or, further on, without Premium).
-  const locked = isShut(index) && !(tier === 'guest' && begun);
+  // The position is shown, but it can not be played or solved without an account (or, for more in a day, without Premium).
+  const locked = isShut(index) && !(guest && begun);
   const start = useMemo(() => startFen(position), [position]);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
@@ -162,9 +188,18 @@ export default function MateInTwoPage() {
     setProgress(next);
   };
 
-  /** Counts a guest's miss. The puzzle stays open, also when it was the last one: it can be tried again and solved. */
+  /** One of the new puzzles of the day, for a free account. One it has played before, or of a YouTube Short, takes nothing from them. */
+  const countToday = () => {
+    if (tier !== 'free' || position.short || progress[position.setup]) return;
+    const next = withPlayed(loadToday(), day, position.setup);
+    saveToday(next);
+    setToday(next);
+  };
+
+  /** Counts a miss. The puzzle stays open, also when it was the last one: it can be tried again and solved. */
   const miss = () => {
-    if (tier !== 'guest') return;
+    countToday();
+    if (!guest) return;
     const next = [...new Set([...loadMissed(), ...missed, position.setup])];
     saveMissed(next);
     setMissed(next);
@@ -177,6 +212,7 @@ export default function MateInTwoPage() {
       recordSolvedPuzzle();
       addXp(hinted ? MATE2_HINT_XP : MATE2_XP);
     }
+    countToday();
     remember('solved');
   };
 
@@ -250,6 +286,7 @@ export default function MateInTwoPage() {
     setPhase('first');
     setNote(null);
     setSolutionOpen(true);
+    countToday();
     remember('shown');
   };
 
@@ -260,13 +297,21 @@ export default function MateInTwoPage() {
   // puzzle and on the board itself when the puzzle is locked.
   const wide = useMediaQuery('(min-width: 1024px)');
   // A guest is only asked for a free account; what each plan opens is on the Pricing page.
-  const guest = tier === 'guest';
-  const lockedText = guest
-    ? 'To keep solving, create a free account. It also saves your progress on every device.'
-    : `Your account opens the first ${ACCESS.free.mate2} puzzles. Premium opens all ${MATE_POSITIONS.length}.`;
+  const guestText = `To keep solving, create a free account: ${A_DAY} new puzzles every day, and your progress is saved on every device.`;
+  const lockedText: ReactNode = guest ? (
+    guestText
+  ) : (
+    <>
+      <span>{`You have played your ${A_DAY} free puzzles for today. Premium opens all ${MATE_POSITIONS.length} now.`}</span>{' '}
+      <span className="whitespace-nowrap font-medium text-white/75">
+        <span>{`${A_DAY} new ones in`}</span> <NextPuzzleClock className="font-bold text-white" testId="mate2-clock" />
+      </span>
+    </>
+  );
   const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
-  const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={lockedText} /> : <PremiumOffer from="mate2" text={lockedText} />;
-  const guestDone = guest && played >= ACCESS.guest.mate2;
+  const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={guestText} /> : <PremiumOffer from="mate2" text={lockedText} />;
+  /** The next one is closed: the last one of the trial, or of the day, has been played, and the way on is an account, or Premium. */
+  const lastOne = isShut((index + 1) % MATE_POSITIONS.length);
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
   const actions = !finished && !locked && (
     <div className="flex gap-2" data-testid="mate2-actions">
@@ -292,7 +337,7 @@ export default function MateInTwoPage() {
       </button>
     </div>
   );
-  const next = guestDone ? (
+  const next = lastOne ? (
     wide ? (
       <>
         <p className="text-sm font-semibold leading-snug text-white">{lockedText}</p>
@@ -302,9 +347,16 @@ export default function MateInTwoPage() {
       lockedBox
     )
   ) : (
-    <button type="button" onClick={() => open(index + 1)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
-      Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
-    </button>
+    <>
+      <button type="button" onClick={() => open(index + 1)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
+        Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
+      </button>
+      {tier === 'free' && (
+        <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today">
+          <span>{`${played.today.size} of ${A_DAY} free puzzles today.`}</span> <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
+        </p>
+      )}
+    </>
   );
   // What stands under the board when a puzzle is over may end below the edge of a phone: bring all of it into view.
   const underBoard = useRef<HTMLDivElement>(null);
@@ -312,7 +364,7 @@ export default function MateInTwoPage() {
     if (!finished) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     underBoard.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-  }, [finished, guestDone]);
+  }, [finished, lastOne]);
   const solvedCount = SETUPS.filter((setup) => progress[setup] === 'solved').length;
 
   // The numbers come 40 at a time, a page each, so the list never scrolls. The page with the open puzzle is shown until
@@ -458,7 +510,7 @@ export default function MateInTwoPage() {
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <span className="flex items-center gap-1 text-xs font-bold text-white/70 tabular-nums whitespace-nowrap" data-testid="mate2-page">
-                {isShut(group * GROUP) && <Lock className="w-3 h-3" aria-hidden="true" />}
+                {MATE_POSITIONS.slice(group * GROUP, (group + 1) * GROUP).some((_, at) => isShut(group * GROUP + at)) && <Lock className="w-3 h-3" aria-hidden="true" />}
                 {`Page ${group + 1} of ${PAGES} · ${group * GROUP + 1}–${Math.min((group + 1) * GROUP, MATE_POSITIONS.length)}`}
               </span>
               <button

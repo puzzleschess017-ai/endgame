@@ -82,7 +82,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
       ) : (
         <span>
           {what} is part of Premium.{' '}
-          <a href="/pricing" data-testid="unlock-get-premium" className="font-bold text-amber-300 underline underline-offset-2">
+          <a href="/pricing?from=lock" data-testid="unlock-get-premium" className="font-bold text-amber-300 underline underline-offset-2">
             Get Premium
           </a>
         </span>
@@ -118,7 +118,7 @@ export function UnlockLinks({ tier, accountLink = true, endgames = false }: { ti
           </span>
         </a>
         <a
-          href="/pricing"
+          href="/pricing?from=settings"
           data-testid="get-premium-link"
           className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-2 py-1.5 text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
         >
@@ -133,7 +133,7 @@ export function UnlockLinks({ tier, accountLink = true, endgames = false }: { ti
   }
   return (
     <a
-      href="/pricing"
+      href="/pricing?from=settings"
       data-testid="get-premium-link"
       className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[13px] font-bold text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
     >

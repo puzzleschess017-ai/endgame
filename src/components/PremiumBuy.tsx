@@ -1,9 +1,11 @@
 // The buy button of one Premium plan (monthly or yearly), bought from Dodo's payment page. What can be bought comes from
 // the server (GET /api/premium), which says which of the two products are set up; the Pricing page asks once and hands
 // the answer to the button of the chosen plan.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PRIMARY_BUTTON_CLASS } from './panelUi';
 import { auth, authHeaders, useAuth } from '../auth';
+import { noteOffer } from '../utils/noteOffer';
+import { forgetBuying, wantsToBuy, wantToBuy } from '../utils/planChoice';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL, type PremiumPlan } from '../utils/premium';
 
 export interface PremiumOpen {
@@ -67,6 +69,7 @@ async function startPremiumCheckout(plan: PremiumPlan, trial: boolean): Promise<
     });
     const body = (await res.json().catch(() => null)) as { url?: unknown; error?: unknown } | null;
     if (res.ok && typeof body?.url === 'string') {
+      noteOffer('checkout', plan);
       window.location.assign(body.url);
       return null;
     }
@@ -90,18 +93,38 @@ interface PremiumBuyProps {
 }
 
 export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }: PremiumBuyProps) {
-  const [busy, setBusy] = useState(false);
+  const { status } = useAuth();
+  // Somebody who has just signed up to buy this plan: the button was pressed before the sign-up, so the payment page opens by itself.
+  const [goOn] = useState(() => (signedIn && wantsToBuy()?.plan === plan ? wantsToBuy() : null));
+  const [busy, setBusy] = useState(goOn !== null);
   const [error, setError] = useState<string | null>(null);
 
-  const buy = async () => {
+  const buy = async (trial: boolean) => {
     setBusy(true);
     setError(null);
-    const problem = await startPremiumCheckout(plan, (open?.trialDays ?? 0) > 0);
+    const problem = await startPremiumCheckout(plan, trial);
     if (problem) {
       setError(problem);
       setBusy(false);
     }
   };
+
+  // Back from the payment page with the button of the browser: the page is as it was left, and the button may be pressed again.
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => event.persisted && setBusy(false);
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
+
+  const gone = useRef(false);
+  useEffect(() => {
+    if (!goOn || !open || status !== 'ready' || gone.current) return;
+    gone.current = true;
+    // Once: coming back from the payment page opens the Pricing page as always.
+    forgetBuying();
+    if (open[plan]) void buy(goOn.trialDays > 0);
+    else setBusy(false);
+  });
 
   const price = plan === 'monthly' ? PREMIUM_MONTHLY_LABEL : PREMIUM_YEARLY_LABEL;
   const trialDays = open?.trialDays ?? 0;
@@ -123,6 +146,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
         <>
           <a
             href={`/login?tab=signup&next=${encodeURIComponent(returnTo)}`}
+            onClick={() => wantToBuy({ plan, trialDays })}
             data-testid={`premium-signup-${plan}`}
             className={`${buttonClass} flex items-center justify-center text-center no-underline`}
           >
@@ -130,15 +154,15 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
           </a>
           {terms}
         </>
-      ) : open === null ? (
+      ) : open === null && !busy ? (
         <p className="text-sm font-medium text-white/70">Checking…</p>
-      ) : !open[plan] ? (
+      ) : open !== null && !open[plan] ? (
         <p data-testid={`premium-soon-${plan}`} className="text-sm font-medium text-white/70">
           Opens soon.
         </p>
       ) : (
         <>
-          <button type="button" data-testid={`premium-${plan}`} disabled={busy} onClick={() => void buy()} className={buttonClass}>
+          <button type="button" data-testid={`premium-${plan}`} disabled={busy} onClick={() => void buy(trialDays > 0)} className={buttonClass}>
             {busy ? 'Opening the payment page…' : trialDays > 0 ? `Try ${trialDays} days free` : `Get ${plan === 'monthly' ? 'monthly' : 'yearly'} Premium · ${price}`}
           </button>
           {terms}

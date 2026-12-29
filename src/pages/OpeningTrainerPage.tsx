@@ -447,7 +447,7 @@ export default function OpeningTrainerPage() {
                   <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-300" />
                   <span>
                     The first line of every opening is free. The other lines are part of Premium.{' '}
-                    <a href="/pricing" className="font-bold text-amber-300 underline underline-offset-2">
+                    <a href="/pricing?from=openings" className="font-bold text-amber-300 underline underline-offset-2">
                       Get Premium
                     </a>
                   </span>
