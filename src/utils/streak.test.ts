@@ -25,6 +25,24 @@ test('best streak starts at 0 and only improves', () => {
   assert.equal(s.loadBestStreak(), 12);
 });
 
+test('the difficulty of a run follows the curve', () => {
+  const wanted = { 1: 800, 10: 1050, 20: 1300, 30: 1500, 40: 1680, 50: 1830, 60: 1960, 70: 2070, 80: 2170, 90: 2260, 100: 2340 };
+  for (const [n, rating] of Object.entries(wanted)) assert.equal(s.streakTarget(Number(n)), rating, `puzzle ${n}`);
+  for (let n = 1; n < 300; n++) assert.ok(s.streakTarget(n + 1) > s.streakTarget(n), `puzzle ${n + 1} is harder than ${n}`);
+  assert.equal(s.streakTarget(5), 911); // between two points: a straight line
+  assert.equal(s.streakTarget(110), 2420); // after the last one: as steep as before it
+  assert.ok(s.streakTarget(s.STREAK_LADDER.maxStart) >= 3200, 'the ladder goes to the hardest puzzles of the database');
+});
+
+test('a run that is taken up again asks for the batch it was in', () => {
+  const at = (played: number) => { const { start, skip } = s.streakLadderAfter(played); return [start, skip]; };
+  assert.deepEqual(at(0), [1, 0]);
+  assert.deepEqual(at(7), [1, 7]);
+  assert.deepEqual(at(29), [1, 29]);
+  assert.deepEqual(at(30), [31, 0]);
+  assert.deepEqual(at(64), [61, 4]);
+});
+
 test('corrupt saved value is treated as no record', () => {
   store.set(s.STREAK_BEST_STORAGE_KEY, 'garbage');
   assert.equal(s.loadBestStreak(), 0);

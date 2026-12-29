@@ -5,8 +5,47 @@ import { runsClosed } from './runOwner.ts';
 
 export const STREAK_BEST_STORAGE_KEY = 'ctg_streak_best_v1';
 
-/** Streak starts easy (about 500) and gets about 25 rating points harder with every puzzle. */
-export const STREAK_LADDER = { start: 500, step: 25, batchSize: 30 } as const;
+/** How hard a run is: the rating to aim at for these puzzles of it. It climbs fast at first and more slowly later. */
+export const STREAK_CURVE: ReadonlyArray<readonly [puzzle: number, rating: number]> = [
+  [1, 800],
+  [10, 1050],
+  [20, 1300],
+  [30, 1500],
+  [40, 1680],
+  [50, 1830],
+  [60, 1960],
+  [70, 2070],
+  [80, 2170],
+  [90, 2260],
+  [100, 2340],
+];
+
+/** A puzzle may be this much easier or harder than the curve says. */
+export const STREAK_SPREAD = 40;
+
+/** The rating to aim at for puzzle number `n` of a run: a straight line between two points of the curve, and after the last point as steep as before it. */
+export function streakTarget(n: number): number {
+  const next = STREAK_CURVE.findIndex(([puzzle]) => n <= puzzle);
+  const to = next === -1 ? STREAK_CURVE.length - 1 : Math.max(1, next);
+  const [fromPuzzle, fromRating] = STREAK_CURVE[to - 1];
+  const [toPuzzle, toRating] = STREAK_CURVE[to];
+  return Math.round(fromRating + ((n - fromPuzzle) * (toRating - fromRating)) / (toPuzzle - fromPuzzle));
+}
+
+/**
+ * The ladder of a run (src/utils/ladderFeed.ts). Its rungs are the numbers of the puzzles, and the server knows the rating
+ * of each one (`streakTarget`). The curve is over the hardest puzzles of the database at `maxStart`.
+ */
+export const STREAK_LADDER = { curve: 'streak', start: 1, step: 1, maxStart: 208, batchSize: 30 } as const;
+
+/**
+ * The ladder after `played` puzzles, for a run that is taken up again. It asks for the whole batch the next puzzle is in and
+ * leaves out the ones that were played: a batch is put in order of rating, so half of it would not give the same puzzles.
+ */
+export function streakLadderAfter(played: number) {
+  const skip = played % STREAK_LADDER.batchSize;
+  return { ...STREAK_LADDER, start: STREAK_LADDER.start + played - skip, skip };
+}
 
 /** One puzzle may be skipped per run. */
 export const STREAK_SKIPS_ALLOWED = 1;

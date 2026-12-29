@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Database from 'better-sqlite3';
-import { parseLadderParams, pickLadderPuzzles } from './ladder.ts';
+import { parseLadderParams, pickLadderPuzzles, type LadderParams } from './ladder.ts';
+import { STREAK_SPREAD, streakLadderAfter, streakTarget } from '../src/utils/streak.ts';
 
 function sample(): Database.Database {
   const db = new Database(':memory:');
@@ -11,7 +12,7 @@ function sample(): Database.Database {
   for (let rating = 400; rating <= 3000; rating++) for (let i = 0; i < 6; i++) add.run(`${rating}-${i}`, rating, (key = (key * 48271) % 2147483647));
   return db;
 }
-const ids = (db: Database.Database, p: { start: number; step: number; count: number; seed?: number }) => pickLadderPuzzles(db, p).map((r) => r.puzzle_id);
+const ids = (db: Database.Database, p: LadderParams) => pickLadderPuzzles(db, p).map((r) => r.puzzle_id);
 
 test('the same seed gives the same puzzles, another seed gives others', () => {
   const db = sample();
@@ -25,6 +26,45 @@ test('a run that is taken up in the middle goes on with the same puzzles', () =>
   const db = sample();
   const whole = ids(db, { start: 500, step: 40, count: 30, seed: 99 });
   assert.deepEqual(ids(db, { start: 500 + 40 * 11, step: 40, count: 19, seed: 99 }), whole.slice(11));
+});
+
+test('Streak: every puzzle is near the curve, and they come easy to hard', () => {
+  const db = sample();
+  for (let seed = 1; seed <= 20; seed++) {
+    for (const start of [1, 31, 61, 91]) {
+      const ratings = pickLadderPuzzles(db, { curve: 'streak', start, step: 1, count: 30, seed }).map((r) => r.rating);
+      assert.equal(ratings.length, 30);
+      ratings.forEach((rating, i) => assert.ok(Math.abs(rating - streakTarget(start + i)) <= STREAK_SPREAD, `puzzle ${start + i}: ${rating}`));
+      assert.deepEqual(ratings, [...ratings].sort((a, b) => a - b));
+    }
+  }
+});
+
+test('Streak: a run that is taken up again goes on with the same puzzles', () => {
+  const db = sample();
+  const batch = (start: number) => ids(db, { curve: 'streak', start, step: 1, count: 30, seed: 7 });
+  const whole = [...batch(1), ...batch(31)];
+  for (const played of [0, 5, 29, 30, 41]) {
+    const { start, skip } = streakLadderAfter(played);
+    assert.deepEqual(batch(start).slice(skip), whole.slice(played, start + 29), `after ${played}`);
+  }
+});
+
+test('no puzzle comes back again and again', () => {
+  const db = sample();
+  const times = new Map<string, number>();
+  for (let i = 0; i < 400; i++) for (const id of ids(db, { start: 1000, step: 30, count: 1 })) times.set(id, (times.get(id) ?? 0) + 1);
+  // 186 puzzles are near enough. Once, half of the picks were among the same eight.
+  const often = [...times.values()].sort((a, b) => b - a).slice(0, 8).reduce((a, b) => a + b, 0);
+  assert.ok(often < 100, `the eight most frequent ones make up ${often} of 400`);
+});
+
+test('the rungs of Streak are numbers of puzzles', () => {
+  assert.deepEqual(parseLadderParams({ curve: 'streak', start: '31', step: '1', count: '30', seed: '7' }), { curve: 'streak', start: 31, step: 1, count: 30, seed: 7 });
+  assert.deepEqual(parseLadderParams({ curve: 'streak' }), { curve: 'streak', start: 1, step: 1, count: 30 });
+  for (const bad of [{ start: '0' }, { start: '500' }, { step: '25' }, { start: '1.5' }, { count: '61' }]) assert.equal(parseLadderParams({ curve: 'streak', ...bad }), null, JSON.stringify(bad));
+  assert.equal(parseLadderParams({ curve: 'other' }), null);
+  assert.equal(parseLadderParams({ start: '1', step: '1' }), null, 'without the curve a step of one rating point is refused');
 });
 
 test('a seed must be a whole number in range', () => {

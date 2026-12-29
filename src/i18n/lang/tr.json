@@ -1834,7 +1834,6 @@
  "Why train with a puzzle streak?": "Neden bulmaca serisiyle çalışmalı?",
  "Start a streak": "Bir seri başlat",
  "How Puzzle Survival works": "Bulmaca Hayatta Kalma nasıl işler",
- "Every puzzle you solve makes the next one about 25 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 25 reyting puanı zorlaştırır.",
  "A wrong move costs one of your 3 lives; the run ends when all 3 are gone.": "Yanlış bir hamle 3 canınızdan birine mal olur; üçü de gidince tur biter.",
  "Your best run is saved, so you can try to beat it.": "En iyi turunuz kaydedilir, böylece onu geçmeyi deneyebilirsiniz.",
  "Survival or Streak?": "Hayatta Kalma mı, Seri mi?",
@@ -2483,7 +2482,6 @@
  "With no clock you can take your time and calculate every move, as in a real game. Because the puzzles keep getting harder, every streak ends where your tactical vision ends, and beating your best streak shows that you are improving.": "Saat olmadığı için gerçek bir oyundaki gibi acele etmeden her hamleyi hesaplayabilirsiniz. Bulmacalar zorlaşmaya devam ettiği için her seri taktik görüşünüzün bittiği yerde biter ve en iyi serinizi geçmek geliştiğinizi gösterir.",
  "Chess puzzle survival: solve tactics puzzles that get harder one by one, with 3 lives and no clock. Every wrong move costs a life. How far can you get?": "Satranç bulmaca hayatta kalma: 3 can ve saat olmadan birer birer zorlaşan taktik bulmacaları çözün. Her yanlış hamle bir cana mal olur. Ne kadar ileri gidebilirsiniz?",
  "Solve chess puzzles that get harder one by one. You have 3 lives and no clock: every wrong move costs a life, and the run ends when the last life is gone.": "Birer birer zorlaşan satranç bulmacaları çözün. 3 canınız var ve saat yok: her yanlış hamle bir cana mal olur ve son can bitince tur sona erer.",
- "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and climbs faster, so every move counts.": "Bulmaca Hayatta Kalma iki hatayı affeder, bu yüzden daha uzun turlara ve taktiklerini hâlâ geliştiren oyunculara uygundur. Bulmaca Serisi ilk hatada biter ve daha hızlı tırmanır, bu yüzden her hamle önemlidir.",
  "Learn chess board coordinates against the clock: a square is named, you click it as fast as you can. Makes notation, puzzles and blindfold chess easier.": "Satranç tahtası koordinatlarını saate karşı öğrenin: bir kare söylenir, onu olabildiğince hızlı tıklarsınız. Notasyonu, bulmacaları ve kör satrancı kolaylaştırır.",
  "Practise the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.": "Karelerin adlarını saate karşı çalışın: bir kare söylenir ve onu tahtada olabildiğince hızlı tıklarsınız. Koordinatları ezbere bilmek notasyonu, bulmacaları ve kör satrancı kolaylaştırır.",
  "Free blindfold chess training: memorize the position, then find the mate in 1, 2 or 3 without seeing the pieces. Plus visualization drills.": "Ücretsiz kör satranç antrenmanı: pozisyonu ezberleyin, sonra taşları görmeden 1, 2 veya 3 hamlede matı bulun. Ayrıca görselleştirme alıştırmaları.",
@@ -4337,7 +4335,6 @@
   "Blindfold Tactics: mate in {n}": "Kör Taktik: {n} hamlede mat",
   "puzzles that get harder one by one, with one life or three, or as many as you can solve against the clock.": "tek canla ya da üç canla giderek zorlaşan bulmacalar, ya da süreye karşı çözebildiğiniz kadarı.",
   "why these methods work, and how to plan your training with them.": "bu yöntemler neden işe yarar ve antrenmanınızı onlarla nasıl planlarsınız.",
-  "In Survival you have 3 lives instead of one, and the puzzles get harder more slowly, about 20 rating points per puzzle. One mistake does not end the run, so you can reach harder puzzles.": "Hayatta Kalma modunda bir yerine 3 canınız var ve bulmacalar daha yavaş zorlaşır, bulmaca başına yaklaşık 20 puan. Tek hata denemeyi bitirmez, bu yüzden daha zor bulmacalara ulaşabilirsiniz.",
   "Why are these puzzles so hard?": "Bu bulmacalar neden bu kadar zor?",
   "They are composed so that the obvious moves fail. Even strong players need several minutes for one. Do not hurry: there is no clock, and one puzzle solved slowly teaches more than ten guessed.": "Akla ilk gelen hamleler işe yaramasın diye kurgulanmışlardır. Güçlü oyuncuların bile biri için birkaç dakikaya ihtiyacı olur. Acele etmeyin: süre yok ve yavaşça çözülen bir bulmaca, tahmin edilen on bulmacadan daha çok şey öğretir.",
   "Even strong players need several minutes for one, so solve them slowly.": "Güçlü oyuncuların bile biri için birkaç dakikaya ihtiyacı olur, bu yüzden yavaşça çözün.",
@@ -4375,7 +4372,6 @@
   "Chess Library: Openings, Endgames, Motifs": "Satranç Kütüphanesi: Açılış, Oyun Sonu, Motif",
   "Chess Endgame Trainer: Play Against Stockfish": "Oyun Sonu Antrenörü: Stockfish'e Karşı Oynayın",
   "Blindfold chess tactics: memorize the position, the pieces vanish, then find the mate in 1, 2 or 3 in your head. Try a free round without an account.": "Kör taktik: konumu ezberleyin, taşlar kaybolsun, sonra 1, 2 veya 3 hamlede matı kafanızda bulun. Hesap açmadan ücretsiz bir tur deneyin.",
-  "The first puzzle is easy, rated about 500, and every puzzle you solve makes the next one about 25 rating points harder. After 20 solved puzzles you are around 1000, after 40 around 1500.": "İlk bulmaca kolaydır, yaklaşık 500 reytingli, ve çözdüğünüz her bulmaca bir sonrakini yaklaşık 25 reyting puanı zorlaştırır. 20 bulmaca çözdükten sonra yaklaşık 1000'de, 40'tan sonra yaklaşık 1500'de olursunuz.",
   "Every puzzle you solve makes the next one about 20 rating points harder.": "Çözdüğünüz her bulmaca bir sonrakini yaklaşık 20 reyting puanı zorlaştırır.",
   "Check any position, and train openings and endgames.": "İstediğiniz konumu kontrol edin, açılış ve oyun sonu çalışın.",
   "Short lessons and the best games of the champions.": "Kısa dersler ve şampiyonların en iyi oyunları.",
@@ -4835,5 +4831,10 @@
  "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "Lichess ya da Chess.com kullanıcı adınızı yazın, son oyunlarınızdan bulmacalar alın: kaçırdığınız, bulduğunuz ve izin verdiğiniz taktikler. Bakmak için hesap gerekmez.",
  "Only real tactics become puzzles.": "Sadece gerçek taktik bulmaca olur.",
  "Premium searches your last {n} games, any day you like: about {n} puzzles.": "Premium son {n} oyununuzu istediğiniz gün tarar: yaklaşık {n} bulmaca.",
- "Premium searches your last {n} games, any day you like.": "Premium son {n} oyununuzu istediğiniz gün tarar."
+ "Premium searches your last {n} games, any day you like.": "Premium son {n} oyununuzu istediğiniz gün tarar.",
+ "The first puzzle is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "İlk bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir.",
+ "The rating climbs fast at first and more slowly later.": "Zorluk başta hızlı, sonra daha yavaş artar.",
+ "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "İlk bulmaca yaklaşık {n} reytinglidir ve her bulmaca bir öncekinden zordur: zorluk başta hızlı, sonra daha yavaş artar. {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir.",
+ "In Survival you have {n} lives instead of one, and the puzzles start easier, at about {n}, and get about {n} rating points harder one by one. One mistake does not end the run, so you can reach harder puzzles.": "Hayatta Kalma modunda bir yerine {n} canınız var; bulmacalar daha kolay, yaklaşık {n} reytingden başlar ve her biri yaklaşık {n} puan daha zordur. Tek hata denemeyi bitirmez, bu yüzden daha zor bulmacalara ulaşabilirsiniz.",
+ "Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake and starts with harder puzzles, so every move counts.": "Bulmaca Hayatta Kalma iki hatayı affeder, bu yüzden daha uzun turlara ve taktiklerini hâlâ geliştiren oyunculara uygundur. Bulmaca Serisi ilk hatada biter ve daha zor bulmacalarla başlar, bu yüzden her hamle önemlidir."
 }

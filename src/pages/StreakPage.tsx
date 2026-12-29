@@ -23,6 +23,7 @@ import {
   loadStreakRun,
   saveBestStreak,
   saveStreakRun,
+  streakLadderAfter,
 } from '../utils/streak';
 import { setPageTitle } from '../utils/pageTitle';
 import { ChallengeIntro, ChallengeResult, challengeTitle } from '../components/Challenge';
@@ -270,11 +271,7 @@ export default function StreakPage() {
     const saved = loadStreakRun();
     if (!saved) return;
     runIdRef.current += 1;
-    feedRef.current = new LadderFeed({
-      ...STREAK_LADDER,
-      start: STREAK_LADDER.start + STREAK_LADDER.step * saved.rung,
-      seed: saved.seed,
-    });
+    feedRef.current = new LadderFeed({ ...streakLadderAfter(saved.rung), seed: saved.seed });
     seedRef.current = saved.seed ?? 0;
     streakRef.current = saved.streak;
     skipsRef.current = saved.skipsLeft;
