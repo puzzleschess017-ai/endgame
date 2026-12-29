@@ -72,7 +72,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Where do the puzzles come from?',
-        a: 'From the open Lichess puzzle database, rated by thousands of players. You can train classic puzzles of every kind or, with Premium, endgames only, from Easy (600 to 1400) to Expert (2200 and up).',
+        a: 'From the open Lichess puzzle database, rated by thousands of players. You can train classic puzzles of every kind or, with Premium, endgames only, from Easy (800 to 1400) to Expert (2200 and up).',
       },
       {
         q: 'Is this the official Woodpecker Method?',
