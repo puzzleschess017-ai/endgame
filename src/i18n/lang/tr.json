@@ -4834,5 +4834,19 @@
  "The rating climbs fast at first and more slowly later.": "Zorluk başta hızlı, sonra daha yavaş artar.",
  "The first puzzle is rated about {n}, and they get harder one by one, fast at first and more slowly later. The {n}th is rated about {n}, the {n}th about {n}, the {n}th about {n} and the {n}th about {n}.": "İlk bulmaca yaklaşık {n} reytinglidir ve her bulmaca bir öncekinden zordur: zorluk başta hızlı, sonra daha yavaş artar. {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir.",
  "The puzzles are equally hard in both. Puzzle Survival forgives two mistakes, so it suits longer runs and players who are still building their tactics. Puzzle Streak ends at the first mistake, so every move counts.": "Bulmacalar ikisinde de aynı zorluktadır. Bulmaca Hayatta Kalma iki hatayı affeder, bu yüzden daha uzun turlara ve taktiklerini hâlâ geliştiren oyunculara uygundur. Bulmaca Serisi ilk hatada biter, bu yüzden her hamle önemlidir.",
- "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "Bulmacalar aynı şekilde zorlaşır: ilki yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir. Fark canlardadır: Hayatta Kalma modunda bir yerine {n} canınız var, bu yüzden tek hata denemeyi bitirmez ve daha zor bulmacalara ulaşabilirsiniz."
+ "The puzzles get harder in the same way: the first one is rated about {n} and the {n}th about {n}. The difference is the lives: in Survival you have {n} instead of one, so one mistake does not end the run and you can reach harder puzzles.": "Bulmacalar aynı şekilde zorlaşır: ilki yaklaşık {n}, {n}. bulmaca ise yaklaşık {n} reytinglidir. Fark canlardadır: Hayatta Kalma modunda bir yerine {n} canınız var, bu yüzden tek hata denemeyi bitirmez ve daha zor bulmacalara ulaşabilirsiniz.",
+ "Email me the daily puzzle": "Günün bulmacası e-postama gelsin",
+ "Daily puzzle by email": "E-postayla günün bulmacası",
+ "That did not work. Please try again later.": "Olmadı. Lütfen daha sonra tekrar deneyin.",
+ "Daily puzzle, {date}: mate in 2": "Günün bulmacası, {date}: 2 hamlede mat",
+ "White to play. Can you find the mate?": "Beyaz oynar. Matı bulabilir misiniz?",
+ "Black to play. Can you find the mate?": "Siyah oynar. Matı bulabilir misiniz?",
+ "You get the daily puzzle with your account on Chess Tactics Guide.": "Günün bulmacası, Chess Tactics Guide hesabınızla birlikte gelir.",
+ "Do not send me any more": "Artık göndermeyin",
+ "If you want the daily puzzle by email: your language, your time zone, when you were last here and the last daily puzzle you solved, so it comes in the morning, and only while you use the site.": "Günün bulmacasını e-postayla istiyorsanız: diliniz, saat diliminiz, buraya en son ne zaman geldiğiniz ve en son çözdüğünüz günün bulmacası; böylece bulmaca sabahları ve yalnızca siteyi kullandığınız sürece gelir.",
+ "The daily puzzle is sent through Resend too, and every email has a link that turns it off.": "Günün bulmacası da Resend aracılığıyla gönderilir ve her e-postada onu kapatan bir bağlantı vardır.",
+ "Daily puzzle by email | Chess Tactics Guide": "E-postayla günün bulmacası | Chess Tactics Guide",
+ "It is off: we will not send you any more.": "Kapatıldı: artık göndermeyeceğiz.",
+ "This link does not work. Please use the one in the newest email.": "Bu bağlantı çalışmıyor. Lütfen en son e-postadaki bağlantıyı kullanın.",
+ "Your account is ready": "Hesabınız hazır"
 }

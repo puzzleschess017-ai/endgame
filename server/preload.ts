@@ -60,6 +60,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/terms': 'src/pages/legal/TermsPage.tsx',
   '/refunds': 'src/pages/legal/RefundPage.tsx',
   '/contact': 'src/pages/legal/ContactPage.tsx',
+  '/unsubscribe': 'src/pages/UnsubscribePage.tsx',
 };
 
 /** A lesson (/endgames/<name>) is shown by the page of its index. */
@@ -104,7 +105,7 @@ const SAFE_FILE = /^[A-Za-z0-9_./-]+\.js$/;
 const CONTENT_PAGES = /^\/(?:endgames|openings|tactics|guides|world-champions|opening-trainer)(?:\/|$)/;
 
 /** Big pages few people open from another page, and the legal ones: fetched only when somebody points at a link to them. */
-const NOT_AHEAD = /^\/(?:world-champions|play|about|privacy|terms|refunds|contact)$/;
+const NOT_AHEAD = /^\/(?:world-champions|play|about|privacy|terms|refunds|contact|unsubscribe)$/;
 
 /** The files the main bundle brings along by itself (index.html lists them): every page has them already. */
 function entryFiles(manifest: Manifest): Set<string> {

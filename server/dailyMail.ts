@@ -1,14 +1,13 @@
 // The daily puzzle by email: every morning, to everybody who wants it.
 //
-//   1. "Email me the daily puzzle" is ticked in the form that makes an account (src/pages/LoginPage.tsx). It can be turned on and off
-//      on the page of the account, and is offered once more under a solved daily puzzle to an account that was never asked
-//      (src/components/DailyMail.tsx)
+//   1. "Email me the daily puzzle" is ticked in the form that makes an account (src/pages/LoginPage.tsx). Whoever does not want it takes
+//      the tick away; nothing more is asked on the site after that
 //   2. the answer is kept with the account in Supabase (`ctg_daily_mail` in its app_metadata), which only the server can write: no
 //      table is needed. Beside it stand the language, the time zone and when the player was last here, which the page tells about
 //      twice a day (src/utils/dailyMail.ts)
 //   3. twice an hour the server looks who gets it now: once a day, from 9 in the morning where the player lives, but not when today's
 //      puzzle is solved already, and not to somebody who has not been here for a month (it goes on with the next visit)
-//   4. every email has a link that turns them off. It is signed, so nobody can turn off somebody else's
+//   4. every email has a link that turns them off (src/pages/UnsubscribePage.tsx). It is signed, so nobody can turn off somebody else's
 // Needs the two keys of the password email (server/passwordReset.ts). Without them nobody is asked and nothing is sent.
 import crypto from 'node:crypto';
 import { DATE_LOCALES, isLocalizedLang, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
@@ -20,9 +19,6 @@ import type { ResetSettings } from './passwordReset.ts';
 
 /** The key in the app_metadata of an account. */
 export const DAILY_MAIL_KEY = 'ctg_daily_mail';
-
-/** What the page shows when it could not be turned on or off. */
-export const DAILY_MAIL_FAILED = 'That did not work. Please try again later.';
 
 export interface DailyMail {
   lang: SiteLang;

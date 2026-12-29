@@ -50,7 +50,7 @@ import { cleanSiteUrl, isLocalized, pageFor, renderPage, robotsTxt, sitemapXml }
 import { translateHtml, translator } from './server/i18n.ts';
 import { cleanEmail, createResetLimiter, loadResetSettings, RESET_FAILED, sendPasswordReset } from './server/passwordReset.ts';
 import { boardPng, parseBoardPicture } from './server/boardImage.ts';
-import { createDailyMails, DAILY_MAIL_FAILED, MOST_A_DAY } from './server/dailyMail.ts';
+import { createDailyMails, MOST_A_DAY } from './server/dailyMail.ts';
 import { isLocalizedLang, splitLangPath, type SiteLang } from './src/i18n/paths.ts';
 import {
   RATING_BANDS,
@@ -676,7 +676,7 @@ async function startServer() {
         },
       })
     : null;
-  // A signed-in player is here, or turns it on or off. The answer says how it stands: on, off, new (never asked) or closed.
+  // A signed-in player is here, or a new account answers whether it wants it. Back comes how it stands: on, off, new (never asked) or closed.
   app.post('/api/daily-mail', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (!dailyMails) {
@@ -685,7 +685,7 @@ async function startServer() {
     }
     const visitor = await tierOf(req.headers.authorization);
     if (!visitor.ok || !visitor.userId) {
-      res.status(401).json({ error: DAILY_MAIL_FAILED });
+      res.status(401).json({ error: 'Sign in first.' });
       return;
     }
     try {
@@ -693,7 +693,7 @@ async function startServer() {
       res.json({ state: await dailyMails.tell(visitor.userId, body) });
     } catch (err) {
       console.error('[daily mail]', err instanceof Error ? err.message : err);
-      res.status(502).json({ error: DAILY_MAIL_FAILED });
+      res.status(502).json({ error: 'The account could not be reached.' });
     }
   });
   // From an email: `off` by the page /unsubscribe and by the "Unsubscribe" button of the mail program, `opened` by the page of the

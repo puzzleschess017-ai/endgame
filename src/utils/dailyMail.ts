@@ -1,12 +1,12 @@
-// The daily puzzle by email (server/dailyMail.ts), seen from the page: the answer given in the form that makes an account, turning it
-// on and off, and telling the server that the player is here.
+// The daily puzzle by email (server/dailyMail.ts), seen from the page: the answer given in the form that makes an account, and telling
+// the server that the player is here.
 import { auth, authHeaders } from '../auth';
 import { currentLang } from '../i18n';
 import { loadDailyResult, puzzleDay } from './daily';
 import { PROGRESS_EVENT } from './xp';
 
-/** on or off; new: this account was never asked; closed: the server cannot send emails, or cannot be reached. */
-export type MailState = 'on' | 'off' | 'new' | 'closed';
+/** on or off; new: this account was never asked; closed: the server cannot send emails. */
+type MailState = 'on' | 'off' | 'new' | 'closed';
 
 const KEPT_KEY = 'ctg_daily_mail_v1';
 /** How often the server hears that the player is here. */
@@ -55,13 +55,11 @@ function solvedToday(): string {
 let failedAt = 0;
 
 /** Says that the player is here, with the answer `on` (or one the server has not heard yet). */
-async function tell(on?: boolean): Promise<MailState> {
+async function tell(on?: boolean): Promise<void> {
   const user = userNow();
-  if (!user) return 'closed';
+  if (!user) return;
   const solved = solvedToday();
-  const before = readKept(user);
-  const wanted = on ?? before?.wanted;
-  if (wanted !== undefined) keep({ user, state: before?.state ?? 'new', at: 0, solved: '', wanted });
+  const wanted = on ?? readKept(user)?.wanted;
   try {
     const res = await fetch('/api/daily-mail', {
       method: 'POST',
@@ -72,52 +70,31 @@ async function tell(on?: boolean): Promise<MailState> {
     if (!res.ok) throw new Error(String(res.status));
     const { state } = (await res.json()) as { state: MailState };
     keep({ user, state, at: Date.now(), solved });
-    return state;
   } catch {
     failedAt = Date.now();
-    return 'closed';
+    if (wanted !== undefined) keep({ user, state: 'new', at: 0, solved: '', wanted });
   }
 }
 
-let last: Promise<unknown> = Promise.resolve();
+let last: Promise<void> = Promise.resolve();
 let waiting = 0;
 
-/** One after the other, so that an answer is never overtaken by an older word. */
-function say(on?: boolean): Promise<MailState> {
+/** One after the other, so that the answer of a new account is never overtaken by an older word. */
+function say(on?: boolean): void {
   waiting++;
-  const said = last.then(() => tell(on)).finally(() => waiting--);
-  last = said;
-  return said;
+  last = last.then(() => tell(on)).finally(() => void waiting--);
 }
 
-/** Turns it on or off; false when the server could not do it. */
-export async function setDailyMail(on: boolean): Promise<boolean> {
-  const done = (await say(on)) === (on ? 'on' : 'off');
-  const user = userNow();
-  const kept = user && readKept(user);
-  // Pressed by hand and seen to fail: it is pressed again, not done later behind the back.
-  if (!done && kept) keep({ ...kept, wanted: undefined });
-  return done;
-}
-
-/** How it stands for the player who is signed in. */
-export async function dailyMailState(): Promise<MailState> {
-  await last;
-  const user = userNow();
-  if (!user) return 'closed';
-  const kept = readKept(user);
-  return kept && kept.wanted === undefined && Date.now() - kept.at < TELL_MS ? kept.state : say();
-}
-
-/** Call once: tells the server about twice a day that the player is here, and at once when today's puzzle is solved. */
+/** Call once. While it is on, the server hears about twice a day that the player is here, and at once when today's puzzle is solved. */
 export function watchDailyMail(): void {
   const look = () => {
     const user = userNow();
     if (!user || !isValid() || waiting > 0 || Date.now() - failedAt < RETRY_MS) return;
     const kept = readKept(user);
+    // Off, or never asked: it stays so, there is nothing more to tell.
+    if (kept && kept.wanted === undefined && (kept.state === 'off' || kept.state === 'new')) return;
     const solved = solvedToday();
-    const told = kept !== null && kept.wanted === undefined && Date.now() - kept.at < TELL_MS && (kept.state !== 'on' || !solved || kept.solved === solved);
-    if (!told) void say();
+    if (!kept || kept.wanted !== undefined || Date.now() - kept.at > TELL_MS || (kept.state === 'on' && solved && kept.solved !== solved)) say();
   };
   auth.subscribe(look);
   window.addEventListener(PROGRESS_EVENT, look);
@@ -134,7 +111,7 @@ export function rememberAnswer(wanted: boolean | null): void {
     if (wanted === null) localStorage.removeItem(ANSWER_KEY);
     else localStorage.setItem(ANSWER_KEY, wanted ? 'on' : 'off');
   } catch {
-    // storage blocked: the account is asked under the daily puzzle
+    // storage blocked: the new account is asked on the next screen
   }
 }
 
@@ -150,11 +127,7 @@ export function takeAnswer(): boolean | null {
 }
 
 /** The new account answers. Should the server not hear it now, it is told again later (watchDailyMail). */
-export function answerDailyMail(wanted: boolean): void {
-  const user = userNow();
-  if (user) keep({ user, state: 'new', at: 0, solved: '', wanted });
-  void say(wanted);
-}
+export const answerDailyMail = (wanted: boolean): void => say(wanted);
 
 // ---- Opened from an email ----
 

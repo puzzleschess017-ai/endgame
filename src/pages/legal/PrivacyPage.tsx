@@ -28,6 +28,7 @@ export default function PrivacyPage() {
         <li>Your e-mail address, the name you chose and your password (stored only in a protected, hashed form).</li>
         <li>Your plan (Free or Premium) and your training results, so they follow you to other devices.</li>
         <li>If you search your own games: your username there, which games were searched and the puzzles found in them.</li>
+        <li>If you want the daily puzzle by email: your language, your time zone, when you were last here and the last daily puzzle you solved, so it comes in the morning, and only while you use the site.</li>
         <li>When you create an account: the site you came from (for example Instagram or Google) and the first page you opened here, so we know where new players find us.</li>
         <li>Without Premium: which offers of Premium you have seen, and whether you went on to the Pricing page and the payment page, so we know which offers help.</li>
       </ul>
@@ -36,6 +37,7 @@ export default function PrivacyPage() {
         process data on our behalf to run the site.
       </p>
       <p>If you ask for a new password, the e-mail with the link is sent through our service provider Resend.</p>
+      <p>The daily puzzle is sent through Resend too, and every email has a link that turns it off.</p>
 
       <h2>Cookies and analytics</h2>
       <p>
