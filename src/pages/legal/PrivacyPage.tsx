@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         process data on our behalf to run the site.
       </p>
       <p>If you ask for a new password, the e-mail with the link is sent through our service provider Resend.</p>
-      <p>The daily puzzle is sent through Resend too, and every email has a link that turns it off.</p>
+      <p>The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.</p>
 
       <h2>Cookies and analytics</h2>
       <p>

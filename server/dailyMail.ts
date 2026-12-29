@@ -1,7 +1,7 @@
-// The daily puzzle by email: every morning, to everybody who wants it.
+// The emails to a player: thanks for signing up, once, and the daily puzzle every morning, to everybody who wants it.
 //
 //   1. "Email me the daily puzzle" is ticked in the form that makes an account (src/pages/LoginPage.tsx). Whoever does not want it takes
-//      the tick away; nothing more is asked on the site after that
+//      the tick away; nothing more is asked on the site after that. With the answer the thanks go out, whatever it was
 //   2. the answer is kept with the account in Supabase (`ctg_daily_mail` in its app_metadata), which only the server can write: no
 //      table is needed. Beside it stand the language, the time zone and when the player was last here, which the page tells about
 //      twice a day (src/utils/dailyMail.ts)
@@ -10,12 +10,9 @@
 //   4. every email has a link that turns them off (src/pages/UnsubscribePage.tsx). It is signed, so nobody can turn off somebody else's
 // Needs the two keys of the password email (server/passwordReset.ts). Without them nobody is asked and nothing is sent.
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import { DATE_LOCALES, isLocalizedLang, localizedPath, type SiteLang } from '../src/i18n/paths.ts';
-import { solvePuzzle } from '../src/utils/dailyArchive.ts';
-import { boardPng } from './boardImage.ts';
+import { isLocalizedLang, type SiteLang } from '../src/i18n/paths.ts';
 import { dayKey } from './daily.ts';
-import { translator } from './i18n.ts';
+import { dailyEmail, welcomeEmail, type Email } from './emails.ts';
 import type { ResetSettings } from './passwordReset.ts';
 
 /** The key in the app_metadata of an account. */
@@ -93,77 +90,6 @@ function dayOfStart(tz: string, now: number): string {
   return [dayKey(new Date(now)), clock(tz, now).day].sort()[0];
 }
 
-// ---- The email ----
-
-const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/** A picture inside the email, shown by its content_id. An address of the site instead would show nothing while the server sleeps. */
-interface Picture {
-  filename: string;
-  content: string;
-  content_id: string;
-  content_type: 'image/png';
-}
-
-const picture = (name: string, png: Buffer): Picture => ({ filename: `${name}.png`, content: png.toString('base64'), content_id: name, content_type: 'image/png' });
-
-export interface Email {
-  subject: string;
-  html: string;
-  text: string;
-  attachments: Picture[];
-}
-
-export interface EmailParts {
-  lang: SiteLang;
-  siteUrl: string;
-  day: string;
-  puzzle: { fen: string; moves: string };
-  /** Goes behind the # of the link: tells the site that this player was here, also in a browser where nobody is signed in. */
-  mark: string;
-  /** Turns it off. */
-  offUrl: string;
-}
-
-export function dailyEmail({ lang, siteUrl, day, puzzle, mark, offUrl }: EmailParts): Email {
-  const translate = translator(lang);
-  const t = (text: string) => translate(text) ?? text;
-  const moves = puzzle.moves.trim().split(/\s+/);
-  // The position as the player sees it, after the move of the opponent.
-  const { fen, side } = solvePuzzle(puzzle.fen, moves);
-  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString(DATE_LOCALES[lang], { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  // The day stands in it, so that mail programs do not put the emails of a week together as one conversation.
-  const subject = t('Daily puzzle, {date}: mate in 2').replace('{date}', date);
-  const title = t('Mate in 2');
-  const task = t(side === 'White' ? 'White to play. Can you find the mate?' : 'Black to play. Can you find the mate?');
-  const button = t('Solve it');
-  const why = t('You get the daily puzzle with your account on Chess Tactics Guide.');
-  const off = t('Do not send me any more');
-  // The address of the day: today it opens the daily puzzle, later the same puzzle in the archive (server.ts).
-  const link = `${siteUrl}${localizedPath(lang, '/daily')}/${day}?utm_source=daily-mail&utm_medium=email#mail=${mark}`;
-  const board = boardPng({ fen, last: moves[0].slice(0, 4), flipped: side === 'Black' });
-  const logo = fs.readFileSync(new URL('../public/favicon-96.png', import.meta.url));
-
-  const html = `<!doctype html>
-<html lang="${lang}" dir="${lang === 'fa' ? 'rtl' : 'ltr'}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(subject)}</title></head>
-<body style="margin:0;padding:0;background:#eef0f3;font-family:Arial,Helvetica,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(task)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0f3"><tr><td align="center" style="padding:28px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px"><tr><td style="padding:26px 24px">
-<img src="cid:logo" width="44" height="44" alt="Chess Tactics Guide" style="display:block;border:0;border-radius:10px;margin:0 0 18px">
-<h1 style="margin:0 0 8px;font-size:23px;line-height:1.3;color:#0d0d0d">${escapeHtml(title)}</h1>
-<p style="margin:0 0 18px;font-size:16px;line-height:1.5;color:#3a3f47">${escapeHtml(task)}</p>
-<a href="${escapeHtml(link)}" style="display:block;margin:0 0 20px"><img src="cid:board" width="432" alt="${escapeHtml(`${title}. ${task}`)}" style="display:block;width:100%;max-width:432px;height:auto;border:0;border-radius:8px;margin:0 auto"></a>
-<p style="margin:0 0 22px;text-align:center"><a href="${escapeHtml(link)}" style="display:inline-block;background:#39ff88;color:#0d0d0d;font-size:17px;font-weight:bold;text-decoration:none;padding:15px 40px;border-radius:10px">${escapeHtml(button)}</a></p>
-<p style="margin:0;padding-top:16px;border-top:1px solid #e3e6ea;font-size:13px;line-height:1.6;color:#6b717b;text-align:center">${escapeHtml(why)} <a href="${escapeHtml(offUrl)}" style="color:#1a6b3f;white-space:nowrap">${escapeHtml(off)}</a></p>
-</td></tr></table>
-</td></tr></table>
-</body>
-</html>`;
-  return { subject, html, text: [title, task, link, why, `${off}: ${offUrl}`].join('\n\n'), attachments: [picture('logo', logo), picture('board', board)] };
-}
-
 // ---- The accounts and the sending ----
 
 /** off: turns the emails off; mark: says that the player was here. Only the server can make them for an account. */
@@ -213,7 +139,10 @@ export function createDailyMails({ settings, puzzleOf, limit = MOST_A_DAY, fetch
   }
 
   const keptBy = (user: Record<string, unknown>) => parseDailyMail((user.app_metadata as Record<string, unknown> | undefined)?.[DAILY_MAIL_KEY]);
-  const read = async (userId: string) => keptBy(await ask(`/${userId}`));
+  const read = async (userId: string) => {
+    const user = await ask(`/${userId}`);
+    return { ...keptBy(user), email: typeof user.email === 'string' ? user.email : '' };
+  };
   /** Supabase changes only the keys it is given: the rest of the app_metadata (the subscription) stays as it is. */
   const write = (userId: string, mail: DailyMail | null) => ask(`/${userId}`, { method: 'PUT', body: { app_metadata: { [DAILY_MAIL_KEY]: mail ? { on: true, ...mail } : { on: false } } } });
 
@@ -232,51 +161,66 @@ export function createDailyMails({ settings, puzzleOf, limit = MOST_A_DAY, fetch
     return list;
   }
 
-  /** sent: Resend has it, or will never take it (a bad address). stop: it takes nothing now, so the rest waits for the next run. */
-  async function send({ id, email, mail }: Reader, day: string, puzzle: { fen: string; moves: string }): Promise<'sent' | 'stop'> {
-    const off = `u=${id}&t=${signFor('off', id, serviceKey)}`;
-    const parts = { lang: mail.lang, siteUrl, day, puzzle, mark: `${id}.${signFor('mark', id, serviceKey)}`, offUrl: `${siteUrl}/unsubscribe?lang=${mail.lang}#${off}` };
+  /** What the links of an email to this player are made of. */
+  const linksOf = (id: string, lang: SiteLang) => ({
+    lang,
+    siteUrl,
+    mark: `${id}.${signFor('mark', id, serviceKey)}`,
+    offUrl: `${siteUrl}/unsubscribe?lang=${lang}#u=${id}&t=${signFor('off', id, serviceKey)}`,
+  });
+
+  /** Gives an email to Resend and says what it answered. `key`: given twice, the same one goes out once. */
+  async function deliver(id: string, to: string, key: string, email: Email, daily: boolean): Promise<Response> {
+    // The "Unsubscribe" button of Gmail and others.
+    const off = { 'List-Unsubscribe': `<${siteUrl}/api/daily-mail/off?u=${id}&t=${signFor('off', id, serviceKey)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
     const res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${settings.mailKey}`,
-        'Content-Type': 'application/json',
-        // Should two servers run at the same moment (during a deploy), Resend sends it once.
-        'Idempotency-Key': `daily-${id}-${day}`,
-      },
-      body: JSON.stringify({
-        from: settings.from,
-        to: [email],
-        ...dailyEmail(parts),
-        // The "Unsubscribe" button of Gmail and others.
-        headers: { 'List-Unsubscribe': `<${siteUrl}/api/daily-mail/off?${off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
-      }),
+      headers: { Authorization: `Bearer ${settings.mailKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': key },
+      body: JSON.stringify({ from: settings.from, to: [to], ...email, ...(daily ? { headers: off } : {}) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (res.ok) return 'sent';
-    console.error(`[daily mail] not sent: ${res.status}`);
-    // 409: this very email has gone out already.
-    return [400, 409, 422].includes(res.status) ? 'sent' : 'stop';
+    if (!res.ok) console.error(`[mail] ${key.split('-')[0]} not sent: ${res.status}`);
+    return res;
+  }
+
+  /** sent: Resend has it, or will never take it (a bad address). stop: it takes nothing now, so the rest waits for the next run. */
+  async function send({ id, email, mail }: Reader, day: string, puzzle: { fen: string; moves: string }): Promise<'sent' | 'stop'> {
+    // Should two servers run at the same moment (during a deploy), Resend sends it once; 409: this very email has gone out already.
+    const res = await deliver(id, email, `daily-${id}-${day}`, dailyEmail({ ...linksOf(id, mail.lang), day, puzzle }), true);
+    return res.ok || [400, 409, 422].includes(res.status) ? 'sent' : 'stop';
+  }
+
+  let thanked: number[] = [];
+
+  /** The thanks for signing up. It is not tried again: it only makes sense at that moment. */
+  async function thank(id: string, email: string, parts: { lang: SiteLang; daily: boolean; solved: boolean }): Promise<void> {
+    // Should somebody make accounts by the hundred, there are still emails left for the others.
+    thanked = thanked.filter((at) => now() - at < DAY);
+    if (!email || thanked.length >= limit / 2) return;
+    thanked.push(now());
+    try {
+      await deliver(id, email, `welcome-${id}`, welcomeEmail({ ...linksOf(id, parts.lang), ...parts }), parts.daily);
+    } catch (err) {
+      console.error('[mail] welcome not sent:', err instanceof Error ? err.message : err);
+    }
   }
 
   let running = false;
   let ranAt = 0;
 
   return {
-    /** What the page of a signed-in player says: that the player is here, and with `on` also whether it is wanted. */
+    /** What the page of a signed-in player says: that the player is here, and with `on` (a new account) also whether it is wanted. */
     async tell(userId: string, body: Record<string, unknown>): Promise<MailState> {
       if (!USER_ID.test(userId)) return 'new';
       const kept = await read(userId);
-      if (body.on === false) {
-        if (kept.state !== 'off') await write(userId, null);
-        return 'off';
-      }
-      if (body.on !== true && kept.state !== 'on') return kept.state;
-      const tz = cleanZone(body.tz);
-      const solved = cleanDay(body.solved);
-      const old = kept.mail;
-      await write(userId, { lang: cleanLang(body.lang), tz, seen: now(), day: old?.day ?? dayOfStart(tz, now()), solved: solved || (old?.solved ?? '') });
-      return 'on';
+      const on = typeof body.on === 'boolean' ? body.on : kept.state === 'on';
+      if (typeof body.on !== 'boolean' && !on) return kept.state;
+      const [lang, tz, solved, old] = [cleanLang(body.lang), cleanZone(body.tz), cleanDay(body.solved), kept.mail];
+      if (on) await write(userId, { lang, tz, seen: now(), day: old?.day ?? dayOfStart(tz, now()), solved: solved || (old?.solved ?? '') });
+      else if (kept.state !== 'off') await write(userId, null);
+      // The first answer of an account comes when it is made.
+      if (kept.state === 'new') await thank(userId, kept.email, { lang, daily: on, solved: solved === dayKey(new Date(now())) });
+      return on ? 'on' : 'off';
     },
 
     /** From the link in an email. False when the link is not one of ours. */

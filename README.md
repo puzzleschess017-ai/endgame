@@ -383,12 +383,13 @@ for a one-time recovery token and sends the link with [Resend](https://resend.co
 same whether the address has an account or not, and one address gets one email a minute and five a day. The link opens
 `/login#reset=<token>`, where the page saves the new password (`src/auth/reset.ts`) and signs the person in.
 
-## The daily puzzle by email
+## Emails to a new account: the thanks and the daily puzzle
 
-With the same two keys (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) every new account gets the daily puzzle by email
-(`server/dailyMail.ts`). "Email me the daily puzzle" is ticked in the sign-up form; an account made with Google or Lichess from the
+With the same two keys (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) every new account gets one email that says thanks for signing up,
+at once, and then the daily puzzle by email (`server/dailyMail.ts`; how they look is in `server/emails.ts`). "Email me the daily puzzle" is ticked in the sign-up form; an account made with Google or Lichess from the
 Log in tab, which has no such box, is asked once on the screen after it. That is the only place: afterwards the link in every email
-turns it off (`/unsubscribe`), and so does the *Unsubscribe* button of Gmail and others.
+turns it off (`/unsubscribe`), and so does the *Unsubscribe* button of Gmail and others. The thanks go out with that answer, also when
+it is no (at most half as many in a day as daily puzzles, should somebody make accounts by the hundred).
 
 - **What is sent**: the position of the day as a picture (`server/boardImage.ts`, inside the email), in the language of the player.
   The button opens `/daily/<day>`, which is the daily puzzle on that day and its page in the archive later.
