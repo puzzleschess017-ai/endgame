@@ -62,7 +62,7 @@ export default function GamesSearch({ wide = false, guest = !wide }: { wide?: bo
     </p>
   ) : (
     <p className="text-[13px] font-medium text-white/65">
-      {!guest ? 'The tactics you missed: mates, forks, pins and hanging pieces.' : 'Free, and no account needed to look.'}
+      {!guest ? 'The tactics you missed, the ones you found and the ones your opponent had.' : 'Free, and no account needed to look.'}
     </p>
   );
 

@@ -16,6 +16,8 @@ export interface Puzzle {
   popularity: number;
   themes: string[];
   numMoves: number;
+  /** Other last moves that are right as well, UCI (puzzles from the player's own games). */
+  alternatives?: string[];
 }
 
 /** How one puzzle went in one cycle: missed (a wrong move or the arrow) and the time it took. */

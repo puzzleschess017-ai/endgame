@@ -1,9 +1,9 @@
-// Which tactic an engine line is, for the puzzles from the player's own games: only these become puzzles, so a quiet move that is
-// "just better" never does. A tactic wins a piece or the exchange, and a fork or a pin is named when the line has one. (Mates are
-// found by the engine's own count, see findMissed.) Read from the moves alone, no engine.
+// Which tactic an engine line is, to name a puzzle from the player's own games once it is over (which moments become puzzles is in
+// combination.ts): it wins a piece or the exchange, and a fork or a pin is named when the line has one. A combination may be none of
+// these. Read from the moves alone, no engine.
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 
-/** 'mate': a mate that several first moves give, see findMissed; tacticOf never says it. */
+/** 'mate': only in puzzles found by rules before 8; tacticOf never says it. */
 export type TacticKind = 'mate' | 'fork' | 'pin' | 'piece' | 'exchange';
 export const TACTIC_KINDS: TacticKind[] = ['mate', 'fork', 'pin', 'piece', 'exchange'];
 

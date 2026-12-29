@@ -45,7 +45,7 @@ describe('pricing table', () => {
   it('own games: what a guest sees, what a free account solves and what Premium adds', () => {
     const cells = (label: RegExp) => [find(label).guest, find(label).free, find(label).premium];
     assert.deepEqual(cells(/Games searched/), ['Last 10', 'Last 10, once a week', 'Up to 100']);
-    assert.deepEqual(cells(/Missed chances/), [false, 'All of them', 'All of them']);
+    assert.deepEqual(cells(/Puzzles from them/), [false, 'All of them', 'All of them']);
     for (const label of [/New games/, /Woodpecker cycles with/, /Weekly report/]) assert.deepEqual(cells(label), [false, false, true], String(label));
   });
   it('Mate in 2: one puzzle for a guest, 10 new ones a day with a free account, all of them with Premium', () => {

@@ -4,36 +4,31 @@ import {
   addGame,
   blundersIn,
   EMPTY_STORE,
-  expectedChances,
-  findMissed,
+  expectedPuzzles,
   gamePositions,
+  lineText,
+  ownPuzzle,
   hasOldGames,
   isSearched,
   GAMES_KEPT,
   isUsername,
   mergeOwnGames,
-  missedMate,
   newestGame,
   nextPart,
   parseChessComGames,
   parseLichessGames,
   parseOwnGames,
-  PER_GAME,
   pgnMoves,
   searchOpensAt,
   PUZZLES_KEPT,
   reportTrend,
-  scoreOf,
   storedOwnGames,
-  verdictFromLines,
   weeklyReport,
   weekStart,
-  winChance,
   withPlayer,
   type OwnGame,
   type OwnGamesStore,
   type OwnPuzzle,
-  type Verdict,
   chances,
   onlySite,
   removePlayer,
@@ -42,16 +37,10 @@ import {
   withChecks,
   withoutOldGames,
 } from './ownGames.ts';
-import { TRAINING_TEXTS } from './pageText.ts';
 
 const SCHOLAR = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Qxf7#'];
 const MISSED = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6', 'Nc3'];
 const game = (color: 'white' | 'black', moves = SCHOLAR): OwnGame => ({ id: 'g1', url: 'https://lichess.org/g1', site: 'lichess', color, opponent: 'x', moves, playedAt: 0 });
-const v = (cp: number | null, best: string, mate: number | null = null): Verdict => ({ cp, mate, best });
-const mate1: Verdict = { cp: null, mate: 1, best: 'h5f7', pv: ['h5f7'] };
-/** The queen takes the pawn with check and then the knight, which Black forgets to win back. */
-const WINS_A_KNIGHT = ['h5e5', 'f8e7', 'e5f6', 'a7a6'];
-const tactic = (cp: number, second: number, pv = WINS_A_KNIGHT): Verdict => ({ cp, mate: null, best: pv[0], pv, second });
 
 describe('own games', () => {
   it('lists the positions before every move', () => {
@@ -60,87 +49,21 @@ describe('own games', () => {
     assert.deepEqual([p[0].uci, p[0].turn], ['e2e4', 'white']);
     assert.deepEqual([p[5].san, p[5].turn], ['Nf6', 'black']);
   });
-  it('weighs mates above any material', () => {
-    assert.ok(scoreOf({ cp: null, mate: 1 }) > scoreOf({ cp: 900, mate: null }));
-    assert.ok(scoreOf({ cp: null, mate: -2 }) < scoreOf({ cp: -900, mate: null }));
-  });
-  it('finds a missed mate, as a puzzle from the position before the opponent move', () => {
+  it('makes a puzzle of a combination, from the position before the opponent\'s move', () => {
     const p = gamePositions(MISSED);
-    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7'), mate1];
-    const found = findMissed(game('white', MISSED), p, verdicts, v(-500, 'a7a6'));
-    assert.equal(found.length, 1);
-    assert.deepEqual([found[0].kind, found[0].mateIn, found[0].played], ['mate', 1, 'Nc3']);
-    assert.deepEqual(found[0].moves, ['g8f6', 'h5f7']);
-    assert.equal(found[0].fen, p[5].fen);
+    const mate = { moves: ['h5f7'], line: ['h5f7'], mate: true, gain: 9990 };
+    const mine = ownPuzzle(game('white', MISSED), p, 6, mate, 20);
+    assert.deepEqual([mine.puzzleId, mine.fen, mine.moves], ['lichess-g1-6', p[5].fen, ['g8f6', 'h5f7']]);
+    assert.deepEqual([mine.kind, mine.mateIn, mine.numMoves, mine.themes, mine.gain, mine.left, mine.moveNumber, mine.played], ['mate', 1, 1, ['mate', 'mateIn1'], 1000, 20, 4, 'Nc3']);
+    assert.equal(mine.group, 'missed');
+    assert.deepEqual([ownPuzzle(game('white', SCHOLAR), gamePositions(SCHOLAR), 6, mate, null).group, ownPuzzle(game('black', MISSED), p, 6, mate, 20).group], ['found', 'against']);
   });
-  it('finds a missed tactic: a chance the opponent gave, one clear winning move', () => {
+  it('names what it wins, and keeps what follows to show why', () => {
     const p = gamePositions(MISSED);
-    const verdicts = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), tactic(400, 100)];
-    const found = findMissed(game('white', MISSED), p, verdicts, v(50, 'a7a6'));
-    assert.equal(found.length, 1);
-    assert.deepEqual([found[0].kind, found[0].tactic, found[0].gain, found[0].moves], ['tactic', 'piece', 400, ['g8f6', 'h5e5']]);
-  });
-  it('only a missed tactic is a puzzle: a better quiet move, a small slip or a lost position is not', () => {
-    const p = gamePositions(MISSED);
-    const run = (now: Verdict, after: number) =>
-      findMissed(game('white', MISSED), p, [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-20, 'd8e7'), now], v(after, 'a7a6'));
-    assert.equal(run(tactic(400, 100), 50).length, 1);
-    assert.equal(run(tactic(20, -30), 400).length, 1, 'also when it only holds the balance');
-    assert.equal(run(tactic(400, 100, ['g1f3', 'a7a6']), 50).length, 0, 'a quiet move');
-    assert.equal(run(tactic(400, 100, ['h5e5', 'f8e7']), 50).length, 0, 'only a pawn');
-    assert.equal(run(tactic(400, 100), -300).length, 0, 'the move played was nearly as good');
-    assert.equal(run(tactic(1200, 100), -900).length, 0, 'still far ahead after the move played');
-    assert.equal(run(tactic(-400, -600), 900).length, 0, 'a lost position');
-  });
-  it('other good moves are right answers too, and with only good moves there is nothing to find', () => {
-    const p = gamePositions(MISSED);
-    const run = (moves: Array<[string, number]>) =>
-      findMissed(
-        game('white', MISSED),
-        p,
-        [undefined, undefined, undefined, undefined, undefined, undefined, { ...tactic(moves[0][1], moves[1][1]), moves: moves.map(([uci, score]) => ({ uci, score })) }],
-        v(400, 'a7a6'),
-      );
-    const some = run([['h5e5', 60], ['d2d3', 40], ['g1f3', 0], ['a2a3', -250], ['h2h4', -300]]);
-    assert.deepEqual(some[0].alternatives, ['d2d3', 'g1f3']);
-    assert.equal(run([['h5e5', 60], ['d2d3', 40], ['g1f3', 30], ['a2a3', 20], ['h2h4', 10]]).length, 0);
-    const store = addGame(withPlayer(EMPTY_STORE, 'lichess', 'marko'), game('white', MISSED), some);
-    const read = parseOwnGames(JSON.parse(JSON.stringify(storedOwnGames(store))))!.puzzles[0];
-    assert.deepEqual([read.alternatives, read.tactic], [['d2d3', 'g1f3'], 'piece'], 'and they are kept');
-  });
-  it('weighs two pawns more in a level position than a rook up', () => {
-    assert.ok(winChance(200) - winChance(0) > winChance(1100) - winChance(900));
-    assert.equal(winChance(0), 0.5);
-  });
-  it('needs the whole mating line, and ignores the opponent\'s moves', () => {
-    const p = gamePositions(MISSED);
-    const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7')];
-    const short: Verdict = { cp: null, mate: 2, best: 'h5f7', pv: ['h5f7'] };
-    assert.equal(findMissed(game('white', MISSED), p, [...base, short], v(-500, 'a7a6')).length, 0);
-    assert.equal(findMissed(game('black', MISSED), p, [...base.slice(0, 5), undefined, mate1], v(-500, 'a7a6')).length, 0);
-    assert.equal(findMissed(game('white', SCHOLAR), gamePositions(SCHOLAR), [...base, mate1], null).length, 0, 'the mate was played');
-  });
-  it('a mate in 2 that two first moves give asks for one of them, a mate in 1 is a mate', () => {
-    const p = gamePositions(MISSED);
-    const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7')];
-    const run = (now: Verdict) => findMissed(game('white', MISSED), p, [...base, now], v(-50, 'a7a6'));
-    const two: Verdict = { cp: null, mate: 2, best: 'h5f7', pv: ['h5f7', 'e8f7', 'c4f7'], second: 9980 };
-    const either = run({ ...two, moves: [{ uci: 'h5f7', score: 9980 }, { uci: 'h5e5', score: 9980 }, { uci: 'a2a3', score: 50 }] });
-    assert.deepEqual([either[0].kind, either[0].moves, either[0].alternatives], ['tactic', ['g8f6', 'h5f7'], ['h5e5']]);
-    assert.equal(either[0].tactic, 'mate');
-    assert.equal(run({ ...mate1, second: 9990 }).length, 1);
-  });
-  it('the page says how many puzzles one game gives at most', () => {
-    const said = TRAINING_TEXTS['/games'].sections!.flatMap((section) => section.bullets ?? []).join(' ');
-    assert.ok(said.includes(`at most ${PER_GAME} puzzles`), said);
-  });
-  it('a mate too long for a puzzle counts when it wins a piece on the way, and its line is kept to show why', () => {
-    const p = gamePositions(MISSED);
-    const base = [v(30, 'e2e4'), v(-30, 'e7e5'), v(10, 'd1h5'), v(-40, 'b8c6'), v(60, 'f1c4'), v(-60, 'd8e7')];
-    const long: Verdict = { cp: null, mate: 5, best: 'h5e5', pv: WINS_A_KNIGHT, second: 50 };
-    const found = findMissed(game('white', MISSED), p, [...base, long], v(-50, 'a7a6'));
-    assert.deepEqual([found[0].kind, found[0].gain, found[0].moves, found[0].line], ['tactic', 1000, ['g8f6', 'h5e5'], WINS_A_KNIGHT]);
-    assert.deepEqual([found[0].moveNumber, found[0].opponent, found[0].playedAt], [4, 'x', 0]);
+    const found = { moves: ['h5e5', 'f8e7', 'e5f6'], line: ['h5e5', 'f8e7', 'e5f6', 'a7a6', 'f6f7'], mate: false, gain: 420, alternatives: ['c4f7'] };
+    const puzzle = ownPuzzle(game('white', MISSED), p, 6, found, 40);
+    assert.deepEqual([puzzle.kind, puzzle.tactic, puzzle.numMoves, puzzle.gain, puzzle.alternatives], ['tactic', 'piece', 2, 420, ['c4f7']]);
+    assert.equal(lineText(puzzle), '4. Qxe5+ Be7 5. Qxf6 a6 6. Qxf7#');
   });
   it('reads Lichess and Chess.com games of the player, standard chess only', () => {
     const ndjson = [
@@ -174,17 +97,8 @@ describe('own games', () => {
   });
 });
 
-test('a mate counts as missed when it is gone or much longer, a mate in 1 always', () => {
-  assert.equal(missedMate(9990, 9990), false);
-  assert.equal(missedMate(9990, 9980), true);
-  assert.equal(missedMate(9980, 9970), false, 'mate in 3 instead of 2');
-  assert.equal(missedMate(9980, 9930), true, 'mate in 7 instead of 2');
-  assert.equal(missedMate(9970, 800), true);
-  assert.equal(missedMate(9950, 0), false, 'too long to be a puzzle');
-});
-
 describe('games searched by older rules', () => {
-  const old: OwnGamesStore = { ...withPlayer(EMPTY_STORE, 'lichess', 'marko', 5), games: { 'lichess-g1': { at: 50, missed: 0 }, 'lichess-g2': { at: 40, missed: 0 } }, freeSearchAt: 1_000 };
+  const old: OwnGamesStore = { ...withPlayer(EMPTY_STORE, 'lichess', 'marko', 5), games: { 'lichess-g1': { at: 50, puzzles: 0 }, 'lichess-g2': { at: 40, puzzles: 0 } }, freeSearchAt: 1_000 };
   it('are searched again, also by a free account that used its search of the week', () => {
     assert.equal(isSearched(old, 'lichess', 'g1'), false);
     assert.equal(newestGame(old, 'lichess'), 0);
@@ -207,31 +121,6 @@ describe('games searched by older rules', () => {
   });
 });
 
-describe('moves as good as the best one', () => {
-  it('counts lines close to the best as good, and all mates when the best is a mate', () => {
-    const v1 = verdictFromLines([
-      { cp: 120, mate: null, pv: ['d8e7'] },
-      { cp: 100, mate: null, pv: ['g7g6'] },
-      { cp: -300, mate: null, pv: ['a7a6'] },
-    ]);
-    assert.deepEqual([v1.best, v1.good], ['d8e7', ['g7g6']]);
-    const v2 = verdictFromLines([
-      { cp: null, mate: 2, pv: ['h5f7'] },
-      { cp: null, mate: 3, pv: ['h5e5'] },
-      { cp: 900, mate: null, pv: ['h5h7'] },
-    ]);
-    assert.deepEqual(v2.good, ['h5e5']);
-  });
-  it('keeps the runner-up score and the best line', () => {
-    const v1 = verdictFromLines([
-      { cp: 320, mate: null, pv: ['d8e7', 'a2a3'] },
-      { cp: 90, mate: null, pv: ['g7g6'] },
-    ]);
-    assert.deepEqual([v1.second, v1.pv], [90, ['d8e7', 'a2a3']]);
-  });
-});
-
-
 const DAY = 86_400_000;
 const puzzle = (n: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({
   puzzleId: `lichess-game${n}-34`,
@@ -249,6 +138,7 @@ const puzzle = (n: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({
   playedAt: n * DAY,
   moveNumber: 18,
   played: 'Rd2',
+  group: 'missed',
   kind: 'tactic',
   gain: 300,
   line: ['d1d8'],
@@ -269,6 +159,21 @@ describe('the store of own games', () => {
     assert.deepEqual(back, store);
     assert.deepEqual(back?.puzzles.map((p) => p.gameUrl), ['https://lichess.org/game3', 'https://www.chess.com/game/daily/77', 'https://lichess.org/game1']);
   });
+  it('keeps whose chance it was, and the address of the game from the player\'s side', () => {
+    const line = ['d1d8', 'f8e7', 'd8d7'];
+    // Ply 34 is White's: the player's own chance, or the opponent's when the player had Black.
+    const mine = puzzle(2, { group: 'found', moves: ['g8f8', ...line], numMoves: 2, line: [...line, 'e7d7', 'g1f1'], alternatives: ['d8e8'] });
+    const theirs = puzzle(1, { group: 'against', gameUrl: 'https://lichess.org/game1/black', left: -20, moves: ['g8f8', ...line], numMoves: 2, line });
+    const store = storeOf(mine, theirs);
+    const stored = JSON.parse(JSON.stringify(storedOwnGames(store)));
+    assert.deepEqual(parseOwnGames(stored), store);
+    assert.deepEqual(stored.puzzles.map((p: { who?: string; url?: string; line?: string }) => [p.who, p.url, p.line !== undefined]), [['f', undefined, true], ['a', undefined, false]]);
+  });
+  it('two devices that found the same puzzle a little differently agree on one of them', () => {
+    const a = storedOwnGames(storeOf(puzzle(1, { checked: RULES, gain: 310 })));
+    const b = storedOwnGames(storeOf(puzzle(1, { checked: RULES, gain: 290 })));
+    assert.deepEqual(mergeOwnGames(a, b), mergeOwnGames(b, a));
+  });
   it('drops what is not a puzzle, and nothing without a player is a store', () => {
     assert.equal(parseOwnGames(null), null);
     assert.equal(parseOwnGames({ players: {}, puzzles: [] }), null);
@@ -281,7 +186,7 @@ describe('the store of own games', () => {
     let store = withPlayer(EMPTY_STORE, 'chesscom', 'a_very_long_player_name_of_30c');
     for (let i = 0; i < 420; i++) {
       const id = String(123456789000 + i);
-      const p = puzzle(i, { puzzleId: `chesscom-${id}-120`, gameId: id, site: 'chesscom', gameUrl: `https://www.chess.com/game/daily/${id}`, fen: long, opponent: 'another_long_player_name_of_30', line: ['d1d8', 'f8e7', 'd8d7', 'e7e6', 'd7d6'], played: 'Nbd7xe5+' });
+      const p = puzzle(i, { puzzleId: `chesscom-${id}-120`, gameId: id, site: 'chesscom', gameUrl: `https://www.chess.com/game/daily/${id}`, fen: long, opponent: 'another_long_player_name_of_30', group: 'against', moves: ['g8f8', 'd1d8', 'f8e7', 'd8d7', 'e7e6', 'd7d6'], line: ['d1d8', 'f8e7', 'd8d7', 'e7e6', 'd7d6', 'e6e5', 'd6d5'], alternatives: ['d7d5', 'd7d4'], left: -200, played: 'Nbd7xe5+' });
       store = addGame(store, { ...played(i), id, site: 'chesscom', playedAt: 1_700_000_000_000 + i }, [{ ...p, playedAt: 1_700_000_000_000 + i }]);
     }
     assert.equal(store.puzzles.length, PUZZLES_KEPT);
@@ -339,36 +244,40 @@ describe('the store of own games', () => {
 describe('the weekly report', () => {
   const now = new Date(2026, 11, 23, 21, 0).getTime(); // a Wednesday
   const at = (daysAgo: number) => new Date(2026, 11, 23 - daysAgo, 12, 0).getTime();
-  const store = (...games: Array<[number, number]>): OwnGamesStore => ({ ...EMPTY_STORE, games: Object.fromEntries(games.map(([days, missed], i) => [`lichess-g${i}`, { at: at(days), missed }])) });
+  const store = (...games: Array<[number, number]>): OwnGamesStore => ({ ...EMPTY_STORE, games: Object.fromEntries(games.map(([days, blunders], i) => [`lichess-g${i}`, { at: at(days), puzzles: 0, blunders }])) });
   it('weeks start on Monday', () => {
     assert.equal(weekStart(now), new Date(2026, 11, 21).getTime());
     assert.equal(weekStart(new Date(2026, 11, 20, 23, 59).getTime()), new Date(2026, 11, 14).getTime(), 'Sunday is the end of the week');
   });
-  it('counts games and missed chances week by week, up to now', () => {
+  it('counts games and blunders week by week, up to now', () => {
     const weeks = weeklyReport(store([0, 1], [1, 0], [2, 3], [3, 2], [400, 9]), now, 4);
-    assert.deepEqual(weeks.map((w) => [w.games, w.missed]), [[0, 0], [0, 0], [1, 2], [3, 4]]);
+    assert.deepEqual(weeks.map((w) => [w.games, w.blunders]), [[0, 0], [0, 0], [1, 2], [3, 4]]);
     assert.equal(weeks[3].start, weekStart(now));
   });
-  it('compares chances missed per game, and says nothing on too few games', () => {
+  it('leaves a game out whose blunders were not counted yet', () => {
+    const old: OwnGamesStore = { ...EMPTY_STORE, games: { 'lichess-a': { at: at(0), puzzles: 2 }, 'lichess-b': { at: at(0), puzzles: 0, blunders: 3 } } };
+    assert.deepEqual(weeklyReport(old, now, 1).map((w) => [w.games, w.blunders]), [[1, 3]]);
+  });
+  it('compares blunders per game, and says nothing on too few games', () => {
     const trend = (...games: Array<[number, number]>) => reportTrend(weeklyReport(store(...games), now));
     assert.equal(trend([0, 1], [0, 0], [1, 0], [7, 1], [7, 1], [8, 0]), -50);
     assert.equal(trend([0, 1], [0, 0], [7, 1], [7, 1], [8, 0]), null);
-    assert.equal(trend([0, 1], [0, 0], [1, 0], [7, 0], [7, 0], [8, 0]), null, 'nothing missed before: no percentage');
+    assert.equal(trend([0, 1], [0, 0], [1, 0], [7, 0], [7, 0], [8, 0]), null, 'none before: no percentage');
   });
   it('guesses what more games would hold', () => {
-    assert.equal(expectedChances(store([0, 1], [0, 1], [1, 0], [2, 1], [3, 0]), 100), 30);
-    assert.equal(expectedChances(store([0, 1]), 100), null);
-    assert.equal(expectedChances(store([0, 0], [0, 0], [1, 0], [2, 0], [3, 0]), 100), null);
-    // The same player missed 12 chances in ten games and 63 in a hundred: a bad day must not promise 120.
-    const badDay = Array.from({ length: 10 }, (_, i): [number, number] => [i % 5, i < 2 ? 2 : 1]);
-    assert.equal(expectedChances(store(...badDay), 100), 50);
+    const found = (...puzzles: number[]): OwnGamesStore => ({ ...EMPTY_STORE, games: Object.fromEntries(puzzles.map((n, i) => [`lichess-g${i}`, { at: at(0), puzzles: n }])) });
+    assert.equal(expectedPuzzles(found(1, 1, 0, 1, 0), 100), 50);
+    assert.equal(expectedPuzzles(found(1), 100), null);
+    assert.equal(expectedPuzzles(found(0, 0, 0, 0, 0), 100), null);
+    // Ten games with 12 puzzles are a lucky ten: they must not promise 120.
+    assert.equal(expectedPuzzles(found(2, 2, 1, 1, 1, 1, 1, 1, 1, 1), 100), 60);
   });
 });
 
 describe('fair puzzles only', () => {
-  const base = { rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site: 'lichess' as const, opponent: 'Ana', playedAt: 5, kind: 'tactic' as const, gain: 400, line: [], played: 'a3' };
+  const base = { rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site: 'lichess' as const, opponent: 'Ana', playedAt: 5, group: 'missed' as const, kind: 'tactic' as const, gain: 400, line: [], played: 'a3' };
   const puzzle = (ply: number, extra: Partial<OwnPuzzle> = {}): OwnPuzzle => ({ ...base, puzzleId: `lichess-g-${ply}`, moveNumber: Math.floor(ply / 2) + 1, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], ...extra });
-  const store = (...puzzles: OwnPuzzle[]): OwnGamesStore => ({ ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 1 } }, games: { 'lichess-g': { at: 5, missed: puzzles.length } }, puzzles });
+  const store = (...puzzles: OwnPuzzle[]): OwnGamesStore => ({ ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 1 } }, games: { 'lichess-g': { at: 5, puzzles: puzzles.length, blunders: 1 } }, puzzles });
 
   it('the same position twice in one game is one chance, the first', () => {
     const twice = parseOwnGames(storedOwnGames(store(puzzle(54, { fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 4 22' }), puzzle(50))))!;
@@ -377,18 +286,17 @@ describe('fair puzzles only', () => {
   });
   it('a puzzle that turned out unfair is gone everywhere, and the copy of the account does not bring it back', () => {
     const old = store(puzzle(50), puzzle(30, { moves: ['h1h8', 'e8d7'] }));
-    const now = withChecks(old, new Map([['lichess-g-50', { stays: false }], ['lichess-g-30', { stays: true, gain: 500, left: -20 }]]));
-    assert.deepEqual(chances(now).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', RULES]]);
+    const now = withChecks(old, new Map([['lichess-g-50', null], ['lichess-g-30', { ...old.puzzles[1], moves: ['h1h8', 'e8d7', 'a1a8', 'd7c7'], numMoves: 2, checked: RULES }]]));
+    assert.deepEqual(chances(now).map((p) => [p.puzzleId, p.checked, p.numMoves]), [['lichess-g-30', RULES, 2]]);
     for (const merged of [mergeOwnGames(storedOwnGames(now), storedOwnGames(old)), mergeOwnGames(storedOwnGames(old), storedOwnGames(now))]) {
-      assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked]), [['lichess-g-30', RULES]]);
-      assert.equal(weeklyReport(merged, 5).at(-1)!.missed, 1);
+      assert.deepEqual(chances(merged).map((p) => [p.puzzleId, p.checked, p.numMoves]), [['lichess-g-30', RULES, 2]]);
     }
   });
 });
 
 describe('one player at a time', () => {
-  const p = (site: 'lichess' | 'chesscom'): OwnPuzzle => ({ puzzleId: `${site}-g-51`, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site, opponent: 'Bob', playedAt: 5, moveNumber: 26, played: 'a3', kind: 'tactic', gain: 400, line: ['e8e7'], checked: RULES });
-  const both: OwnGamesStore = { ...EMPTY_STORE, freeSearchAt: 50, players: { lichess: { user: 'ana', checkedAt: 100 }, chesscom: { user: 'hikaru', checkedAt: 200 } }, games: { 'lichess-g': { at: 5, missed: 1 }, 'chesscom-g': { at: 5, missed: 1 } }, puzzles: [p('lichess'), p('chesscom')] };
+  const p = (site: 'lichess' | 'chesscom'): OwnPuzzle => ({ puzzleId: `${site}-g-51`, fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 20', moves: ['a1a8', 'e8e7'], rating: 0, ratingDeviation: 0, popularity: 0, themes: [], numMoves: 1, gameId: 'g', gameUrl: 'https://lichess.org/g', site, opponent: 'Bob', playedAt: 5, moveNumber: 26, played: 'a3', group: 'missed', kind: 'tactic', gain: 400, line: ['e8e7'], checked: RULES });
+  const both: OwnGamesStore = { ...EMPTY_STORE, freeSearchAt: 50, players: { lichess: { user: 'ana', checkedAt: 100 }, chesscom: { user: 'hikaru', checkedAt: 200 } }, games: { 'lichess-g': { at: 5, puzzles: 1 }, 'chesscom-g': { at: 5, puzzles: 1 } }, puzzles: [p('lichess'), p('chesscom')] };
   const copy = (s: OwnGamesStore) => storedOwnGames(s);
 
   it('the games of one site stand alone', () => {
@@ -409,7 +317,7 @@ describe('one player at a time', () => {
   });
   it('the same or another player can be searched again afterwards, and stays', () => {
     const removed = removePlayer(both, 'chesscom', 300);
-    const again = { ...withPlayer(removed, 'chesscom', 'magnus'), games: { 'chesscom-h': { at: 6, missed: 0 } } };
+    const again = { ...withPlayer(removed, 'chesscom', 'magnus'), games: { 'chesscom-h': { at: 6, puzzles: 0 } } };
     const merged = mergeOwnGames(copy(again), copy(both));
     assert.deepEqual([merged.players.chesscom?.user, Object.keys(merged.games).sort()], ['magnus', ['chesscom-h', 'lichess-g']]);
   });
@@ -442,8 +350,8 @@ test('Lichess is asked for a few games first, Chess.com for all at once', () => 
 });
 
 describe('a new name on an account that had another one', () => {
-  const old: OwnGamesStore = { ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 9_000 } }, games: { 'lichess-old': { at: 5, missed: 2 } } };
-  const add = (s: OwnGamesStore, id: string): OwnGamesStore => ({ ...s, games: { ...s.games, [`lichess-${id}`]: { at: 6, missed: 1 } } });
+  const old: OwnGamesStore = { ...EMPTY_STORE, players: { lichess: { user: 'ana', checkedAt: 9_000 } }, games: { 'lichess-old': { at: 5, puzzles: 2 } } };
+  const add = (s: OwnGamesStore, id: string): OwnGamesStore => ({ ...s, games: { ...s.games, [`lichess-${id}`]: { at: 6, puzzles: 1 } } });
 
   it('what is found for the new name survives every sync during the search', () => {
     // The account is read and written again and again while the search is on; it still has the old player at first.

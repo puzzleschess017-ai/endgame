@@ -408,7 +408,7 @@ export default function App() {
       const playedUci = `${orig}${dest}${promotion ?? ''}`;
       const isLastMove = mIdx === currentPuzzle.moves.length - 1;
       const isCorrect =
-        playedUci === expectedUci || (isLastMove && testChess.isCheckmate());
+        playedUci === expectedUci || (isLastMove && (testChess.isCheckmate() || currentPuzzle.alternatives?.includes(playedUci) === true));
 
       if (!isCorrect) {
         playMoveSound('error');
