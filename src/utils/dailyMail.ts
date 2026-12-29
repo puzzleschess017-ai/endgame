@@ -126,6 +126,14 @@ export function takeAnswer(): boolean | null {
   }
 }
 
+/** Whether the account that has just signed in has answered before: then it is not new, however short a time ago it was made. */
+export async function hasAnswered(): Promise<boolean> {
+  await last;
+  const user = userNow();
+  const state = user ? readKept(user)?.state : undefined;
+  return state === 'on' || state === 'off';
+}
+
 /** The new account answers. Should the server not hear it now, it is told again later (watchDailyMail). */
 export const answerDailyMail = (wanted: boolean): void => say(wanted);
 

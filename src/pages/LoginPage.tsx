@@ -17,7 +17,7 @@ import { readSavedUsername } from '../utils/profile';
 import { chances, EMPTY_STORE, loadShownGames } from '../utils/ownGames';
 import { currentArrival, isNewAccount, saveArrival } from '../utils/arrival';
 import { packArrival } from '../utils/arrivalWord';
-import { answerDailyMail, rememberAnswer, takeAnswer } from '../utils/dailyMail';
+import { answerDailyMail, hasAnswered, rememberAnswer, takeAnswer } from '../utils/dailyMail';
 import { forgetBuying, wantsToBuy, type Buying } from '../utils/planChoice';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_YEARLY_LABEL } from '../utils/premium';
 import { nameFromEmail } from '../utils/signup';
@@ -323,10 +323,12 @@ export default function LoginPage() {
     void saveArrival(session, by, supabaseConfig);
     const answer = takeAnswer();
     const [isNew, canSend] = await Promise.all([isNewAccount(session, supabaseConfig), resetIsOn(), accountReady()]);
-    if (isNew && canSend && answer !== null) answerDailyMail(answer);
+    // Made with Lichess a moment ago, and now with Google and the same email: that is the same account.
+    if (!isNew || (await hasAnswered())) return goTo(next);
+    if (canSend && answer !== null) answerDailyMail(answer);
     const askMail = canSend && answer === null && by !== 'email';
     // Nothing stands between somebody who is buying Premium and the payment page.
-    if (isNew && next !== '/pricing' && (by === 'google' || askMail)) {
+    if (next !== '/pricing' && (by === 'google' || askMail)) {
       setAsk({ name: by === 'google' ? '' : null, mail: askMail, next });
       setBusy(false);
       setLeaving(false);

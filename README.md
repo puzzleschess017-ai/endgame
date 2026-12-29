@@ -383,6 +383,24 @@ for a one-time recovery token and sends the link with [Resend](https://resend.co
 same whether the address has an account or not, and one address gets one email a minute and five a day. The link opens
 `/login#reset=<token>`, where the page saves the new password (`src/auth/reset.ts`) and signs the person in.
 
+## The daily puzzle by email
+
+With the same two keys (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) every new account gets the daily puzzle by email
+(`server/dailyMail.ts`). "Email me the daily puzzle" is ticked in the sign-up form; an account made with Google or Lichess from the
+Log in tab, which has no such box, is asked once on the screen after it. That is the only place: afterwards the link in every email
+turns it off (`/unsubscribe`), and so does the *Unsubscribe* button of Gmail and others.
+
+- **What is sent**: the position of the day as a picture (`GET /api/board.png`, `server/boardImage.ts`), in the language of the player.
+  The button opens `/daily/<day>`, which is the daily puzzle on that day and its page in the archive later.
+- **When**: once a day, from 9 to 21 o'clock where the player lives, but not when the puzzle of the day is solved already, and not to
+  somebody who has not been on the site for 30 days (it goes on with the next visit).
+- **Where it is kept**: in the `app_metadata` of the account (`ctg_daily_mail`), so no table is needed. The page of a signed-in
+  player says about twice a day that the player is here (`src/utils/dailyMail.ts`), and so does the link in the email.
+- **How many**: at most 90 a day, because Resend sends 100 a day for free and the password emails need some of them; those who were
+  here last come first. With a paid plan set `DAILY_MAIL_LIMIT`.
+- **Who starts it**: the server looks every half hour. So that it also happens while nobody is on the site and the server sleeps,
+  `.github/workflows/daily-mail.yml` calls `POST /api/daily-mail/run` every hour. Anybody may call it: it only sends what is due.
+
 ## Sign in with Lichess
 
 The login page has "Continue with Lichess". Supabase has no Lichess provider, so `server/lichess.ts` does the OAuth 2 + PKCE
