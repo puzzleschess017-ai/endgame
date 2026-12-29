@@ -3,9 +3,12 @@
 // batch before the current one runs out, so the player never waits between puzzles.
 import type { Puzzle } from '../types';
 
+/** How the puzzles of a run get harder: `streak` for Streak and Survival (utils/streak.ts), `sprint` for Sprint (utils/sprint.ts). */
+export type LadderCurve = 'streak' | 'sprint';
+
 export interface LadderBatchRequest {
-  /** The rungs are the numbers of the puzzles in a run of Streak or Survival, not ratings (utils/streak.ts). */
-  curve?: 'streak';
+  /** With a curve the rungs are the numbers of the puzzles in a run, not ratings. */
+  curve?: LadderCurve;
   start: number;
   step: number;
   count: number;
@@ -35,7 +38,7 @@ export async function fetchLadderBatch({ curve, start, step, count, seed }: Ladd
 }
 
 export interface LadderFeedOptions {
-  curve?: 'streak';
+  curve?: LadderCurve;
   /** Rating of the first rung (with a curve: the number of the puzzle). */
   start: number;
   /** Rating added with every rung. */
@@ -53,7 +56,7 @@ export interface LadderFeedOptions {
 }
 
 export class LadderFeed {
-  private readonly curve: 'streak' | undefined;
+  private readonly curve: LadderCurve | undefined;
   private readonly step: number;
   private readonly maxStart: number;
   private skip: number;

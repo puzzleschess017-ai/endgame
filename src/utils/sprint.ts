@@ -2,14 +2,31 @@
 // puzzles start easy and get harder one by one; a wrong move costs 10 seconds (no lives). The
 // best score of each length is saved (and synced to the account, see src/sync/data.ts).
 
+import { ratingAt, type Curve } from './curve.ts';
+
 export const SPRINT_DURATIONS = [3, 5] as const;
 export type SprintMinutes = (typeof SPRINT_DURATIONS)[number];
 
 /** What a wrong move costs on the clock. */
 export const SPRINT_PENALTY_MS = 10_000;
 
-/** Starts easy (about 600) and gets about 30 rating points harder with every puzzle. */
-export const SPRINT_LADDER = { start: 600, step: 30, batchSize: 30 } as const;
+/** How hard a run is: the rating to aim at for these puzzles of it (Streak and Survival have their own curve, streak.ts). */
+export const SPRINT_CURVE: Curve = [
+  [1, 800],
+  [40, 1600],
+  [80, 2000],
+  [120, 2200],
+  [200, 2400],
+];
+
+/** A puzzle may be this much easier or harder than the curve says. */
+export const SPRINT_SPREAD = 50;
+
+/** The rating to aim at for puzzle number `n` of a run. */
+export const sprintTarget = (n: number): number => ratingAt(SPRINT_CURVE, n);
+
+/** The ladder of a run (src/utils/ladderFeed.ts): its rungs are the numbers of the puzzles. At `maxStart` the curve is over the hardest puzzles of the database. */
+export const SPRINT_LADDER = { curve: 'sprint', start: 1, step: 1, maxStart: 520, batchSize: 30 } as const;
 
 export const SPRINT_BEST_STORAGE_KEY = 'ctg_sprint_best_v1';
 

@@ -1,4 +1,5 @@
 import type { Puzzle } from '../types';
+import { ratingAt, type Curve } from './curve.ts';
 import { runsClosed } from './runOwner.ts';
 
 // Pure helpers for Puzzle Streak (no React): rules, ladder settings and the saved best streak.
@@ -6,7 +7,7 @@ import { runsClosed } from './runOwner.ts';
 export const STREAK_BEST_STORAGE_KEY = 'ctg_streak_best_v1';
 
 /** How hard a run of Streak or Survival is: the rating to aim at for these puzzles of it. It climbs fast at first and more slowly later. */
-export const STREAK_CURVE: ReadonlyArray<readonly [puzzle: number, rating: number]> = [
+export const STREAK_CURVE: Curve = [
   [1, 800],
   [10, 1050],
   [20, 1300],
@@ -23,14 +24,8 @@ export const STREAK_CURVE: ReadonlyArray<readonly [puzzle: number, rating: numbe
 /** A puzzle may be this much easier or harder than the curve says. */
 export const STREAK_SPREAD = 40;
 
-/** The rating to aim at for puzzle number `n` of a run: a straight line between two points of the curve, and after the last point as steep as before it. */
-export function streakTarget(n: number): number {
-  const next = STREAK_CURVE.findIndex(([puzzle]) => n <= puzzle);
-  const to = next === -1 ? STREAK_CURVE.length - 1 : Math.max(1, next);
-  const [fromPuzzle, fromRating] = STREAK_CURVE[to - 1];
-  const [toPuzzle, toRating] = STREAK_CURVE[to];
-  return Math.round(fromRating + ((n - fromPuzzle) * (toRating - fromRating)) / (toPuzzle - fromPuzzle));
-}
+/** The rating to aim at for puzzle number `n` of a run. */
+export const streakTarget = (n: number): number => ratingAt(STREAK_CURVE, n);
 
 /**
  * The ladder of a run (src/utils/ladderFeed.ts). Its rungs are the numbers of the puzzles, and the server knows the rating
