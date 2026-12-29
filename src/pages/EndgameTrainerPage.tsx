@@ -1,14 +1,16 @@
 // /endgame-trainer: the endgames of the theory played out against Stockfish at full strength. Win them, or hold the draw
-// (src/utils/endgameTrainer.ts). One endgame of every chapter is free, the others are part of Premium: they stand in the list with a
-// lock. A guest may win one, then a free account opens the rest of the free ones. The endgames done are marked in the browser and on
-// the account.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// (src/utils/endgameTrainer.ts). It starts with all of them as small boards (components/EndgameGallery.tsx); the one that is chosen
+// is in the address (?endgame=lucena), so the Back button of the browser leads to the small boards again. One endgame of every
+// chapter is free, the others are part of Premium: they have a lock. A guest may win one, then a free account opens the rest of the
+// free ones. The endgames done are marked in the browser and on the account.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Lightbulb, Lock, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import { UnlockNotice, useLocks } from '../components/locks';
-import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import EndgameGallery from '../components/EndgameGallery';
+import { useLocks } from '../components/locks';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import PremiumOffer, { PremiumOfferLink } from '../components/PremiumOffer';
@@ -17,13 +19,13 @@ import { useAuth } from '../auth';
 import { ChessBot, type Thought } from '../engine/bot';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { useBoardHeight } from '../hooks/useBoardHeight';
 import { useSyncVersion } from '../sync';
-import { endgameNeeds, FREE_ENDGAMES, unlockHint } from '../utils/access';
+import { endgameNeeds, FREE_ENDGAMES } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
-import { ENDGAME_GROUPS, ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type Endgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
+import { ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type Endgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
 import { setPageTitle } from '../utils/pageTitle';
+import { TRAINING_TEXTS } from '../utils/pageText';
 import { askTablebase, hintMove, inTablebase, verdictOf, verdictOfScore } from '../utils/endgameHelp';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
@@ -32,11 +34,11 @@ import { addXp } from '../utils/xp';
 type Promotion = 'q' | 'r' | 'b' | 'n';
 const BOT_LEVEL = 8;
 
-/** One list in one frame, its rows divided by lines. A list longer than the board scrolls inside the frame. */
-const LIST_CLASS = 'relative min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-[#0d0d0d]';
-const LIST_STYLE = { scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' } as const;
-const showNotice = (box: HTMLDivElement | null) => box?.scrollIntoView({ block: 'nearest' });
-const ROW_CLASS = 'flex w-full items-center gap-3 px-3.5 py-2 text-left rtl:text-right hover:bg-white/[0.06] cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]';
+/** The endgame of the address, or -1. */
+const askedIndex = () => {
+  const id = new URLSearchParams(window.location.search).get('endgame');
+  return ENDGAME_LIST.findIndex((e) => e.id === id);
+};
 
 export default function EndgameTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -51,22 +53,15 @@ export default function EndgameTrainerPage() {
   const isShut = (item: Endgame) => locks.isLocked(needs(item));
   /** The endgame to go to among these: the first open one that is not done yet. */
   const pick = (items: Endgame[]) => ENDGAME_LIST.indexOf(items.find((e) => !isShut(e) && !isDone(e.id)) ?? items.find((e) => !isShut(e)) ?? items[0]);
-  /** The endgame a lesson sends the player to (/endgame-trainer?endgame=lucena), or -1. */
-  const [asked] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get('endgame');
-    return ENDGAME_LIST.findIndex((e) => e.id === id);
-  });
+  /** The endgame a lesson sends the player to, or -1. */
+  const [asked] = useState(askedIndex);
   const [index, setIndex] = useState(() => (asked >= 0 ? asked : pick(ENDGAME_LIST)));
   const endgame = ENDGAME_LIST[index];
   const locked = isShut(endgame);
-  /** The chapter that is open; null: the list of the chapters. */
-  const [chapter, setChapter] = useState<EndgameGroup | null>(asked >= 0 ? ENDGAME_LIST[asked].group : null);
+  const [chapter, setChapter] = useState<EndgameGroup>(endgame.group);
   // Sent by a lesson: it starts at once.
   const [opened, setStarted] = useState(asked >= 0);
-  const boardWrap = useRef<HTMLDivElement>(null);
-  const boardHeight = useBoardHeight(boardWrap);
-  const list = useRef<HTMLUListElement>(null);
-  // Signing out in the middle of an endgame goes back to the list.
+  // Signing out in the middle of an endgame goes back to the small boards.
   const started = opened && !locked;
   const [state, setState] = useState<EndgameState>('playing');
   const [thinking, setThinking] = useState(false);
@@ -94,8 +89,12 @@ export default function EndgameTrainerPage() {
     return () => engine?.dispose();
   }, []);
   const sent = asked >= 0 && !isShut(ENDGAME_LIST[asked]);
+  // Sent to a locked one: its board says so, as after a tap.
+  const sayLocked = useRef(() => {});
+  sayLocked.current = asked >= 0 ? locks.choose(ENDGAME_LIST[asked].title, needs(ENDGAME_LIST[asked]), () => {}) : () => {};
   useEffect(() => {
     if (sent) markTrainingStart();
+    else sayLocked.current();
   }, [sent]);
   useEffect(() => setPageTitle('Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide'), []);
 
@@ -177,8 +176,16 @@ export default function EndgameTrainerPage() {
     setTick((t) => t + 1);
   };
 
-  /** Puts an endgame on the board; `play`: and starts it. */
-  const open = (at: number, play: boolean) => {
+  /** The small boards are one step back in the history of the browser. */
+  const stepped = useRef(false);
+  /** Puts an endgame on the board and starts it. */
+  const open = (at: number) => {
+    const address = `${window.location.pathname}?endgame=${ENDGAME_LIST[at].id}`;
+    if (started) window.history.replaceState(null, '', address);
+    else {
+      window.history.pushState(null, '', address);
+      stepped.current = true;
+    }
     run.current += 1;
     clear();
     game.current = new Chess(ENDGAME_LIST[at].fen);
@@ -187,10 +194,35 @@ export default function EndgameTrainerPage() {
     setHinted(false);
     locks.clear();
     setIndex(at);
-    setChapter(ENDGAME_LIST[at].group);
-    setStarted(play);
-    if (play) markTrainingStart();
+    setStarted(true);
+    markTrainingStart();
   };
+  /** Back to the small boards. */
+  const leave = () => {
+    stepped.current = false;
+    clear();
+    setChapter(endgame.group);
+    setStarted(false);
+  };
+  const leaveNow = useRef(leave);
+  leaveNow.current = leave;
+  useEffect(() => {
+    const here = window.location.pathname;
+    const onPop = () => {
+      if (window.location.pathname === here && askedIndex() < 0) leaveNow.current();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const goBack = () => {
+    if (stepped.current) return window.history.back();
+    window.history.replaceState(null, '', window.location.pathname);
+    leave();
+  };
+  // From far down among the small boards the big one would open above the screen.
+  useLayoutEffect(() => {
+    if (started) window.scrollTo(0, 0);
+  }, [started]);
   // Where the computer has the first move, it plays it once the endgame has started.
   const computerToMove = started && state === 'playing' && !thinking && !error && !warning && game.current.turn() !== endgame.player[0];
   useEffect(() => {
@@ -235,12 +267,6 @@ export default function EndgameTrainerPage() {
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
   const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
   const gone = endgame.goal === 'win' ? 'This move gives away the win.' : 'This move gives away the draw.';
-  // Back from a game, or into a chapter: the endgame that is on the board is in view in the list.
-  useEffect(() => {
-    const row = list.current?.querySelector<HTMLElement>('[data-current]');
-    if (list.current && row) list.current.scrollTop = row.offsetTop - list.current.clientHeight / 2;
-  }, [chapter, started, boardHeight]);
-
   // Nothing played yet: there is nothing to start again.
   const untouched = moves.current === 0 && !thinking;
   const wide = useMediaQuery('(min-width: 1024px)');
@@ -275,7 +301,7 @@ export default function EndgameTrainerPage() {
     <div className="flex flex-col gap-2 lg:gap-3">
       {state === 'done' && next ? (
         <div data-way-on>
-          <button type="button" onClick={() => open(ENDGAME_LIST.indexOf(next), true)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
+          <button type="button" onClick={() => open(ENDGAME_LIST.indexOf(next))} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
             Next endgame <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
           </button>
           {tier === 'free' && (
@@ -294,7 +320,7 @@ export default function EndgameTrainerPage() {
           )}
         </div>
       ) : state === 'failed' ? (
-        <button type="button" onClick={() => open(index, true)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
+        <button type="button" onClick={() => open(index)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
           Try again
         </button>
       ) : error ? (
@@ -309,7 +335,7 @@ export default function EndgameTrainerPage() {
         <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={smallButton} data-testid="endgame-take-back">
           <Undo2 className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Take back
         </button>
-        <button type="button" onClick={() => open(index, true)} disabled={untouched} className={smallButton} data-testid="endgame-again">
+        <button type="button" onClick={() => open(index)} disabled={untouched} className={smallButton} data-testid="endgame-again">
           <RotateCcw className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Start again
         </button>
       </div>
@@ -317,23 +343,6 @@ export default function EndgameTrainerPage() {
   );
 
   const count = ENDGAME_LIST.filter((e) => isDone(e.id)).length;
-
-  const score = (group: EndgameGroup) => {
-    const items = ENDGAME_LIST.filter((e) => e.group === group);
-    return `${items.filter((e) => isDone(e.id)).length}/${items.length}`;
-  };
-  const isFree = (item: Endgame) => FREE_ENDGAMES.includes(item.id);
-  // Without Premium the free one of the chapter stands first.
-  const rows = ENDGAME_LIST.filter((e) => e.group === chapter);
-  if (!premium) rows.sort((a, b) => Number(isFree(b)) - Number(isFree(a)));
-  const offer = !premium && (
-    <PremiumOffer guests from="endgames" text={`${FREE_ENDGAMES.length} endgames are free, one in every chapter. Premium opens all ${ENDGAME_LIST.length}.`} />
-  );
-  const counter = (
-    <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">
-      {`${count} of ${ENDGAME_LIST.length} solved`}
-    </span>
-  );
 
   return (
     <TrainerLayout
@@ -345,163 +354,89 @@ export default function EndgameTrainerPage() {
       onAppearanceChange={setAppearance}
       phoneBar={started ? <PhoneTask side={endgame.player} text={warning ? gone : state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
       board={
-        <div ref={boardWrap}>
-          <ChessboardPanel
-            fen={fen}
-            orientation={endgame.player}
-            turnColor={turn}
-            dests={dests}
-            lastMove={last ? [last.from as Key, last.to as Key] : undefined}
-            check={chess.inCheck() ? turn : false}
-            hintArrow={hint}
-            viewOnly={!playable}
-            syncToken={tick}
-            boardTheme={appearance.boardTheme}
-            pieceSet={appearance.pieceSet}
-            onUserMove={(from, to) => {
-              if (!playable) return setTick((t) => t + 1);
-              if (isPromotionMove(chess, from as Square, to as Square)) return setPending({ from, to, color: endgame.player });
-              play(from, to);
-            }}
-            pendingPromotion={pending}
-            onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
-            onCancelPromotion={() => {
-              setPending(null);
-              setTick((t) => t + 1);
-            }}
-          />
-        </div>
+        <ChessboardPanel
+          fen={fen}
+          orientation={endgame.player}
+          turnColor={turn}
+          dests={dests}
+          lastMove={last ? [last.from as Key, last.to as Key] : undefined}
+          check={chess.inCheck() ? turn : false}
+          hintArrow={hint}
+          viewOnly={!playable}
+          syncToken={tick}
+          boardTheme={appearance.boardTheme}
+          pieceSet={appearance.pieceSet}
+          onUserMove={(from, to) => {
+            if (!playable) return setTick((t) => t + 1);
+            if (isPromotionMove(chess, from as Square, to as Square)) return setPending({ from, to, color: endgame.player });
+            play(from, to);
+          }}
+          pendingPromotion={pending}
+          onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
+          onCancelPromotion={() => {
+            setPending(null);
+            setTick((t) => t + 1);
+          }}
+        />
       }
       belowBoard={started && !wide ? controls : undefined}
-      panel={
-        !started ? (
-          <section className={COMPACT_CARD_CLASS} style={boardHeight ? { maxHeight: boardHeight } : undefined} aria-label="Endgame Trainer" data-testid="endgame-trainer">
-            {chapter === null ? (
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-xl font-bold text-white tracking-tight">Endgame Trainer</h2>
-                  {counter}
-                </div>
-                <p className="mt-1 text-sm font-medium text-white/70 leading-snug">Pick an endgame and play it against Stockfish.</p>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <button type="button" onClick={() => { locks.clear(); setChapter(null); }} aria-label="Back" title="Back" data-testid="endgame-chapters-back" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 text-white hover:border-[#39ff88] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]">
-                  <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                </button>
-                <h2 className="min-w-0 flex-1 break-words hyphens-auto text-xl font-bold leading-tight text-white tracking-tight">{ENDGAME_GROUPS.find((g) => g.id === chapter)!.label}</h2>
-                <span className="text-sm font-semibold text-white/60 tabular-nums">{score(chapter)}</span>
-              </div>
-            )}
-            {/* Over the endgames of a chapter, most of them with a lock; under the list of the chapters, where each has something to play. */}
-            {chapter !== null && offer}
-            {chapter === null ? (
-              <ul className={`${LIST_CLASS} divide-y divide-white/10`} style={LIST_STYLE} data-testid="endgame-chapters">
-                {ENDGAME_GROUPS.map(({ id, label }) => {
-                  const items = ENDGAME_LIST.filter((e) => e.group === id);
-                  const solved = items.filter((e) => isDone(e.id)).length;
-                  return (
-                    <li key={id}>
-                      <button
-                        type="button"
-                        // The board shows the first one of the chapter that is not done yet.
-                        onClick={() => open(pick(items), false)}
-                        data-testid={`endgame-chapter-${id}`}
-                        className={`${ROW_CLASS} min-h-[64px]`}
-                      >
-                        <span className="min-w-0 flex-1 flex flex-col gap-2">
-                          <span className="text-[15px] font-bold leading-tight text-white break-words hyphens-auto">{label}</span>
-                          <span className="block h-1 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                            <span className="block h-full rounded-full bg-[#39ff88]" style={{ width: `${(solved / items.length) * 100}%` }} />
-                          </span>
-                        </span>
-                        <span className="text-sm font-semibold tabular-nums text-white/60">{score(id)}</span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-white/60 rtl:rotate-180" aria-hidden="true" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <ul ref={list} className={`${LIST_CLASS} divide-y divide-white/10`} style={LIST_STYLE} data-testid="endgame-list">
-                {rows.map((item) => {
-                  const shut = isShut(item);
-                  return (
-                    <li key={item.id} data-current={item === endgame || undefined}>
-                      <button
-                        type="button"
-                        aria-disabled={shut || undefined}
-                        title={shut ? unlockHint(tier, needs(item)) : undefined}
-                        onClick={locks.choose(item.title, needs(item), () => open(ENDGAME_LIST.indexOf(item), true))}
-                        data-testid={`endgame-${item.id}`}
-                        className={`${ROW_CLASS} min-h-[44px]`}
-                      >
-                        <span className={`min-w-0 flex-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-semibold leading-snug ${shut ? 'text-white/60' : 'text-white'}`}>
-                          <span className="min-w-0 break-words">{item.title}</span>
-                          {!premium && isFree(item) && <span className="rounded-md bg-[#39ff88]/15 px-1.5 py-0.5 text-xs font-bold leading-tight text-[#39ff88]">Free</span>}
-                        </span>
-                        <span className="shrink-0 text-xs font-semibold text-white/60">{item.goal === 'win' ? 'Win' : 'Draw'}</span>
-                        {shut ? (
-                          <Lock className="h-3.5 w-3.5 shrink-0 text-white/60" aria-hidden="true" />
-                        ) : isDone(item.id) ? (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a]">
-                            <Check className="h-3 w-3" strokeWidth={3} aria-label="Done" />
-                          </span>
-                        ) : (
-                          <span className="h-5 w-5 shrink-0 rounded-full border-2 border-white/20" aria-hidden="true" />
-                        )}
-                      </button>
-                      {/* Right under the endgame that was tapped: under the whole list it is out of sight on a phone. */}
-                      {locks.notice?.what === item.title && (
-                        <div ref={showNotice} className="px-2 pb-2">
-                          <UnlockNotice notice={locks.notice} />
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {chapter === null && offer}
-          </section>
-        ) : (
-          <section className={CARD_CLASS} aria-label="Endgame Trainer" data-testid="endgame-trainer">
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <button type="button" onClick={() => open(index, false)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#39ff88] cursor-pointer" data-testid="endgame-back">
-                  <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {ENDGAME_GROUPS.find((g) => g.id === endgame.group)!.label}
-                </button>
-                {counter}
-              </div>
-              <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
-                {endgame.title}
-                {isDone(endgame.id) && <Check className="w-5 h-5 text-[#39ff88]" strokeWidth={3} aria-label="Done" />}
-              </h2>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white" data-testid="endgame-goal">
-                <SideDisc side={endgame.player} />
-                <span>{goal}</span>
-              </p>
-              <p className="text-sm font-medium leading-snug text-white/75">{endgame.tip}</p>
-              {endgame.goal === 'draw' && <p className="text-[13px] font-medium text-white/60">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
-            </div>
-
-            {!warning && (
-              <p role="status" data-testid="endgame-status" className={`text-base font-bold ${state === 'done' ? 'text-[#39ff88]' : state === 'failed' ? 'text-[#ff9a9a]' : 'text-white/85'}`}>
-                {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
-              </p>
-            )}
-            {wide && controls}
-            {hinted && !isDone(endgame.id) && <p className="text-[13px] font-medium text-white/60">{`With the hint: ${ENDGAME_HINT_XP} XP.`}</p>}
-            {endgame.lesson && (
-              <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-sm font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
-                <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson
-              </a>
-            )}
-          </section>
+      instead={
+        started ? undefined : (
+          <EndgameGallery
+            title={TRAINING_TEXTS['/endgame-trainer'].h1}
+            chapter={chapter}
+            onChapter={(id) => {
+              locks.clear();
+              setChapter(id);
+            }}
+            isDone={isDone}
+            needs={needs}
+            locks={locks}
+            onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
+            current={opened || run.current > 0 ? endgame : undefined}
+            offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`${FREE_ENDGAMES.length} endgames are free, one in every chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
+          />
         )
+      }
+      panel={
+        <section className={`${CARD_CLASS} lg:!gap-5 lg:!p-6`} aria-label="Endgame Trainer" data-testid="endgame-trainer">
+          <div>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <button type="button" onClick={goBack} className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-semibold text-white/85 hover:border-[#39ff88] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]" data-testid="endgame-back">
+                <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" /> All endgames
+              </button>
+              <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">
+                {`${count} of ${ENDGAME_LIST.length} solved`}
+              </span>
+            </div>
+            <h2 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white tracking-tight">
+              <span className="min-w-0 break-words text-balance">{endgame.title}</span>
+              {isDone(endgame.id) && <Check className="w-6 h-6 shrink-0 text-[#39ff88]" strokeWidth={3} aria-label="Done" />}
+            </h2>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white" data-testid="endgame-goal">
+              <SideDisc side={endgame.player} />
+              <span>{goal}</span>
+            </p>
+            <p className="text-base font-medium leading-relaxed text-white/85">{endgame.tip}</p>
+            {endgame.goal === 'draw' && <p className="text-sm font-medium text-white/65">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
+          </div>
+
+          {!warning && (
+            <p role="status" data-testid="endgame-status" className={`text-base font-bold ${state === 'done' ? 'text-[#39ff88]' : state === 'failed' ? 'text-[#ff9a9a]' : 'text-white/85'}`}>
+              {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
+            </p>
+          )}
+          {wide && controls}
+          {hinted && !isDone(endgame.id) && <p className="text-[13px] font-medium text-white/60">{`With the hint: ${ENDGAME_HINT_XP} XP.`}</p>}
+          {endgame.lesson && (
+            <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-[15px] font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
+              <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson
+            </a>
+          )}
+        </section>
       }
     />
   );

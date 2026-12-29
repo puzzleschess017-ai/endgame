@@ -47,13 +47,13 @@ export function describeFen(fen: string): string {
   return `White: ${side('w')}. Black: ${side('b')}. ${turn} to move.`;
 }
 
-function center(square: string, flipped: boolean): { x: number; y: number } | null {
+function center(square: string, flipped: boolean, margin: number): { x: number; y: number } | null {
   const file = 'abcdefgh'.indexOf(square[0]);
   const rank = Number(square[1]) - 1;
   if (file < 0 || !(rank >= 0 && rank <= 7)) return null;
   const col = flipped ? 7 - file : file;
   const row = flipped ? rank : 7 - rank;
-  return { x: MARGIN + col * SQUARE + SQUARE / 2, y: row * SQUARE + SQUARE / 2 };
+  return { x: margin + col * SQUARE + SQUARE / 2, y: row * SQUARE + SQUARE / 2 };
 }
 
 interface DiagramBoardProps {
@@ -68,26 +68,28 @@ interface DiagramBoardProps {
   label?: string;
   /** Width classes (default: up to 360 px wide). */
   className?: string;
+  /** The squares and the pieces alone, edge to edge, for the small boards of a grid: the name next to it says what it is. */
+  bare?: boolean;
 }
 
 /** Every diagram of a page needs its own names for the arrow heads: two elements may not share an id. */
 let diagrams = 0;
 
-export default function DiagramBoard({ fen, arrows = [], highlight = [], orientation = 'white', label, className = 'w-full max-w-[360px]' }: DiagramBoardProps) {
+export default function DiagramBoard({ fen, arrows = [], highlight = [], orientation = 'white', label, className = 'w-full max-w-[360px]', bare = false }: DiagramBoardProps) {
   // The board colours and pieces chosen in the board settings, like every other board of the site.
   const [{ boardTheme, pieceSet }] = useState(() => loadAppearanceSettings());
   const [head] = useState(() => `arrowhead-${++diagrams}`);
   const palette = BOARD_THEME_PALETTES[boardTheme] ?? BOARD_THEME_PALETTES.green;
   const flipped = orientation === 'black';
-  const size = MARGIN + SQUARE * 8;
+  const margin = bare ? 0 : MARGIN;
+  const size = margin + SQUARE * 8;
   const files = flipped ? 'hgfedcba' : 'abcdefgh';
   const ranks = flipped ? '12345678' : '87654321';
   return (
     <svg
-      viewBox={`0 0 ${size} ${size - MARGIN + 4}`}
-      className={`${className} h-auto rounded-lg shadow-[0_0_0_1px_rgba(255,255,255,0.12)]`}
-      role="img"
-      aria-label={label ?? describeFen(fen)}
+      viewBox={`0 0 ${size} ${SQUARE * 8 + margin}`}
+      className={`${className} h-auto ${bare ? '' : 'rounded-lg shadow-[0_0_0_1px_rgba(255,255,255,0.12)]'}`}
+      {...(bare ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label ?? describeFen(fen) })}
       data-testid="diagram"
     >
       {arrows.length > 0 && (
@@ -106,7 +108,7 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
         return (
           <rect
             key={i}
-            x={MARGIN + col * SQUARE}
+            x={margin + col * SQUARE}
             y={row * SQUARE}
             width={SQUARE}
             height={SQUARE}
@@ -115,22 +117,22 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
         );
       })}
       {highlight.map((square) => {
-        const c = center(square, flipped);
+        const c = center(square, flipped, margin);
         if (!c) return null;
         return <rect key={`hl-${square}`} x={c.x - SQUARE / 2} y={c.y - SQUARE / 2} width={SQUARE} height={SQUARE} fill="rgba(255, 214, 0, 0.38)" data-testid="diagram-highlight" />;
       })}
-      {ranks.split('').map((rank, row) => (
+      {!bare && ranks.split('').map((rank, row) => (
         <text key={rank} x={MARGIN - 1.2} y={row * SQUARE + SQUARE / 2 + 1} fontSize="2.8" textAnchor="end" fill="#a3a3a3">
           {rank}
         </text>
       ))}
-      {files.split('').map((file, col) => (
+      {!bare && files.split('').map((file, col) => (
         <text key={file} x={MARGIN + col * SQUARE + SQUARE / 2} y={SQUARE * 8 + 3.4} fontSize="2.8" textAnchor="middle" fill="#a3a3a3">
           {file}
         </text>
       ))}
       {piecesFromFen(fen).map((piece) => {
-        const c = center(piece.square, flipped);
+        const c = center(piece.square, flipped, margin);
         if (!c) return null;
         return (
           <image
@@ -144,8 +146,8 @@ export default function DiagramBoard({ fen, arrows = [], highlight = [], orienta
         );
       })}
       {arrows.map(([from, to, kind]) => {
-        const a = center(from, flipped);
-        const b = center(to, flipped);
+        const a = center(from, flipped, margin);
+        const b = center(to, flipped, margin);
         if (!a || !b) return null;
         // Stop short of the centre, so the head sits inside the square.
         const dx = b.x - a.x;
