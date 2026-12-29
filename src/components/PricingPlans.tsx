@@ -23,12 +23,13 @@ export type PlanId = 'free' | 'monthly' | 'yearly';
 
 const most = (list: number[]) => Math.max(...list);
 
-/** Six short lines a plan, so the two cards are on the first screen of a laptop; everything else is in the table under them. */
+/** A few short lines a plan, so the two cards are on the first screen of a laptop; everything else is in the table under them. */
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
   `Your own games: ${most(ACCESS.free.games.counts)} a week, every chance to solve`,
   `Mate in 2: ${ACCESS.free.mate2.most} new puzzles a day`,
   `Endgame Trainer: ${ACCESS.free.endgames} endgames`,
+  `Opening Trainer: all ${OPENING_LINES_COUNT} lines`,
   `Woodpecker: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, ${most(ACCESS.free.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, up to 7 pieces',
 ];
@@ -39,7 +40,7 @@ const PREMIUM_POINTS = [
   `Endgame Trainer: all ${ENDGAMES_COUNT} endgames`,
   `Woodpecker: endgame sets and sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles`,
   'Blindfold: mate in 1, 2 and 3, all 10 drills',
-  `All ${OPENING_LINES_COUNT} opening lines and all your mistakes`,
+  `Review Mistakes: all of them, not just the newest ${ACCESS.free.review}`,
 ];
 
 function Points({ items, tick }: { items: string[]; tick: string }) {

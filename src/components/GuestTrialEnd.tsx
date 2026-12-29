@@ -20,27 +20,32 @@ export function GuestButtons({ path }: { path: string }) {
   );
 }
 
-/** The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on. */
-export default function GuestTrialEnd({ path, text, cta = 'Create a free account' }: { path: string; text: string; cta?: string }) {
+/**
+ * The end of a guest's trial (Blindfold round, Woodpecker cycle): create a free account to keep the result and go on.
+ * `wide`: in the whole width of a page, the button stands next to the text and not under it.
+ */
+export default function GuestTrialEnd({ path, text, cta = 'Create a free account', wide = false }: { path: string; text: string; cta?: string; wide?: boolean }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-way-on data-testid="guest-trial-end">
-      <p className="text-sm font-semibold text-white leading-snug">{text}</p>
-      <a
-        href={signUpLink(path)}
-        data-testid="guest-trial-signup"
-        className={`${START_BUTTON_CLASS} !px-3 max-sm:!text-[15px] flex items-center justify-center gap-2 text-center no-underline`}
-      >
-        {cta}
-      </a>
-      <p className="text-center text-[13px] font-semibold text-white/75">
-        Free, no card needed.{' '}
+    <div className={`flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5 ${wide ? 'sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5' : ''}`} data-way-on data-testid="guest-trial-end">
+      <p className={`text-sm font-semibold text-white leading-snug ${wide ? 'sm:text-[15px]' : ''}`}>{text}</p>
+      <div className={wide ? 'flex flex-col gap-2 sm:shrink-0' : 'contents'}>
         <a
-          href={`/login?next=${encodeURIComponent(afterSignIn(path))}`}
-          className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          href={signUpLink(path)}
+          data-testid="guest-trial-signup"
+          className={`${START_BUTTON_CLASS} ${wide ? '!px-6 !py-2.5' : '!px-3'} max-sm:!text-[15px] flex items-center justify-center gap-2 text-center no-underline`}
         >
-          I already have an account
+          {cta}
         </a>
-      </p>
+        <p className="text-center text-[13px] font-semibold text-white/75">
+          Free, no card needed.{' '}
+          <a
+            href={`/login?next=${encodeURIComponent(afterSignIn(path))}`}
+            className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          >
+            I already have an account
+          </a>
+        </p>
+      </div>
     </div>
   );
 }

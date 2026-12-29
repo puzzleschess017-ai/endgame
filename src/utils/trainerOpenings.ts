@@ -1,18 +1,36 @@
 // The openings of the opening trainer: every opening lesson (src/theory/openings.ts) with the lines of its diagrams,
 // and more lines for some of them. Each line is checked by chess.js when it is built.
 import { OPENING_LESSONS, openingPath } from '../theory/openings.ts';
-import { lessonLineItems, linesFromPgns, type OpeningLine } from './openingTrainer.ts';
+import type { Lesson } from '../theory/types';
+import { lessonLineItems, linesFromPgns, parseLine, type LineMove, type OpeningLine } from './openingTrainer.ts';
 
 export interface TrainerOpening {
   slug: string;
   /** The lesson title. */
   title: string;
+  /** "Italian Game" for "The Italian Game: Quick Development and Attack". */
+  name: string;
   /** One of the groups of the opening lessons (OPENINGS.groups). */
   group: string;
   side: 'white' | 'black';
   lines: OpeningLine[];
+  /** The moves the opening is known by: its picture is the position after them. */
+  start: LineMove[];
   /** The lesson page, when there is one. */
   lessonPath?: string;
+}
+
+/** Up to here the first picture of a lesson shows the opening itself, and not one of its lines. */
+const FIRST_MOVES = 8;
+
+/** The moves of the first picture of the lesson or, when that one is far into a line, the moves all the lines begin with. */
+function startOf(lesson: Lesson, lines: OpeningLine[]): LineMove[] {
+  const pgn = lesson.sections.find((s) => s.diagram?.pgn)?.diagram?.pgn;
+  const first = pgn ? parseLine(pgn) : [];
+  if (first.length > 0 && first.length <= FIRST_MOVES) return first;
+  const { moves } = lines[0];
+  const until = moves.findIndex((m, i) => lines.some((line) => line.moves[i]?.san !== m.san));
+  return until < 0 ? moves : moves.slice(0, until);
 }
 
 /**
@@ -71,16 +89,43 @@ const MORE_LINES: Record<string, Array<{ title: string; pgn: string }>> = {
 
 /** Every opening of the trainer: the opening lessons, in their order. */
 export const TRAINER_OPENINGS: TrainerOpening[] = [
-  ...OPENING_LESSONS.map((lesson) => ({
-    slug: lesson.slug,
-    title: lesson.title,
-    group: lesson.group,
-    side: (lesson.kind === 'Defence' ? 'black' : 'white') as 'white' | 'black',
-    lines: linesFromPgns(lesson.slug, lesson.kind === 'Defence' ? 'black' : 'white', [...lessonLineItems(lesson), ...(MORE_LINES[lesson.slug] ?? [])]),
-    lessonPath: openingPath(lesson.slug),
-  })),
+  ...OPENING_LESSONS.map((lesson) => {
+    const side = lesson.kind === 'Defence' ? ('black' as const) : ('white' as const);
+    const lines = linesFromPgns(lesson.slug, side, [...lessonLineItems(lesson), ...(MORE_LINES[lesson.slug] ?? [])]);
+    return {
+      slug: lesson.slug,
+      title: lesson.title,
+      name: lesson.title.split(':')[0].replace(/^The /, ''),
+      group: lesson.group,
+      side,
+      lines,
+      start: startOf(lesson, lines),
+      lessonPath: openingPath(lesson.slug),
+    };
+  }),
 ];
+
+/** All the lines, one opening after another. */
+export const TRAINER_LINES: OpeningLine[] = TRAINER_OPENINGS.flatMap((opening) => opening.lines);
 
 export function trainerOpening(slug: string): TrainerOpening | undefined {
   return TRAINER_OPENINGS.find((o) => o.slug === slug);
+}
+
+/** What is open on the page of the trainer. Nothing: all the openings; an opening: its lines; a line: that one is on the board. */
+export interface OpeningPlace {
+  opening?: TrainerOpening;
+  line?: OpeningLine;
+}
+
+/** The place in the part of an address after the "?": "opening=italian-game" (the lessons link to it) or "opening=italian-game&line=1k2j3h". */
+export function openingPlace(query: string): OpeningPlace {
+  const asked = new URLSearchParams(query);
+  const opening = trainerOpening(asked.get('opening') ?? '');
+  return { opening, line: opening?.lines.find((line) => line.id === `${opening.slug}:${asked.get('line')}`) };
+}
+
+export function openingQuery({ opening, line }: OpeningPlace): string {
+  if (line) return `opening=${line.id.replace(':', '&line=')}`;
+  return opening ? `opening=${opening.slug}` : '';
 }

@@ -95,11 +95,12 @@ describe('the three tiers', () => {
       const check = checkGamesCount(tier, 50);
       assert.deepEqual([check.ok, !check.ok && check.needs], [false, 'premium'], tier);
       assert.equal(ACCESS[tier].games.training, false);
-      assert.equal(ACCESS[tier].openingLines, 'first');
     }
     assert.equal(ok(checkGamesCount('premium', 100)), true);
     assert.equal(ok(checkGamesCount('premium', 101)), false);
-    assert.equal(ACCESS.premium.openingLines, 'all');
+  });
+  it('the Opening Trainer: the first line of every opening without an account, all of them with a free one', () => {
+    assert.deepEqual(TIERS.map((tier) => ACCESS[tier].openingLines), ['first', 'all', 'all']);
   });
   it('signed in: only the square colours drill; every other drill is Premium', () => {
     assert.ok(ok(checkBlindfoldDrill('free', 'color')));

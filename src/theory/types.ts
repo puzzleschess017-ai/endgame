@@ -33,9 +33,10 @@ export interface Lesson {
   sections: Section[];
   /**
    * What the "practise this" button opens in Board Analysis: a position, or (with `pgn`) a line of moves that
-   * can be stepped through. The position is where the line ends.
+   * can be stepped through. The position is where the line ends. `line`: the name of these moves in the Opening Trainer, where
+   * no diagram of the lesson has them too.
    */
-  practice: { fen: string; label: string; pgn?: string };
+  practice: { fen: string; label: string; pgn?: string; line?: string };
   /** The endgame of the Endgame Trainer (its id in src/utils/endgameTrainer.ts) that plays this lesson out against Stockfish. */
   trainer?: string;
   /** Overrides the collection's training links and practice text for this lesson. */

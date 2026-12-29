@@ -20,7 +20,7 @@ test('two cards, Free and Premium: Yearly is chosen at first, priced per month a
   assert.match(premium, /Mate in 2: all 1167 puzzles/);
   assert.match(card('free'), /Your own games: 10 a week, every chance to solve/);
   assert.match(card('free'), /Mate in 2: 10 new puzzles a day/);
-  assert.match(card('free'), /Endgame Trainer: 5 endgames/);
+  assert.match(card('free'), /Endgame Trainer: 9 endgames/);
   assert.match(card('free'), /up to 300 puzzles, 9 cycles/);
 });
 

@@ -173,14 +173,14 @@ export const PAGES: PageMeta[] = [
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:
-      'Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. One in every chapter is free.',
+      'Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. The basic checkmates are free.',
     indexable: true,
     kind: 'app',
     priority: 0.8,
   },
   {
     path: '/opening-trainer',
-    title: 'Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide',
+    title: 'Free Chess Opening Trainer: Spaced Repetition | Chess Tactics Guide',
     description:
       'Learn chess openings by playing them: the Italian, Sicilian, French, London and more, move by move. Spaced repetition brings each line back before you forget it.',
     indexable: true,

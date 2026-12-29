@@ -11,6 +11,7 @@ import { initConsent } from './utils/consent';
 import { startDomTranslation } from './i18n/dom';
 import SigningOutCover from './components/SigningOutCover.tsx';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
+import { PAGES_WITH_STEPS } from './utils/pageSteps.ts';
 import { isTheoryPart } from './utils/theoryParts.ts';
 import { appPathname } from './i18n/paths.ts';
 import { currentLang } from './i18n/index.ts';
@@ -125,13 +126,22 @@ function markNavigated(part: boolean): void {
 }
 
 function App() {
-  const [where, setWhere] = useState(currentLocation);
+  const [where, setWhere] = useState(() => ({ ...currentLocation(), visit: 0 }));
   const first = useRef(true);
   const from = useRef(where.path);
   const [moving, startMove] = useTransition();
 
   useEffect(() => {
-    const show = () => startMove(() => setWhere(currentLocation()));
+    // A clicked link opens its page afresh, also the one that is open already: that one may have changed its address itself since.
+    const visit = () => {
+      const now = currentLocation();
+      startMove(() => setWhere((old) => ({ ...now, visit: old.visit + 1 })));
+    };
+    // Back or Forward.
+    const follow = () => {
+      const now = currentLocation();
+      startMove(() => setWhere((old) => (now.path === old.path && PAGES_WITH_STEPS.includes(now.path) ? old : { ...now, visit: old.visit })));
+    };
     const pages = Object.keys(PAGES);
     const onClick = (event: MouseEvent) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
@@ -146,13 +156,12 @@ function App() {
         return;
       }
       window.history.pushState(null, '', target);
-      show();
+      visit();
     };
-    const onPop = () => show();
-    window.addEventListener('popstate', onPop);
+    window.addEventListener('popstate', follow);
     document.addEventListener('click', onClick);
     return () => {
-      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('popstate', follow);
       document.removeEventListener('click', onClick);
     };
   }, []);
@@ -170,13 +179,13 @@ function App() {
     // Here, with the new page already in place: set on the click, the fade ran on the old page first (it vanished,
     // came back, and only then the new page appeared).
     markNavigated(part);
-  }, [where.path, where.search]);
+  }, [where.path, where.search, where.visit]);
 
   // The same element until the address changes, so showing the line does not draw the page again.
   const page = useMemo(() => {
     const Page = pageFor(where.path);
-    return <Page key={where.path + where.search} />;
-  }, [where.path, where.search]);
+    return <Page key={where.path + where.search + where.visit} />;
+  }, [where.path, where.search, where.visit]);
   return (
     <ReloadOnChunkError>
       {moving && <div className="page-wait" aria-hidden="true" />}

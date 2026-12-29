@@ -68,7 +68,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/mate-in-2': {
     h1: 'Mate in 2 Chess Puzzles with Solutions',
     paragraphs: [
-      `Hard mate in 2 puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. You can play any ${ACCESS.guest.mate2.most} without an account and ${ACCESS.free.mate2.most} new ones a day with a free one.`,
+      `Hard mate in 2 puzzles, among them the ones from our Instagram reels: White moves first and gives mate on the second move, whatever Black answers. You can play one of them without an account and ${ACCESS.free.mate2.most} new ones a day with a free one.`,
       'Even strong players need several minutes for one, so solve them slowly.',
       'Most of them are composed problems, not positions from games, so the first move is rarely a check. If your move does not work, the board shows how Black escapes; if it works, Black defends and you still have to find the mate.',
     ],
@@ -149,7 +149,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   },
   '/endgame-trainer': {
     h1: 'Endgame Trainer',
-    paragraphs: ['Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. One in every chapter is free.'],
+    paragraphs: ['Practise the chess endgames you must know against the engine, from the basic mates to Lucena, Philidor and Vancura. The basic checkmates are free.'],
     start: { href: '/endgame-trainer', label: 'Start training' },
   },
   '/opening-trainer': {

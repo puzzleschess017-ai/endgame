@@ -16,9 +16,9 @@ export interface Played {
 }
 
 /**
- * True when the puzzle is not open to the visitor. A guest may play any few puzzles; then every one is closed, those too, and asks
- * for an account. An account may play a few new ones a day, whichever they are (src/utils/access.ts): what it has played stays
- * open, and so does every puzzle of a YouTube Short (`short` in positions.ts).
+ * True when the puzzle is not open to the visitor. A guest may play one puzzle, whichever it is; then every one is closed, that one
+ * too, and asks for an account. An account may play a few new ones a day, whichever they are (src/utils/access.ts): what it has
+ * played stays open, and so does every puzzle of a YouTube Short (`short` in positions.ts).
  */
 export function isLocked(tier: Tier, { setup, short }: { setup: string; short?: string }, { ever, today }: Played): boolean {
   const { most, per } = ACCESS[tier].mate2;

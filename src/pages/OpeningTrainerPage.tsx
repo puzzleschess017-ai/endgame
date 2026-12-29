@@ -1,131 +1,100 @@
-// The opening trainer: the lines of the opening lessons, played on the board from the side of the opening and
-// reviewed with spaced repetition (src/utils/openingTrainer.ts). The first line of every opening is free; the rest
-// are Premium.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Chess } from 'chess.js';
+// /opening-trainer: the lines of the opening lessons, played on the board from the side of the opening and reviewed with spaced
+// repetition (src/utils/openingTrainer.ts). It starts with all the openings as small boards, then come the lines of the chosen one
+// (components/OpeningGallery.tsx), then the big board. What is open is in the address (?opening=italian-game&line=...), so the Back
+// button of the browser leads one step back. The first line of every opening needs no account; a free account opens the rest.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, Check, Lock, Repeat } from 'lucide-react';
+import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
+import { BackButton } from '../components/gallery';
 import GuestTrialEnd from '../components/GuestTrialEnd';
-import PremiumOffer from '../components/PremiumOffer';
-import TrainerLayout from '../components/TrainerLayout';
+import { useLocks } from '../components/locks';
+import { Moves, OpeningGallery, OpeningLines } from '../components/OpeningGallery';
 import PageFaq from '../components/PageFaq';
-import { CARD_CLASS, COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
-import { UnlockLinks } from '../components/locks';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
+import { PhoneTask, SideDisc } from '../components/PhoneBar';
+import TrainerLayout from '../components/TrainerLayout';
 import { useAuth } from '../auth';
-import { ACCESS } from '../utils/access';
-import { useSyncVersion } from '../sync';
 import { useAppearance } from '../hooks/useAppearance';
-import { readSavedUsername } from '../utils/profile';
-import { playMoveSound } from '../utils/sound';
-import { getLegalDests } from '../utils/chessHelpers';
-import { setPageTitle } from '../utils/pageTitle';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useSyncVersion } from '../sync';
 import { OPENINGS } from '../theory/openings';
-import { TRAINER_OPENINGS, trainerOpening } from '../utils/trainerOpenings';
+import { ACCESS, type Tier } from '../utils/access';
+import { getLegalDests } from '../utils/chessHelpers';
 import {
   OPENING_PROGRESS_EVENT,
   afterPlaying,
   lineOpen,
   lineState,
+  lineText,
   loadOpeningProgress,
+  positionAfter,
+  reviewText,
   saveOpeningProgress,
-  type LineState,
   type OpeningLine,
   type OpeningProgress,
 } from '../utils/openingTrainer';
+import { onStep, stepBack, stepTo, swapStep } from '../utils/pageSteps';
+import { setPageTitle } from '../utils/pageTitle';
+import { TRAINING_TEXTS } from '../utils/pageText';
+import { readSavedUsername } from '../utils/profile';
+import { playMoveSound } from '../utils/sound';
+import { openingPlace, openingQuery, TRAINER_LINES, trainerOpening, type OpeningPlace } from '../utils/trainerOpenings';
 
 /** Pause before the other side's move is played. */
 const REPLY_MS = 450;
-const START_FEN = new Chess().fen();
-const ALL_LINES = TRAINER_OPENINGS.reduce((n, opening) => n + opening.lines.length, 0);
 
 type Mode = 'learn' | 'review' | 'practice';
+const MODE_LABEL: Record<Mode, string> = { learn: 'Learn', review: 'Review', practice: 'Practice' };
 
 interface Run {
   line: OpeningLine;
   mode: Mode;
+  /** Goes up with every start, so the same line can be played again. */
+  start: number;
   /** Moves played so far. */
   ply: number;
   mistakes: number;
   /** The right move is shown after a wrong one, until it is played. */
   showMove: boolean;
-  note: { text: string; bad: boolean } | null;
+  /** The right move, after a wrong one. */
+  missed: string | null;
   done: boolean;
-  /** The progress of the line after it (set when a learn or review run ends). */
-  nextDue?: string;
+  /** The day the line comes back (set when a learn or review run ends). */
+  due?: string;
 }
 
-
-function daysUntil(due: string, now: Date): number {
-  const [y, m, d] = due.split('-').map(Number);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((new Date(y, m - 1, d).getTime() - today.getTime()) / 86_400_000);
+function newRun(line: OpeningLine, start: number): Run {
+  const state = lineState(loadOpeningProgress(), line.id, new Date());
+  const mode: Mode = state === 'new' ? 'learn' : state === 'due' ? 'review' : 'practice';
+  return { line, mode, start, ply: 0, mistakes: 0, showMove: mode === 'learn', missed: null, done: false };
 }
 
-function whenText(days: number): string {
-  if (days <= 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  return `In ${days} days`;
-}
-
-const STATE_LABEL: Record<LineState, string> = {
-  new: 'New',
-  due: 'Review today',
-  later: 'Learning',
-  learned: 'Learned',
-};
-
-const STATE_CLASS: Record<LineState, string> = {
-  new: 'text-white border-white/40 bg-white/10',
-  due: 'text-amber-300 border-amber-300/40 bg-amber-300/10',
-  later: 'text-white/70 border-white/20 bg-white/5',
-  learned: 'text-[#39ff88] border-[#39ff88]/40 bg-[#39ff88]/10',
-};
-
-/** "Italian Game" for "The Italian Game: Quick Development and Attack": the start screen lists twelve of them. */
-function shortName(title: string): string {
-  return title.split(':')[0].replace(/^The /, '');
-}
-
-function initialSlug(): string | null {
-  if (typeof window === 'undefined') return null;
-  const slug = new URLSearchParams(window.location.search).get('opening');
-  return slug && trainerOpening(slug) ? slug : null;
-}
-
-function setSlugInUrl(slug: string | null): void {
-  const url = new URL(window.location.href);
-  if (slug) url.searchParams.set('opening', slug);
-  else url.searchParams.delete('opening');
-  window.history.replaceState(window.history.state, '', url.toString());
-}
-
-/** The position after the first `ply` moves of a line. */
-function positionAt(line: OpeningLine, ply: number): Chess {
-  const chess = new Chess();
-  for (const m of line.moves.slice(0, ply)) chess.move({ from: m.from, to: m.to, promotion: m.promotion });
-  return chess;
-}
+/** What the address says is open. */
+const placeNow = () => openingPlace(window.location.search);
+const soundOf = (san: string) => (san.includes('+') ? 'check' : san.includes('x') ? 'capture' : 'move');
 
 export default function OpeningTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
   const [username] = useState(() => readSavedUsername());
   const { tier } = useAuth();
-  const premium = ACCESS[tier].openingLines === 'all';
+  const all = ACCESS[tier].openingLines === 'all';
+  const needs = (line: OpeningLine): Tier => (lineOpen(trainerOpening(line.slug)!.lines, line.id, false) ? 'guest' : 'free');
+  const locks = useLocks(tier);
   const syncVersion = useSyncVersion();
   const [progress, setProgress] = useState<OpeningProgress>(() => loadOpeningProgress());
-  const [slug, setSlug] = useState<string | null>(initialSlug);
-  const [run, setRun] = useState<Run | null>(null);
+  const [place, setPlace] = useState<OpeningPlace>(placeNow);
+  const { opening } = place;
+  const [group, setGroup] = useState(opening?.group ?? OPENINGS.groups[0]);
+  /** What the player has opened last: its small board is in view again on the way back. */
+  const [seen, setSeen] = useState<OpeningPlace>({});
+  const [asked, setRun] = useState<Run | null>(() => (place.line ? newRun(place.line, 1) : null));
+  // A line that is not open to this visitor (a link to it, or after signing out) does not start: its small board says why.
+  const run = asked && !locks.isLocked(needs(asked.line)) ? asked : null;
   const [syncToken, setSyncToken] = useState(0);
-  const [lockedNote, setLockedNote] = useState(false);
-  const replyTimer = useRef<number | null>(null);
-  // On a wide screen the list of openings is as tall as the board (with its buttons) and scrolls inside.
-  const boardWrapRef = useRef<HTMLDivElement | null>(null);
-  const [panelMax, setPanelMax] = useState<number | null>(null);
-  const now = new Date();
 
   useEffect(() => {
-    setPageTitle('Chess Opening Trainer with Spaced Repetition | Chess Tactics Guide');
+    setPageTitle('Free Chess Opening Trainer: Spaced Repetition | Chess Tactics Guide');
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(
@@ -146,406 +115,242 @@ export default function OpeningTrainerPage() {
     };
   }, [syncVersion]);
 
-  useEffect(() => () => {
-    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-  }, []);
+  const shutOut = asked && !run ? asked.line : null;
+  const sayLocked = useRef(() => {});
+  sayLocked.current = shutOut ? locks.choose(shutOut.title, needs(shutOut), () => {}) : () => {};
+  useEffect(() => sayLocked.current(), [shutOut]);
 
-  useEffect(() => {
-    const column = boardWrapRef.current?.parentElement;
-    if (!column || typeof ResizeObserver === 'undefined') return;
-    const wide = window.matchMedia('(min-width: 1024px)');
-    const update = () => setPanelMax(wide.matches ? Math.round(column.getBoundingClientRect().height) : null);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(column);
-    wide.addEventListener?.('change', update);
-    return () => {
-      observer.disconnect();
-      wide.removeEventListener?.('change', update);
-    };
-  }, []);
+  /** Shows what the address says: a line starts from its first move. */
+  const show = () => {
+    const next = placeNow();
+    locks.clear();
+    setPlace(next);
+    if (next.opening) {
+      setGroup(next.opening.group);
+      setSeen((last) => ({ opening: next.opening, line: next.line ?? last.line }));
+    }
+    setRun((last) => (next.line ? newRun(next.line, (last?.start ?? 0) + 1) : null));
+    setSyncToken((t) => t + 1);
+  };
+  const showNow = useRef(show);
+  showNow.current = show;
+  useEffect(() => onStep(() => showNow.current()), []);
 
-  const entry = slug ? trainerOpening(slug) ?? null : null;
+  /** One step further: an opening, or a line. From one line to the next it stays the same step. */
+  const go = (to: OpeningPlace) => {
+    if (run) {
+      swapStep(openingQuery(to));
+      return show();
+    }
+    stepTo(openingQuery(to), openingQuery(place));
+    show();
+    // From far down among the small boards the next page would open above the screen.
+    window.scrollTo(0, 0);
+  };
+  const play = (line: OpeningLine) => go({ opening: trainerOpening(line.slug), line });
+  const back = (to: OpeningPlace) => {
+    if (!stepBack(openingQuery(to))) show();
+  };
 
   /** Every line that can be reviewed today, over all openings (only the open ones). */
   const dueLines = useMemo(() => {
-    const out: OpeningLine[] = [];
-    for (const { lines } of TRAINER_OPENINGS) {
-      for (const line of lines) {
-        if (lineOpen(lines, line.id, premium) && lineState(progress, line.id, new Date()) === 'due') out.push(line);
-      }
-    }
-    return out;
-  }, [progress, premium]);
+    const now = new Date();
+    return TRAINER_LINES.filter((line) => lineOpen(trainerOpening(line.slug)!.lines, line.id, all) && lineState(progress, line.id, now) === 'due');
+  }, [progress, all]);
 
-  const chess = useMemo(() => (run ? positionAt(run.line, run.ply) : new Chess()), [run]);
-  const userTurn = !!run && !run.done && chess.turn() === run.line.side[0];
+  const chess = useMemo(() => positionAfter(run ? run.line.moves.slice(0, run.ply) : []), [run]);
+  const turn = chess.turn() === 'w' ? 'white' : 'black';
+  const userTurn = !!run && !run.done && turn === run.line.side;
 
-  const chooseOpening = (next: string | null) => {
-    setSlug(next);
-    setSlugInUrl(next);
-    setLockedNote(false);
+  /** The run after its next move. At the end of the line it is saved (a practice run before it is due changes nothing). */
+  const moved = (r: Run): Run => {
+    playMoveSound(soundOf(r.line.moves[r.ply].san));
+    const next = { ...r, ply: r.ply + 1 };
+    if (next.ply < r.line.moves.length) return next;
+    if (r.mode === 'practice') return { ...next, done: true };
+    const saved = afterPlaying(loadOpeningProgress(), r.line.id, r.mode === 'learn' || r.mistakes === 0, new Date());
+    saveOpeningProgress(saved);
+    setProgress(saved);
+    playMoveSound('success');
+    return { ...next, done: true, due: saved[r.line.id].due };
   };
-
-  const startLine = useCallback(
-    (line: OpeningLine) => {
-      if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-      const state = lineState(progress, line.id, new Date());
-      const mode: Mode = state === 'new' ? 'learn' : state === 'due' ? 'review' : 'practice';
-      if (line.slug !== slug) {
-        setSlug(line.slug);
-        setSlugInUrl(line.slug);
-      }
-      setLockedNote(false);
-      setRun({ line, mode, ply: 0, mistakes: 0, showMove: mode === 'learn', note: null, done: false });
-      setSyncToken((t) => t + 1);
-    },
-    [progress, slug],
-  );
-
-  /** The line has been played to the end: save it (a practice run before it is due changes nothing). */
-  const finish = useCallback(
-    (r: Run): Run => {
-      if (r.mode === 'practice') return { ...r, done: true };
-      const next = afterPlaying(loadOpeningProgress(), r.line.id, r.mode === 'learn' || r.mistakes === 0, new Date());
-      saveOpeningProgress(next);
-      setProgress(next);
-      playMoveSound('success');
-      return { ...r, done: true, nextDue: next[r.line.id].due };
-    },
-    [],
-  );
+  const movedNow = useRef(moved);
+  movedNow.current = moved;
 
   // The other side's moves are played for you.
   useEffect(() => {
     if (!run || run.done || userTurn) return;
-    if (run.ply >= run.line.moves.length) return;
-    replyTimer.current = window.setTimeout(() => {
-      replyTimer.current = null;
-      const m = run.line.moves[run.ply];
-      playMoveSound(m.san.includes('+') ? 'check' : m.san.includes('x') ? 'capture' : 'move');
-      const moved = { ...run, ply: run.ply + 1, note: run.note?.bad ? run.note : null };
-      setRun(moved.ply >= run.line.moves.length ? finish(moved) : moved);
+    const timer = window.setTimeout(() => {
+      setRun(movedNow.current(run));
       setSyncToken((t) => t + 1);
     }, REPLY_MS);
-    return () => {
-      if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-      replyTimer.current = null;
-    };
-  }, [run, userTurn, finish]);
+    return () => window.clearTimeout(timer);
+  }, [run, userTurn]);
 
+  const expected = run && userTurn ? run.line.moves[run.ply] : null;
   const onUserMove = (from: Key, to: Key) => {
-    if (!run || run.done || !userTurn) return;
-    const expected = run.line.moves[run.ply];
+    if (!run || !expected) return;
     if (from === expected.from && to === expected.to) {
-      playMoveSound(expected.san.includes('+') ? 'check' : expected.san.includes('x') ? 'capture' : 'move');
-      const moved: Run = {
-        ...run,
-        ply: run.ply + 1,
-        showMove: run.mode === 'learn',
-        note: { text: 'Correct!', bad: false },
-      };
-      setRun(moved.ply >= run.line.moves.length ? finish(moved) : moved);
+      setRun(moved({ ...run, showMove: run.mode === 'learn', missed: null }));
     } else {
       playMoveSound('error');
-      setRun({
-        ...run,
-        mistakes: run.mistakes + 1,
-        showMove: true,
-        note: { text: `Not this one. The move here is ${expected.san}: play it to go on.`, bad: true },
-      });
+      setRun({ ...run, mistakes: run.mistakes + 1, showMove: true, missed: expected.san });
     }
     setSyncToken((t) => t + 1);
   };
 
-  const expected = run && !run.done && userTurn ? run.line.moves[run.ply] : null;
-  const lastPlayed = run && run.ply > 0 ? run.line.moves[run.ply - 1] : null;
-
   /** The next line to play after this one: one due today, else the next new one of the same opening. */
-  const nextLine = (after: OpeningLine): OpeningLine | null => {
+  const nextLine = (after: OpeningLine): OpeningLine | undefined => {
     const today = new Date();
-    const due = dueLines.find((l) => l.id !== after.id && lineState(progress, l.id, today) === 'due');
-    if (due) return due;
-    const lines = trainerOpening(after.slug)?.lines ?? [];
-    return lines.find((l) => l.id !== after.id && lineOpen(lines, l.id, premium) && lineState(progress, l.id, today) === 'new') ?? null;
+    const lines = trainerOpening(after.slug)!.lines;
+    return dueLines.find((l) => l.id !== after.id) ?? lines.find((l) => l.id !== after.id && lineOpen(lines, l.id, all) && lineState(progress, l.id, today) === 'new');
   };
 
-  const board = (
-    <div ref={boardWrapRef}>
-      <ChessboardPanel
-        fen={run ? chess.fen() : START_FEN}
-        orientation={run ? run.line.side : entry?.side ?? 'white'}
-        turnColor={chess.turn() === 'w' ? 'white' : 'black'}
-        dests={userTurn ? getLegalDests(chess) : new Map()}
-        lastMove={lastPlayed ? [lastPlayed.from as Key, lastPlayed.to as Key] : undefined}
-        check={chess.inCheck() ? (chess.turn() === 'w' ? 'white' : 'black') : false}
-        hintArrow={expected && run?.showMove ? [expected.from as Key, expected.to as Key] : null}
-        viewOnly={!userTurn}
-        syncToken={syncToken}
-        pendingPromotion={null}
-        onUserMove={onUserMove}
-        onSelectPromotion={() => {}}
-        onCancelPromotion={() => {}}
-        boardTheme={appearance.boardTheme}
-        pieceSet={appearance.pieceSet}
-      />
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const last = run && run.ply > 0 ? run.line.moves[run.ply - 1] : null;
+  const total = run?.line.moves.length ?? 0;
+  /** The first time every move is shown, so a slip does not count. */
+  const clean = !!run && (run.mode === 'learn' || run.mistakes === 0);
+  const status = !run
+    ? ''
+    : run.done
+      ? run.mode === 'learn'
+        ? 'Line learned!'
+        : clean
+          ? 'No mistakes!'
+          : 'Line played'
+      : run.missed
+        ? `Not this one. The move here is ${run.missed}: play it to go on.`
+        : run.mode === 'learn'
+          ? 'Play the move of the arrow.'
+          : 'Your move: play the move of the line.';
+
+  const next = run?.done ? nextLine(run.line) : undefined;
+  const allOpenings = (
+    <button type="button" onClick={() => back({})} className={next || !all ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} data-testid="opening-all">
+      All openings
+    </button>
+  );
+  // The way on after a line: in the panel on a big screen, right under the board on a phone.
+  const wayOn = run?.done && (
+    <div className="flex flex-col gap-2 lg:gap-3" data-way-on data-testid="opening-done">
+      <p className="text-[15px] font-semibold leading-snug text-white/85" data-testid="next-review">
+        {run.mode === 'practice'
+          ? 'Practice only: the review date stays the same.'
+          : clean
+            ? run.due && reviewText(run.due, new Date())
+            : run.mistakes === 1
+              ? '1 mistake: the line comes back tomorrow.'
+              : `${run.mistakes} mistakes: the line comes back tomorrow.`}
+      </p>
+      {next ? (
+        <button type="button" onClick={() => play(next)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="next-line">
+          Next line <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+        </button>
+      ) : all ? (
+        allOpenings
+      ) : (
+        <GuestTrialEnd path="/opening-trainer" text={`A free account opens all ${TRAINER_LINES.length} lines and remembers when to repeat each one, on every device.`} />
+      )}
+      <div className={`grid gap-2 ${next || !all ? 'grid-cols-2' : ''}`}>
+        <button type="button" onClick={() => play(run.line)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="opening-again">
+          <Repeat className="h-4 w-4 shrink-0" aria-hidden="true" /> Play it again
+        </button>
+        {(next || !all) && allOpenings}
+      </div>
     </div>
   );
 
+  const title = TRAINING_TEXTS['/opening-trainer'].h1;
+  const offer = all ? null : <GuestTrialEnd wide path="/opening-trainer" text={`A free account opens all ${TRAINER_LINES.length} lines and remembers when to repeat each one, on every device.`} />;
+
   return (
     <TrainerLayout
-      setupFirst={!run}
-      playing={!!run && !run.done}
-      footer={!run ? <PageFaq path="/opening-trainer" collapsible /> : undefined}
       username={username}
+      setupFirst={!run}
+      // The number of the start: the next line comes without the small boards in between.
+      playing={!!run && !run.done && run.start}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      board={board}
+      footer={!run ? <PageFaq path="/opening-trainer" collapsible /> : undefined}
+      phoneBar={run ? <PhoneTask side={run.line.side} text={status} right={`${run.ply}/${total}`} /> : undefined}
+      board={
+        <ChessboardPanel
+          fen={chess.fen()}
+          orientation={run?.line.side ?? 'white'}
+          turnColor={turn}
+          dests={userTurn ? getLegalDests(chess) : new Map()}
+          lastMove={last ? [last.from as Key, last.to as Key] : undefined}
+          check={chess.inCheck() ? turn : false}
+          hintArrow={expected && run?.showMove ? [expected.from as Key, expected.to as Key] : null}
+          viewOnly={!userTurn}
+          syncToken={syncToken}
+          pendingPromotion={null}
+          onUserMove={onUserMove}
+          onSelectPromotion={() => {}}
+          onCancelPromotion={() => {}}
+          boardTheme={appearance.boardTheme}
+          pieceSet={appearance.pieceSet}
+        />
+      }
+      belowBoard={wide ? undefined : wayOn}
+      instead={
+        run ? undefined : opening ? (
+          <OpeningLines opening={opening} progress={progress} needs={needs} locks={locks} onPick={play} onBack={() => back({})} current={shutOut ?? seen.line} offer={offer} />
+        ) : (
+          <OpeningGallery
+            title={title}
+            group={group}
+            onGroup={setGroup}
+            progress={progress}
+            due={dueLines}
+            onReview={() => play(dueLines[0])}
+            onPick={(picked) => go({ opening: picked })}
+            current={seen.opening}
+            offer={offer}
+          />
+        )
+      }
       panel={
-        <>
-          {!run && !entry && (
-            <div
-              className={COMPACT_CARD_CLASS}
-              style={panelMax ? { maxHeight: panelMax } : undefined}
-              data-testid="opening-picker"
-            >
-              <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">Opening Trainer</h2>
-                <p className="mt-1 text-sm font-medium text-white/70 leading-snug">
-                  Learn every opening by playing it. Each line comes back just before you would forget it.
-                </p>
+        run && (
+          <section className={`${CARD_CLASS} lg:!gap-5 lg:!p-6`} aria-label="Opening Trainer" data-testid="opening-run">
+            <div>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <BackButton onClick={() => back({ opening })} testId="opening-back">Back to the lines</BackButton>
+                <span className="text-sm font-semibold text-white/60">{MODE_LABEL[run.mode]}</span>
               </div>
-
-              {dueLines.length > 0 && (
-                <button type="button" onClick={() => startLine(dueLines[0])} className={PRIMARY_BUTTON_CLASS} data-testid="review-due">
-                  {dueLines.length === 1 ? 'Review 1 line due today' : `Review ${dueLines.length} lines due today`}
-                </button>
-              )}
-
-              <div
-                className="flex min-h-0 flex-col gap-3 overflow-y-auto -mr-2 pr-2 pt-1.5"
-                style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' }}
-                data-testid="opening-list"
-              >
-                {OPENINGS.groups.map((group) => (
-                  <div key={group} className="flex flex-col gap-1.5">
-                    <h3 className="text-xs font-bold tracking-wide text-white/50">{group}</h3>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {TRAINER_OPENINGS.filter((o) => o.group === group).map((opening) => {
-                        const { lines } = opening;
-                        const started = lines.filter((l) => progress[l.id]).length;
-                        const due = lines.filter((l) => lineOpen(lines, l.id, premium) && lineState(progress, l.id, now) === 'due').length;
-                        return (
-                          <button
-                            key={opening.slug}
-                            type="button"
-                            onClick={() => chooseOpening(opening.slug)}
-                            title={opening.title}
-                            className="relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0d0d0d] px-2.5 py-2 text-left hover:border-[#39ff88] cursor-pointer"
-                            data-testid={`opening-${opening.slug}`}
-                          >
-                            <span className="text-[13px] font-semibold leading-tight text-white">{shortName(opening.title)}</span>
-                            <span className="flex items-center gap-1.5">
-                              <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
-                                <span className="block h-full bg-[#39ff88]" style={{ width: `${(started / lines.length) * 100}%` }} />
-                              </span>
-                              <span className="text-[11px] font-semibold tabular-nums text-white/50">{`${started}/${lines.length}`}</span>
-                            </span>
-                            {due > 0 && (
-                              <span
-                                className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-extrabold text-[#0d0d0d]"
-                                aria-label={`${due} due`}
-                              >
-                                {due}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* A free account opens no more lines than a guest has, so only Premium is offered here. */}
-              <UnlockLinks tier={tier} accountLink={false} />
+              <h2 className="break-words text-balance text-2xl font-bold leading-tight tracking-tight text-white">{run.line.title}</h2>
+              <p className="mt-1 text-base font-medium text-white/65">{opening?.name}</p>
             </div>
-          )}
 
-          {!run && entry && (
-            <div
-              className={COMPACT_CARD_CLASS}
-              style={panelMax ? { maxHeight: panelMax } : undefined}
-              data-testid="opening-lines"
-            >
-              <div>
-                <button
-                  type="button"
-                  onClick={() => chooseOpening(null)}
-                  className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white/60 hover:text-[#39ff88] cursor-pointer"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  All openings
-                </button>
-                <h2 className="text-xl font-bold text-white tracking-tight">{entry.title}</h2>
-                <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
-                  {entry.side === 'black' ? 'You play Black.' : 'You play White.'}{' '}
-                  {entry.lessonPath && (
-                    <a href={entry.lessonPath} className="font-semibold text-white underline underline-offset-2">
-                      Read the lesson
-                    </a>
-                  )}
-                </p>
-              </div>
+            <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white">
+              <SideDisc side={run.line.side} />
+              <span>{run.line.side === 'white' ? 'You play White.' : 'You play Black.'}</span>
+            </p>
 
-              <div
-                className="flex min-h-0 flex-col gap-2 overflow-y-auto -mr-2 pr-2"
-                style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.25) transparent' }}
-              >
-                {entry.lines.map((line) => {
-                  const open = lineOpen(entry.lines, line.id, premium);
-                  const state = lineState(progress, line.id, now);
-                  const p = progress[line.id];
-                  return (
-                    <button
-                      key={line.id}
-                      type="button"
-                      onClick={() => (open ? startLine(line) : setLockedNote(true))}
-                      className={`relative flex flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 text-left cursor-pointer hover:border-[#39ff88] ${open ? '' : 'opacity-60'}`}
-                      data-testid="opening-line"
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-white">{line.title}</span>
-                        {open ? (
-                          <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATE_CLASS[state]}`}>
-                            {STATE_LABEL[state]}
-                          </span>
-                        ) : (
-                          <span className="flex shrink-0 items-center gap-1 rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-[11px] font-bold text-amber-300">
-                            <Lock className="h-3 w-3" aria-hidden="true" />
-                            Premium
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-xs font-medium text-white/60 leading-relaxed" translate="no">
-                        {line.text}
-                      </span>
-                      {open && p && state !== 'due' && (
-                        <span className="text-[11px] font-semibold text-white/60">{`Next review: ${whenText(daysUntil(p.due, now))}`}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {lockedNote && (
-                <div
-                  role="status"
-                  className="flex items-start gap-2 text-sm font-medium text-white/90 bg-[#0d0d0d] border border-amber-300/40 rounded-xl px-3.5 py-2.5"
-                  data-testid="lines-locked"
-                >
-                  <Lock aria-hidden="true" className="h-4 w-4 mt-0.5 shrink-0 text-amber-300" />
-                  <span>
-                    The first line of every opening is free. The other lines are part of Premium.{' '}
-                    <a href="/pricing?from=openings" className="font-bold text-amber-300 underline underline-offset-2">
-                      Get Premium
-                    </a>
-                  </span>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={total} aria-valuenow={run.ply}>
+                  <div className="h-full rounded-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / total) * 100}%` }} />
                 </div>
-              )}
-            </div>
-          )}
-
-          {run && !run.done && (
-            <div className={CARD_CLASS} data-testid="opening-run">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-white/50">
-                  {run.mode === 'learn' ? 'Learn' : run.mode === 'review' ? 'Review' : 'Practice'}
-                </p>
-                <h2 className="mt-1 text-lg font-bold text-white tracking-tight">{run.line.title}</h2>
-                <p className="mt-1 text-sm font-medium text-white/60">{trainerOpening(run.line.slug)?.title}</p>
+                <span className="text-sm font-semibold text-white/65 tabular-nums" aria-hidden="true">{`${run.ply}/${total}`}</span>
               </div>
-
-              <div className="h-2 rounded-full bg-[#0d0d0d] border border-white/10 overflow-hidden" role="progressbar" aria-label="Moves played" aria-valuemin={0} aria-valuemax={run.line.moves.length} aria-valuenow={run.ply}>
-                <div className="h-full bg-[#39ff88] transition-[width] duration-200" style={{ width: `${(run.ply / run.line.moves.length) * 100}%` }} />
-              </div>
-
-              <p className="text-xs font-medium text-white/60 leading-relaxed" translate="no" data-testid="run-moves">
-                {run.line.moves
-                  .slice(0, run.ply)
-                  .map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san))
-                  .join(' ') || '…'}
+              <p className="min-h-[3.25em] text-base font-medium leading-relaxed text-white/85 rtl:text-right" translate="no" dir="ltr" data-testid="run-moves">
+                <Moves text={lineText(run.line.moves.slice(0, run.ply)) || '…'} />
               </p>
-
-              <p
-                className={`text-center text-sm font-semibold min-h-[40px] ${run.note?.bad ? 'text-[#ff7a7a]' : 'text-white/80'}`}
-                aria-live="polite"
-                data-testid="run-status"
-              >
-                {run.note?.bad
-                  ? run.note.text
-                  : userTurn
-                    ? run.mode === 'learn'
-                      ? 'Play the move of the arrow.'
-                      : 'Your move: play the move of the line.'
-                    : 'The other side is moving…'}
-              </p>
-
-              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS}>
-                Stop (not saved)
-              </button>
             </div>
-          )}
 
-          {run && run.done && (
-            <div className={CARD_CLASS} role="status" aria-live="polite" data-testid="opening-done">
-              <div className="text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#39ff88]/15 text-[#39ff88]">
-                  <Check className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <h2 className="mt-3 text-xl font-bold text-white tracking-tight">
-                  {run.mode === 'learn' ? 'Line learned!' : run.mistakes === 0 ? 'No mistakes!' : 'Line played'}
-                </h2>
-                <p className="mt-1.5 text-sm font-medium text-white/70">
-                  {run.mistakes === 0
-                    ? run.line.title
-                    : run.mistakes === 1
-                      ? '1 mistake: the line comes back tomorrow.'
-                      : `${run.mistakes} mistakes: the line comes back tomorrow.`}
-                </p>
-                {run.nextDue && run.mistakes === 0 && (
-                  <p className="mt-1 text-sm font-semibold text-[#39ff88]" data-testid="next-review">
-                    {`Next review: ${whenText(daysUntil(run.nextDue, new Date()))}`}
-                  </p>
-                )}
-                {run.mode === 'practice' && (
-                  <p className="mt-1 text-sm font-medium text-white/60">Practice only: the review date stays the same.</p>
-                )}
-              </div>
-
-              {/* The date of the next review is the reason to have an account: without one only this browser knows it. */}
-              {tier === 'guest' && <GuestTrialEnd path="/opening-trainer" text="A free account remembers this line and when to repeat it, on every device." />}
-              {(() => {
-                const next = nextLine(run.line);
-                return next ? (
-                  <button type="button" onClick={() => startLine(next)} className={PRIMARY_BUTTON_CLASS} data-testid="next-line">
-                    Next line
-                  </button>
-                ) : null;
-              })()}
-              <button type="button" onClick={() => startLine(run.line)} className={SECONDARY_BUTTON_CLASS}>
-                <span className="inline-flex items-center gap-2">
-                  <Repeat className="h-4 w-4" aria-hidden="true" />
-                  Play it again
-                </span>
-              </button>
-              <button type="button" onClick={() => setRun(null)} className={SECONDARY_BUTTON_CLASS} data-way-on>
-                Back to the lines
-              </button>
-              {!nextLine(run.line) && <PremiumOffer from="openings" text={`That was the free line of this opening. Premium opens all ${ALL_LINES} lines of the ${TRAINER_OPENINGS.length} openings.`} />}
-            </div>
-          )}
-        </>
+            <p role="status" data-testid="run-status" className={`text-base font-bold leading-snug ${run.missed && !run.done ? 'text-[#ff9a9a]' : run.done && clean ? 'text-[#39ff88]' : 'text-white/85'}`}>
+              {status}
+            </p>
+            {wide && wayOn}
+            {opening?.lessonPath && (
+              <a href={opening.lessonPath} className="inline-flex items-center gap-2 self-start text-[15px] font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
+                <BookOpen className="h-4 w-4" aria-hidden="true" /> Read the lesson
+              </a>
+            )}
+          </section>
+        )
       }
     />
   );

@@ -1,14 +1,15 @@
 // /endgame-trainer: the endgames of the theory played out against Stockfish at full strength. Win them, or hold the draw
 // (src/utils/endgameTrainer.ts). It starts with all of them as small boards (components/EndgameGallery.tsx); the one that is chosen
-// is in the address (?endgame=lucena), so the Back button of the browser leads to the small boards again. One endgame of every
-// chapter is free, the others are part of Premium: they have a lock. A guest may win one, then a free account opens the rest of the
-// free ones. The endgames done are marked in the browser and on the account.
+// is in the address (?endgame=lucena), so the Back button of the browser leads to the small boards again. The basic checkmates and
+// one endgame of every other chapter are free, the others are part of Premium: they have a lock. A guest may win one, then a free
+// account opens the rest of the free ones. The endgames done are marked in the browser and on the account.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import EndgameGallery from '../components/EndgameGallery';
+import { BackButton } from '../components/gallery';
 import { useLocks } from '../components/locks';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
@@ -24,6 +25,7 @@ import { endgameNeeds, FREE_ENDGAMES } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type Endgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
+import { onStep, stepBack, stepTo, swapStep } from '../utils/pageSteps';
 import { setPageTitle } from '../utils/pageTitle';
 import { TRAINING_TEXTS } from '../utils/pageText';
 import { askTablebase, hintMove, inTablebase, verdictOf, verdictOfScore } from '../utils/endgameHelp';
@@ -176,16 +178,8 @@ export default function EndgameTrainerPage() {
     setTick((t) => t + 1);
   };
 
-  /** The small boards are one step back in the history of the browser. */
-  const stepped = useRef(false);
   /** Puts an endgame on the board and starts it. */
-  const open = (at: number) => {
-    const address = `${window.location.pathname}?endgame=${ENDGAME_LIST[at].id}`;
-    if (started) window.history.replaceState(null, '', address);
-    else {
-      window.history.pushState(null, '', address);
-      stepped.current = true;
-    }
+  const start = (at: number) => {
     run.current += 1;
     clear();
     game.current = new Chess(ENDGAME_LIST[at].fen);
@@ -197,27 +191,28 @@ export default function EndgameTrainerPage() {
     setStarted(true);
     markTrainingStart();
   };
+  const open = (at: number) => {
+    const query = `endgame=${ENDGAME_LIST[at].id}`;
+    if (started) swapStep(query);
+    else stepTo(query, '');
+    start(at);
+  };
   /** Back to the small boards. */
   const leave = () => {
-    stepped.current = false;
     clear();
     setChapter(endgame.group);
     setStarted(false);
   };
-  const leaveNow = useRef(leave);
-  leaveNow.current = leave;
-  useEffect(() => {
-    const here = window.location.pathname;
-    const onPop = () => {
-      if (window.location.pathname === here && askedIndex() < 0) leaveNow.current();
-    };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  /** What the address says, after Back or Forward. */
+  const follow = useRef(() => {});
+  follow.current = () => {
+    const at = askedIndex();
+    if (at < 0) leave();
+    else start(at);
+  };
+  useEffect(() => onStep(() => follow.current()), []);
   const goBack = () => {
-    if (stepped.current) return window.history.back();
-    window.history.replaceState(null, '', window.location.pathname);
-    leave();
+    if (!stepBack('')) leave();
   };
   // From far down among the small boards the big one would open above the screen.
   useLayoutEffect(() => {
@@ -394,7 +389,7 @@ export default function EndgameTrainerPage() {
             locks={locks}
             onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
             current={opened || run.current > 0 ? endgame : undefined}
-            offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`${FREE_ENDGAMES.length} endgames are free, one in every chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
+            offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
           />
         )
       }
@@ -402,9 +397,7 @@ export default function EndgameTrainerPage() {
         <section className={`${CARD_CLASS} lg:!gap-5 lg:!p-6`} aria-label="Endgame Trainer" data-testid="endgame-trainer">
           <div>
             <div className="mb-4 flex items-center justify-between gap-3">
-              <button type="button" onClick={goBack} className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-white/15 px-3 text-sm font-semibold text-white/85 hover:border-[#39ff88] hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]" data-testid="endgame-back">
-                <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" /> All endgames
-              </button>
+              <BackButton onClick={goBack} testId="endgame-back">All endgames</BackButton>
               <span className="text-sm font-semibold text-white/60 tabular-nums" data-testid="endgame-count">
                 {`${count} of ${ENDGAME_LIST.length} solved`}
               </span>
