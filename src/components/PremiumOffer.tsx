@@ -48,13 +48,15 @@ interface OfferProps {
   from: OfferPlace;
   /** In the whole width of a page: the button stands next to the text, not under it. */
   wide?: boolean;
+  /** In a panel that has to fit on one screen: smaller. */
+  tight?: boolean;
 }
 
-function Offer({ text, from, wide = false }: OfferProps) {
+function Offer({ text, from, wide = false, tight = false }: OfferProps) {
   return (
-    <div className={`flex flex-col gap-2.5 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3.5 ${wide ? 'sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5' : ''}`} data-testid="premium-offer">
-      <p className={`text-sm font-semibold text-white leading-snug ${wide ? 'sm:text-[15px]' : ''}`}>{text}</p>
-      <PremiumOfferButton from={from} className={wide ? 'sm:!w-auto sm:shrink-0 sm:px-6' : ''} />
+    <div className={`flex flex-col rounded-xl border border-amber-300/40 bg-amber-300/10 ${tight ? 'gap-2 p-2.5' : 'gap-2.5 p-3.5'} ${wide ? 'sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5' : ''}`} data-testid="premium-offer">
+      <p className={`${tight ? 'text-[13px]' : 'text-sm'} font-semibold text-white leading-snug ${wide ? 'sm:text-[15px]' : ''}`}>{text}</p>
+      <PremiumOfferButton from={from} className={wide ? 'sm:!w-auto sm:shrink-0 sm:px-6' : tight ? 'lg:!min-h-[40px] lg:!py-1.5' : ''} />
     </div>
   );
 }

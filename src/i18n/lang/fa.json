@@ -4809,7 +4809,6 @@
  "Tactics: {n} in {n} games.": "تاکتیک‌ها: {n} (در {n} بازی).",
  "No tactics found in {n} games.": "در {n} بازی تاکتیکی پیدا نشد.",
  "Your blunders: {n}.": "اشتباه‌های فاحش شما: {n}.",
- "Only a real tactic becomes a puzzle, not a piece that was left hanging.": "فقط تاکتیک واقعی معما می‌شود، نه مهره‌ای که بی‌دفاع مانده است.",
  "Tactics from your games": "تاکتیک‌های بازی‌های شما",
  "Type your username. The engine goes through your newest games and turns the tactics in them into puzzles: those you missed, those you found and those your opponent had.": "نام کاربری خود را بنویسید. موتور تازه‌ترین بازی‌های شما را بررسی می‌کند و تاکتیک‌های آن‌ها را به معما تبدیل می‌کند: آن‌هایی که از دست دادید، آن‌هایی که پیدا کردید و آن‌هایی که حریف شما داشت.",
  "Search my games": "جستجوی بازی‌های من",
@@ -4818,8 +4817,6 @@
  "After the move played": "پس از حرکت انجام‌شده",
  "This week: {n} blunders in {n} games": "این هفته: {n} اشتباه فاحش در {n} بازی",
  "Last week: {n} blunders in {n} games": "هفته پیش: {n} اشتباه فاحش در {n} بازی",
- "Premium searches your last {n} games, any day you like: about {n} puzzles, trained in cycles until you see them at once.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد: حدود {n} معما، با تمرین در چند دور تا آن‌ها را فوراً ببینید.",
- "Premium searches your last {n} games and trains the tactics in them in cycles until you see them at once.": "پریمیوم {n} بازی آخر شما را می‌گردد و تاکتیک‌های آن‌ها را در چند دور تمرین می‌دهد تا فوراً آن‌ها را ببینید.",
  "Your last {n} games hide about {n} tactics": "در {n} بازی آخر شما حدود {n} تاکتیک پنهان است",
  "The tactics you missed, the ones you found and the ones your opponent had.": "تاکتیک‌هایی که از دست دادید، پیدا کردید یا حریف شما داشت.",
  "A puzzle from your games is waiting for you.": "معمایی از بازی‌های شما منتظر شماست.",
@@ -4835,5 +4832,8 @@
  "An analysis marks every mistake. Here the blunders are counted too, but only a real tactic becomes a puzzle: a moment when one move wins and no other one does.": "تحلیل هر اشتباهی را نشان می‌دهد. اینجا هم اشتباه‌های فاحش شمرده می‌شوند، اما فقط تاکتیک واقعی معما می‌شود: لحظه‌ای که یک حرکت می‌برد و هیچ حرکت دیگری نمی‌برد.",
  "Games searched for tactics": "بازی‌هایی که در آن‌ها تاکتیک جستجو می‌شود",
  "Puzzles from them to solve": "معماهای آن‌ها برای حل کردن",
- "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "نام کاربری Lichess یا Chess.com خود را بنویسید و از بازی‌های اخیر معما بگیرید: تاکتیک‌هایی که از دست دادید، پیدا کردید یا به حریف دادید. برای دیدن حساب لازم نیست."
+ "Type your Lichess or Chess.com username and get puzzles from your last games: the tactics you missed, found and allowed. No account needed to look.": "نام کاربری Lichess یا Chess.com خود را بنویسید و از بازی‌های اخیر معما بگیرید: تاکتیک‌هایی که از دست دادید، پیدا کردید یا به حریف دادید. برای دیدن حساب لازم نیست.",
+ "Only real tactics become puzzles.": "فقط تاکتیک واقعی معما می‌شود.",
+ "Premium searches your last {n} games, any day you like: about {n} puzzles.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد: حدود {n} معما.",
+ "Premium searches your last {n} games, any day you like.": "پریمیوم {n} بازی آخر شما را هر روزی که بخواهید می‌گردد."
 }
