@@ -50,7 +50,7 @@ test('the solution has a mate for every defence', () => {
   }
 });
 
-test('a guest plays any 3 puzzles, a free account 10 new ones a day, Premium all of them', () => {
+test('a guest plays one puzzle, a free account 10 new ones a day, Premium all of them', () => {
   const all = MATE_POSITIONS.length;
   const setups = MATE_POSITIONS.map((position) => position.setup);
   /** The puzzles that are open, when the ones at these places were played before today and today. */
@@ -60,9 +60,8 @@ test('a guest plays any 3 puzzles, a free account 10 new ones a day, Premium all
   };
   const places = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
   assert.deepEqual([open('guest').length, open('free').length, open('premium').length], [all, all, all]);
-  // Whichever they are: after two of them every puzzle is still open, after three none is, also none of those three.
-  assert.equal(open('guest', [4, 900]).length, all);
-  assert.deepEqual([open('guest', [4, 900, 7]), open('guest', places(0, 40))], [[], []]);
+  // Whichever it is: after one of them none is open, also not that one.
+  assert.deepEqual([open('guest', [900]), open('guest', places(0, 40))], [[], []]);
   // An account goes on until its tenth new puzzle of the day. Then what it has played, today or before, is what stays open.
   assert.equal(open('free', places(0, 60), places(200, 9)).length, all);
   assert.deepEqual(open('free', places(0, 60), places(200, 10)), [...places(0, 60), ...places(200, 10)]);

@@ -5,6 +5,7 @@ import { ACCESS } from './access.ts';
 import { GUEST_BLINDFOLD_ROUND } from './guestTrial.ts';
 import { MATE2_COUNT } from '../matein2/progress.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL } from './premium.ts';
+import { OPENING_LINES_COUNT } from './pricing.ts';
 
 export interface FaqItem {
   q: string;
@@ -30,7 +31,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, every blindfold level and drill, and every line of the Opening Trainer.`,
+        a: `Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, and every blindfold level and drill.`,
       },
       {
         q: 'Is it right for my level?',
@@ -163,7 +164,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'How many puzzles can I play for free?',
-        a: `Any ${ACCESS.guest.mate2.most} without an account, and ${ACCESS.free.mate2.most} new ones every day with a free account. What you have played stays open. Premium opens all ${MATE2_COUNT} at once.`,
+        a: `One without an account, and ${ACCESS.free.mate2.most} new ones every day with a free account. What you have played stays open. Premium opens all ${MATE2_COUNT} at once.`,
       },
     ],
   },
@@ -218,7 +219,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Is the opening trainer free?',
-        a: 'The first line of every opening is free. The other lines are part of Premium.',
+        a: `Yes. The first line of every opening needs no account, and a free account opens all ${OPENING_LINES_COUNT} lines.`,
       },
     ],
   },

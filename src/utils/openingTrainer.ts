@@ -45,10 +45,17 @@ function hash(text: string): string {
   return h.toString(36);
 }
 
-function parseLine(pgn: string): LineMove[] {
+export function parseLine(pgn: string): LineMove[] {
   const chess = new Chess();
   chess.loadPgn(pgn);
   return chess.history({ verbose: true }).map((m) => ({ from: m.from, to: m.to, san: m.san, ...(m.promotion ? { promotion: m.promotion } : {}) }));
+}
+
+/** The game after these moves. */
+export function positionAfter(moves: LineMove[]): Chess {
+  const chess = new Chess();
+  for (const { from, to, promotion } of moves) chess.move({ from, to, promotion });
+  return chess;
 }
 
 /** "1.e4 e5 2.Nf3" */
@@ -70,7 +77,7 @@ export function lessonLineItems(lesson: Lesson): Array<{ title: string; pgn: str
   for (const section of lesson.sections) {
     if (section.diagram?.pgn) raw.push({ title: section.heading, pgn: section.diagram.pgn });
   }
-  if (lesson.practice.pgn) raw.push({ title: 'The full line', pgn: lesson.practice.pgn });
+  if (lesson.practice.pgn) raw.push({ title: lesson.practice.line ?? 'The full line', pgn: lesson.practice.pgn });
   return raw;
 }
 
@@ -89,7 +96,14 @@ export function linesFromPgns(slug: string, side: 'white' | 'black', items: Arra
   return out;
 }
 
-/** Without Premium only the first line of every opening can be trained. */
-export function lineOpen(lines: OpeningLine[], lineId: string, premium: boolean): boolean {
-  return premium || lines[0]?.id === lineId;
+/** When a line comes back, from the day it is due ("2026-12-30"). */
+export function reviewText(due: string, now: Date): string {
+  const [y, m, d] = due.split('-').map(Number);
+  const days = Math.round((new Date(y, m - 1, d).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86_400_000);
+  return `Next review: ${days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`}`;
+}
+
+/** Without an account only the first line of every opening can be trained; `all`: every one of them. */
+export function lineOpen(lines: OpeningLine[], lineId: string, all: boolean): boolean {
+  return all || lines[0]?.id === lineId;
 }

@@ -48,7 +48,8 @@ test('a draw is held after enough moves; a win still has to be played out', () =
   assert.equal(endgameState(chess, { player: 'white', goal: 'win' }, HOLD_MOVES), 'playing');
 });
 
-test('one endgame of every chapter is free', () => {
-  const free = FREE_ENDGAMES.map((id) => ENDGAME_LIST.find((e) => e.id === id)?.group);
-  assert.deepEqual(free, ENDGAME_GROUPS.map((g) => g.id));
+test('the basic checkmates and one endgame of every other chapter are free', () => {
+  const free = (group: string) => ENDGAME_LIST.filter((e) => e.group === group && FREE_ENDGAMES.includes(e.id)).length;
+  assert.deepEqual(ENDGAME_GROUPS.map((g) => free(g.id)), [5, 1, 1, 1, 1]);
+  assert.equal(FREE_ENDGAMES.length, 9);
 });

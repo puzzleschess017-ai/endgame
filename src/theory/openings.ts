@@ -20,8 +20,8 @@ function board(pgn: string, caption: string, arrows?: Array<[string, string]>): 
 }
 
 /** The "practise this" button: opens the line in Board Analysis, ready to step through. */
-function practise(pgn: string, label: string): Lesson['practice'] {
-  return { fen: after(pgn), pgn, label };
+function practise(pgn: string, label: string, line?: string): Lesson['practice'] {
+  return { fen: after(pgn), pgn, label, line };
 }
 
 export const OPENING_LESSONS: Lesson[] = [
@@ -75,6 +75,7 @@ export const OPENING_LESSONS: Lesson[] = [
     practice: practise(
       '1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6 6. O-O a6 7. Bb3 Ba7 8. Nbd2 O-O',
       'Step through the Giuoco Piano in Board Analysis',
+      'Giuoco Piano',
     ),
     related: ['ruy-lopez', 'scotch-game'],
   },
@@ -179,6 +180,7 @@ export const OPENING_LESSONS: Lesson[] = [
     practice: practise(
       '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 e5 7. Nb3 Be6',
       'Step through the Najdorf in Board Analysis',
+      'English Attack',
     ),
     related: ['french-defense', 'caro-kann-defense', 'scandinavian-defense'],
   },

@@ -89,7 +89,7 @@ export function pricingGroups(): PricingGroup[] {
       rows: [
         row('Puzzles', (tier) => {
           const { most, per } = ACCESS[tier].mate2;
-          return most === Infinity ? `All ${MATE2_COUNT} puzzles` : per === 'day' ? `${most} new ones a day` : `Any ${most} puzzles`;
+          return most === Infinity ? `All ${MATE2_COUNT} puzzles` : per === 'day' ? `${most} new ones a day` : `${most} puzzle to try`;
         }),
       ],
     },
@@ -149,7 +149,7 @@ export function pricingGroups(): PricingGroup[] {
       rows: [
         row('Endgames against Stockfish', (tier) => {
           const { endgames } = ACCESS[tier];
-          return endgames === Infinity ? `All ${ENDGAMES_COUNT} endgames` : tier === 'guest' ? `${endgames} endgame to try` : `${endgames} endgames, one in every chapter`;
+          return endgames === Infinity ? `All ${ENDGAMES_COUNT} endgames` : tier === 'guest' ? `${endgames} endgame to try` : `${endgames} endgames: the basic checkmates and one from every other chapter`;
         }),
       ],
     },

@@ -48,19 +48,20 @@ describe('pricing table', () => {
     assert.deepEqual(cells(/Missed chances/), [false, 'All of them', 'All of them']);
     for (const label of [/New games/, /Woodpecker cycles with/, /Weekly report/]) assert.deepEqual(cells(label), [false, false, true], String(label));
   });
-  it('Mate in 2: any 3 puzzles for a guest, 10 new ones a day with a free account, all of them with Premium', () => {
+  it('Mate in 2: one puzzle for a guest, 10 new ones a day with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
-    assert.deepEqual([r.guest, r.free, r.premium], ['Any 3 puzzles', '10 new ones a day', 'All 1167 puzzles']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 1167 puzzles']);
   });
   it('the Opening Trainer: the numbers are those of the trainer', () => {
     assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);
     assert.equal(TRAINER_OPENINGS.reduce((n, o) => n + o.lines.length, 0), OPENING_LINES_COUNT);
-    assert.deepEqual([find(/^Lines/).free, find(/^Lines/).premium], ['The first line of all 24 openings', 'All 83']);
+    const lines = find(/^Lines/);
+    assert.deepEqual([lines.guest, lines.free, lines.premium], ['The first line of all 24 openings', 'All 83', 'All 83']);
   });
-  it('the Endgame Trainer: one endgame of every chapter is free, and all of them with Premium', () => {
+  it('the Endgame Trainer: the basic checkmates and one of every other chapter are free, and all of them with Premium', () => {
     const r = find(/Endgames against/);
     assert.equal(ENDGAME_LIST.length, ENDGAMES_COUNT);
-    assert.deepEqual([r.guest, r.free, r.premium], ['1 endgame to try', '5 endgames, one in every chapter', 'All 58 endgames']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 endgame to try', '9 endgames: the basic checkmates and one from every other chapter', 'All 58 endgames']);
   });
   it('the time to look at a position: seconds for the board, minutes for a piece list', () => {
     const board = find(/Time to memorize/), list = find(/piece list/);

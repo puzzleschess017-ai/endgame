@@ -127,12 +127,12 @@ export default function MateInTwoPage() {
   useEffect(() => markTrainingStart(), [index]);
   const { tier } = useAuth();
   const guest = tier === 'guest';
-  // A guest may play any few puzzles, a free account a few new ones a day: solved, missed or shown, each counts. Then the others ask
+  // A guest may play one puzzle, a free account a few new ones a day: solved, missed or shown, each counts. Then the others ask
   // for an account, or for Premium.
   const [missed, setMissed] = useState(loadMissed);
   const played = useMemo(() => ({ ever: new Set([...Object.keys(progress), ...(guest ? missed : [])]), today: playedOn(day, today) }), [progress, guest, missed, day, today]);
   const isShut = (at: number) => isLocked(tier, MATE_POSITIONS[at], played);
-  // A guest's last puzzle counts from the first wrong move, but it stays open until another one is opened: it can be tried again
+  // A guest's puzzle counts from the first wrong move, but it stays open until another one is opened: it can be tried again
   // and solved, and its solution can be read.
   const [begun, setBegun] = useState(() => !isShut(index));
   // The position is shown, but it can not be played or solved without an account (or, for more in a day, without Premium).

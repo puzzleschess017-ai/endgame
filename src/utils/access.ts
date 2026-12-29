@@ -49,8 +49,11 @@ export interface BlindfoldAccess {
 export type GamesCount = 10 | 50 | 100;
 export const ALL_GAMES_COUNTS: GamesCount[] = [10, 50, 100];
 
-/** The endgames of the Endgame Trainer that are not Premium: the best known one of every chapter (ids of utils/endgameTrainer.ts). */
-export const FREE_ENDGAMES: readonly string[] = ['two-rooks', 'direct-opposition', 'queen-pawn', 'lucena', 'wrong-bishop'];
+/** The endgames of the Endgame Trainer that are not Premium: the basic checkmates and the best known one of every other chapter (ids of utils/endgameTrainer.ts). */
+export const FREE_ENDGAMES: readonly string[] = [
+  ...['two-rooks', 'queen-mate', 'rook-mate', 'two-bishops', 'bishop-knight'],
+  ...['direct-opposition', 'queen-pawn', 'lucena', 'wrong-bishop'],
+];
 
 export interface OwnGamesAccess {
   counts: GamesCount[];
@@ -71,7 +74,7 @@ export interface Access {
    * trial, new ones every `day` for an account. Infinity: all of them.
    */
   mate2: { most: number; per: 'ever' | 'day' };
-  /** The lines of every opening in the Opening Trainer: the first one only, or all. */
+  /** The lines of every opening in the Opening Trainer: the first one only (without an account), or all. */
   openingLines: 'first' | 'all';
   /** How many endgames of the Endgame Trainer may be played: any one of the free ones for a guest's trial, all of those with an account (endgameNeeds). */
   endgames: number;
@@ -86,7 +89,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
-    mate2: { most: 3, per: 'ever' },
+    mate2: { most: 1, per: 'ever' },
     openingLines: 'first',
     endgames: 1,
     review: 50,
@@ -97,7 +100,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
-    openingLines: 'first',
+    openingLines: 'all',
     endgames: FREE_ENDGAMES.length,
     review: 50,
   },
