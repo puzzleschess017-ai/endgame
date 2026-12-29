@@ -11,11 +11,11 @@ import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/moti
 import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
-import { MATE2_STORAGE_KEY, mergeMateProgress } from '../matein2/progress.ts';
+import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -36,6 +36,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: OPENING_PROGRESS_KEY, kind: 'openings' },
   { key: OWN_GAMES_KEY, kind: 'games' },
   { key: MATE2_STORAGE_KEY, kind: 'mate2' },
+  { key: MATE2_TODAY_KEY, kind: 'mate2-today' },
   // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.
   { key: ENDGAME_STORAGE_KEY, kind: 'mate2' },
 ];
@@ -146,6 +147,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return storedOwnGames(mergeOwnGames(a, b));
     case 'mate2':
       return mergeMateProgress(a, b);
+    case 'mate2-today':
+      return mergeToday(a, b) as unknown as Json;
   }
 }
 
@@ -170,6 +173,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return parseOwnGames(value) === null;
     case 'mate2':
       return Object.keys(mergeMateProgress(value, null)).length === 0;
+    case 'mate2-today':
+      return (parseToday(value)?.played.length ?? 0) === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

@@ -10,6 +10,9 @@ import { SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import SubscriptionCard from '../components/SubscriptionCard';
 import { auth, useAuth } from '../auth';
 import { pricingGroups, type Cell } from '../utils/pricing';
+import { noteOffer } from '../utils/noteOffer';
+import { cameFrom } from '../utils/offerCount';
+import { forgetBuying } from '../utils/planChoice';
 import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
@@ -46,7 +49,7 @@ function CellView({ value, premium }: { value: Cell; premium?: boolean }) {
 }
 
 export default function PricingPage() {
-  const { session, tier, name } = useAuth();
+  const { session, tier, name, status } = useAuth();
   const signedIn = session !== null;
   const isPremium = tier === 'premium';
   const open = usePremiumOpen();
@@ -71,6 +74,13 @@ export default function PricingPage() {
     setPageTitle('Pricing: Free, Monthly and Yearly | Chess Tactics Guide');
   }, []);
 
+  useEffect(() => {
+    if (status !== 'ready') return;
+    // Back here without an account, or with Premium: nobody is on the way to the payment page any more.
+    if (!signedIn || isPremium) forgetBuying();
+    else noteOffer('pricing', cameFrom(window.location.search));
+  }, [status, signedIn, isPremium]);
+
   return (
     <AppShell username={name || readSavedUsername()}>
       <div className="mx-auto w-full max-w-[1000px] flex flex-col gap-5" data-testid="pricing">
@@ -86,7 +96,7 @@ export default function PricingPage() {
           action={(plan) =>
             plan === 'free' ? (
               !signedIn ? (
-                <a href="/login?tab=signup&next=%2Fpricing" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
+                <a href="/login?tab=signup&next=%2Fpricing" onClick={forgetBuying} className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
                   Sign up free
                 </a>
               ) : null

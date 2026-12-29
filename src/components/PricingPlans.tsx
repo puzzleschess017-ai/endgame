@@ -1,6 +1,6 @@
 // The plans as two cards: Free, outlined, and Premium, filled, with a switch between Yearly and Monthly. Both ways of paying
 // open the same Premium, so what it holds is listed once and only the price changes. Yearly is chosen at first: the plan we
-// want people to pick. Its price is shown per month ($2.08), billed once a year.
+// want people to pick; another choice stays for the tab (utils/planChoice.ts). Its price is shown per month ($2.08), billed once a year.
 // The Pricing page puts the buy buttons in it and the home page puts links to the Pricing page, so the buttons are handed in.
 // They stand under the price, over what the plan holds, so they are on the first screen of a laptop.
 import { useState, type ReactNode } from 'react';
@@ -16,6 +16,7 @@ import {
 } from '../utils/premium';
 import { ACCESS } from '../utils/access';
 import { MATE2_COUNT } from '../matein2/progress';
+import { loadPlan, savePlan } from '../utils/planChoice';
 import { OPENING_LINES_COUNT } from '../utils/pricing';
 
 export type PlanId = 'free' | 'monthly' | 'yearly';
@@ -26,7 +27,7 @@ const most = (list: number[]) => Math.max(...list);
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
   `Your own games: ${most(ACCESS.free.games.counts)} a week, every chance to solve`,
-  `Mate in 2: the first ${ACCESS.free.mate2} puzzles`,
+  `Mate in 2: ${ACCESS.free.mate2.most} new puzzles a day`,
   `Woodpecker: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, ${most(ACCESS.free.woodpecker.cycles)} cycles`,
   'Blindfold: mate in 1, up to 7 pieces',
 ];
@@ -83,7 +84,11 @@ function BillingSwitch({ value, onChange }: { value: PremiumPlan; onChange: (pla
  * Premium player): said under the price.
  */
 export default function PricingPlans({ action, trialDays = 0 }: { action: (plan: PlanId) => ReactNode; trialDays?: number }) {
-  const [billing, setBilling] = useState<PremiumPlan>('yearly');
+  const [billing, setBilling] = useState(loadPlan);
+  const choose = (plan: PremiumPlan) => {
+    savePlan(plan);
+    setBilling(plan);
+  };
   const yearly = billing === 'yearly';
   return (
     <div className="grid gap-4 md:grid-cols-[1fr_1.35fr] items-stretch" data-testid="plans">
@@ -105,7 +110,7 @@ export default function PricingPlans({ action, trialDays = 0 }: { action: (plan:
           <h2 className="flex items-center gap-2 text-xl font-bold text-white tracking-tight">
             <Crown className="w-5 h-5 text-amber-300" aria-hidden="true" /> Premium
           </h2>
-          <BillingSwitch value={billing} onChange={setBilling} />
+          <BillingSwitch value={billing} onChange={choose} />
         </div>
         {/* A new key for each choice: the price and the button are made anew, so nothing (an error, a translated text) is left of the other one. */}
         <div key={billing} className="flex flex-col gap-4">

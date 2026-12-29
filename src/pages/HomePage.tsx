@@ -4,6 +4,7 @@ import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
 import GamesCard from '../components/GamesCard';
+import PremiumCard from '../components/PremiumCard';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
 import MotifRadarCard from '../components/MotifRadarCard';
@@ -124,6 +125,7 @@ export default function HomePage() {
                 <DailyPuzzleMini />
               )}
               <GamesCard loading={loadingResults} />
+              {!loadingResults && <PremiumCard />}
             </div>
 
             {loadingResults && (

@@ -1,19 +1,84 @@
 // Which "mate in 2" problems were solved (synced with the account, src/sync/data.ts kind "mate2"). "shown": the solution was opened first, so a solve does not count.
 import { ACCESS, type Tier } from '../utils/access.ts';
+import { puzzleDay } from '../utils/daily.ts';
 
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
 /** How many puzzles there are (positions.ts is too big to load for its length; a test compares the two). */
 export const MATE2_COUNT = 1167;
 
+/** What a visitor has played. A puzzle counts once it is solved, its solution is shown, or a wrong move is made. */
+export interface Played {
+  /** On any day (of an account without the missed ones: only what is solved or shown is marked). */
+  ever: ReadonlySet<string>;
+  /** The new ones of today (see MateToday). */
+  today: ReadonlySet<string>;
+}
+
 /**
- * True when the puzzle at this place of the list is not open to the visitor. A guest may open any puzzle; once as many are
- * `played` (solved, missed or shown) as a guest may play, every one is closed, those too, and asks for an account. An account
- * has the first ones of the list (src/utils/access.ts) and every puzzle of a YouTube Short (`short` in positions.ts).
+ * True when the puzzle is not open to the visitor. A guest may play any few puzzles; then every one is closed, those too, and asks
+ * for an account. An account may play a few new ones a day, whichever they are (src/utils/access.ts): what it has played stays
+ * open, and so does every puzzle of a YouTube Short (`short` in positions.ts).
  */
-export function isLocked(tier: Tier, index: number, { short }: { short?: string }, played: number): boolean {
-  const most = ACCESS[tier].mate2;
-  return tier === 'guest' ? played >= most : !short && index >= most;
+export function isLocked(tier: Tier, { setup, short }: { setup: string; short?: string }, { ever, today }: Played): boolean {
+  const { most, per } = ACCESS[tier].mate2;
+  if (per === 'ever') return ever.size >= most;
+  return !short && today.size >= most && !today.has(setup) && !ever.has(setup);
+}
+
+/** The new puzzles a free account has played today, kept on the account, so the number is the same on every device. */
+export const MATE2_TODAY_KEY = 'ctg_mate2_today_v1';
+
+export interface MateToday {
+  /** "2026-12-29": the day of the daily puzzle, so both start again at the same moment (midnight UTC). */
+  day: string;
+  /** The puzzles, in order of the text, so that the same ones always make the same save. */
+  played: string[];
+}
+
+export function parseToday(value: unknown): MateToday | null {
+  if (!value || typeof value !== 'object') return null;
+  const { day, played } = value as Partial<MateToday>;
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Array.isArray(played)) return null;
+  return { day, played: [...new Set(played.filter((setup): setup is string => typeof setup === 'string'))].sort() };
+}
+
+/**
+ * Two copies put together: what either has of the same day, or the later day. A day that has not come yet, from a device whose clock is
+ * wrong, would never be over: it does not count.
+ */
+export function mergeToday(a: unknown, b: unknown, now: Date = new Date()): MateToday | null {
+  const tomorrow = puzzleDay(new Date(now.getTime() + 86_400_000));
+  const [x, y] = [a, b].map(parseToday).map((copy) => (copy && copy.day <= tomorrow ? copy : null));
+  if (!x || !y) return x ?? y;
+  if (x.day !== y.day) return x.day > y.day ? x : y;
+  return parseToday({ day: x.day, played: [...x.played, ...y.played] });
+}
+
+/** The puzzles played on this day: none when the save is of another one. */
+export function playedOn(day: string, today: MateToday | null): ReadonlySet<string> {
+  return new Set(today?.day === day ? today.played : []);
+}
+
+/** The save with one more puzzle played on this day. */
+export function withPlayed(today: MateToday | null, day: string, setup: string): MateToday {
+  return { day, played: [...new Set([...playedOn(day, today), setup])].sort() };
+}
+
+export function loadToday(): MateToday | null {
+  try {
+    return parseToday(JSON.parse(localStorage.getItem(MATE2_TODAY_KEY) ?? 'null'));
+  } catch {
+    return null;
+  }
+}
+
+export function saveToday(today: MateToday): void {
+  try {
+    localStorage.setItem(MATE2_TODAY_KEY, JSON.stringify(today));
+  } catch {
+    // storage blocked: the day counts until the page is closed
+  }
 }
 
 /** The puzzles a guest has missed. They count as played; in the list they have no mark, and an account does not get them. */

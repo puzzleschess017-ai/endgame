@@ -64,10 +64,10 @@ export interface Access {
   blindfold: BlindfoldAccess;
   games: OwnGamesAccess;
   /**
-   * How many puzzles of the Mate in 2 page are open: for a guest any ones, counted as they are played (src/matein2/progress.ts);
-   * for an account the first ones of the list. Infinity: all of them.
+   * How many puzzles of the Mate in 2 page may be played, counted as they are played (src/matein2/progress.ts): `ever` for a guest's
+   * trial, new ones every `day` for an account. Infinity: all of them.
    */
-  mate2: number;
+  mate2: { most: number; per: 'ever' | 'day' };
   /** The lines of every opening in the Opening Trainer: the first one only, or all. */
   openingLines: 'first' | 'all';
   /** Whether the endgames of the Endgame Trainer may be played. */
@@ -83,7 +83,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
-    mate2: 3,
+    mate2: { most: 3, per: 'ever' },
     openingLines: 'first',
     endgames: false,
     review: 50,
@@ -93,7 +93,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'] },
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
-    mate2: 100,
+    mate2: { most: 10, per: 'day' },
     openingLines: 'first',
     endgames: false,
     review: 50,
@@ -102,7 +102,7 @@ export const ACCESS: Record<Tier, Access> = {
     woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, listMinutes: ALL_LIST_MINUTES, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
-    mate2: Infinity,
+    mate2: { most: Infinity, per: 'ever' },
     openingLines: 'all',
     endgames: true,
     review: Infinity,

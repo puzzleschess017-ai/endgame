@@ -50,16 +50,23 @@ test('the solution has a mate for every defence', () => {
   }
 });
 
-test('a guest plays any 3 puzzles, a free account the first 100, Premium all of them', () => {
+test('a guest plays any 3 puzzles, a free account 10 new ones a day, Premium all of them', () => {
   const all = MATE_POSITIONS.length;
-  const open = (tier: 'guest' | 'free' | 'premium', played = 0) => MATE_POSITIONS.flatMap((_, i) => (isLocked(tier, i, {}, played) ? [] : [i]));
-  assert.deepEqual([open('guest').length, open('free').length, open('premium').length], [all, 100, all]);
-  assert.equal(open('free').at(-1), 99);
+  const setups = MATE_POSITIONS.map((position) => position.setup);
+  /** The puzzles that are open, when the ones at these places were played before today and today. */
+  const open = (tier: 'guest' | 'free' | 'premium', before: number[] = [], today: number[] = []) => {
+    const played = { ever: new Set([...before, ...today].map((i) => setups[i])), today: new Set(today.map((i) => setups[i])) };
+    return setups.flatMap((setup, i) => (isLocked(tier, { setup }, played) ? [] : [i]));
+  };
+  const places = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
+  assert.deepEqual([open('guest').length, open('free').length, open('premium').length], [all, all, all]);
   // Whichever they are: after two of them every puzzle is still open, after three none is, also none of those three.
-  assert.equal(open('guest', 2).length, all);
-  assert.deepEqual([open('guest', 3), open('guest', 40)], [[], []]);
-  // An account is not held back by what was played before it.
-  assert.deepEqual([open('free', 3).length, open('premium', 40).length], [100, all]);
+  assert.equal(open('guest', [4, 900]).length, all);
+  assert.deepEqual([open('guest', [4, 900, 7]), open('guest', places(0, 40))], [[], []]);
+  // An account goes on until its tenth new puzzle of the day. Then what it has played, today or before, is what stays open.
+  assert.equal(open('free', places(0, 60), places(200, 9)).length, all);
+  assert.deepEqual(open('free', places(0, 60), places(200, 10)), [...places(0, 60), ...places(200, 10)]);
+  assert.equal(open('premium', places(0, 60), places(200, 40)).length, all);
 });
 
 test('the number of puzzles said on the site is the number there is', () => {

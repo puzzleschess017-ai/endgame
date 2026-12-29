@@ -10,6 +10,7 @@ import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
 import { loadPieceSprites } from '../utils/forceDark';
 import { DEFAULT_APPEARANCE } from '../utils/appearance';
+import { wantToBuy } from '../utils/planChoice';
 import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 
 /** A mate in one for White (Qxf7#), the position of the blindfold example. */
@@ -244,7 +245,13 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
                     Sign up free
                   </a>
                 ) : (
-                  <a href="/pricing" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
+                  // Straight to the sign-up, which says the terms again, and from there to the payment page.
+                  <a
+                    href="/login?tab=signup&next=%2Fpricing"
+                    onClick={() => wantToBuy({ plan, trialDays: PREMIUM_TRIAL_DAYS })}
+                    data-testid="welcome-buy"
+                    className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}
+                  >
                     {`Try ${PREMIUM_TRIAL_DAYS} days free`}
                   </a>
                 )

@@ -490,10 +490,11 @@ async function startServer() {
   // "Continue with Lichess" (see server/lichess.ts). Off until SUPABASE_SERVICE_ROLE_KEY is set; the login page then says so.
   const lichess = loadLichessSettings(process.env, siteUrl, supabaseUrl);
   const secureCookies = siteUrl.startsWith('https://');
-  const lichessFail = (res: express.Response, reason: string) => {
+  // `next`: where the person was going, so another way of signing in still leads there.
+  const lichessFail = (res: express.Response, reason: string, next = '/') => {
     res.set('Cache-Control', 'no-store');
     res.append('Set-Cookie', clearFlowCookieHeader(secureCookies));
-    res.redirect(302, `/login?lichess=${encodeURIComponent(reason)}`);
+    res.redirect(302, `/login?lichess=${encodeURIComponent(reason)}${next === '/' ? '' : `&next=${encodeURIComponent(next)}`}`);
   };
   // An older page in another language may still link to /sr/auth/lichess: the sign-in itself has no language.
   app.get(/^\/[a-z]{2}\/auth\/lichess(\/callback)?$/, (req, res) => {
@@ -502,7 +503,7 @@ async function startServer() {
     res.redirect(302, rest);
   });
   app.get('/auth/lichess', (req, res) => {
-    if (!lichess) return lichessFail(res, 'unavailable');
+    if (!lichess) return lichessFail(res, 'unavailable', safeNext(req.query.next));
     // The cookie of the flow belongs to one host: start on the host of the site, the one Lichess sends the person back to.
     const wanted = new URL(siteUrl).host;
     if (req.headers.host && req.headers.host !== wanted) {
@@ -519,12 +520,12 @@ async function startServer() {
     if (!lichess) return lichessFail(res, 'unavailable');
     const flow = openFlow(lichess.cookieKey, readCookie(req.headers.cookie, FLOW_COOKIE));
     const code = typeof req.query.code === 'string' ? req.query.code : '';
-    if (typeof req.query.error === 'string') return lichessFail(res, 'denied');
-    if (!flow || !code || req.query.state !== flow.state) return lichessFail(res, 'unavailable');
+    if (typeof req.query.error === 'string') return lichessFail(res, 'denied', flow?.next);
+    if (!flow || !code || req.query.state !== flow.state) return lichessFail(res, 'unavailable', flow?.next);
     const result = await finishLichessLogin({ code, verifier: flow.verifier }, lichess);
     if (!result.ok) {
       console.error(`[lichess] sign-in failed: ${result.reason}`);
-      return lichessFail(res, result.reason);
+      return lichessFail(res, result.reason, flow.next);
     }
     res.set('Cache-Control', 'no-store');
     res.append('Set-Cookie', clearFlowCookieHeader(secureCookies));

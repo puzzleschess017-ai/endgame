@@ -88,8 +88,8 @@ export function pricingGroups(): PricingGroup[] {
       title: 'Mate in 2',
       rows: [
         row('Puzzles', (tier) => {
-          const { mate2 } = ACCESS[tier];
-          return mate2 === Infinity ? `All ${MATE2_COUNT} puzzles` : tier === 'guest' ? `Any ${mate2} puzzles` : `The first ${mate2}`;
+          const { most, per } = ACCESS[tier].mate2;
+          return most === Infinity ? `All ${MATE2_COUNT} puzzles` : per === 'day' ? `${most} new ones a day` : `Any ${most} puzzles`;
         }),
       ],
     },

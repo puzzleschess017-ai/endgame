@@ -197,7 +197,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
             </button>
           )}
 
-          <a role="menuitem" href="/pricing" data-testid="profile-plan-link" className={ITEM}>
+          <a role="menuitem" href={premium ? '/pricing' : '/pricing?from=profile'} data-testid="profile-plan-link" className={ITEM}>
             <Crown className="w-4 h-4 text-amber-300" aria-hidden="true" /> {premium ? tr('Your Premium plan') : tr('Get Premium')}
           </a>
           <a role="menuitem" href="/statistics" className={ITEM}>
