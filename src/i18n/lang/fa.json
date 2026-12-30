@@ -5038,5 +5038,7 @@
  "Cancel in the first {n} days and you pay nothing.": "در {n} روز اول لغو کنید و چیزی نمی‌پردازید.",
  "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "سطح 1 یک پیاده دارد و هر سطح یکی اضافه می‌کند تا فقط یک خانه خالی بماند.",
  "Search again": "جستجوی دوباره",
- "Open": "باز کردن"
+ "Open": "باز کردن",
+ "{n} short of your best": "{n} تا رکورد شما",
+ "You matched your best": "رکورد خود را تکرار کردید"
 }

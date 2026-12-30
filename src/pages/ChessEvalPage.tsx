@@ -277,6 +277,7 @@ export default function ChessEvalPage() {
             scoreTestId="eval-points"
             label={`points out of ${EVAL_MAX}`}
             isNewBest={result.isNewBest}
+            toBeat={{ mine: points, best: result.best }}
             xpKey={`eval-${runId}`}
             path={PATH}
             guestText="You have played your round. With a free account you get a new one every day."

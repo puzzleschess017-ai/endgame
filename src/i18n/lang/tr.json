@@ -5038,5 +5038,7 @@
  "Cancel in the first {n} days and you pay nothing.": "İlk {n} gün içinde iptal edin, hiçbir şey ödemezsiniz.",
  "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "1. seviyede bir piyon vardır, yalnızca tek bir kare boş kalana kadar her seviye bir tane ekler.",
  "Search again": "Yeniden ara",
- "Open": "Aç"
+ "Open": "Aç",
+ "{n} short of your best": "Rekora {n} kaldı",
+ "You matched your best": "Rekorunuza eşit"
 }

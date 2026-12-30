@@ -212,6 +212,7 @@ export default function PawnMemoryPage() {
             scoreTestId="memory-score"
             label={cleared === 1 ? 'pawn remembered' : 'pawns remembered'}
             isNewBest={result.isNewBest}
+            toBeat={{ mine: cleared, best: result.best }}
             xpKey={`memory-${runRef.current}`}
             path={PATH}
             onAgain={() => start()}

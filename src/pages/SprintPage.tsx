@@ -491,6 +491,7 @@ export default function SprintPage() {
               scoreTestId="final-solved"
               label={result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
               isNewBest={result.isNewBest}
+              toBeat={challenge ? undefined : { mine: result.solved, best: result.best }}
               xpKey={`sprint-${runStartedAtRef.current}`}
               path="/sprint"
               onAgain={() => {

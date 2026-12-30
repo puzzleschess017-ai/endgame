@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useAuth } from '../auth';
 import type { ShareCardSpec } from '../utils/shareCard';
 import type { Challenge } from '../utils/challenge';
+import { nearBest } from '../utils/nearBest';
 import { ChallengeButton } from './Challenge';
 import GuestTrialEnd from './GuestTrialEnd';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
@@ -43,6 +44,8 @@ interface RunEndProps {
   /** What the number counts: "puzzles solved". */
   label: ReactNode;
   isNewBest?: boolean;
+  /** This run and the best one, where it is no new best: a run that came near it says how near. */
+  toBeat?: { mine: number; best: number };
   /** The key of the run for SessionXp (the same one RunHead had); left out where a run gives no XP pill. */
   xpKey?: string;
   /** The small tiles under the number, and any note. */
@@ -64,6 +67,7 @@ interface RunEndProps {
 /** The end of a run: the result in one line, its numbers, then what comes next. */
 export function RunEnd(p: RunEndProps) {
   const guest = useAuth().tier === 'guest';
+  const near = !p.isNewBest && p.toBeat ? nearBest(p.toBeat.mine, p.toBeat.best) : null;
   return (
     <div className={CARD_CLASS} role="status" aria-live="polite" data-testid="run-result">
       <div className="flex items-start justify-between gap-3">
@@ -82,6 +86,11 @@ export function RunEnd(p: RunEndProps) {
         {p.isNewBest && (
           <span className="ms-auto shrink-0 mb-1 px-3 py-1 rounded-full bg-[#39ff88]/15 border border-[#39ff88] text-[#39ff88] text-xs font-bold">
             New best!
+          </span>
+        )}
+        {near && (
+          <span className="ms-auto shrink-0 mb-1 px-3 py-1 rounded-full bg-amber-300/10 border border-amber-300/60 text-amber-200 text-xs font-bold tabular-nums" data-testid="near-best">
+            {near}
           </span>
         )}
       </div>
