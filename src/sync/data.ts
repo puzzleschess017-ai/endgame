@@ -15,9 +15,10 @@ import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, pars
 import { EVAL_BEST_KEY, EVAL_SEEN_KEY, EVAL_TODAY_KEY } from '../utils/chessEval.ts';
 import { MEMORY_BOARDS } from '../utils/pawnMemory.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
+import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today' | 'saved-sets';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -39,6 +40,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: OWN_GAMES_KEY, kind: 'games' },
   { key: MATE2_STORAGE_KEY, kind: 'mate2' },
   { key: MATE2_TODAY_KEY, kind: 'mate2-today' },
+  // The Woodpecker sets put away to go on with later.
+  { key: SAVED_SETS_KEY, kind: 'saved-sets' },
   // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.
   { key: ENDGAME_STORAGE_KEY, kind: 'mate2' },
   // Chess Eval: the positions answered, those of today, and the best round.
@@ -157,6 +160,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeMateProgress(a, b);
     case 'mate2-today':
       return mergeToday(a, b) as unknown as Json;
+    case 'saved-sets':
+      return mergeSavedSets(a, b) as unknown as Json;
   }
 }
 
@@ -183,6 +188,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return Object.keys(mergeMateProgress(value, null)).length === 0;
     case 'mate2-today':
       return (parseToday(value)?.played.length ?? 0) === 0;
+    case 'saved-sets':
+      return Object.keys(parseSavedSets(value)).length === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

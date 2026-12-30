@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { DIFFICULTY_RATING_RANGES, RATING_BANDS, parseSampleQuery, splitMixedCount } from './woodpecker.ts';
+import { DIFFICULTY_RATING_RANGES, RATING_BANDS, parseSampleQuery, parseSetIds, splitMixedCount } from './woodpecker.ts';
 
 const total = (split: Record<string, number>) => Object.values(split).reduce((a, b) => a + b, 0);
 
@@ -93,4 +93,9 @@ test('the rating bands follow each other without a gap, and the setup shows the 
     const shown = band === 'expert' ? `${minRating}+` : `${minRating}–${maxRating - 1}`;
     assert.ok(panel.includes(`value: '${band}'`) && panel.includes(`range: '${shown}'`), `${band}: ${shown}`);
   });
+});
+
+test('a saved set asks for 1 to 1000 ids of the database, and nothing else', () => {
+  assert.deepEqual(parseSetIds({ ids: ['KEPe0', '00sHx'] }), ['KEPe0', '00sHx']);
+  for (const bad of [null, {}, { ids: [] }, { ids: 'KEPe0' }, { ids: ['KEPe0', 5] }, { ids: ["a' OR"] }, { ids: Array(1001).fill('KEPe0') }]) assert.equal(parseSetIds(bad), null);
 });

@@ -54,6 +54,7 @@ import { isLocalizedLang, splitLangPath, type SiteLang } from './src/i18n/paths.
 import {
   RATING_BANDS,
   parseSampleQuery,
+  parseSetIds,
   splitMixedCount,
   type RatingBand,
   type SampleDifficulty,
@@ -910,6 +911,33 @@ async function startServer() {
       res.status(500).json({
         error: err instanceof Error ? err.message : 'Failed to sample puzzles',
       });
+    }
+  });
+
+  // The puzzles of a saved Woodpecker set, by their ids and in the same order (src/utils/savedSets.ts). For an account of any plan: a set
+  // that was started stays the player's, also after Premium.
+  app.post('/api/puzzles/set', async (req, res) => {
+    const ids = parseSetIds(req.body);
+    if (!ids) {
+      res.status(400).json({ error: 'ids must be 1 to 1000 puzzle ids.' });
+      return;
+    }
+    const visitor = await tierOf(req.headers.authorization);
+    if (!visitor.ok) {
+      res.status(visitor.status).json({ error: visitor.error });
+      return;
+    }
+    if (visitor.tier === 'guest') {
+      res.status(403).json({ error: 'Log in to open your saved sets.' });
+      return;
+    }
+    try {
+      const find = getDb().prepare('SELECT * FROM puzzles WHERE puzzle_id = ?');
+      const rows = ids.map((id) => find.get(id) as RawPuzzleRow | undefined);
+      res.json({ puzzles: rows.filter((row): row is RawPuzzleRow => Boolean(row)).map(formatPuzzle) });
+    } catch (err) {
+      console.error('Failed to read a saved set:', err);
+      res.status(500).json({ error: 'Could not load puzzles. Check your connection.' });
     }
   });
 

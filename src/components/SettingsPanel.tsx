@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type {
   Difficulty,
   PuzzleMode,
@@ -38,6 +39,8 @@ interface SettingsPanelProps {
   tier: Tier;
   /** A guest who has already played the free trial set: the Start button becomes the sign-up card. */
   trialUsed?: boolean;
+  /** Under the Start button: the saved sets. */
+  children?: ReactNode;
 }
 
 /** What a guest can still play once the trial set is done. */
@@ -58,6 +61,7 @@ export default function SettingsPanel({
   error,
   tier,
   trialUsed = false,
+  children,
 }: SettingsPanelProps) {
   const puzzleMode: PuzzleMode = config.puzzleMode ?? 'endgame';
   const locks = useLocks(tier);
@@ -278,6 +282,7 @@ export default function SettingsPanel({
           </button>
         </>
       )}
+      {children}
     </div>
   );
 }

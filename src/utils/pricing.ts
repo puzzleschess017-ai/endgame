@@ -112,6 +112,7 @@ export function pricingGroups(): PricingGroup[] {
         row('Puzzles in a set', (tier) => (tier === 'guest' ? `${upTo(ACCESS.guest.woodpecker.counts)} (trial set)` : upTo(ACCESS[tier].woodpecker.counts))),
         row('Difficulty', (tier) => names(ACCESS[tier].woodpecker.difficulties)),
         row('Puzzle types', (tier) => names(ACCESS[tier].woodpecker.types)),
+        row('Sets saved for later, on every device', (tier) => (ACCESS[tier].woodpecker.save ? 'As many as you like' : false)),
       ],
     },
     {

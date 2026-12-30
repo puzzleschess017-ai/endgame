@@ -40,7 +40,7 @@ const PREMIUM_POINTS = [
   `Mate in 2: all ${MATE2_COUNT} puzzles`,
   `Endgame Trainer: all ${ENDGAMES_COUNT} endgames`,
   'Chess Eval: as many rounds as you like',
-  `Woodpecker: endgame sets and sets of up to ${most(ACCESS.premium.woodpecker.counts)} puzzles`,
+  `Woodpecker: endgames, up to ${most(ACCESS.premium.woodpecker.counts)} puzzles, and unlimited saved sets`,
   'Blindfold: mate in 1, 2 and 3, all 10 drills',
   `Review Mistakes: all of them, not just the newest ${ACCESS.free.review}`,
 ];
