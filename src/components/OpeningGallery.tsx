@@ -3,9 +3,8 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { BookOpen, Lock } from 'lucide-react';
 import DiagramBoard from './DiagramBoard';
-import { BackButton, cardClass, DoneMark, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
+import { BackButton, cardClass, DoneMark, FOCUS, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
 import { UnlockNotice, type Locks } from './locks';
-import { PRIMARY_BUTTON_CLASS } from './panelUi';
 import { SideDisc } from './PhoneBar';
 import { useAuth } from '../auth';
 import { OPENINGS } from '../theory/openings';
@@ -62,14 +61,16 @@ export function OpeningGallery({ title, group, onGroup, progress, due, onReview,
   return (
     <section className={SECTION_CLASS} aria-label="Opening Trainer" data-testid="opening-trainer">
       <GalleryHead title={title} count={`${count} of ${TRAINER_LINES.length} lines played`} short={`${count}/${TRAINER_LINES.length}`} part={count / TRAINER_LINES.length} countId="opening-count">
-        Learn every opening by playing it. Each line comes back just before you would forget it.
+        {/* The button in the line of the text: in a row of its own it pushed the boards down. */}
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span>Learn every opening by playing it. Each line comes back just before you would forget it.</span>
+          {due.length > 0 && (
+            <button type="button" onClick={onReview} className={`min-h-[36px] rounded-lg bg-[#39ff88] px-3.5 text-sm font-bold text-[#0d0d0d] hover:bg-[#5cff9d] sm:-my-1.5 sm:min-h-[32px] ${FOCUS}`} data-testid="review-due">
+              {due.length === 1 ? 'Review 1 line due today' : `Review ${due.length} lines due today`}
+            </button>
+          )}
+        </span>
       </GalleryHead>
-
-      {due.length > 0 && (
-        <button type="button" onClick={onReview} className={`${PRIMARY_BUTTON_CLASS} sm:!w-auto sm:self-start sm:!px-8`} data-testid="review-due">
-          {due.length === 1 ? 'Review 1 line due today' : `Review ${due.length} lines due today`}
-        </button>
-      )}
 
       <GalleryTabs
         label={title}
