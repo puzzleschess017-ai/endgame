@@ -30,7 +30,7 @@ export interface NavGroup {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'Every puzzle you miss comes back: the next day, after 3 days and after a week.', icon: 'review' };
 
-/** Four entries that are pages themselves: Woodpecker, the puzzles of the reels, the endgames, and what you missed in your own games. */
+/** Three entries that are pages themselves (Woodpecker, the puzzles of the reels, the endgames), and what you missed in your own games: a card in Tools. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'Hard mates in 2, among them the ones from our Instagram reels.', icon: 'mate' };
 const ENDGAME_ITEM: NavItem = { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' };
@@ -70,6 +70,7 @@ export const NAV_GROUPS: NavGroup[] = [
     intro: 'Check any position, train your openings and read short lessons.',
     icon: 'tools',
     items: [
+      GAMES_ITEM,
       { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Play your lines from memory', icon: 'openingTrainer' },
       { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
@@ -91,14 +92,14 @@ function groupEntry(groupId: string): MenuEntry {
 }
 
 /** The menu itself, in its order, on the rail of big screens and in the tabs of small ones. Every entry opens a page:
- * first the training, then the runs for a score, your own games and the tools. */
+ * first the training, then the runs for a score and the tools. Your Games is a card of
+ * Tools: its search field is on Home already. */
 export const MENU: MenuEntry[] = [
   { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker', icon: 'woodpecker' },
   { id: 'mate', href: '/mate-in-2', label: 'Mate in 2', icon: 'mate' },
   { id: 'endgames', href: '/endgame-trainer', label: 'Endgames', icon: 'endgameTrainer' },
   groupEntry('training'),
   groupEntry('puzzles'),
-  { id: 'games', href: '/games', label: 'Your Games', icon: 'games' },
   groupEntry('tools'),
   { id: 'premium', href: '/pricing', label: 'Premium', icon: 'premium' },
 ];
@@ -111,7 +112,7 @@ export interface SitePart extends Omit<NavItem, 'icon'> {
 /** The whole site, from the menu itself: a page added there is on the About page too. */
 export const SITE_PARTS: SitePart[] = [
   ...MENU.filter((entry) => entry.id !== 'premium').map((entry) => {
-    const page = [WOODPECKER_ITEM, MATE_ITEM, ENDGAME_ITEM, GAMES_ITEM].find((item) => item.href === entry.href);
+    const page = [WOODPECKER_ITEM, MATE_ITEM, ENDGAME_ITEM].find((item) => item.href === entry.href);
     if (page) return { ...page, items: [] };
     const { id, href, label, intro, items } = groupById(entry.id);
     return { id, href, label, text: intro, items };

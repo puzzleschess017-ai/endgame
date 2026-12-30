@@ -30,7 +30,6 @@ function railColours(name: RailIconName): CSSProperties {
 const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
   Challenges: { tr: 'Mücadele' },
-  'Your Games': { de: 'Partien' },
   'Mate in 2': { tr: 'Mat 2' },
 };
 
