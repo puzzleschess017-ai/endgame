@@ -2,7 +2,6 @@
  "Play": "Oyna",
  "Stats": "İstatistik",
  "Home": "Ana sayfa",
- "Dashboard": "Panel",
  "Play vs Computer": "Bilgisayara karşı oyna",
  "Puzzles": "Bulmacalar",
  "Woodpecker Method": "Woodpecker Yöntemi",
@@ -1862,7 +1861,6 @@
  "New badge!": "Yeni rozet!",
  "Close": "Kapat",
  "{n} more badges": "{n} rozet daha",
- "See them all on your dashboard": "Hepsini panonuzda görün",
  "+{n} this week": "Bu hafta +{n}",
  "-{n} this week": "Bu hafta -{n}",
  "Solve puzzles in Puzzle Streak, Survival, Woodpecker or the daily puzzle to get your rating.": "Reytinginizi almak için Bulmaca Serisi, Hayatta Kalma, Woodpecker veya günlük bulmacada bulmaca çözün.",
@@ -2098,7 +2096,6 @@
  "Review done for today": "Bugünlük inceleme bitti",
  "Next review:": "Sonraki inceleme:",
  "The queue is empty: every puzzle is learned.": "Sıra boş: tüm bulmacalar öğrenildi.",
- "Back to the Dashboard": "Panele dön",
  "Review Your Mistakes | Chess Tactics Guide": "Hatalarınızı Gözden Geçirin | Chess Tactics Guide",
  "The chess puzzles you missed come back tomorrow, after 3 days and after 7, until you solve them every time.": "Kaçırdığınız satranç bulmacaları, her seferinde çözene kadar yarın, 3 gün sonra ve 7 gün sonra geri gelir.",
  "Piece list": "Taş listesi",
@@ -4857,5 +4854,8 @@
  "Endgames": "Oyun sonu",
  "Check any position, train your openings and read short lessons.": "Her konumu kontrol et, açılışlarını çalış ve kısa dersler oku.",
  "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "Satranç Araçları ve Dersleri: Analiz, Açılışlar | Chess Tactics Guide",
- "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "Stockfish ile ücretsiz analiz tahtası, tahta düzenleyici, açılış antrenörü ve açılışlar, oyun sonları, taktikler ve dünya şampiyonları üzerine kısa dersler."
+ "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "Stockfish ile ücretsiz analiz tahtası, tahta düzenleyici, açılış antrenörü ve açılışlar, oyun sonları, taktikler ve dünya şampiyonları üzerine kısa dersler.",
+ "Challenges": "Meydan okumalar",
+ "Solve puzzles and beat your best score.": "Bulmacaları çöz ve en iyi sonucunu geç.",
+ "See them all on your home page": "Hepsini ana sayfanızda görün"
 }

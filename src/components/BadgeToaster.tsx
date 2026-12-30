@@ -60,7 +60,7 @@ function moreBadges(count: number): Badge {
     id: `more-${count}-${Date.now()}`,
     group: 'puzzles',
     name: `${count} more badges`,
-    description: 'See them all on your dashboard',
+    description: 'See them all on your home page',
     target: 1,
     value: () => 1,
     earned: true,

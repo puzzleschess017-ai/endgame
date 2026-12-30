@@ -2,7 +2,6 @@
  "Play": "بازی",
  "Stats": "آمار",
  "Home": "خانه",
- "Dashboard": "داشبورد",
  "Play vs Computer": "بازی با کامپیوتر",
  "Puzzles": "معماها",
  "Woodpecker Method": "روش دارکوب",
@@ -1862,7 +1861,6 @@
  "New badge!": "نشان جدید!",
  "Close": "بستن",
  "{n} more badges": "{n} نشان دیگر",
- "See them all on your dashboard": "همه را در داشبورد خود ببینید",
  "+{n} this week": "+{n} این هفته",
  "-{n} this week": "-{n} این هفته",
  "Solve puzzles in Puzzle Streak, Survival, Woodpecker or the daily puzzle to get your rating.": "برای گرفتن ریتینگ در زنجیره معما، بقا، دارکوب یا معمای روزانه معما حل کنید.",
@@ -2098,7 +2096,6 @@
  "Review done for today": "مرور امروز تمام شد",
  "Next review:": "مرور بعدی:",
  "The queue is empty: every puzzle is learned.": "صف خالی است: همه معماها یاد گرفته شده‌اند.",
- "Back to the Dashboard": "بازگشت به داشبورد",
  "Review Your Mistakes | Chess Tactics Guide": "مرور اشتباه‌ها | Chess Tactics Guide",
  "The chess puzzles you missed come back tomorrow, after 3 days and after 7, until you solve them every time.": "معماهای شطرنجی که از دست دادید فردا، ۳ روز بعد و ۷ روز بعد برمی‌گردند، تا هر بار حلشان کنید.",
  "Piece list": "فهرست مهره‌ها",
@@ -4857,5 +4854,8 @@
  "Endgames": "آخر بازی",
  "Check any position, train your openings and read short lessons.": "هر وضعیتی را بررسی کن، گشایش‌هایت را تمرین کن و درس‌های کوتاه بخوان.",
  "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "ابزارها و درس‌های شطرنج: تحلیل، گشایش‌ها | Chess Tactics Guide",
- "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "صفحهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، مربی گشایش و درس‌های کوتاه دربارهٔ گشایش‌ها، آخر بازی‌ها، تاکتیک و قهرمانان جهان."
+ "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "صفحهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، مربی گشایش و درس‌های کوتاه دربارهٔ گشایش‌ها، آخر بازی‌ها، تاکتیک و قهرمانان جهان.",
+ "Challenges": "چالش‌ها",
+ "Solve puzzles and beat your best score.": "معما حل کن و رکورد خودت را بشکن.",
+ "See them all on your home page": "همه را در صفحهٔ خانهٔ خود ببینید"
 }

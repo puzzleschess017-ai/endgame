@@ -28,10 +28,8 @@ function railColours(name: RailIconName): CSSProperties {
 
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
-  Dashboard: { sr: 'Početna', fr: 'Accueil', ja: 'ホーム', hi: 'होम' },
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
-  Home: { tr: 'Ana sayfa' },
-  'Your Games': { de: 'Partien' },
+  Challenges: { tr: 'Mücadele' },
   'Mate in 2': { tr: 'Mat 2' },
 };
 
@@ -60,10 +58,10 @@ function railItemState(active: boolean): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Every icon is a link: Puzzles, Blindfold and Tools open a page
+ * The menu of big screens: a narrow rail of big icons. Every icon is a link: Challenges, Blindfold and Tools open a page
  * with a card for each of their trainings (src/pages/HubPage.tsx). The statistics are in the profile menu, "My statistics".
  */
-function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
+function Rail({ path }: { path: string }) {
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a key={href} href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} no-underline ${railState(active, icon)}`} style={railColours(icon)}>
       <RailIcon name={icon} size={34} />
@@ -86,7 +84,7 @@ function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {
         </span>
       </a>
       <nav aria-label="Main menu" className="rail-nav flex-1 min-h-0 w-full overflow-y-auto flex flex-col items-center gap-0.5 pt-3 pb-3 [scrollbar-width:none]">
-        {link('/', signedIn ? 'Dashboard' : 'Home', 'home', path === '/')}
+        {link('/', 'Home', 'home', path === '/')}
         {MENU.filter((item) => item.id !== 'premium').map(entry)}
         {/* Alone at the bottom of the window. */}
         <div className="rail-foot mt-auto">{MENU.filter((item) => item.id === 'premium').map(entry)}</div>
@@ -332,7 +330,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
   const { session, tier, status } = useAuth();
   return (
     <>
-    <Rail path={path} signedIn={Boolean(session)} />
+    <Rail path={path} />
     <aside data-site-menu aria-label="Menu" className="xl:hidden bg-gradient-to-b from-[#0d0d0d] to-[#000000] border-b xl:border-b-0 xl:border-r border-white/10">
       <div className="flex flex-wrap xl:flex-col items-center xl:items-stretch gap-x-3 gap-y-2 px-4 pt-3 xl:pt-0 xl:flex-1 xl:min-h-0">
         {/* One row on a phone: the logo on the left, the level, the language and Login (or the account) on the right. */}
