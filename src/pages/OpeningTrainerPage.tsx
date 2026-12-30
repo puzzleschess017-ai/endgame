@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
-import { BackButton, UnderTabs } from '../components/gallery';
+import { BackButton, GalleryPage } from '../components/gallery';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import { useLocks } from '../components/locks';
 import { Moves, OpeningGallery, OpeningLines } from '../components/OpeningGallery';
@@ -314,7 +314,7 @@ export default function OpeningTrainerPage() {
         run ? undefined : opening ? (
           <OpeningLines opening={opening} progress={progress} needs={needs} locks={locks} onPick={play} onBack={() => back({})} current={shutOut ?? seen.line} offer={offer} />
         ) : (
-          <UnderTabs path="/opening-trainer">
+          <GalleryPage path="/opening-trainer">
             <OpeningGallery
               title={title}
               group={group}
@@ -326,7 +326,7 @@ export default function OpeningTrainerPage() {
               current={seen.opening}
               offer={offer}
             />
-          </UnderTabs>
+          </GalleryPage>
         )
       }
       panel={

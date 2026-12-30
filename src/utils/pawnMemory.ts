@@ -1,5 +1,6 @@
 // Pawn Memory (/pawn-memory): pawns stand on the board for a moment, then they are gone, and the player taps every square they stood
-// on. Level 1 has one pawn, every level has one more, until the board is full. Three boards: Easy 4×4, Medium 6×6 and Hard, the whole
+// on. Level 1 has one pawn, every level has one more, until one square is left empty (on a full board there is nothing
+// to remember). Three boards: Easy 4×4, Medium 6×6 and Hard, the whole
 // chessboard. The player chooses how long the pawns are seen. One wrong square ends the run.
 // Rules, the last choices and the best levels saved here (no React).
 import { FILES, RANKS } from './coordinates.ts';
@@ -11,7 +12,7 @@ export interface MemoryBoard {
   label: 'Easy' | 'Medium' | 'Hard';
   /** Squares on one side. */
   size: 4 | 6 | 8;
-  /** As many as the board has squares. */
+  /** One less than the board has squares. */
   levels: number;
   /** XP for every level cleared. */
   xp: number;
@@ -19,10 +20,10 @@ export interface MemoryBoard {
 }
 
 export const MEMORY_BOARDS: readonly MemoryBoard[] = [
-  { id: 'easy', label: 'Easy', size: 4, levels: 16, xp: 5, bestKey: 'ctg_pawn_memory_best_easy_v1' },
-  { id: 'medium', label: 'Medium', size: 6, levels: 36, xp: 10, bestKey: 'ctg_pawn_memory_best_medium_v1' },
+  { id: 'easy', label: 'Easy', size: 4, levels: 15, xp: 5, bestKey: 'ctg_pawn_memory_best_easy_v1' },
+  { id: 'medium', label: 'Medium', size: 6, levels: 35, xp: 10, bestKey: 'ctg_pawn_memory_best_medium_v1' },
   // The first board of the game: it keeps the key it had when it was the only one.
-  { id: 'hard', label: 'Hard', size: 8, levels: 64, xp: 15, bestKey: 'ctg_pawn_memory_best_v1' },
+  { id: 'hard', label: 'Hard', size: 8, levels: 63, xp: 15, bestKey: 'ctg_pawn_memory_best_v1' },
 ];
 
 /** How long the pawns can be seen, in seconds. */
@@ -43,13 +44,6 @@ export function pickPawns(level: number, size: number, random: () => number = Ma
   const picked = new Set<string>();
   while (picked.size < count) picked.add(rest.splice(Math.floor(random() * rest.length), 1)[0]);
   return picked;
-}
-
-/** Where a run may start: level 1, and every tenth level that has been cleared before. */
-export function startLevels(best: number, levels: number): number[] {
-  const starts = [1];
-  for (let level = 10; level <= Math.min(best, levels - 1); level += 10) starts.push(level);
-  return starts;
 }
 
 export function loadMemoryBest(board: MemoryBoard): number {

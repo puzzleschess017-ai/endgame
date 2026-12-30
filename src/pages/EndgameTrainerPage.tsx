@@ -9,7 +9,7 @@ import type { Key } from 'chessground/types';
 import { ArrowRight, BookOpen, Check, ChevronDown, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import EndgameGallery, { EndgameName } from '../components/EndgameGallery';
-import { BackButton, UnderTabs } from '../components/gallery';
+import { BackButton, GalleryPage } from '../components/gallery';
 import { useLocks } from '../components/locks';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
@@ -377,7 +377,7 @@ export default function EndgameTrainerPage() {
       belowBoard={started && !wide ? controls : undefined}
       instead={
         started ? undefined : (
-          <UnderTabs path="/endgame-trainer">
+          <GalleryPage path="/endgame-trainer">
             <EndgameGallery
               title={TRAINING_TEXTS['/endgame-trainer'].h1}
               chapter={chapter}
@@ -392,7 +392,7 @@ export default function EndgameTrainerPage() {
               current={opened || run.current > 0 ? endgame : undefined}
               offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic' && e.goal === 'win').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
             />
-          </UnderTabs>
+          </GalleryPage>
         )
       }
       panel={

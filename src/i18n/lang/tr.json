@@ -4875,7 +4875,6 @@
  "Black is a bit better": "Siyah biraz daha iyi",
  "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "Beş cevaptan birini seçersiniz: beyaz ya da siyah kazanıyor, beyaz ya da siyah biraz daha iyi, ya da eşit.",
  "A bit better is about one to two pawns, winning is more than three.": "Biraz daha iyi: yaklaşık bir ila iki piyon. Kazanıyor: üçten fazla.",
- "Trainer and theory": "Antrenör ve teori",
  "Look at your own games, check any position and read short lessons.": "Oyunlarınıza bakın, istediğiniz konumu kontrol edin ve kısa dersler okuyun.",
  "Chess Tools: Analysis Board and Board Editor | Chess Tactics Guide": "Satranç araçları: analiz tahtası ve konum düzenleyici | Chess Tactics Guide",
  "A free analysis board with Stockfish, a board editor, puzzles from your own games, and short lessons on tactics and the world champions.": "Stockfish'li ücretsiz analiz tahtası, konum düzenleyici, kendi oyunlarınızdan bulmacalar, taktik ve dünya şampiyonları üzerine kısa dersler.",
@@ -5010,8 +5009,6 @@
  "It trains you to hold a picture of the board in your head, and you need that picture when you calculate. It is a warm-up: it does not replace solving puzzles and playing.": "Tahtanın resmini kafanızda tutmayı çalıştırır; hesap yaparken bu resme ihtiyacınız vardır. Bu bir ısınmadır: bulmaca çözmenin ve oynamanın yerini tutmaz.",
  "How many pawns can people remember?": "İnsanlar kaç piyon hatırlayabilir?",
  "Most people can hold only a few separate things in mind at once. Whoever sees groups of pawns instead of single squares gets much further.": "Çoğu insan aynı anda yalnızca birkaç ayrı şeyi aklında tutabilir. Tek tek kareler yerine piyon gruplarını gören çok daha ileri gider.",
- "Do I always have to start at level 1?": "Her zaman 1. seviyeden mi başlamalıyım?",
- "No. Once you have cleared level 10, you can also start there, and later at 20, 30 and so on.": "Hayır. 10. seviyeyi bir kez geçtiğinizde oradan da başlayabilirsiniz, sonra 20, 30 ve böyle devam eder.",
  "Is Pawn Memory free?": "Piyon Hafızası ücretsiz mi?",
  "Chess Puzzles and Challenges: Five Ways to Train | Chess Tactics Guide": "Satranç bulmacaları ve meydan okumalar: çalışmanın beş yolu | Chess Tactics Guide",
  "Free chess puzzles that get harder one by one: Puzzle Streak, Puzzle Survival and Puzzle Sprint. And two more: Chess Eval and Pawn Memory.": "Birer birer zorlaşan ücretsiz satranç bulmacaları: Bulmaca Serisi, Bulmaca Hayatta Kalma ve Puzzle Sprint. Ve iki tane daha: Konumu değerlendir ve Piyon Hafızası.",
@@ -5027,12 +5024,10 @@
  "Ended at level": "Bittiği seviye",
  "Found": "Bulunan",
  "The pawns show for a moment, then they are gone. Tap every square they stood on.": "Piyonlar bir an görünür, sonra kaybolur. Durdukları her kareye dokunun.",
- "Start at level": "Başlangıç seviyesi",
  "Settings": "Ayarlar",
  "A visual memory test on a chessboard: the pawns show for a moment, then you tap where they stood. Three boards, 4×4, 6×6 and 8×8, and one more pawn on every level.": "Satranç tahtasında görsel hafıza testi: piyonlar bir an görünür, sonra durdukları yerlere dokunursunuz. Üç tahta, 4×4, 6×6 ve 8×8, ve her seviyede bir piyon daha.",
  "A visual memory test on a chessboard. The pawns show for a moment, then they are gone, and you tap every square they stood on.": "Satranç tahtasında görsel hafıza testi. Piyonlar bir an görünür, sonra kaybolur ve siz durdukları her kareye dokunursunuz.",
  "Choose the board: Easy is 4×4, Medium is 6×6 and Hard is the whole chessboard, 8×8.": "Tahtayı seçin: Kolay 4×4, Orta 6×6, Zor ise bütün satranç tahtasıdır, 8×8.",
- "Level 1 has one pawn, and every level adds one more, until the board is full.": "1. seviyede bir piyon vardır, tahta dolana kadar her seviye bir tane ekler.",
  "The pawns can stand on any square of the board from the first level on.": "Piyonlar ilk seviyeden itibaren tahtanın herhangi bir karesinde durabilir.",
  "Yes, all three boards and all their levels, with or without an account. A free account keeps your best levels on every device.": "Evet, üç tahta ve bütün seviyeleri, hesapla ya da hesapsız. Ücretsiz hesap en iyi seviyelerinizi her cihazda saklar.",
  "For each level you clear: more on a larger board.": "Geçtiğiniz her seviye için: daha büyük tahtada daha fazla.",
@@ -5040,5 +5035,6 @@
  "I remembered {n} pawns on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "Piyon Hafızası oyununda {n} piyon hatırladım, tahta {n}×{n}. Geçebilir misin? https://www.chesstacticsguide.com/pawn-memory",
  "One wrong square ends the run.": "Tek bir yanlış kare turu bitirir.",
  "You choose how long you see the pawns: 3, 5 or 10 seconds.": "Piyonları ne kadar göreceğinizi siz seçersiniz: 3, 5 ya da 10 saniye.",
- "Cancel in the first {n} days and you pay nothing.": "İlk {n} gün içinde iptal edin, hiçbir şey ödemezsiniz."
+ "Cancel in the first {n} days and you pay nothing.": "İlk {n} gün içinde iptal edin, hiçbir şey ödemezsiniz.",
+ "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "1. seviyede bir piyon vardır, yalnızca tek bir kare boş kalana kadar her seviye bir tane ekler."
 }

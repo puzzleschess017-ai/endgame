@@ -4875,7 +4875,6 @@
  "Black is a bit better": "سیاه کمی بهتر است",
  "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "یکی از پنج پاسخ را انتخاب می‌کنید: سفید یا سیاه برنده است، سفید یا سیاه کمی بهتر است، یا برابر است.",
  "A bit better is about one to two pawns, winning is more than three.": "کمی بهتر یعنی حدود یک تا دو پیاده، برنده یعنی بیش از سه پیاده.",
- "Trainer and theory": "مربی و تئوری",
  "Look at your own games, check any position and read short lessons.": "بازی‌های خود را ببینید، هر وضعیتی را بررسی کنید و درس‌های کوتاه بخوانید.",
  "Chess Tools: Analysis Board and Board Editor | Chess Tactics Guide": "ابزارهای شطرنج: تختهٔ تحلیل و ویرایشگر صفحه | Chess Tactics Guide",
  "A free analysis board with Stockfish, a board editor, puzzles from your own games, and short lessons on tactics and the world champions.": "تختهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، معماهایی از بازی‌های خودتان و درس‌های کوتاه دربارهٔ تاکتیک و قهرمانان جهان.",
@@ -5010,8 +5009,6 @@
  "It trains you to hold a picture of the board in your head, and you need that picture when you calculate. It is a warm-up: it does not replace solving puzzles and playing.": "به شما تمرین می‌دهد تصویر صفحه را در ذهن نگه دارید و هنگام محاسبه به همین تصویر نیاز دارید. این گرم کردن است: جای حل معما و بازی کردن را نمی‌گیرد.",
  "How many pawns can people remember?": "مردم چند پیاده را می‌توانند به خاطر بسپارند؟",
  "Most people can hold only a few separate things in mind at once. Whoever sees groups of pawns instead of single squares gets much further.": "بیشتر مردم در یک لحظه فقط چند چیز جدا از هم را در ذهن نگه می‌دارند. کسی که به جای خانه‌های تکی گروه‌های پیاده را می‌بیند بسیار جلوتر می‌رود.",
- "Do I always have to start at level 1?": "آیا همیشه باید از سطح 1 شروع کنم؟",
- "No. Once you have cleared level 10, you can also start there, and later at 20, 30 and so on.": "نه. وقتی سطح 10 را گذراندید، می‌توانید از همان‌جا هم شروع کنید و بعدتر از 20، 30 و همین‌طور ادامه دهید.",
  "Is Pawn Memory free?": "آیا حافظه پیاده‌ها رایگان است؟",
  "Chess Puzzles and Challenges: Five Ways to Train | Chess Tactics Guide": "معماها و چالش‌های شطرنج: پنج روش تمرین | Chess Tactics Guide",
  "Free chess puzzles that get harder one by one: Puzzle Streak, Puzzle Survival and Puzzle Sprint. And two more: Chess Eval and Pawn Memory.": "معماهای رایگان شطرنج که یکی‌یکی سخت‌تر می‌شوند: زنجیره معما، بقای معما و Puzzle Sprint. و دو چالش دیگر: ارزیابی وضعیت و حافظه پیاده‌ها.",
@@ -5027,12 +5024,10 @@
  "Ended at level": "پایان در سطح",
  "Found": "پیدا شده",
  "The pawns show for a moment, then they are gone. Tap every square they stood on.": "پیاده‌ها لحظه‌ای دیده می‌شوند و ناپدید می‌شوند. هر خانه‌ای را که در آن بودند لمس کنید.",
- "Start at level": "شروع از سطح",
  "Settings": "تنظیمات",
  "A visual memory test on a chessboard: the pawns show for a moment, then you tap where they stood. Three boards, 4×4, 6×6 and 8×8, and one more pawn on every level.": "آزمون حافظه دیداری روی صفحه شطرنج: پیاده‌ها لحظه‌ای دیده می‌شوند و بعد جایشان را لمس می‌کنید. سه صفحه، 4×4، 6×6 و 8×8، و در هر سطح یک پیاده بیشتر.",
  "A visual memory test on a chessboard. The pawns show for a moment, then they are gone, and you tap every square they stood on.": "آزمون حافظه دیداری روی صفحه شطرنج. پیاده‌ها لحظه‌ای دیده می‌شوند، ناپدید می‌شوند و شما هر خانه‌ای را که در آن بودند لمس می‌کنید.",
  "Choose the board: Easy is 4×4, Medium is 6×6 and Hard is the whole chessboard, 8×8.": "صفحه را انتخاب کنید: آسان 4×4 است، متوسط 6×6 و سخت تمام صفحه شطرنج، 8×8.",
- "Level 1 has one pawn, and every level adds one more, until the board is full.": "سطح 1 یک پیاده دارد و هر سطح یکی اضافه می‌کند تا صفحه پر شود.",
  "The pawns can stand on any square of the board from the first level on.": "پیاده‌ها از همان سطح اول می‌توانند در هر خانه صفحه باشند.",
  "Yes, all three boards and all their levels, with or without an account. A free account keeps your best levels on every device.": "بله، هر سه صفحه و همه سطح‌هایشان، با حساب یا بدون آن. حساب رایگان بهترین سطح‌های شما را در همه دستگاه‌ها نگه می‌دارد.",
  "For each level you clear: more on a larger board.": "برای هر سطحی که می‌گذرانید: در صفحه بزرگ‌تر بیشتر.",
@@ -5040,5 +5035,6 @@
  "I remembered {n} pawns on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "در حافظه پیاده‌ها {n} پیاده را روی صفحه {n}×{n} به خاطر سپردم. می‌توانی بهتر شوی؟ https://www.chesstacticsguide.com/pawn-memory",
  "One wrong square ends the run.": "یک خانه اشتباه بازی را تمام می‌کند.",
  "You choose how long you see the pawns: 3, 5 or 10 seconds.": "خودتان انتخاب می‌کنید پیاده‌ها چه مدت دیده شوند: 3، 5 یا 10 ثانیه.",
- "Cancel in the first {n} days and you pay nothing.": "در {n} روز اول لغو کنید و چیزی نمی‌پردازید."
+ "Cancel in the first {n} days and you pay nothing.": "در {n} روز اول لغو کنید و چیزی نمی‌پردازید.",
+ "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "سطح 1 یک پیاده دارد و هر سطح یکی اضافه می‌کند تا فقط یک خانه خالی بماند."
 }
