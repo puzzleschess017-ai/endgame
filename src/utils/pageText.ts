@@ -193,6 +193,100 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/pawn-memory', label: 'Start at level 1' },
   },
+  '/loose-pieces': {
+    h1: 'Loose Pieces',
+    paragraphs: ['A piece that nobody defends is a loose piece. This exercise shows positions from real games, and you tap every loose piece you see before the minute is over.'],
+    sections: [
+      {
+        heading: 'How Loose Pieces works',
+        bullets: [
+          'Every position has two to five loose pieces, of both colours. When you have found them all, the next one comes.',
+          'Kings and pawns do not count.',
+          'A tap on a defended piece costs 3 seconds.',
+          'A pinned piece still counts as a defender.',
+        ],
+      },
+      {
+        heading: 'Why loose pieces matter',
+        bullets: [
+          'A fork or a discovered attack wins something when one of the two targets is not defended.',
+          'Before every move, ask which pieces are loose: first the ones of your opponent, then your own.',
+        ],
+      },
+    ],
+    start: { href: '/loose-pieces', label: 'Start a minute' },
+  },
+  '/memory-cards': {
+    h1: 'Chess Memory Cards',
+    paragraphs: ['A memory game with chess pieces. The cards lie face down: turn two over, and if they show the same piece in the same colour they stay open.'],
+    sections: [
+      {
+        heading: 'How Memory Cards works',
+        bullets: [
+          'Level 1 has two pairs, and every level adds one, up to all twelve pieces on level 11.',
+          'White and black pieces are different: a white knight and a black knight are not a pair.',
+          'Every level allows only a few misses. When they are used up, you try the same level again.',
+          'The cards lie differently every time.',
+        ],
+      },
+      {
+        heading: 'How to remember the cards',
+        bullets: [
+          'Turn over a new card first, and only then one you have seen: a known card first gives nothing away.',
+          'Give every card a place in words, for example: queen in the corner, rook next to it.',
+          'Work row by row, so that you always know which cards you have seen.',
+        ],
+      },
+    ],
+    start: { href: '/memory-cards', label: 'Start with two pairs' },
+  },
+  '/knights-tour': {
+    h1: "Knight's Tour",
+    paragraphs: ["The Knight's Tour is an old chess puzzle: the knight goes over the whole board and stands on every square exactly once."],
+    sections: [
+      {
+        heading: "How the Knight's Tour works",
+        bullets: [
+          'Choose the board: Easy is 5×5, Medium is 6×6 and Hard is the whole chessboard, 8×8.',
+          'The knight starts on a square from which the tour can be done, and it is another one every time.',
+          'The dots show where it can jump. You can take back as many jumps as you like.',
+          'The button Ways out shows how many ways out every next square has.',
+        ],
+      },
+      {
+        heading: "How to solve the Knight's Tour",
+        bullets: [
+          'Always jump to the square with the fewest ways out. This rule was found by H. C. von Warnsdorff in 1823, and it nearly always works.',
+          'Visit the corners and the edges first: they are the easiest squares to leave behind.',
+          'When you are stuck, take back a few jumps, not only one: the mistake was usually made earlier.',
+        ],
+      },
+    ],
+    start: { href: '/knights-tour', label: 'Start on the 5×5 board' },
+  },
+  '/eight-queens': {
+    h1: '8 Queens Puzzle',
+    paragraphs: ['Place eight queens on the chessboard so that none of them attacks another. The puzzle is from 1848, and it has 92 solutions.'],
+    sections: [
+      {
+        heading: 'How the 8 Queens puzzle works',
+        bullets: [
+          'Start with 4 queens on a 4×4 board, then 5, 6 and 7, up to 8 queens on the chessboard.',
+          'No two queens may stand on the same rank, file or diagonal. Queens that attack each other turn red.',
+          'Every board has several solutions: 2, 10, 4, 40 and 92. The page remembers the ones you have found.',
+        ],
+      },
+      {
+        heading: 'How to solve it',
+        bullets: [
+          'Every file needs exactly one queen, so go file by file from left to right.',
+          'Try a knight’s jump from one queen to the next: two queens a knight’s jump apart never attack each other.',
+          'Turn or mirror a solution and you usually have a new one.',
+        ],
+      },
+    ],
+    start: { href: '/eight-queens', label: 'Start with 4 queens' },
+  },
   '/sprint': {
     h1: 'Puzzle Sprint',
     paragraphs: [

@@ -23,9 +23,10 @@ function Best({ line }: { line?: StatLine }) {
   );
 }
 
-function Card({ item, line }: { item: NavItem; line?: StatLine }) {
+/** `beside`: the icon next to the text on a wide screen, so that a long list fits without scrolling. */
+function Card({ item, line, beside }: { item: NavItem; line?: StatLine; beside: boolean }) {
   return (
-    <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5`}>
+    <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5 ${beside ? 'lg:flex-row lg:items-center' : ''}`}>
       <MenuIcon id={item.id} size={42} />
       <span className="min-w-0 flex-1 flex flex-col gap-1.5">
         <span className="text-lg font-bold leading-tight text-white">{item.label}</span>
@@ -47,7 +48,7 @@ export default function HubPage({ id }: { id: string }) {
     <ul className={`grid gap-3 sm:gap-4 ${items.length % 3 === 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
       {items.map((item) => (
         <li key={item.id}>
-          <Card item={item} line={modes[item.id]?.[0]} />
+          <Card item={item} line={modes[item.id]?.[0]} beside={items.length > 6} />
         </li>
       ))}
     </ul>

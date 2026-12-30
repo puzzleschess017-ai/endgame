@@ -14,6 +14,10 @@ import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../
 import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
 import { EVAL_BEST_KEY, EVAL_SEEN_KEY, EVAL_TODAY_KEY } from '../utils/chessEval.ts';
 import { MEMORY_BOARDS } from '../utils/pawnMemory.ts';
+import { TOUR_BOARDS } from '../utils/knightsTour.ts';
+import { QUEENS_KEY } from '../utils/queens.ts';
+import { CARDS_BEST_KEY } from '../utils/memoryCards.ts';
+import { LOOSE_BEST_KEY } from '../utils/loosePieces.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
@@ -50,6 +54,11 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: EVAL_BEST_KEY, kind: 'best-number' },
   // Pawn Memory: the best level on each of its boards.
   ...MEMORY_BOARDS.map((board) => ({ key: board.bestKey, kind: 'best-number' as const })),
+  // Knight's Tour the same; the solutions found in 8 Queens are a list like the solved problems; and the highest level of Memory Cards.
+  ...TOUR_BOARDS.map((board) => ({ key: board.bestKey, kind: 'best-number' as const })),
+  { key: QUEENS_KEY, kind: 'mate2' },
+  { key: CARDS_BEST_KEY, kind: 'best-number' },
+  { key: LOOSE_BEST_KEY, kind: 'best-number' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);

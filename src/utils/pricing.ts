@@ -58,6 +58,7 @@ export function pricingGroups(): PricingGroup[] {
       rows: [
         row('Puzzle Streak, Survival, Sprint and the daily puzzle', () => true),
         row('Pawn Memory, Coordinate Training and Blindfold vs Computer', () => true),
+        row("Loose Pieces, Memory Cards, Knight's Tour and 8 Queens", () => true),
         row('Board Analysis with Stockfish and every lesson', canUseEngine),
       ],
     },

@@ -170,10 +170,46 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/loose-pieces',
+    title: 'Loose Pieces: Find the Undefended Pieces | Chess Tactics Guide',
+    description:
+      'A one-minute chess exercise: in positions from real games, tap every piece nobody defends. Undefended pieces are where forks and other tactics start.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/pawn-memory',
     title: 'Chess Memory Test: Remember the Pawns | Chess Tactics Guide',
     description:
       'A visual memory test on a chessboard: the pawns show for a moment, then you tap where they stood. Three boards, 4×4, 6×6 and 8×8, and one more pawn on every level.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/memory-cards',
+    title: "Chess Memory Game: Match the Pieces | Chess Tactics Guide",
+    description:
+      "A memory card game with chess pieces: turn two cards over and find the pairs. Eleven levels, from two pairs to all twelve pieces, free and without an account.",
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/knights-tour',
+    title: "Knight's Tour Puzzle Online: 5×5, 6×6 and 8×8 | Chess Tactics Guide",
+    description:
+      "Play the Knight's Tour online: take the knight over the whole board and visit every square once. Three boards, 5×5, 6×6 and 8×8, with take-backs and a hint.",
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
+    path: '/eight-queens',
+    title: "8 Queens Puzzle Online: Can You Find All 92? | Chess Tactics Guide",
+    description:
+      "Play the 8 Queens puzzle online: place the queens so that none attacks another. Start with 4 queens on a 4×4 board and work up to all 92 solutions on 8×8.",
     indexable: true,
     kind: 'app',
     priority: 0.8,

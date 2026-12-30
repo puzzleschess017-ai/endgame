@@ -9,6 +9,10 @@ import { ENDGAME_HINT_XP, ENDGAME_XP } from '../utils/endgameTrainer';
 import { OPENING_LEARN_XP, OPENING_REVIEW_XP } from '../utils/openingProgress';
 import { useSyncVersion } from '../sync';
 import { MEMORY_BOARDS } from '../utils/pawnMemory';
+import { TOUR_BOARDS } from '../utils/knightsTour';
+import { QUEENS_XP } from '../utils/queens';
+import { LOOSE_XP } from '../utils/loosePieces';
+import { CARD_LEVELS, cardsXp } from '../utils/memoryCards';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 import { DAILY_BONUS_XP, DRILL_XP, LEVEL_TITLES, levelFor, loadXp, PROGRESS_EVENT, xpAtLevel } from '../utils/xp';
@@ -65,6 +69,10 @@ export default function LevelsPage() {
     { what: 'A blindfold answer', how: 'Blindfold training', xp: `${DRILL_XP.blindfold} XP`, note: 'For each right answer.' },
     { what: 'A drill answer', how: 'Training drills', xp: `${DRILL_XP.drills} XP`, note: 'For each right answer.' },
     { what: 'A memory level', how: 'Pawn Memory', xp: `${MEMORY_BOARDS[0].xp}–${MEMORY_BOARDS[MEMORY_BOARDS.length - 1].xp} XP`, note: 'For each level you clear: more on a larger board.' },
+    { what: 'A loose piece', how: 'Loose Pieces', xp: `${LOOSE_XP} XP`, note: 'For each one you find.' },
+    { what: 'A level of cards', how: 'Memory Cards', xp: `${cardsXp(1)}–${cardsXp(CARD_LEVELS)} XP`, note: 'One for every pair in it.' },
+    { what: 'A whole tour', how: "Knight's Tour", xp: `${TOUR_BOARDS[0].xp}–${TOUR_BOARDS[TOUR_BOARDS.length - 1].xp} XP`, note: 'When every square is visited: more on a larger board.' },
+    { what: 'A solution', how: '8 Queens', xp: `${QUEENS_XP} XP`, note: 'For each one you had not found before.' },
     { what: 'A square found', how: 'Coordinate Training', xp: `${DRILL_XP.coordinates} XP`, note: 'For each right square.' },
   ];
 
