@@ -99,10 +99,10 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
  * "Get Premium" link to the Pricing tab for the rest. A Premium account sees nothing.
  * A guest sees both side by side, to keep the panel short; `accountLink` is false where the page already has its
  * own "create an account" button for guests (Blindfold), and
- * then only the Premium link is shown. `endgames`: the endgames are all that Premium adds here (Woodpecker), so the link
- * says that and not "every option".
+ * then only the Premium link is shown. `woodpecker`: what Premium adds there (the endgames, the bigger sets and the saved sets),
+ * so the link says that and not "every option".
  */
-export function UnlockLinks({ tier, accountLink = true, endgames = false }: { tier: Tier; accountLink?: boolean; endgames?: boolean }) {
+export function UnlockLinks({ tier, accountLink = true, woodpecker = false }: { tier: Tier; accountLink?: boolean; woodpecker?: boolean }) {
   if (tier === 'premium') return null;
   const focus = 'focus-visible:outline-2 focus-visible:outline-[#39ff88]';
   if (tier === 'guest' && accountLink) {
@@ -127,7 +127,7 @@ export function UnlockLinks({ tier, accountLink = true, endgames = false }: { ti
           <Crown aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 text-left leading-tight">
             <span className="fit-text block text-[13px] font-bold whitespace-nowrap overflow-hidden">Get Premium</span>
-            <span className="fit-text block text-[11px] font-semibold opacity-80 whitespace-nowrap overflow-hidden">{endgames ? 'unlocks endgames' : 'unlocks every option'}</span>
+            <span className="fit-text block text-[11px] font-semibold opacity-80 whitespace-nowrap overflow-hidden">{woodpecker ? 'endgames and saved sets' : 'unlocks every option'}</span>
           </span>
         </a>
       </div>
@@ -137,9 +137,9 @@ export function UnlockLinks({ tier, accountLink = true, endgames = false }: { ti
     <a
       href="/pricing?from=settings"
       data-testid="get-premium-link"
-      className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[13px] font-bold text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
+      className={`flex items-center justify-center gap-2 rounded-xl border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-center leading-snug text-[13px] font-bold text-amber-300 no-underline hover:bg-amber-300/15 ${focus}`}
     >
-      <Crown aria-hidden="true" className="h-4 w-4" /> {endgames ? 'Get Premium: unlock endgames' : 'Get Premium: unlock every option'}
+      <Crown aria-hidden="true" className="h-4 w-4 shrink-0" /> {woodpecker ? 'Premium: endgames and saved sets' : 'Get Premium: unlock every option'}
     </a>
   );
 }
