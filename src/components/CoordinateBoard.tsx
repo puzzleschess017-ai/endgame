@@ -3,7 +3,8 @@ import type { BoardTheme } from '../types';
 import { BOARD_FRAME_CLASS, BOARD_THEMES, snapBoardSize } from '../utils/appearance';
 import { FILES, RANKS, isDarkSquare } from '../utils/coordinates';
 
-export type SquareMark = 'correct' | 'wrong' | 'missed';
+export type SquareMark = 'correct' | 'wrong' | 'missed' | 'visited' | 'here' | 'attacked';
+export type SmallBoardSize = 4 | 5 | 6 | 7 | 8;
 
 interface CoordinateBoardProps {
   orientation: 'white' | 'black';
@@ -17,15 +18,24 @@ interface CoordinateBoardProps {
   /** The squares are called by their names for a screen reader (where finding the name is not the exercise). */
   named?: boolean;
   /** Squares on one side: a smaller board fills the same frame with larger squares. */
-  size?: 4 | 6 | 8;
+  size?: SmallBoardSize;
+  /** A number on a square: the order the knight came there in. */
+  labels?: Partial<Record<string, string>>;
+  /** Squares that can be gone to now: a dot, or a number instead of it. */
+  dots?: Partial<Record<string, string | true>>;
+  /** A square with a piece on it is a switch that is on (for a screen reader): a queen is put down and taken off with the same press. */
+  toggles?: boolean;
 }
 
-const GRID_CLASS = { 4: 'grid-cols-4 grid-rows-4', 6: 'grid-cols-6 grid-rows-6', 8: 'grid-cols-8 grid-rows-8' };
+const GRID_CLASS = { 4: 'grid-cols-4 grid-rows-4', 5: 'grid-cols-5 grid-rows-5', 7: 'grid-cols-7 grid-rows-7', 6: 'grid-cols-6 grid-rows-6', 8: 'grid-cols-8 grid-rows-8' };
 
 const MARK_CLASS: Record<SquareMark, string> = {
   correct: 'bg-[#39ff88]/75',
   wrong: 'bg-[#ff5a5a]/75',
   missed: 'bg-[#fbbf24]/70',
+  visited: 'bg-[#1f8f55]/80',
+  here: 'bg-[#fbbf24]/70',
+  attacked: 'bg-[#0d0d0d]/45',
 };
 
 /**
@@ -40,6 +50,9 @@ export default function CoordinateBoard({
   pieces,
   named = false,
   size = 8,
+  labels,
+  dots,
+  toggles = false,
 }: CoordinateBoardProps) {
   const colors = BOARD_THEMES.find((t) => t.id === theme) ?? BOARD_THEMES[0];
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +101,17 @@ export default function CoordinateBoard({
             const content = (
               <>
                 {mark && <span aria-hidden="true" className={`absolute inset-0 ${MARK_CLASS[mark]}`} />}
+                {dots?.[square] === true && <span aria-hidden="true" className="absolute inset-[34%] rounded-full bg-[#0d0d0d]/45" />}
+                {typeof dots?.[square] === 'string' && (
+                  <span aria-hidden="true" className="absolute inset-[22%] flex items-center justify-center rounded-full bg-[#0d0d0d]/75 text-[min(5vw,20px)] font-bold leading-none text-white tabular-nums">
+                    {dots[square]}
+                  </span>
+                )}
+                {labels?.[square] && (
+                  <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[min(5vw,20px)] font-bold text-white tabular-nums">
+                    {labels[square]}
+                  </span>
+                )}
                 {piece && <img src={piece} alt="" draggable={false} className="absolute inset-0 h-full w-full pointer-events-none" />}
               </>
             );
@@ -106,6 +130,7 @@ export default function CoordinateBoard({
                 type="button"
                 data-square={square}
                 aria-label={named ? square : 'Board square'}
+                aria-pressed={toggles ? !!piece : undefined}
                 onClick={() => onSquareClick(square)}
                 className={`${base} cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]`}
               >

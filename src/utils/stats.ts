@@ -10,6 +10,10 @@ import { activeCount, isLearned, loadReview } from './mistakeReview';
 import { SPRINT_DURATIONS, loadSprintBests } from './sprint';
 import { loadBestStreak } from './streak';
 import { loadMemoryBest, MEMORY_BOARDS } from './pawnMemory';
+import { loadTourBest, TOUR_BOARDS } from './knightsTour';
+import { foundOn, loadQueens, QUEENS_SIZES, QUEENS_SOLUTIONS } from './queens';
+import { CARD_LEVELS, loadCardsBest } from './memoryCards';
+import { loadLooseBest } from './loosePieces';
 import { loadSurvivalBest } from './survival';
 import { EVAL_MAX, loadEvalBest } from './chessEval';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
@@ -100,6 +104,19 @@ export function collectHomeStats(): HomeStats {
     .map((board) => ({ board, best: loadMemoryBest(board) }))
     .filter((b) => b.best > 0)
     .map((b) => ({ label: b.board.label, value: `${b.best} / ${b.board.levels}` }));
+  const tourLines: StatLine[] = [...TOUR_BOARDS]
+    .reverse()
+    .map((board) => ({ board, best: loadTourBest(board) }))
+    .filter((b) => b.best > 0)
+    .map((b) => ({ label: b.board.label, value: `${b.best} / ${b.board.size ** 2}` }));
+  const queensFound = loadQueens();
+  const queensLines: StatLine[] = Object.keys(queensFound).length > 0
+    ? [{ label: 'Solutions found', value: `${QUEENS_SIZES.reduce((sum, n) => sum + foundOn(n, queensFound), 0)} / ${QUEENS_SIZES.reduce((sum, n) => sum + QUEENS_SOLUTIONS[n], 0)}` }]
+    : [];
+  const bestLoose = loadLooseBest();
+  const looseLines: StatLine[] = bestLoose > 0 ? [{ label: 'Best run', value: String(bestLoose) }] : [];
+  const bestCards = loadCardsBest();
+  const cardsLines: StatLine[] = bestCards > 0 ? [{ label: 'Levels cleared', value: `${bestCards} / ${CARD_LEVELS}` }] : [];
 
   const blindfoldBests = MATE_IN_OPTIONS.flatMap((mateIn) =>
     BLINDFOLD_LEVELS.map((level) => ({ mateIn, level, best: loadBlindfoldBest(level, mateIn) })),
@@ -142,6 +159,10 @@ export function collectHomeStats(): HomeStats {
     survivalLines.length +
     evalLines.length +
     memoryLines.length +
+    tourLines.length +
+    queensLines.length +
+    cardsLines.length +
+    looseLines.length +
     blindfoldLines.length +
     drillLines.length +
     sprintLines.length +
@@ -167,6 +188,10 @@ export function collectHomeStats(): HomeStats {
       survival: survivalLines,
       'chess-eval': evalLines,
       'pawn-memory': memoryLines,
+      'knights-tour': tourLines,
+      'eight-queens': queensLines,
+      'memory-cards': cardsLines,
+      'loose-pieces': looseLines,
       sprint: sprintLines,
       blindfold: blindfoldLines,
       'blindfold-drills': drillLines,

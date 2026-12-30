@@ -166,6 +166,38 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/loose-pieces': {
+    heading: 'Common questions',
+    items: [
+      { q: 'What is a loose piece in chess?', a: 'A piece that no piece or pawn of its own side defends. If it is attacked, it has to move or it is lost.' },
+      { q: 'Where do the positions come from?', a: 'From real games: they are the starting positions of puzzles in the open Lichess database.' },
+      { q: 'What is a good result?', a: 'There is no fixed number. First look for fewer wrong taps, and the speed comes by itself. Your best is saved, so you can see it grow.' },
+    ],
+  },
+  '/memory-cards': {
+    heading: 'Common questions',
+    items: [
+      { q: 'Do I start again when I run out of misses?', a: 'No. You try the same level again with new cards, and the levels you have cleared stay yours.' },
+      { q: 'Can a level be lost through bad luck?', a: 'No. Somebody who forgets nothing always has enough misses, however the cards lie.' },
+      { q: 'Is Memory Cards free?', a: 'Yes, all eleven levels, with or without an account. A free account keeps your level on every device.' },
+    ],
+  },
+  '/knights-tour': {
+    heading: 'Common questions',
+    items: [
+      { q: "Can the Knight's Tour always be solved?", a: 'From the square the knight gets here, yes. On the 5×5 board it only works from squares of the colour of the corners, so the game never starts on the others.' },
+      { q: "How many Knight's Tours are there?", a: 'On the 5×5 board there are 1,728. On the 8×8 board there are more than 19 quadrillion, so there is always another one.' },
+      { q: "Does the Knight's Tour help my chess?", a: 'You learn to see the jumps of the knight without counting, and which squares it can hardly leave. It is a puzzle and a warm-up, not a replacement for tactics.' },
+    ],
+  },
+  '/eight-queens': {
+    heading: 'Common questions',
+    items: [
+      { q: 'How many solutions does the 8 Queens puzzle have?', a: '92. If turned and mirrored boards count as the same, 12 are left.' },
+      { q: 'Who invented the 8 Queens puzzle?', a: 'The chess problem composer Max Bezzel published it in 1848. Mathematicians, Gauss among them, worked on it soon after.' },
+      { q: 'Why does it start with 4 queens?', a: 'With 2 or 3 queens on a board of that size there is no solution. 4 is the first number that works, and it has 2 solutions.' },
+    ],
+  },
   '/chess-eval': {
     heading: 'Common questions',
     items: [
