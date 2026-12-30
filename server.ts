@@ -1083,7 +1083,7 @@ async function startServer() {
     res.set('Cache-Control', 'no-store').redirect(302, `${m[1] ?? ''}/daily` + req.originalUrl.slice(req.path.length));
   });
 
-  // The Library is a part of the page with the tools now: old links and search results go there, in every language.
+  // The Library is gone: its lessons are with the trainers and in Tools: old links and search results go there, in every language.
   app.get(/^(\/[a-z]{2})?\/library\/?$/, (req, res) => {
     res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/tools`);
   });

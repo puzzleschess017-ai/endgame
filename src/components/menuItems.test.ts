@@ -9,8 +9,8 @@ import { groupById, isHere, MENU, MenuIcon, SITE_PARTS } from './menuItems.tsx';
 import { RailIcon } from './RailIcons.tsx';
 
 test('the order of the menu, with Woodpecker as an entry of its own and not a card of Challenges', () => {
-  assert.deepEqual(MENU.map((entry) => entry.id), ['woodpecker', 'mate', 'endgames', 'training', 'puzzles', 'tools', 'premium']);
-  assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint']);
+  assert.deepEqual(MENU.map((entry) => entry.id), ['woodpecker', 'mate', 'endgames', 'openings', 'training', 'puzzles', 'tools', 'premium']);
+  assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint', 'chess-eval']);
   for (const { icon } of MENU) assert.match(renderToStaticMarkup(createElement(RailIcon, { name: icon, size: 36 })), /<svg/, icon);
 });
 
@@ -22,11 +22,13 @@ test('one entry of the menu is marked on every page of the menu', () => {
   for (const entry of MENU) for (const { href } of [entry, ...(entry.items ?? [])]) assert.deepEqual(marked(href), [entry.id], href);
 });
 
-test('the cards on top: the drills and the tactics in Blindfold, Your Games first in Tools, the lessons under a heading of their own', () => {
+test('the cards on top: the drills and the tactics in Blindfold, Your Games first in Tools, the theory of the openings and the endgames not there but with their trainers', () => {
   assert.deepEqual(groupById('training').items.map((item) => item.id), ['blindfold-drills', 'blindfold', 'coordinates', 'blindfold-play']);
   const tools = groupById('tools');
-  assert.deepEqual(tools.items.map((item) => item.id), ['games', 'opening-trainer', 'analysis', 'editor', 'openings', 'endgames', 'tactics', 'legends']);
-  assert.deepEqual(tools.part, { from: 'openings', id: 'library', label: 'Library' });
+  assert.deepEqual(tools.items.map((item) => item.id), ['games', 'analysis', 'editor', 'tactics', 'legends']);
+  for (const [path, entry] of [['/endgames/lucena-position', 'endgames'], ['/openings', 'openings'], ['/opening-trainer', 'openings']]) {
+    assert.deepEqual(MENU.filter((e) => isHere(e, path)).map((e) => e.id), [entry], path);
+  }
 });
 
 test('the About page has every page of the menu, each with its icon, and says it in every language', () => {

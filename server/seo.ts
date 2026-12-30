@@ -161,6 +161,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/chess-eval',
+    title: 'Guess the Eval: Chess Evaluation Trainer | Chess Tactics Guide',
+    description:
+      'Look at a position from a real game and say who is better: White, Black or nobody. Then see what Stockfish says and the best line. 10 positions a round.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:

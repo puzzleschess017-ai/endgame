@@ -10,6 +10,7 @@ import { activeCount, isLearned, loadReview } from './mistakeReview';
 import { SPRINT_DURATIONS, loadSprintBests } from './sprint';
 import { loadBestStreak } from './streak';
 import { loadSurvivalBest } from './survival';
+import { EVAL_MAX, loadEvalBest } from './chessEval';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
 import { MATE2_COUNT, loadMateProgress } from '../matein2/progress';
 
@@ -89,6 +90,9 @@ export function collectHomeStats(): HomeStats {
   const bestSurvival = loadSurvivalBest();
   const survivalLines: StatLine[] = bestSurvival > 0 ? [{ label: 'Best run', value: `${bestSurvival} solved` }] : [];
 
+  const bestEval = loadEvalBest();
+  const evalLines: StatLine[] = bestEval > 0 ? [{ label: 'Best round', value: `${bestEval} / ${EVAL_MAX}` }] : [];
+
   const blindfoldBests = MATE_IN_OPTIONS.flatMap((mateIn) =>
     BLINDFOLD_LEVELS.map((level) => ({ mateIn, level, best: loadBlindfoldBest(level, mateIn) })),
   );
@@ -128,6 +132,7 @@ export function collectHomeStats(): HomeStats {
     coordinateLines.length +
     streakLines.length +
     survivalLines.length +
+    evalLines.length +
     blindfoldLines.length +
     drillLines.length +
     sprintLines.length +
@@ -151,6 +156,7 @@ export function collectHomeStats(): HomeStats {
       coordinates: coordinateLines,
       streak: streakLines,
       survival: survivalLines,
+      'chess-eval': evalLines,
       sprint: sprintLines,
       blindfold: blindfoldLines,
       'blindfold-drills': drillLines,

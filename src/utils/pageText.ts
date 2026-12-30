@@ -143,6 +143,31 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/chess-eval': {
+    h1: 'Guess the Eval',
+    paragraphs: ['Look at a position from a real game and say who is better. It trains the question you ask yourself in every game: do I stand well here, or do I have to defend?'],
+    sections: [
+      {
+        heading: 'How Chess Eval works',
+        bullets: [
+          'A round has 10 positions from games of strong players, and there is no clock.',
+          'You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.',
+          'The right answer gives 10 points, one step away gives 5.',
+          'After every answer you see the evaluation of Stockfish and the best line.',
+        ],
+      },
+      {
+        heading: 'What to look at first',
+        bullets: [
+          'Count the pieces and pawns.',
+          'Look at both kings: which one is easier to attack?',
+          'Compare the pieces: whose are active, and whose have nothing to do?',
+          'Look at whose move it is and at every check and capture. One move can change it all.',
+        ],
+      },
+    ],
+    start: { href: '/chess-eval', label: 'Start a round' },
+  },
   '/sprint': {
     h1: 'Puzzle Sprint',
     paragraphs: [

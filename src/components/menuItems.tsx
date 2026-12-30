@@ -21,8 +21,6 @@ export interface NavGroup {
   intro: string;
   icon: RailIconName;
   items: NavItem[];
-  /** The cards from this one on stand under a heading of their own, which has an address too (/tools#library). */
-  part?: { from: string; id: string; label: string };
 }
 
 // Every page is a normal link; the server serves the same app for all paths. Home has no entry: the logo leads there.
@@ -30,10 +28,14 @@ export interface NavGroup {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'Every puzzle you miss comes back: the next day, after 3 days and after a week.', icon: 'review' };
 
-/** Three entries that are pages themselves (Woodpecker, the puzzles of the reels, the endgames), and what you missed in your own games: a card in Tools. */
+/** Four entries that are pages themselves (Woodpecker, the puzzles of the reels, the endgames, the openings), and what you missed in your own games: a card in Tools. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'Hard mates in 2, among them the ones from our Instagram reels.', icon: 'mate' };
 const ENDGAME_ITEM: NavItem = { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' };
+const OPENING_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Play your lines from memory', icon: 'openings' };
+/** The lessons: a tab over their trainer (utils/sectionTabs.ts). */
+const ENDGAME_THEORY: NavItem = { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' };
+const OPENING_THEORY: NavItem = { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' };
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };
 
 /** The pages with cards. Their order in the menu is that of MENU. */
@@ -48,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: 'streak' },
       { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
       { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
+      { id: 'chess-eval', href: '/chess-eval', label: 'Chess Eval', text: 'Who is better? Guess what Stockfish says', icon: 'eval' },
     ],
   },
   {
@@ -67,19 +70,15 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'tools',
     href: '/tools',
     label: 'Tools',
-    intro: 'Check any position, train your openings and read short lessons.',
+    intro: 'Look at your own games, check any position and read short lessons.',
     icon: 'tools',
     items: [
       GAMES_ITEM,
-      { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Play your lines from memory', icon: 'openingTrainer' },
       { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
-      { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' },
-      { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' },
       { id: 'tactics', href: '/tactics', label: 'Chess Motifs', text: 'Forks, pins and the other tactics', icon: 'tactics' },
       { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: 'legends' },
     ],
-    part: { from: 'openings', id: 'library', label: 'Library' },
   },
 ];
 
@@ -97,7 +96,8 @@ function groupEntry(groupId: string): MenuEntry {
 export const MENU: MenuEntry[] = [
   { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker', icon: 'woodpecker' },
   { id: 'mate', href: '/mate-in-2', label: 'Mate in 2', icon: 'mate' },
-  { id: 'endgames', href: '/endgame-trainer', label: 'Endgames', icon: 'endgameTrainer' },
+  { id: 'endgames', href: '/endgame-trainer', label: 'Endgames', icon: 'endgameTrainer', items: [ENDGAME_THEORY] },
+  { id: 'openings', href: '/opening-trainer', label: 'Openings', icon: 'openings', items: [OPENING_THEORY] },
   groupEntry('training'),
   groupEntry('puzzles'),
   groupEntry('tools'),
@@ -112,8 +112,8 @@ export interface SitePart extends Omit<NavItem, 'icon'> {
 /** The whole site, from the menu itself: a page added there is on the About page too. */
 export const SITE_PARTS: SitePart[] = [
   ...MENU.filter((entry) => entry.id !== 'premium').map((entry) => {
-    const page = [WOODPECKER_ITEM, MATE_ITEM, ENDGAME_ITEM].find((item) => item.href === entry.href);
-    if (page) return { ...page, items: [] };
+    const page = [WOODPECKER_ITEM, MATE_ITEM, ENDGAME_ITEM, OPENING_ITEM].find((item) => item.href === entry.href);
+    if (page) return { ...page, items: entry.items ?? [] };
     const { id, href, label, intro, items } = groupById(entry.id);
     return { id, href, label, text: intro, items };
   }),
@@ -141,8 +141,9 @@ export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
   // Review Mistakes has no place in the menu: the colour of its button in the top bar.
   if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#ffffff" size={size} />;
-  // The lessons on the page of the tools (the Library card on Home).
-  if (id === 'library') return <RailIcon name="learn" size={size} />;
+  if (id === OPENING_ITEM.id) return <RailIcon name="openings" size={size} />;
+  const theory = [ENDGAME_THEORY, OPENING_THEORY].find((item) => item.id === id);
+  if (theory) return <Glyph name={theory.icon} colour={railColour('learn')} size={size} />;
   // A group itself.
   const whole = NAV_GROUPS.find((g) => g.id === id);
   if (whole) return <RailIcon name={whole.icon} size={size} />;

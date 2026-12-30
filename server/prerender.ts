@@ -11,7 +11,7 @@ import { TACTICS } from '../src/theory/tactics.ts';
 import { GUIDES } from '../src/theory/guides.ts';
 import type { Lesson, Section, TheoryCollection } from '../src/theory/types.ts';
 import { pricingGroups, type Cell } from '../src/utils/pricing.ts';
-import { isTheoryPart, THEORY_PARTS } from '../src/utils/theoryParts.ts';
+import { tabsOf } from '../src/utils/sectionTabs.ts';
 import { PREMIUM_MONTHLY_LABEL, PREMIUM_TRIAL_DAYS, PREMIUM_YEARLY_LABEL, yearlySavingPercent } from '../src/utils/premium.ts';
 import { escapeHtml, PAGES, SITE_NAME } from './seo.ts';
 import { ABOUT_PARAGRAPHS } from '../src/utils/aboutText.ts';
@@ -72,10 +72,9 @@ function lessonHtml(collection: TheoryCollection, lesson: Lesson): string {
 
 function indexHtml(collection: TheoryCollection): string {
   const parts = [`<h1>${escapeHtml(collection.index.heading)}</h1>`, `<p>${escapeHtml(collection.index.intro)}</p>`];
-  // The three buttons over the lessons of the theory.
-  if (isTheoryPart(collection.base)) {
-    parts.push(`<ul>${THEORY_PARTS.map((part) => `<li><a href="${part.base}">${escapeHtml(part.label)}</a></li>`).join('')}</ul>`);
-  }
+  // The tabs over the lessons: the trainer and the theory.
+  const tabs = tabsOf(collection.base);
+  if (tabs.length) parts.push(`<ul>${tabs.map((tab) => `<li><a href="${tab.href}">${escapeHtml(tab.label)}</a></li>`).join('')}</ul>`);
   for (const group of collection.groups) {
     const lessons = collection.lessons.filter((lesson) => lesson.group === group);
     if (lessons.length) parts.push(`<h2>${escapeHtml(group)}</h2>`, linkList(collection, lessons));
@@ -86,7 +85,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/daily', '/mate-in-2', '/woodpecker', '/blindfold', '/blindfold/drills', '/blindfold/tactics', '/coordinates', '/blindfold/play', '/blindfold/guide', '/puzzles', '/streak', '/survival', '/sprint', '/games', '/tools', '/opening-trainer', '/endgame-trainer', '/analysis', '/editor', '/openings', '/endgames', '/tactics', '/pricing'];
+const SITE_LINKS = ['/daily', '/mate-in-2', '/woodpecker', '/blindfold', '/blindfold/drills', '/blindfold/tactics', '/coordinates', '/blindfold/play', '/blindfold/guide', '/puzzles', '/streak', '/survival', '/sprint', '/chess-eval', '/games', '/tools', '/opening-trainer', '/endgame-trainer', '/analysis', '/editor', '/openings', '/endgames', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;
@@ -344,6 +343,7 @@ const SITE_NAV: Array<[string, string]> = [
   ['/blindfold', 'Blindfold'],
   ['/puzzles', 'Puzzles'],
   ['/endgame-trainer', 'Endgames'],
+  ['/opening-trainer', 'Openings'],
   ['/games', 'Your Games'],
   ['/tools', 'Tools'],
   ['/openings', 'Opening Theory'],

@@ -9,7 +9,7 @@ import type { Key } from 'chessground/types';
 import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import EndgameGallery from '../components/EndgameGallery';
-import { BackButton } from '../components/gallery';
+import { BackButton, UnderTabs } from '../components/gallery';
 import { useLocks } from '../components/locks';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
 import { PhoneTask, SideDisc } from '../components/PhoneBar';
@@ -377,20 +377,22 @@ export default function EndgameTrainerPage() {
       belowBoard={started && !wide ? controls : undefined}
       instead={
         started ? undefined : (
-          <EndgameGallery
-            title={TRAINING_TEXTS['/endgame-trainer'].h1}
-            chapter={chapter}
-            onChapter={(id) => {
-              locks.clear();
-              setChapter(id);
-            }}
-            isDone={isDone}
-            needs={needs}
-            locks={locks}
-            onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
-            current={opened || run.current > 0 ? endgame : undefined}
-            offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
-          />
+          <UnderTabs path="/endgame-trainer">
+            <EndgameGallery
+              title={TRAINING_TEXTS['/endgame-trainer'].h1}
+              chapter={chapter}
+              onChapter={(id) => {
+                locks.clear();
+                setChapter(id);
+              }}
+              isDone={isDone}
+              needs={needs}
+              locks={locks}
+              onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
+              current={opened || run.current > 0 ? endgame : undefined}
+              offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
+            />
+          </UnderTabs>
         )
       }
       panel={

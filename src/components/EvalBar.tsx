@@ -1,11 +1,11 @@
 // The evaluation bar beside the analysis board, as on every chess site: White's share from the bottom (or from the top
-// when the board is turned), the score written at the end of the side that is better.
+// when the board is turned), the score written at the end of the side that is better (without its sign: the place says whose it is, and the bar is narrow).
 import type { EngineLine } from '../engine/uci';
 import { formatScore, whiteShare } from '../engine/uci';
 
 export default function EvalBar({ line, orientation }: { line: Pick<EngineLine, 'cp' | 'mate'> | null; orientation: 'white' | 'black' }) {
   const share = line ? whiteShare(line) : 50;
-  const text = line ? formatScore(line).replace(/^\+/, '') : '';
+  const text = line ? formatScore(line).replace(/^[+-]/, '') : '';
   const whiteBetter = share >= 50;
   // The white part grows from White's side of the board.
   const fromBottom = orientation === 'white';

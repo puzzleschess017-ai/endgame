@@ -52,6 +52,10 @@ describe('pricing table', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
     assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 1167 puzzles']);
   });
+  it('Chess Eval: one round for a guest, one a day with a free account, no limit with Premium', () => {
+    const r = find(/Rounds of 10/);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 round to try', '1 a day', 'As many as you like']);
+  });
   it('the Opening Trainer: the numbers are those of the trainer', () => {
     assert.equal(TRAINER_OPENINGS.length, OPENINGS_COUNT);
     assert.equal(TRAINER_OPENINGS.reduce((n, o) => n + o.lines.length, 0), OPENING_LINES_COUNT);
@@ -69,8 +73,8 @@ describe('pricing table', () => {
     assert.deepEqual([list.guest, list.free, list.premium], [false, '2, 3 minutes', '1, 2, 3 minutes']);
   });
   it('a guest gets one short Blindfold trial round of mates, and no drills', () => {
-    assert.equal(find(/^Rounds/).guest, '1 trial round of 5 puzzles');
-    assert.equal(find(/^Rounds/).free, 'As many as you like');
+    assert.equal(find(/^Rounds$/).guest, '1 trial round of 5 puzzles');
+    assert.equal(find(/^Rounds$/).free, 'As many as you like');
     assert.equal(find(/Mate positions/).guest, 'Up to 6 pieces');
     assert.equal(find(/^Mate in/).guest, '1 move');
   });
