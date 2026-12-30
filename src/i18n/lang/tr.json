@@ -4111,8 +4111,6 @@
  "Lines": "Varyantlar",
  "The first line of all {n} openings": "{n} açılışın ilk varyantı",
  "All {n}": "{n} tanesinin hepsi",
- "Free for {n} days, then ${n}.{n} a year. Cancel before that and you pay nothing.": "{n} gün ücretsiz, sonra yılda ${n}.{n}. Önceden iptal ederseniz hiçbir şey ödemezsiniz.",
- "Free for {n} days, then ${n}.{n} a month. Cancel before that and you pay nothing.": "{n} gün ücretsiz, sonra ayda ${n}.{n}. Önceden iptal ederseniz hiçbir şey ödemezsiniz.",
  "Sign up and try {n} days free": "Kaydolun ve {n} gün ücretsiz deneyin",
  "Almost done. Turning Premium on…": "Neredeyse tamam. Premium açılıyor…",
  "How do the free days work?": "Ücretsiz günler nasıl işliyor?",
@@ -5041,5 +5039,6 @@
  "I remembered {n} pawn on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "Piyon Hafızası oyununda {n} piyon hatırladım, tahta {n}×{n}. Geçebilir misin? https://www.chesstacticsguide.com/pawn-memory",
  "I remembered {n} pawns on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "Piyon Hafızası oyununda {n} piyon hatırladım, tahta {n}×{n}. Geçebilir misin? https://www.chesstacticsguide.com/pawn-memory",
  "One wrong square ends the run.": "Tek bir yanlış kare turu bitirir.",
- "You choose how long you see the pawns: 5 or 10 seconds.": "Piyonları ne kadar göreceğinizi siz seçersiniz: 5 ya da 10 saniye."
+ "You choose how long you see the pawns: 3, 5 or 10 seconds.": "Piyonları ne kadar göreceğinizi siz seçersiniz: 3, 5 ya da 10 saniye.",
+ "Cancel in the first {n} days and you pay nothing.": "İlk {n} gün içinde iptal edin, hiçbir şey ödemezsiniz."
 }

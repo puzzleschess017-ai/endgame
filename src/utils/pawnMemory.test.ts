@@ -21,6 +21,10 @@ test('easy is 4×4, medium 6×6, hard the whole board; the last level of each fi
   }
 });
 
+test('a level is worth 5 XP on easy, 10 on medium and 15 on hard', () => {
+  assert.deepEqual(MEMORY_BOARDS.map((board) => board.xp), [5, 10, 15]);
+});
+
 test('the pawns can stand anywhere on the board from the first level on', () => {
   for (const board of MEMORY_BOARDS) {
     const seen = new Set<string>();
@@ -29,12 +33,14 @@ test('the pawns can stand anywhere on the board from the first level on', () => 
   }
 });
 
-test('the pawns are seen for 5 or 10 seconds, and the choice is remembered', () => {
+test('the pawns are seen for 3, 5 or 10 seconds, and the choice is remembered', () => {
   store.clear();
-  assert.deepEqual([...MEMORY_SECONDS], [5, 10]);
+  assert.deepEqual([...MEMORY_SECONDS], [3, 5, 10]);
   assert.equal(loadMemorySeconds(), 5);
   saveMemorySeconds(10);
   assert.equal(loadMemorySeconds(), 10);
+  saveMemorySeconds(3);
+  assert.equal(loadMemorySeconds(), 3);
   store.set(MEMORY_SECONDS_KEY, '15');
   assert.equal(loadMemorySeconds(), 5);
 });

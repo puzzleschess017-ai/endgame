@@ -373,8 +373,8 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
             </a>
           )}
           {session && <ReviewButton compact />}
-          {/* A guest's level only from a tablet on: on a phone Log in and Sign up need the room. */}
-          <span className={session ? 'contents' : 'max-sm:hidden contents'}>
+          {/* A guest's level only from 768 px on: below that Log in and Sign up need the room. */}
+          <span className={session ? 'contents' : 'max-md:hidden contents'}>
             <LevelBadge compact hideUntilPlayed={!session} />
           </span>
           <LanguageSwitcher compact />

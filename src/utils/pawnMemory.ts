@@ -13,20 +13,20 @@ export interface MemoryBoard {
   size: 4 | 6 | 8;
   /** As many as the board has squares. */
   levels: number;
-  /** XP for every level cleared: a run from a high level must not be worth more than puzzles. */
+  /** XP for every level cleared. */
   xp: number;
   bestKey: string;
 }
 
 export const MEMORY_BOARDS: readonly MemoryBoard[] = [
-  { id: 'easy', label: 'Easy', size: 4, levels: 16, xp: 1, bestKey: 'ctg_pawn_memory_best_easy_v1' },
-  { id: 'medium', label: 'Medium', size: 6, levels: 36, xp: 2, bestKey: 'ctg_pawn_memory_best_medium_v1' },
+  { id: 'easy', label: 'Easy', size: 4, levels: 16, xp: 5, bestKey: 'ctg_pawn_memory_best_easy_v1' },
+  { id: 'medium', label: 'Medium', size: 6, levels: 36, xp: 10, bestKey: 'ctg_pawn_memory_best_medium_v1' },
   // The first board of the game: it keeps the key it had when it was the only one.
-  { id: 'hard', label: 'Hard', size: 8, levels: 64, xp: 3, bestKey: 'ctg_pawn_memory_best_v1' },
+  { id: 'hard', label: 'Hard', size: 8, levels: 64, xp: 15, bestKey: 'ctg_pawn_memory_best_v1' },
 ];
 
 /** How long the pawns can be seen, in seconds. */
-export const MEMORY_SECONDS = [5, 10] as const;
+export const MEMORY_SECONDS = [3, 5, 10] as const;
 export type MemorySeconds = (typeof MEMORY_SECONDS)[number];
 export const MEMORY_SECONDS_KEY = 'ctg_pawn_memory_seconds_v1';
 /** The board chosen last, on this device. */
@@ -92,9 +92,9 @@ export function saveMemoryMode(mode: MemoryMode): void {
 export function loadMemorySeconds(): MemorySeconds {
   try {
     const saved = Number(localStorage.getItem(MEMORY_SECONDS_KEY));
-    return MEMORY_SECONDS.find((seconds) => seconds === saved) ?? MEMORY_SECONDS[0];
+    return MEMORY_SECONDS.find((seconds) => seconds === saved) ?? 5;
   } catch {
-    return MEMORY_SECONDS[0];
+    return 5;
   }
 }
 

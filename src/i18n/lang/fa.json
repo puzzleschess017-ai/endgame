@@ -4111,8 +4111,6 @@
  "Lines": "واریانت‌ها",
  "The first line of all {n} openings": "اولین واریانت هر {n} گشایش",
  "All {n}": "هر {n}",
- "Free for {n} days, then ${n}.{n} a year. Cancel before that and you pay nothing.": "{n} روز رایگان، سپس ${n}.{n} در سال. اگر پیش از آن لغو کنید چیزی نمی‌پردازید.",
- "Free for {n} days, then ${n}.{n} a month. Cancel before that and you pay nothing.": "{n} روز رایگان، سپس ${n}.{n} در ماه. اگر پیش از آن لغو کنید چیزی نمی‌پردازید.",
  "Sign up and try {n} days free": "ثبت‌نام کنید و {n} روز رایگان امتحان کنید",
  "Almost done. Turning Premium on…": "تقریباً تمام شد. در حال فعال کردن پریمیوم…",
  "How do the free days work?": "روزهای رایگان چگونه کار می‌کنند؟",
@@ -5041,5 +5039,6 @@
  "I remembered {n} pawn on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "در حافظه پیاده‌ها {n} پیاده را روی صفحه {n}×{n} به خاطر سپردم. می‌توانی بهتر شوی؟ https://www.chesstacticsguide.com/pawn-memory",
  "I remembered {n} pawns on the {n}×{n} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com/pawn-memory": "در حافظه پیاده‌ها {n} پیاده را روی صفحه {n}×{n} به خاطر سپردم. می‌توانی بهتر شوی؟ https://www.chesstacticsguide.com/pawn-memory",
  "One wrong square ends the run.": "یک خانه اشتباه بازی را تمام می‌کند.",
- "You choose how long you see the pawns: 5 or 10 seconds.": "خودتان انتخاب می‌کنید پیاده‌ها چه مدت دیده شوند: 5 یا 10 ثانیه."
+ "You choose how long you see the pawns: 3, 5 or 10 seconds.": "خودتان انتخاب می‌کنید پیاده‌ها چه مدت دیده شوند: 3، 5 یا 10 ثانیه.",
+ "Cancel in the first {n} days and you pay nothing.": "در {n} روز اول لغو کنید و چیزی نمی‌پردازید."
 }
