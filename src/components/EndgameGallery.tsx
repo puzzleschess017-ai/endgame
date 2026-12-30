@@ -1,6 +1,6 @@
 // The Endgame Trainer before an endgame is chosen: the chapters side by side and, under them, every endgame of the open one as a
 // small board, so the position itself says what it is about.
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import DiagramBoard from './DiagramBoard';
 import { cardClass, DoneMark, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
@@ -9,6 +9,16 @@ import { SideDisc } from './PhoneBar';
 import { useAuth } from '../auth';
 import { FREE_ENDGAMES, unlockHint, type Tier } from '../utils/access';
 import { ENDGAME_GROUPS, ENDGAME_LIST, type Endgame, type EndgameGroup } from '../utils/endgameTrainer';
+
+/** The name, with a number behind it from the second position of the same name on. */
+export function EndgameName({ item }: { item: Endgame }) {
+  return (
+    <>
+      <span>{item.title}</span>
+      {item.option && <span className="ms-1.5 text-[#39ff88]">{item.option}</span>}
+    </>
+  );
+}
 
 interface EndgameGalleryProps {
   title: string;
@@ -34,6 +44,11 @@ export default function EndgameGallery({ title, chapter, onChapter, isDone, need
   // Without Premium the free ones of the chapter stand first.
   if (!premium) items.sort((a, b) => Number(isFree(b)) - Number(isFree(a)));
   const next = premium ? items.find((e) => !isDone(e.id)) : undefined;
+
+  // Two positions can have the same name: the notice about the lock stands under the one that was asked for.
+  const [asked, setAsked] = useState(current?.id);
+  const sameName = items.filter((e) => e.title === locks.notice?.what);
+  const noticeAt = (sameName.find((e) => e.id === asked) ?? sameName[0])?.id;
 
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
@@ -69,13 +84,16 @@ export default function EndgameGallery({ title, chapter, onChapter, isDone, need
                 type="button"
                 aria-disabled={shut || undefined}
                 title={shut ? unlockHint(tier, needs(item)) : undefined}
-                onClick={locks.choose(item.title, needs(item), () => onPick(item))}
+                onClick={() => {
+                  setAsked(item.id);
+                  locks.choose(item.title, needs(item), () => onPick(item))();
+                }}
                 data-testid={`endgame-${item.id}`}
                 className={cardClass(item === next)}
               >
                 <DiagramBoard bare fen={item.fen} orientation={item.player} className={`block w-full ${shut ? 'opacity-50' : ''}`} />
                 <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-3">
-                  <span className={`break-words text-balance text-[14px] font-bold leading-snug sm:text-[15px] ${shut ? 'text-white/70' : 'text-white'}`}>{item.title}</span>
+                  <span className={`break-words text-balance text-[14px] font-bold leading-snug sm:text-[15px] ${shut ? 'text-white/70' : 'text-white'}`}><EndgameName item={item} /></span>
                   <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65">
                     <span className="flex shrink-0 items-center gap-2">
                       <SideDisc side={item.player} />
@@ -94,7 +112,7 @@ export default function EndgameGallery({ title, chapter, onChapter, isDone, need
                 </span>
               </button>
             </li>,
-            shut && locks.notice?.what === item.title && (
+            shut && noticeAt === item.id && (
               <li key={`${item.id}-notice`} ref={showNotice} className="col-span-full scroll-my-6">
                 <UnlockNotice notice={locks.notice} />
               </li>

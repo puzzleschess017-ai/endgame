@@ -11,7 +11,7 @@ import { MATE2_COUNT } from '../matein2/progress.ts';
 export const OPENINGS_COUNT = 24;
 export const OPENING_LINES_COUNT = 83;
 /** The Endgame Trainer has this many endgames (utils/endgameTrainer.ts; the test compares them). */
-export const ENDGAMES_COUNT = 58;
+export const ENDGAMES_COUNT = 100;
 
 /** One cell: text, a tick (true) or "not included" (false). */
 export type Cell = string | boolean;

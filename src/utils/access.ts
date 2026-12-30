@@ -51,7 +51,7 @@ export const ALL_GAMES_COUNTS: GamesCount[] = [10, 50, 100];
 
 /** The endgames of the Endgame Trainer that are not Premium: the basic checkmates and the best known one of every other chapter (ids of utils/endgameTrainer.ts). */
 export const FREE_ENDGAMES: readonly string[] = [
-  ...['two-rooks', 'queen-mate', 'rook-mate', 'two-bishops', 'bishop-knight'],
+  ...['two-rooks', 'queen-mate', 'rook-mate', 'two-bishops', 'bishop-knight', 'two-knights'],
   ...['direct-opposition', 'queen-pawn', 'lucena', 'wrong-bishop'],
 ];
 
