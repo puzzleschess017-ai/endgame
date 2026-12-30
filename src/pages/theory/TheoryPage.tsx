@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Swords, T
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
-import { UnderTabs } from '../../components/gallery';
 import { START_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../../components/panelUi';
 import { practiceHref } from '../../theory/endgames';
 import type { Lesson, TheoryCollection } from '../../theory/types';
@@ -14,7 +13,7 @@ import { setPageTitle } from '../../utils/pageTitle';
 import { appPathname } from '../../i18n/paths.ts';
 import { useSyncVersion } from '../../sync';
 import { loadRead, markRead, nextUnread } from '../../utils/lessonsRead';
-import { tabsOf } from '../../utils/sectionTabs';
+import { trainerOf } from '../../utils/theoryLinks';
 
 // The theory pages as a course: the lessons of a collection are stops on a path, the read ones ticked off and the
 // next one open. A lesson page says where it is on the path and leads on to the next stop.
@@ -148,13 +147,20 @@ function Index({ collection }: { collection: TheoryCollection }) {
   const nextLesson = next ? lessons[paths.indexOf(next)] : null;
   let number = 0;
 
-  const page = (
+  const trainer = trainerOf(collection.base);
+
+  return (
     <article className="mx-auto flex w-full max-w-[760px] flex-col gap-8" data-testid="theory-index">
       <header className="flex flex-col gap-4">
+        {trainer && (
+          <a href={trainer.href} className="inline-flex min-h-[38px] items-center gap-2 self-start rounded-lg border border-white/15 px-3 text-sm font-semibold text-white/85 no-underline hover:border-[#39ff88] hover:text-white focus-visible:outline-2 focus-visible:outline-[#39ff88]" data-testid="to-trainer">
+            <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" /> {trainer.label}
+          </a>
+        )}
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-white">{collection.index.heading}</h1>
-          {/* Under the tabs a phone shows only its first lines, so the lessons are not pushed off the screen. */}
-          <p className={`mt-2 text-[15px] font-medium leading-relaxed text-white/70 ${tabsOf(collection.base).length ? 'max-sm:line-clamp-3' : ''}`}>{collection.index.intro}</p>
+          {/* Under the way back a phone shows only its first lines, so the lessons are not pushed off the screen. */}
+          <p className={`mt-2 text-[15px] font-medium leading-relaxed text-white/70 ${trainer ? 'max-sm:line-clamp-3' : ''}`}>{collection.index.intro}</p>
         </div>
         <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#171717] p-4">
           <div className="flex items-center justify-between gap-3 text-sm font-bold">
@@ -198,7 +204,6 @@ function Index({ collection }: { collection: TheoryCollection }) {
       )}
     </article>
   );
-  return tabsOf(collection.base).length ? <UnderTabs path={collection.base}>{page}</UnderTabs> : page;
 }
 
 function PremiumBadge() {

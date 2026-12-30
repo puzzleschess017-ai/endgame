@@ -1,5 +1,5 @@
 // Pawn Memory: pawns show for a moment anywhere on the board, then the player taps every square they stood on. One more pawn on every
-// level, until the board is full: 4×4, 6×6 or the whole chessboard. The rules are in utils/pawnMemory.ts.
+// level, until one square is left empty: 4×4, 6×6 or the whole chessboard. The rules are in utils/pawnMemory.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EyeOff } from 'lucide-react';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
@@ -13,7 +13,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import { recordActivity } from '../utils/activity';
 import { setPageTitle } from '../utils/pageTitle';
-import { loadMemoryBest, loadMemoryMode, loadMemorySeconds, MEMORY_BOARDS, MEMORY_SECONDS, memoryBoard, pickPawns, saveMemoryBest, saveMemoryMode, saveMemorySeconds, startLevels, type MemoryBoard, type MemoryMode, type MemorySeconds } from '../utils/pawnMemory';
+import { loadMemoryBest, loadMemoryMode, loadMemorySeconds, MEMORY_BOARDS, MEMORY_SECONDS, memoryBoard, pickPawns, saveMemoryBest, saveMemoryMode, saveMemorySeconds, type MemoryBoard, type MemoryMode, type MemorySeconds } from '../utils/pawnMemory';
 import { readSavedUsername } from '../utils/profile';
 import type { ShareCardSpec } from '../utils/shareCard';
 import { playMoveSound } from '../utils/sound';
@@ -57,7 +57,6 @@ export default function PawnMemoryPage() {
   const [mode, setMode] = useState<MemoryMode>(loadMemoryMode);
   const board = memoryBoard(mode);
   const [seconds, setSeconds] = useState<MemorySeconds>(loadMemorySeconds);
-  const [from, setFrom] = useState(1);
   const [level, setLevel] = useState(1);
   const [pawns, setPawns] = useState<Set<string>>(() => new Set());
   const [found, setFound] = useState<Set<string>>(() => new Set());
@@ -73,7 +72,6 @@ export default function PawnMemoryPage() {
   useEffect(() => setPageTitle('Chess Memory Test: Remember the Pawns | Chess Tactics Guide'), []);
 
   const best = useMemo(() => loadMemoryBest(board), [board, phase, syncVersion]);
-  const starts = useMemo(() => startLevels(best, board.levels), [best, board]);
 
   // The pawns are pictures: loaded before the first level, whose pawn stands on the board for little more than a second.
   const pawn = `/pieces/${appearance.pieceSet}/wP.svg`;
@@ -90,13 +88,13 @@ export default function PawnMemoryPage() {
     setPhase('look');
   }, [board, seconds]);
 
-  const start = useCallback((at: number) => {
+  const start = useCallback(() => {
     runRef.current += 1;
     startedAt.current = Date.now();
     bestBefore.current = loadMemoryBest(board);
     setCleared(0);
     setResult(null);
-    show(at);
+    show(1);
   }, [show, board]);
 
   const finish = useCallback((last: number) => {
@@ -135,7 +133,6 @@ export default function PawnMemoryPage() {
 
   const choose = (next: MemoryMode) => {
     setMode(next);
-    setFrom(1);
     saveMemoryMode(next);
   };
 
@@ -217,7 +214,7 @@ export default function PawnMemoryPage() {
             isNewBest={result.isNewBest}
             xpKey={`memory-${runRef.current}`}
             path={PATH}
-            onAgain={() => start(starts.includes(from) ? from : 1)}
+            onAgain={() => start()}
             back={{ label: 'Settings', onClick: () => setPhase('setup') }}
             share={
               cleared > 0
@@ -296,19 +293,8 @@ export default function PawnMemoryPage() {
                 ))}
               </div>
             </SettingRow>
-            {starts.length > 1 && (
-              <SettingRow label="Start at level">
-                <div className={`flex ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Start at level" data-testid="memory-starts">
-                  {starts.map((value) => (
-                    <button key={value} type="button" aria-pressed={from === value} onClick={() => setFrom(value)} className={`${segmentClass(from === value, true)} flex-1 min-w-0 !px-0`}>
-                      {value}
-                    </button>
-                  ))}
-                </div>
-              </SettingRow>
-            )}
             {best > 0 && <p className="text-sm font-semibold text-white/75 tabular-nums">{`Your best: ${best}`}</p>}
-            <button type="button" onClick={() => start(starts.includes(from) ? from : 1)} className={PRIMARY_BUTTON_CLASS} data-testid="memory-start">
+            <button type="button" onClick={() => start()} className={PRIMARY_BUTTON_CLASS} data-testid="memory-start">
               Start
             </button>
           </div>

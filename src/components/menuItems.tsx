@@ -33,7 +33,7 @@ const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label:
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'Hard mates in 2, among them the ones from our Instagram reels.', icon: 'mate' };
 const ENDGAME_ITEM: NavItem = { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' };
 const OPENING_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer', label: 'Opening Trainer', text: 'Play your lines from memory', icon: 'openings' };
-/** The lessons: a tab over their trainer (utils/sectionTabs.ts). */
+/** The lessons: a link under the boards of their trainer (utils/theoryLinks.ts). */
 const ENDGAME_THEORY: NavItem = { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' };
 const OPENING_THEORY: NavItem = { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' };
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };

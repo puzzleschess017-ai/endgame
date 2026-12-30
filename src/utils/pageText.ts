@@ -176,7 +176,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         heading: 'How Pawn Memory works',
         bullets: [
           'Choose the board: Easy is 4×4, Medium is 6×6 and Hard is the whole chessboard, 8×8.',
-          'Level 1 has one pawn, and every level adds one more, until the board is full.',
+          'Level 1 has one pawn, and every level adds one more, until only one square is empty.',
           'The pawns can stand on any square of the board from the first level on.',
           'You choose how long you see the pawns: 3, 5 or 10 seconds.',
           'One wrong square ends the run.',
