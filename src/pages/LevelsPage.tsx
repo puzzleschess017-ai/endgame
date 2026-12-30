@@ -8,7 +8,7 @@ import { EVAL_XP } from '../utils/chessEval';
 import { ENDGAME_HINT_XP, ENDGAME_XP } from '../utils/endgameTrainer';
 import { OPENING_LEARN_XP, OPENING_REVIEW_XP } from '../utils/openingProgress';
 import { useSyncVersion } from '../sync';
-import { MEMORY_XP } from '../utils/pawnMemory';
+import { MEMORY_BOARDS } from '../utils/pawnMemory';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
 import { DAILY_BONUS_XP, DRILL_XP, LEVEL_TITLES, levelFor, loadXp, PROGRESS_EVENT, xpAtLevel } from '../utils/xp';
@@ -64,7 +64,7 @@ export default function LevelsPage() {
     { what: 'A right evaluation', how: 'Chess Eval', xp: `${EVAL_XP} XP`, note: 'For each right answer.' },
     { what: 'A blindfold answer', how: 'Blindfold training', xp: `${DRILL_XP.blindfold} XP`, note: 'For each right answer.' },
     { what: 'A drill answer', how: 'Training drills', xp: `${DRILL_XP.drills} XP`, note: 'For each right answer.' },
-    { what: 'A memory level', how: 'Pawn Memory', xp: `${MEMORY_XP} XP`, note: 'For each level you clear.' },
+    { what: 'A memory level', how: 'Pawn Memory', xp: `${MEMORY_BOARDS[0].xp}–${MEMORY_BOARDS[MEMORY_BOARDS.length - 1].xp} XP`, note: 'For each level you clear: more on a larger board.' },
     { what: 'A square found', how: 'Coordinate Training', xp: `${DRILL_XP.coordinates} XP`, note: 'For each right square.' },
   ];
 

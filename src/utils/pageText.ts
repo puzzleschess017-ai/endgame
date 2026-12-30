@@ -170,15 +170,16 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   },
   '/pawn-memory': {
     h1: 'Pawn Memory',
-    paragraphs: ['A visual memory test on a whole chessboard. The pawns show for a moment, then they are gone, and you tap every square they stood on.'],
+    paragraphs: ['A visual memory test on a chessboard. The pawns show for a moment, then they are gone, and you tap every square they stood on.'],
     sections: [
       {
         heading: 'How Pawn Memory works',
         bullets: [
-          'Level 1 has one pawn, and every level adds one more. Level 64 is the whole board.',
-          'The pawns can stand on any of the 64 squares from the first level on.',
-          'The more pawns there are, the longer you see them, up to 10 seconds.',
-          'A wrong square costs a life and the level starts again with other squares. The third mistake ends the run.',
+          'Choose the board: Easy is 4×4, Medium is 6×6 and Hard is the whole chessboard, 8×8.',
+          'Level 1 has one pawn, and every level adds one more, until the board is full.',
+          'The pawns can stand on any square of the board from the first level on.',
+          'You choose how long you see the pawns: 5 or 10 seconds.',
+          'One wrong square ends the run.',
         ],
       },
       {
