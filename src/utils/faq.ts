@@ -162,7 +162,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Is Pawn Memory free?',
-        a: 'Yes, all 64 levels, with or without an account. A free account keeps your best level on every device.',
+        a: 'Yes, all three boards and all their levels, with or without an account. A free account keeps your best levels on every device.',
       },
     ],
   },

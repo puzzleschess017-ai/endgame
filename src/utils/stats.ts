@@ -9,7 +9,7 @@ import { RECONSTRUCT_LEVELS, RECONSTRUCT_ROUND, loadReconstructBest } from './re
 import { activeCount, isLearned, loadReview } from './mistakeReview';
 import { SPRINT_DURATIONS, loadSprintBests } from './sprint';
 import { loadBestStreak } from './streak';
-import { loadMemoryBest, MEMORY_LEVELS } from './pawnMemory';
+import { loadMemoryBest, MEMORY_BOARDS } from './pawnMemory';
 import { loadSurvivalBest } from './survival';
 import { EVAL_MAX, loadEvalBest } from './chessEval';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
@@ -94,8 +94,12 @@ export function collectHomeStats(): HomeStats {
   const bestEval = loadEvalBest();
   const evalLines: StatLine[] = bestEval > 0 ? [{ label: 'Best round', value: `${bestEval} / ${EVAL_MAX}` }] : [];
 
-  const bestMemory = loadMemoryBest();
-  const memoryLines: StatLine[] = bestMemory > 0 ? [{ label: 'Highest level', value: `${bestMemory} / ${MEMORY_LEVELS}` }] : [];
+  // The largest board first: the card on the Challenges page shows the first line.
+  const memoryLines: StatLine[] = [...MEMORY_BOARDS]
+    .reverse()
+    .map((board) => ({ board, best: loadMemoryBest(board) }))
+    .filter((b) => b.best > 0)
+    .map((b) => ({ label: b.board.label, value: `${b.best} / ${b.board.levels}` }));
 
   const blindfoldBests = MATE_IN_OPTIONS.flatMap((mateIn) =>
     BLINDFOLD_LEVELS.map((level) => ({ mateIn, level, best: loadBlindfoldBest(level, mateIn) })),

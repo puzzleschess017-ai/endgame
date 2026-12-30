@@ -16,7 +16,11 @@ interface CoordinateBoardProps {
   pieces?: Partial<Record<string, string>>;
   /** The squares are called by their names for a screen reader (where finding the name is not the exercise). */
   named?: boolean;
+  /** Squares on one side: a smaller board fills the same frame with larger squares. */
+  size?: 4 | 6 | 8;
 }
+
+const GRID_CLASS = { 4: 'grid-cols-4 grid-rows-4', 6: 'grid-cols-6 grid-rows-6', 8: 'grid-cols-8 grid-rows-8' };
 
 const MARK_CLASS: Record<SquareMark, string> = {
   correct: 'bg-[#39ff88]/75',
@@ -35,6 +39,7 @@ export default function CoordinateBoard({
   onSquareClick,
   pieces,
   named = false,
+  size = 8,
 }: CoordinateBoardProps) {
   const colors = BOARD_THEMES.find((t) => t.id === theme) ?? BOARD_THEMES[0];
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -46,7 +51,7 @@ export default function CoordinateBoard({
     if (!el) return;
     const measure = () => {
       const rect = el.getBoundingClientRect();
-      const snapped = snapBoardSize(Math.min(rect.width, rect.height));
+      const snapped = snapBoardSize(Math.min(rect.width, rect.height), undefined, size);
       if (snapped !== null) setBoardPx((prev) => (prev === snapped ? prev : snapped));
     };
     measure();
@@ -57,10 +62,12 @@ export default function CoordinateBoard({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [size]);
 
-  const files = orientation === 'white' ? [...FILES] : [...FILES].reverse();
-  const ranks = orientation === 'white' ? [...RANKS].reverse() : [...RANKS];
+  const files = FILES.slice(0, size);
+  const ranks = RANKS.slice(0, size);
+  if (orientation === 'white') ranks.reverse();
+  else files.reverse();
 
   return (
     <div ref={wrapRef} className="w-full aspect-square flex items-center justify-center">
@@ -68,7 +75,7 @@ export default function CoordinateBoard({
         role="group"
         aria-label="Chessboard"
         style={boardPx ? { width: `${boardPx}px`, height: `${boardPx}px` } : undefined}
-        className={`${boardPx ? 'shrink-0' : 'w-full h-full'} grid grid-cols-8 grid-rows-8 select-none ${BOARD_FRAME_CLASS}`}
+        className={`${boardPx ? 'shrink-0' : 'w-full h-full'} grid ${GRID_CLASS[size]} select-none ${BOARD_FRAME_CLASS}`}
       >
         {ranks.map((rank) =>
           files.map((file) => {

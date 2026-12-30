@@ -173,7 +173,7 @@ export const PAGES: PageMeta[] = [
     path: '/pawn-memory',
     title: 'Chess Memory Test: Remember the Pawns | Chess Tactics Guide',
     description:
-      'A visual memory test on a whole chessboard: the pawns show for a moment, then you tap where they stood. One pawn on level 1, one more on every level, up to 64.',
+      'A visual memory test on a chessboard: the pawns show for a moment, then you tap where they stood. Three boards, 4×4, 6×6 and 8×8, and one more pawn on every level.',
     indexable: true,
     kind: 'app',
     priority: 0.8,

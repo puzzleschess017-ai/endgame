@@ -1,10 +1,10 @@
 // Pawn Memory: pawns show for a moment anywhere on the board, then the player taps every square they stood on. One more pawn on every
-// level, up to the whole board. The rules are in utils/pawnMemory.ts.
+// level, until the board is full: 4×4, 6×6 or the whole chessboard. The rules are in utils/pawnMemory.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EyeOff } from 'lucide-react';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import PageFaq from '../components/PageFaq';
-import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, segmentClass, StatTile } from '../components/panelUi';
+import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, SEGMENT_FRAME_CLASS, segmentClass, SettingRow, StatTile } from '../components/panelUi';
 import { PhoneMemorize, PhoneTask } from '../components/PhoneBar';
 import { RunEnd, RunHead } from '../components/RunPanels';
 import TrainerLayout from '../components/TrainerLayout';
@@ -13,29 +13,34 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import { recordActivity } from '../utils/activity';
 import { setPageTitle } from '../utils/pageTitle';
-import { loadMemoryBest, lookMs, MEMORY_LEVELS, MEMORY_LIVES, MEMORY_XP, pickPawns, saveMemoryBest, startLevels } from '../utils/pawnMemory';
+import { loadMemoryBest, loadMemoryMode, loadMemorySeconds, MEMORY_BOARDS, MEMORY_SECONDS, memoryBoard, pickPawns, saveMemoryBest, saveMemoryMode, saveMemorySeconds, startLevels, type MemoryBoard, type MemoryMode, type MemorySeconds } from '../utils/pawnMemory';
 import { readSavedUsername } from '../utils/profile';
 import type { ShareCardSpec } from '../utils/shareCard';
 import { playMoveSound } from '../utils/sound';
 import { addXp, levelFor, loadXp } from '../utils/xp';
 
-/** look: the pawns can be seen. find: the player taps. right / wrong: the answer is shown for a moment, then it goes on by itself. */
+/** look: the pawns can be seen. find: the player taps. right / wrong: the answer is shown for a moment, then the next level, or the end, by itself. */
 type Phase = 'setup' | 'look' | 'find' | 'right' | 'wrong' | 'finished';
 
 const PATH = '/pawn-memory';
 const RIGHT_MS = 900;
 const WRONG_MS = 2200;
 /** The board before the first run. */
-const FIRST_LOOK = ['b6', 'c4', 'd5', 'e3', 'f6', 'g4'];
+const FIRST_LOOK: Record<MemoryMode, string[]> = {
+  easy: ['a2', 'b3', 'c1', 'd3'],
+  medium: ['b4', 'c2', 'd5', 'e3', 'a1'],
+  hard: ['b6', 'c4', 'd5', 'e3', 'f6', 'g4'],
+};
 
-function memoryCard(cleared: number, best: number, isNewBest: boolean): ShareCardSpec {
+function memoryCard(board: MemoryBoard, cleared: number, best: number, isNewBest: boolean): ShareCardSpec {
   return {
     kicker: 'Pawn Memory',
     title: isNewBest ? 'New best!' : 'Run over',
     big: String(cleared),
     bigLabel: cleared === 1 ? 'pawn remembered' : 'pawns remembered',
     stats: [
-      { label: 'Best', value: `${best}/${MEMORY_LEVELS}` },
+      { label: 'Board', value: `${board.size}×${board.size}` },
+      { label: 'Best', value: `${best}/${board.levels}` },
       { label: 'Level', value: String(levelFor(loadXp().total).level) },
     ],
     footer: 'Can you beat it?',
@@ -49,12 +54,14 @@ export default function PawnMemoryPage() {
   const wide = useMediaQuery('(min-width: 1024px)');
 
   const [phase, setPhase] = useState<Phase>('setup');
+  const [mode, setMode] = useState<MemoryMode>(loadMemoryMode);
+  const board = memoryBoard(mode);
+  const [seconds, setSeconds] = useState<MemorySeconds>(loadMemorySeconds);
   const [from, setFrom] = useState(1);
   const [level, setLevel] = useState(1);
-  const [pawns, setPawns] = useState<Set<string>>(() => new Set(FIRST_LOOK));
+  const [pawns, setPawns] = useState<Set<string>>(() => new Set());
   const [found, setFound] = useState<Set<string>>(() => new Set());
   const [slip, setSlip] = useState<string | null>(null);
-  const [lives, setLives] = useState(MEMORY_LIVES);
   const [leftMs, setLeftMs] = useState(0);
   const [cleared, setCleared] = useState(0);
   const [result, setResult] = useState<{ best: number; isNewBest: boolean } | null>(null);
@@ -65,8 +72,8 @@ export default function PawnMemoryPage() {
 
   useEffect(() => setPageTitle('Chess Memory Test: Remember the Pawns | Chess Tactics Guide'), []);
 
-  const best = useMemo(() => loadMemoryBest(), [phase, syncVersion]);
-  const starts = useMemo(() => startLevels(best), [best]);
+  const best = useMemo(() => loadMemoryBest(board), [board, phase, syncVersion]);
+  const starts = useMemo(() => startLevels(best, board.levels), [best, board]);
 
   // The pawns are pictures: loaded before the first level, whose pawn stands on the board for little more than a second.
   const pawn = `/pieces/${appearance.pieceSet}/wP.svg`;
@@ -76,62 +83,66 @@ export default function PawnMemoryPage() {
 
   const show = useCallback((next: number) => {
     setLevel(next);
-    setPawns(pickPawns(next));
+    setPawns(pickPawns(next, board.size));
     setFound(new Set());
     setSlip(null);
-    setLeftMs(lookMs(next));
+    setLeftMs(seconds * 1000);
     setPhase('look');
-  }, []);
+  }, [board, seconds]);
 
   const start = useCallback((at: number) => {
     runRef.current += 1;
     startedAt.current = Date.now();
-    bestBefore.current = loadMemoryBest();
-    setLives(MEMORY_LIVES);
+    bestBefore.current = loadMemoryBest(board);
     setCleared(0);
     setResult(null);
     show(at);
-  }, [show]);
+  }, [show, board]);
 
   const finish = useCallback((last: number) => {
-    setResult({ best: loadMemoryBest(), isNewBest: last > bestBefore.current });
+    setResult({ best: loadMemoryBest(board), isNewBest: last > bestBefore.current });
     recordActivity({ mode: 'memory', ms: Math.min(Date.now() - startedAt.current, 60 * 60_000), correct: 0, wrong: 0 });
     setPhase('finished');
     playMoveSound('success');
-  }, []);
+  }, [board]);
 
   const hide = useCallback(() => setPhase('find'), []);
 
   // The time to look, by the clock: a slow page does not make it longer.
   useEffect(() => {
     if (phase !== 'look') return;
-    const end = performance.now() + lookMs(level);
+    const end = performance.now() + seconds * 1000;
     const id = window.setInterval(() => {
       const left = end - performance.now();
       if (left <= 0) hide();
       else setLeftMs(left);
     }, 50);
     return () => window.clearInterval(id);
-  }, [phase, level, pawns, hide]);
+  }, [phase, seconds, pawns, hide]);
 
   // After an answer it goes on by itself.
   useEffect(() => {
     if (phase !== 'right' && phase !== 'wrong') return;
     const id = window.setTimeout(
       () => {
-        if (phase === 'right') return level >= MEMORY_LEVELS ? finish(level) : show(level + 1);
-        return lives <= 0 ? finish(cleared) : show(level);
+        if (phase === 'right') return level >= board.levels ? finish(level) : show(level + 1);
+        return finish(cleared);
       },
       phase === 'right' ? RIGHT_MS : WRONG_MS,
     );
     return () => window.clearTimeout(id);
-  }, [phase, level, lives, cleared, show, finish]);
+  }, [phase, level, cleared, board, show, finish]);
+
+  const choose = (next: MemoryMode) => {
+    setMode(next);
+    setFrom(1);
+    saveMemoryMode(next);
+  };
 
   const tap = (square: string) => {
     if (phase !== 'find' || found.has(square)) return;
     if (!pawns.has(square)) {
       setSlip(square);
-      setLives(lives - 1);
       setPhase('wrong');
       playMoveSound('error');
       return;
@@ -144,8 +155,8 @@ export default function PawnMemoryPage() {
     }
     setCleared(level);
     // Saved at once: a run that is left before its end keeps its best level.
-    saveMemoryBest(level);
-    addXp(MEMORY_XP);
+    saveMemoryBest(board, level);
+    addXp(board.xp);
     setPhase('right');
     playMoveSound('success');
   };
@@ -155,10 +166,10 @@ export default function PawnMemoryPage() {
 
   const pieces: Partial<Record<string, string>> = {};
   const marks: Partial<Record<string, SquareMark>> = {};
-  for (const square of phase === 'find' || phase === 'right' ? found : pawns) pieces[square] = pawn;
-  if (answering) for (const square of found) marks[square] = 'correct';
-  if (phase === 'wrong') for (const square of pawns) if (!found.has(square)) marks[square] = 'missed';
-  if (slip) marks[slip] = 'wrong';
+  for (const square of phase === 'setup' ? FIRST_LOOK[mode] : phase === 'find' || phase === 'right' ? found : pawns) pieces[square] = pawn;
+  if (answering || phase === 'finished') for (const square of found) marks[square] = 'correct';
+  if (phase === 'wrong' || phase === 'finished') for (const square of pawns) if (!found.has(square)) marks[square] = 'missed';
+  if (slip && (phase === 'wrong' || phase === 'finished')) marks[slip] = 'wrong';
 
   const status =
     phase === 'look'
@@ -167,19 +178,8 @@ export default function PawnMemoryPage() {
         ? 'Tap where the pawns stood'
         : phase === 'right'
           ? 'All found!'
-          : lives > 0
-            ? 'No pawn stood there. The level starts again.'
-            : 'No pawn stood there.';
+          : 'No pawn stood there.';
 
-  const hearts = (
-    <span className="flex items-center gap-1 text-2xl leading-none" role="img" aria-label={`${lives} of ${MEMORY_LIVES} lives left`} data-testid="lives">
-      {Array.from({ length: MEMORY_LIVES }, (_, i) => (
-        <span key={i} aria-hidden="true" className={i < lives ? 'text-[#ff5c7a]' : 'text-white/20'}>
-          {i < lives ? '♥' : '♡'}
-        </span>
-      ))}
-    </span>
-  );
   const count = `${found.size}/${pawns.size}`;
 
   return (
@@ -201,17 +201,16 @@ export default function PawnMemoryPage() {
         running && !wide ? (
           <div className="flex items-center justify-between gap-3 px-1 text-sm font-semibold text-white/65">
             <span>
-              <span>Level</span> <strong className="text-lg font-bold text-white tabular-nums">{level}</strong>
+              <span>Level</span> <span className="tabular-nums" dir="ltr"><strong className="text-lg font-bold text-white">{level}</strong> / {board.levels}</span>
             </span>
-            {hearts}
           </div>
         ) : undefined
       }
-      board={<CoordinateBoard orientation="white" theme={appearance.boardTheme} marks={marks} pieces={pieces} named onSquareClick={phase === 'find' ? tap : undefined} />}
+      board={<CoordinateBoard orientation="white" theme={appearance.boardTheme} marks={marks} pieces={pieces} size={board.size} named onSquareClick={phase === 'find' ? tap : undefined} />}
       panel={
         phase === 'finished' && result ? (
           <RunEnd
-            title={cleared >= MEMORY_LEVELS ? 'The whole board!' : 'Run over'}
+            title={cleared >= board.levels ? 'The whole board!' : 'Run over'}
             score={cleared}
             scoreTestId="memory-score"
             label={cleared === 1 ? 'pawn remembered' : 'pawns remembered'}
@@ -223,30 +222,29 @@ export default function PawnMemoryPage() {
             share={
               cleared > 0
                 ? {
-                    text: `I remembered ${cleared} ${cleared === 1 ? 'pawn' : 'pawns'} in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com${PATH}`,
-                    card: memoryCard(cleared, result.best, result.isNewBest),
+                    text: `I remembered ${cleared} ${cleared === 1 ? 'pawn' : 'pawns'} on the ${board.size}×${board.size} board in Pawn Memory. Can you beat it? https://www.chesstacticsguide.com${PATH}`,
+                    card: memoryCard(board, cleared, result.best, result.isNewBest),
                   }
                 : undefined
             }
           >
             <div className="grid grid-cols-2 gap-2.5">
               <StatTile label="Ended at level" value={String(level)} />
-              <StatTile label="Best" value={`${result.best}/${MEMORY_LEVELS}`} tone="good" />
+              <StatTile label="Best" value={`${result.best}/${board.levels}`} tone="good" />
             </div>
           </RunEnd>
         ) : running ? (
           <div className={CARD_CLASS} data-testid="memory-run">
             <RunHead xpKey={`memory-${runRef.current}`} onEnd={() => setPhase('setup')} endLabel="End run" />
-            <div className="flex items-end justify-between gap-3">
+            <div>
               <p className="flex items-baseline gap-2 text-sm font-semibold text-white/65">
                 <span>Level</span>
                 <span className="flex items-baseline gap-2 tabular-nums" dir="ltr">
                   <strong className="text-5xl font-bold leading-none text-white" data-testid="memory-level">{level}</strong>
-                  <span>/ {MEMORY_LEVELS}</span>
+                  <span>/ {board.levels}</span>
                 </span>
               </p>
-              {hearts}
-            </div>
+              </div>
             <p className={`min-h-[52px] text-lg font-bold leading-snug ${phase === 'wrong' ? 'text-[#ff9a9a]' : phase === 'right' ? 'text-[#39ff88]' : 'text-white'}`} role="status" data-testid="memory-status">
               {status}
             </p>
@@ -256,7 +254,7 @@ export default function PawnMemoryPage() {
                 <strong className="text-lg font-bold text-[#39ff88] tabular-nums" dir="ltr" data-testid="memory-count">{phase === 'look' ? Math.ceil(leftMs / 1000) : count}</strong>
               </p>
               <div className="h-2 rounded-full bg-[#0d0d0d] overflow-hidden" aria-hidden="true">
-                <div className="h-full bg-[#39ff88]" style={{ width: `${phase === 'look' ? (leftMs / lookMs(level)) * 100 : (found.size / pawns.size) * 100}%` }} />
+                <div className="h-full bg-[#39ff88]" style={{ width: `${phase === 'look' ? (leftMs / (seconds * 1000)) * 100 : (found.size / pawns.size) * 100}%` }} />
               </div>
             </div>
             <button type="button" onClick={hide} disabled={phase !== 'look'} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:invisible`} data-testid="memory-ready">
@@ -270,24 +268,46 @@ export default function PawnMemoryPage() {
               <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
                 The pawns show for a moment, then they are gone. Tap every square they stood on.
               </p>
+              <p className="mt-1 text-sm font-medium text-white/75 leading-relaxed">One wrong square ends the run.</p>
             </div>
-            <ul className="flex flex-col gap-1.5 text-sm font-medium text-white/80">
-              <li>One pawn on level 1, one more on every level, up to the whole board.</li>
-              <li>{`You have ${MEMORY_LIVES} lives. A wrong square costs one.`}</li>
-            </ul>
+            <div className="grid grid-cols-3 gap-1 bg-[#0d0d0d] p-1.5 rounded-xl border border-white/10" role="group" aria-label="Difficulty" data-testid="memory-modes">
+              {MEMORY_BOARDS.map((option) => (
+                <button key={option.id} type="button" aria-pressed={mode === option.id} onClick={() => choose(option.id)} className={`${segmentClass(mode === option.id)} flex flex-col items-center gap-0.5`}>
+                  <span>{option.label}</span>
+                  <span className="text-xs font-semibold" dir="ltr">{`${option.size}×${option.size}`}</span>
+                </button>
+              ))}
+            </div>
+            <SettingRow label="Time to memorize">
+              <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Time to memorize" data-testid="memory-seconds">
+                {MEMORY_SECONDS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={seconds === value}
+                    onClick={() => {
+                      setSeconds(value);
+                      saveMemorySeconds(value);
+                    }}
+                    className={segmentClass(seconds === value, true)}
+                  >
+                    {`${value} seconds`}
+                  </button>
+                ))}
+              </div>
+            </SettingRow>
             {starts.length > 1 && (
-              <div className="space-y-2">
-                <span className="text-sm font-semibold text-white">Start at level</span>
-                <div className="flex gap-1 bg-[#0d0d0d] p-1.5 rounded-xl border border-white/10" data-testid="memory-starts">
+              <SettingRow label="Start at level">
+                <div className={`flex ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Start at level" data-testid="memory-starts">
                   {starts.map((value) => (
-                    <button key={value} type="button" aria-pressed={from === value} onClick={() => setFrom(value)} className={`${segmentClass(from === value)} flex-1 min-w-0 !px-0`}>
+                    <button key={value} type="button" aria-pressed={from === value} onClick={() => setFrom(value)} className={`${segmentClass(from === value, true)} flex-1 min-w-0 !px-0`}>
                       {value}
                     </button>
                   ))}
                 </div>
-              </div>
+              </SettingRow>
             )}
-            <p className="text-sm font-semibold text-white/75 tabular-nums">{best > 0 ? `Your best: ${best}` : 'No record yet.'}</p>
+            {best > 0 && <p className="text-sm font-semibold text-white/75 tabular-nums">{`Your best: ${best}`}</p>}
             <button type="button" onClick={() => start(starts.includes(from) ? from : 1)} className={PRIMARY_BUTTON_CLASS} data-testid="memory-start">
               Start
             </button>
