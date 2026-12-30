@@ -2,6 +2,7 @@
 // with how much is done, the tabs, and the cards.
 import type { ReactNode } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
+import { tabsOf } from '../utils/sectionTabs';
 
 export const FOCUS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
 
@@ -24,6 +25,39 @@ function Bar({ part, className }: { part: number; className: string }) {
     <span className={`block overflow-hidden rounded-full bg-white/10 max-sm:hidden ${className}`} aria-hidden="true">
       <span className="block h-full rounded-full bg-[#39ff88]" style={{ width: `${part * 100}%` }} />
     </span>
+  );
+}
+
+/**
+ * The trainer and the theory of the same thing, side by side over the page (utils/sectionTabs.ts). Links, so the Back button works. They look
+ * like the pages of a folder, not like the groups of boards under them.
+ */
+export function SectionTabs({ path }: { path: string }) {
+  return (
+    <nav aria-label="Trainer and theory" className="flex gap-6 border-b border-white/12 sm:gap-8" data-testid="section-tabs">
+      {tabsOf(path).map(({ href, label }) => (
+        <a
+          key={href}
+          href={href}
+          aria-current={href === path ? 'page' : undefined}
+          className={`-mb-px flex min-h-[44px] items-center border-b-[3px] text-[15px] font-bold leading-tight no-underline focus-visible:outline-2 focus-visible:outline-[#39ff88] max-sm:flex-1 max-sm:justify-center max-sm:text-center sm:text-lg ${
+            href === path ? 'border-[#39ff88] text-white' : 'border-transparent text-white/60 hover:border-white/40 hover:text-white'
+          }`}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** A page under its two tabs: from one tab to the other only what stands under them fades in (index.css, .page-part). */
+export function UnderTabs({ path, children }: { path: string; children: ReactNode }) {
+  return (
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 sm:gap-6">
+      <SectionTabs path={path} />
+      <div className="page-part">{children}</div>
+    </div>
   );
 }
 

@@ -12,6 +12,7 @@ const COLOURS = {
   puzzles: '#ffffff',
   training: '#ffffff',
   endgameTrainer: '#ffffff',
+  openings: '#ffffff',
   tools: '#ffffff',
   learn: '#ffffff',
   premium: '#fbbf24',

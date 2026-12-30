@@ -13,7 +13,6 @@
  "Tools": "ابزارها",
  "Board Editor": "ویرایشگر صفحه",
  "Board Analysis": "تحلیل صفحه",
- "Library": "کتابخانه",
  "Training Guides": "راهنمای تمرین",
  "Premium": "پریمیوم",
  "Pricing": "قیمت‌ها",
@@ -4036,7 +4035,6 @@
  "Know every square": "هر خانه را بشناسید",
  "With Stockfish": "با Stockfish",
  "Theory": "تئوری",
- "Openings, endgames, tactics": "گشایش، آخر بازی، تاکتیک",
  "Their best games": "بهترین بازی‌هایشان",
  "The two main trainings": "دو تمرین اصلی",
  "The puzzles from our reels": "معماهای ریلزهای ما",
@@ -4852,9 +4850,6 @@
  "Do not send me the daily puzzle": "معمای روز را نفرستید",
  "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "ایمیل خوشامدگویی و معمای روز نیز از طریق Resend فرستاده می‌شوند و در هر ایمیل معمای روز پیوندی برای خاموش کردن آن هست.",
  "Endgames": "آخر بازی",
- "Check any position, train your openings and read short lessons.": "هر وضعیتی را بررسی کن، گشایش‌هایت را تمرین کن و درس‌های کوتاه بخوان.",
- "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "ابزارها و درس‌های شطرنج: تحلیل، گشایش‌ها | Chess Tactics Guide",
- "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "صفحهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، مربی گشایش و درس‌های کوتاه دربارهٔ گشایش‌ها، آخر بازی‌ها، تاکتیک و قهرمانان جهان.",
  "Challenges": "چالش‌ها",
  "Solve puzzles and beat your best score.": "معما حل کن و رکورد خودت را بشکن.",
  "See them all on your home page": "همه را در صفحهٔ خانهٔ خود ببینید",
@@ -4911,5 +4906,9 @@
  "White is a bit better": "سفید کمی بهتر است",
  "Black is a bit better": "سیاه کمی بهتر است",
  "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "یکی از پنج پاسخ را انتخاب می‌کنید: سفید یا سیاه برنده است، سفید یا سیاه کمی بهتر است، یا برابر است.",
- "A bit better is about one to two pawns, winning is more than three.": "کمی بهتر یعنی حدود یک تا دو پیاده، برنده یعنی بیش از سه پیاده."
+ "A bit better is about one to two pawns, winning is more than three.": "کمی بهتر یعنی حدود یک تا دو پیاده، برنده یعنی بیش از سه پیاده.",
+ "Trainer and theory": "مربی و تئوری",
+ "Look at your own games, check any position and read short lessons.": "بازی‌های خود را ببینید، هر وضعیتی را بررسی کنید و درس‌های کوتاه بخوانید.",
+ "Chess Tools: Analysis Board and Board Editor | Chess Tactics Guide": "ابزارهای شطرنج: تختهٔ تحلیل و ویرایشگر صفحه | Chess Tactics Guide",
+ "A free analysis board with Stockfish, a board editor, puzzles from your own games, and short lessons on tactics and the world champions.": "تختهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، معماهایی از بازی‌های خودتان و درس‌های کوتاه دربارهٔ تاکتیک و قهرمانان جهان."
 }

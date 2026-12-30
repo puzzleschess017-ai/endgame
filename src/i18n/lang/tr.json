@@ -13,7 +13,6 @@
  "Tools": "Araçlar",
  "Board Editor": "Tahta Düzenleyici",
  "Board Analysis": "Tahta Analizi",
- "Library": "Kütüphane",
  "Training Guides": "Antrenman Rehberleri",
  "Premium": "Premium",
  "Pricing": "Fiyatlar",
@@ -4036,7 +4035,6 @@
  "Know every square": "Her kareyi tanıyın",
  "With Stockfish": "Stockfish ile",
  "Theory": "Teori",
- "Openings, endgames, tactics": "Açılışlar, oyunsonları, taktik",
  "Their best games": "En iyi oyunları",
  "The two main trainings": "İki ana antrenman",
  "The puzzles from our reels": "Reels videolarımızdaki bulmacalar",
@@ -4852,9 +4850,6 @@
  "Do not send me the daily puzzle": "Günün bulmacasını göndermeyin",
  "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "Hoş geldiniz e-postası ve günün bulmacası da Resend aracılığıyla gönderilir ve her bulmaca e-postasında onu kapatan bir bağlantı vardır.",
  "Endgames": "Oyun sonu",
- "Check any position, train your openings and read short lessons.": "Her konumu kontrol et, açılışlarını çalış ve kısa dersler oku.",
- "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "Satranç Araçları ve Dersleri: Analiz, Açılışlar | Chess Tactics Guide",
- "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "Stockfish ile ücretsiz analiz tahtası, tahta düzenleyici, açılış antrenörü ve açılışlar, oyun sonları, taktikler ve dünya şampiyonları üzerine kısa dersler.",
  "Challenges": "Meydan okumalar",
  "Solve puzzles and beat your best score.": "Bulmacaları çöz ve en iyi sonucunu geç.",
  "See them all on your home page": "Hepsini ana sayfanızda görün",
@@ -4911,5 +4906,9 @@
  "White is a bit better": "Beyaz biraz daha iyi",
  "Black is a bit better": "Siyah biraz daha iyi",
  "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "Beş cevaptan birini seçersiniz: beyaz ya da siyah kazanıyor, beyaz ya da siyah biraz daha iyi, ya da eşit.",
- "A bit better is about one to two pawns, winning is more than three.": "Biraz daha iyi: yaklaşık bir ila iki piyon. Kazanıyor: üçten fazla."
+ "A bit better is about one to two pawns, winning is more than three.": "Biraz daha iyi: yaklaşık bir ila iki piyon. Kazanıyor: üçten fazla.",
+ "Trainer and theory": "Antrenör ve teori",
+ "Look at your own games, check any position and read short lessons.": "Oyunlarınıza bakın, istediğiniz konumu kontrol edin ve kısa dersler okuyun.",
+ "Chess Tools: Analysis Board and Board Editor | Chess Tactics Guide": "Satranç araçları: analiz tahtası ve konum düzenleyici | Chess Tactics Guide",
+ "A free analysis board with Stockfish, a board editor, puzzles from your own games, and short lessons on tactics and the world champions.": "Stockfish'li ücretsiz analiz tahtası, konum düzenleyici, kendi oyunlarınızdan bulmacalar, taktik ve dünya şampiyonları üzerine kısa dersler."
 }

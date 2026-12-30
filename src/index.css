@@ -718,7 +718,7 @@ input::-ms-clear {
 
 /* Moving to another page inside the app: the new page's content fades in, so the change is not a jump. Only the
    content (.page-fade in #main) fades, not the menu around it nor the level and language buttons at the top right
-   (and from one part of the theory to another only the lessons under the three buttons, .page-part),
+   (and from a trainer to its theory only what stands under the two tabs, .page-part),
    and never on the page the browser loaded. Opacity only: a transform
    would make fixed elements inside the content (dialogs) move with it while it runs. */
 @keyframes page-in {

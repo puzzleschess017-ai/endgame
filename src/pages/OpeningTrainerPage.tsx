@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
 import ChessboardPanel from '../components/ChessboardPanel';
-import { BackButton } from '../components/gallery';
+import { BackButton, UnderTabs } from '../components/gallery';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import { useLocks } from '../components/locks';
 import { Moves, OpeningGallery, OpeningLines } from '../components/OpeningGallery';
@@ -298,17 +298,19 @@ export default function OpeningTrainerPage() {
         run ? undefined : opening ? (
           <OpeningLines opening={opening} progress={progress} needs={needs} locks={locks} onPick={play} onBack={() => back({})} current={shutOut ?? seen.line} offer={offer} />
         ) : (
-          <OpeningGallery
-            title={title}
-            group={group}
-            onGroup={setGroup}
-            progress={progress}
-            due={dueLines}
-            onReview={() => play(dueLines[0])}
-            onPick={(picked) => go({ opening: picked })}
-            current={seen.opening}
-            offer={offer}
-          />
+          <UnderTabs path="/opening-trainer">
+            <OpeningGallery
+              title={title}
+              group={group}
+              onGroup={setGroup}
+              progress={progress}
+              due={dueLines}
+              onReview={() => play(dueLines[0])}
+              onPick={(picked) => go({ opening: picked })}
+              current={seen.opening}
+              offer={offer}
+            />
+          </UnderTabs>
         )
       }
       panel={

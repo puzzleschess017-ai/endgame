@@ -13,7 +13,7 @@ import { startDomTranslation } from './i18n/dom';
 import SigningOutCover from './components/SigningOutCover.tsx';
 import { internalTarget, isChunkError, LESSON_BASES, normalizePath } from './utils/navigation.ts';
 import { PAGES_WITH_STEPS } from './utils/pageSteps.ts';
-import { isTheoryPart } from './utils/theoryParts.ts';
+import { sameSection } from './utils/sectionTabs.ts';
 import { appPathname } from './i18n/paths.ts';
 import { currentLang } from './i18n/index.ts';
 
@@ -123,7 +123,7 @@ class ReloadOnChunkError extends Component<{ children: ReactNode }, { failed: bo
  */
 /**
  * After the first move to another page inside the app, each new page's content fades in (index.css, html[data-navigated]).
- * The page the browser loaded does not fade: it should show at once. `part`: only what stands under the buttons fades.
+ * The page the browser loaded does not fade: it should show at once. `part`: only what stands under the tabs fades.
  */
 function markNavigated(part: boolean): void {
   document.documentElement.dataset.navigated = part ? 'part' : 'page';
@@ -170,16 +170,16 @@ function App() {
     };
   }, []);
 
-  // A new page starts at the top (the first one is already there). From one part of the theory to another the buttons over
-  // the lessons stay where they are.
+  // A new page starts at the top (the first one is already there). From one tab to the other (the trainer, the theory) the tabs
+  // stay where they are.
   useLayoutEffect(() => {
-    const part = isTheoryPart(from.current) && isTheoryPart(where.path);
+    const part = sameSection(from.current, where.path);
     from.current = where.path;
     if (first.current) {
       first.current = false;
       return;
     }
-    if (!part) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     // Here, with the new page already in place: set on the click, the fade ran on the old page first (it vanished,
     // came back, and only then the new page appeared).
     markNavigated(part);
