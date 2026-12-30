@@ -43,14 +43,14 @@ describe('the three tiers', () => {
     assert.deepEqual(w.counts, [5]);
     assert.deepEqual(w.cycles, [2]);
   });
-  it('guest: a Blindfold trial of mate in 1 with up to 6 pieces, and no drills', () => {
+  it('guest: a Blindfold trial of mate in 1 with up to 6 pieces, and the square colours drill of one minute', () => {
     assert.equal(canOpenBlindfold('guest'), true);
-    assert.equal(canPlayDrills('guest'), false);
+    assert.equal(canPlayDrills('guest'), true);
     assert.equal(canPlayDrills('free'), true);
     assert.equal(ok(checkBlindfoldMate('guest', { level: 6, memorize: 15 })), true);
     assert.equal(ok(checkBlindfoldMate('guest', { level: 7, memorize: 15 })), false);
-    for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), false, kind);
-    for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), false);
+    for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), kind === 'color', kind);
+    for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), limit === 'minute');
   });
   it('signed in: all of Woodpecker but the endgame sets and the sets of 500 and 1000 puzzles', () => {
     const w = ACCESS.free.woodpecker;
@@ -142,7 +142,7 @@ describe('the three tiers', () => {
     assert.ok(ok(checkBlindfoldDrillLimit('free', 'minute')));
     const endless = checkBlindfoldDrillLimit('free', 'endless');
     assert.deepEqual([endless.ok, !endless.ok && endless.needs], [false, 'premium']);
-    assert.equal(tierFor((a) => a.blindfold.drillLimits, 'minute'), 'free');
+    assert.equal(tierFor((a) => a.blindfold.drillLimits, 'minute'), 'guest');
     assert.equal(tierFor((a) => a.blindfold.drillLimits, 'endless'), 'premium');
   });
   it('every tier has at least what the lower tier has', () => {
@@ -208,7 +208,7 @@ describe('helpers', () => {
     assert.equal(tierFor((a) => a.woodpecker.difficulties, 'expert'), 'free');
     assert.equal(tierFor((a) => a.woodpecker.counts, 200), 'free');
     assert.equal(tierFor((a) => a.woodpecker.counts, 7 as never), null);
-    assert.equal(tierFor((a) => a.blindfold.drills, 'color'), 'free');
+    assert.equal(tierFor((a) => a.blindfold.drills, 'color'), 'guest');
     assert.equal(tierFor((a) => a.blindfold.drills, 'check'), 'premium');
     assert.equal(tierFor((a) => a.blindfold.drills, 'diagonal'), 'premium');
     assert.equal(tierFor((a) => a.blindfold.drills, 'knight'), 'premium');
@@ -293,7 +293,7 @@ describe('checks the server can make and the clamps', () => {
     assert.equal(clampDrillLimit('free', 'minute'), 'minute');
     assert.equal(clampDrillLimit('free', 'endless'), 'minute');
     assert.equal(clampDrillLimit('premium', 'endless'), 'endless');
-    assert.equal(clampDrillLimit('guest', 'endless'), 'endless');
+    assert.equal(clampDrillLimit('guest', 'endless'), 'minute');
   });
   it('clampDrill: free keeps the colour drill and moves the others (check or not too) to it', () => {
     assert.equal(clampDrill('free', 'color'), 'color');

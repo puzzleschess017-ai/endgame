@@ -11,6 +11,8 @@ export {
   OPENING_PROGRESS_EVENT,
   OPENING_STEPS,
   LEARNED_AFTER_DAYS,
+  OPENING_LEARN_XP,
+  OPENING_REVIEW_XP,
   parseOpeningProgress,
   mergeOpeningProgress,
   afterPlaying,
@@ -37,6 +39,8 @@ export interface OpeningLine {
   moves: LineMove[];
   /** "1.e4 e5 2.Nf3 Nc6 3.Bc4" */
   text: string;
+  /** The position at its end. */
+  fen: string;
 }
 
 function hash(text: string): string {
@@ -91,7 +95,7 @@ export function linesFromPgns(slug: string, side: 'white' | 'black', items: Arra
     // Too short to train (no move of the side being trained after the first), a copy, or the start of a longer line.
     if (r.moves.length < 2) return;
     if (keys.some((other, j) => j !== i && (other === key ? j < i : other.startsWith(`${key} `)))) return;
-    out.push({ id: `${slug}:${hash(key)}`, slug, title: r.title, side, moves: r.moves, text: lineText(r.moves) });
+    out.push({ id: `${slug}:${hash(key)}`, slug, title: r.title, side, moves: r.moves, text: lineText(r.moves), fen: positionAfter(r.moves).fen() });
   });
   return out;
 }

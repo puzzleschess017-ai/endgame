@@ -5,15 +5,21 @@ import { dayStreaks, loadActivity, totalActivity, type ActivityLog } from './act
 import { dailyStreak, loadDailyStore, puzzleDay } from './daily.ts';
 import { groupSets } from './progress.ts';
 import { levelFor, loadXp } from './xp.ts';
+import { parseMateProgress } from '../matein2/progress.ts';
+import { ENDGAME_LIST, ENDGAME_STORAGE_KEY } from './endgameTrainer.ts';
+import { OPENING_LINES_COUNT } from './pricing.ts';
+import { loadOpeningProgress, OPENING_STEPS, type OpeningProgress } from './openingProgress.ts';
 import { COORDINATES_ROW_KEY } from './coordinates.ts';
 import { loadWoodpeckerHistory, type WoodpeckerCycleRecord } from './woodpeckerHistory.ts';
 
-export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level' | 'training' | 'blindfold';
+export type BadgeGroup = 'puzzles' | 'woodpecker' | 'streak' | 'daily' | 'level' | 'training' | 'blindfold' | 'endgames' | 'openings';
 
 /** The order and the titles of the groups on the badges page. */
 export const BADGE_GROUPS: Array<{ group: BadgeGroup; title: string }> = [
   { group: 'puzzles', title: 'Puzzles' },
   { group: 'woodpecker', title: 'Woodpecker Method' },
+  { group: 'endgames', title: 'Endgames' },
+  { group: 'openings', title: 'Openings' },
   { group: 'streak', title: 'Streak and Survival' },
   { group: 'daily', title: 'Daily puzzle' },
   { group: 'training', title: 'Training' },
@@ -50,6 +56,13 @@ export interface BadgeStats {
   blindfoldMate3Best: number;
   dailyStreakBest: number;
   dailySolved: number;
+  /** Endgames of the Endgame Trainer solved, and how many of them are basic checkmates. */
+  endgames: number;
+  endgameMates: number;
+  /** Lines of the Opening Trainer learned, the openings they are from, and the lines that went through every review. */
+  openingLines: number;
+  openings: number;
+  openingLinesKept: number;
   /** The level reached (from the XP). */
   level: number;
 }
@@ -154,6 +167,21 @@ export const BADGES: BadgeDef[] = [
   { id: 'blindfold-mate2', group: 'blindfold', name: 'Two Moves Ahead', description: 'Solve a blindfold mate in 2', target: 1, value: (s) => s.blindfoldMate2Best },
   { id: 'blindfold-mate2-10', group: 'blindfold', name: 'Blindfold Master', description: 'Solve all 10 puzzles of a blindfold mate-in-2 round', target: 10, value: (s) => s.blindfoldMate2Best },
   { id: 'blindfold-mate3', group: 'blindfold', name: 'Deep Vision', description: 'Solve a blindfold mate in 3', target: 1, value: (s) => s.blindfoldMate3Best },
+
+  // The endgames and the openings (December 2026).
+  { id: 'endgames-1', group: 'endgames', name: 'First Endgame', description: 'Solve your first endgame', target: 1, value: (s) => s.endgames },
+  { id: 'endgames-mates', group: 'endgames', name: 'Clean Finish', description: 'Solve all 5 basic checkmates', target: 5, value: (s) => s.endgameMates },
+  { id: 'endgames-10', group: 'endgames', name: 'Good Technique', description: 'Solve 10 endgames', target: 10, value: (s) => s.endgames },
+  { id: 'endgames-20', group: 'endgames', name: 'Endgame Player', description: 'Solve 20 endgames', target: 20, value: (s) => s.endgames },
+  { id: 'endgames-35', group: 'endgames', name: 'Endgame Expert', description: 'Solve 35 endgames', target: 35, value: (s) => s.endgames },
+  { id: 'endgames-all', group: 'endgames', name: 'Endgame Master', description: `Solve all ${ENDGAME_LIST.length} endgames`, target: ENDGAME_LIST.length, value: (s) => s.endgames },
+  { id: 'openings-1', group: 'openings', name: 'Book Move', description: 'Learn your first opening line', target: 1, value: (s) => s.openingLines },
+  { id: 'openings-10', group: 'openings', name: 'Well Prepared', description: 'Learn 10 opening lines', target: 10, value: (s) => s.openingLines },
+  { id: 'openings-25', group: 'openings', name: 'Repertoire', description: 'Learn 25 opening lines', target: 25, value: (s) => s.openingLines },
+  { id: 'openings-50', group: 'openings', name: 'Theory Fan', description: 'Learn 50 opening lines', target: 50, value: (s) => s.openingLines },
+  { id: 'openings-all', group: 'openings', name: 'Walking Opening Book', description: `Learn all ${OPENING_LINES_COUNT} opening lines`, target: OPENING_LINES_COUNT, value: (s) => s.openingLines },
+  { id: 'openings-5-different', group: 'openings', name: 'Explorer', description: 'Learn a line of 5 different openings', target: 5, value: (s) => s.openings },
+  { id: 'openings-kept', group: 'openings', name: 'Never Forgotten', description: `Review one line ${OPENING_STEPS.length} times in a row without a mistake`, target: 1, value: (s) => s.openingLinesKept },
 ];
 
 export function evaluateBadges(stats: BadgeStats): Badge[] {
@@ -207,6 +235,29 @@ export function activityStats(log: ActivityLog, now: number = Date.now()): Pick<
   };
 }
 
+export function endgameStats(raw: string | null): Pick<BadgeStats, 'endgames' | 'endgameMates'> {
+  const results = parseMateProgress(raw);
+  const solved = ENDGAME_LIST.filter(({ id }) => results[id] === 'solved');
+  return { endgames: solved.length, endgameMates: solved.filter(({ group }) => group === 'basic').length };
+}
+
+export function openingStats(progress: OpeningProgress): Pick<BadgeStats, 'openingLines' | 'openings' | 'openingLinesKept'> {
+  const ids = Object.keys(progress);
+  return {
+    openingLines: ids.length,
+    openings: new Set(ids.map((id) => id.split(':')[0])).size,
+    openingLinesKept: Object.values(progress).filter((line) => line.box >= OPENING_STEPS.length).length,
+  };
+}
+
+function readText(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 /** Everything the badges look at, read from this browser's saved results. */
 export function collectBadgeStats(now: number = Date.now()): BadgeStats {
   return {
@@ -222,6 +273,8 @@ export function collectBadgeStats(now: number = Date.now()): BadgeStats {
     blindfoldMate3Best: readMapMax('ctg_blindfold_best_v1', (k) => k.startsWith('3:')),
     dailyStreakBest: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).best,
     dailySolved: dailyStreak(loadDailyStore(), puzzleDay(new Date(now))).solved,
+    ...endgameStats(readText(ENDGAME_STORAGE_KEY)),
+    ...openingStats(loadOpeningProgress()),
     level: levelFor(loadXp().total).level,
   };
 }
@@ -231,6 +284,9 @@ export const BADGES_SEEN_KEY = 'ctg_badges_seen_v1';
 const BADGES_V2_MARK = '#v2';
 const BADGES_V3_MARK = '#v3';
 const BADGES_V4_MARK = '#v4';
+const BADGES_V5_MARK = '#v5';
+/** The badges of the endgames and the openings. */
+const BADGES_V5 = new Set(BADGES.filter((b) => b.group === 'endgames' || b.group === 'openings').map((b) => b.id));
 /** Added when the badges that could not be earned (10 cycles of one set, 30 and 40 squares in 30 seconds) were replaced. */
 const BADGES_V4 = new Set(['woodpecker-perfect-20', 'woodpecker-perfect-30', 'woodpecker-perfect-40', 'coordinates-row-20', 'coordinates-row-30', 'coordinates-row-40']);
 const BADGES_V3 = new Set([
@@ -294,11 +350,11 @@ export function saveSeenBadges(ids: Iterable<string>): void {
  */
 export function newlyEarned(badges: Badge[], seen: Set<string> | null): { fresh: Badge[]; seen: Set<string> } {
   const earned = badges.filter((b) => b.earned).map((b) => b.id);
-  const marks = [BADGES_V2_MARK, BADGES_V3_MARK, BADGES_V4_MARK];
+  const marks = [BADGES_V2_MARK, BADGES_V3_MARK, BADGES_V4_MARK, BADGES_V5_MARK];
   if (seen === null) return { fresh: [], seen: new Set([...earned, ...marks]) };
   // Badges added later: one already earned before it existed is taken as seen, not announced.
   const caughtUp = new Set(seen);
-  for (const [mark, ids] of [[BADGES_V2_MARK, BADGES_V2], [BADGES_V3_MARK, BADGES_V3], [BADGES_V4_MARK, BADGES_V4]] as const) {
+  for (const [mark, ids] of [[BADGES_V2_MARK, BADGES_V2], [BADGES_V3_MARK, BADGES_V3], [BADGES_V4_MARK, BADGES_V4], [BADGES_V5_MARK, BADGES_V5]] as const) {
     if (caughtUp.has(mark)) continue;
     caughtUp.add(mark);
     for (const id of earned) if (ids.has(id)) caughtUp.add(id);

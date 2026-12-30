@@ -117,7 +117,7 @@ const MORE = [
   { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it' },
   { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock' },
   { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock' },
-  { id: 'coordinates', href: '/coordinates', label: 'Coordinates', text: 'Know every square' },
+  { id: 'coordinates', href: '/coordinates', label: 'Coordinate Training', text: 'Know every square' },
   { id: 'blindfold-play', href: '/blindfold/play', label: 'Blindfold vs Computer', text: 'The pieces are hidden' },
   { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', show: 'max-sm:hidden' },
 ];

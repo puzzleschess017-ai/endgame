@@ -348,7 +348,7 @@ const SITE_NAV: Array<[string, string]> = [
   ['/tools', 'Tools'],
   ['/openings', 'Opening Theory'],
   ['/endgames', 'Endgame Theory'],
-  ['/tactics', 'Chess Motifs'],
+  ['/tactics', 'Chess Tactics'],
   ['/world-champions', 'World Champions'],
   ['/guides', 'Training Guides'],
   ['/pricing', 'Pricing'],

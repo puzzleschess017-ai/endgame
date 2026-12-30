@@ -72,19 +72,15 @@ describe('pricing table', () => {
     assert.deepEqual([board.guest, board.free, board.premium], ['15 seconds', '10, 15 seconds', '5, 10, 15 seconds']);
     assert.deepEqual([list.guest, list.free, list.premium], [false, '2, 3 minutes', '1, 2, 3 minutes']);
   });
-  it('a guest gets one short Blindfold trial round of mates, and no drills', () => {
+  it('a guest gets one short Blindfold trial round of mates, and one drill', () => {
     assert.equal(find(/^Rounds$/).guest, '1 trial round of 5 puzzles');
     assert.equal(find(/^Rounds$/).free, 'As many as you like');
     assert.equal(find(/Mate positions/).guest, 'Up to 6 pieces');
     assert.equal(find(/^Mate in/).guest, '1 move');
+    assert.equal(find(/^Drills/).guest, 'Square colour');
+    assert.equal(find(/Timed drills/).guest, '1 minute');
   });
-  it('a closed mode is "not included" (false) for a guest and open for the others', () => {
-    for (const label of [/^Drills/, /Timed drills/]) {
-      const r = find(label);
-      assert.equal(r.guest, false, String(label));
-      assert.equal(typeof r.free, 'string', String(label));
-      assert.equal(typeof r.premium, 'string', String(label));
-    }
+  it('what a free account and Premium add in Blindfold', () => {
     assert.equal(find(/^Drills/).free, 'Square colour');
     assert.equal(find(/^Drills/).premium, 'All 10 drills');
     assert.equal(find(/Mate positions/).free, 'Up to 7 pieces');

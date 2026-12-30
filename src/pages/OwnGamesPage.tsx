@@ -819,7 +819,7 @@ export default function OwnGamesPage() {
         <div className={`${SETUP_CARD_CLASS} !gap-2`} data-testid="own-games">
           {/* While solving, the puzzle and the answer have the room. */}
           <div className={playing ? 'sr-only' : 'flex flex-col gap-1.5'}>
-            <h2 className="text-lg font-bold text-white tracking-tight leading-tight">Tactics from your games</h2>
+            <h2 className="text-lg font-bold text-white tracking-tight leading-tight">Your Games</h2>
             {phase === 'list' && store && (twoPlayers || !summed) && <Players store={store} who={who} onChoose={(where) => void switchTo(where)} />}
             {summed && (
               <div className="flex flex-col gap-0.5">

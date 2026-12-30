@@ -359,7 +359,7 @@ export default function TrainingSidebar({
           <span className="font-bold text-white tabular-nums">
             {`Cycle ${session.currentCycle} of ${session.config.totalCycles}`}
             {session.review && <span className="ml-2 text-xs font-bold text-[#39ff88] uppercase tracking-wider">Review</span>}
-            {session.own && <span className="ml-2 text-xs font-bold text-white uppercase tracking-wider">From Your Games</span>}
+            {session.own && <span className="ml-2 text-xs font-bold text-white uppercase tracking-wider">Your Games</span>}
           </span>
           <span className="font-semibold text-white/80 tabular-nums">
             Puzzle {session.currentPuzzleIndex + 1} / {totalPuzzles}

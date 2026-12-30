@@ -12,6 +12,7 @@ import {
   markTrainingStart,
   recordActivity,
   recordRunEnd,
+  recordSolvedOther,
   recordSolvedPuzzle,
   totalActivity,
 } from './activity.ts';
@@ -125,4 +126,12 @@ test('recordSolvedPuzzle counts a puzzle at once, without a session', () => {
 test('a day with solved puzzles but no finished run counts for the day streak', () => {
   recordSolvedPuzzle(at(2026, 12, 8));
   assert.equal(dayStreaks(loadActivity(), at(2026, 12, 8)).current, 1);
+});
+
+test('a learned opening line and a right answer in Chess Eval count towards the daily goal, not in the accuracy of the puzzles', async () => {
+  const at = new Date(2030, 0, 5, 12).getTime();
+  recordSolvedPuzzle(at);
+  recordSolvedOther(at);
+  const day = loadActivity()['2030-01-05'];
+  assert.deepEqual([day.puzzles, day.correct, day.wrong], [2, 1, 0]);
 });

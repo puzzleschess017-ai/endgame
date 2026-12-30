@@ -57,7 +57,7 @@ function tabClass(active: boolean, tone: 'blue' | 'green'): string {
 }
 
 /**
- * "Email me the daily puzzle" (server/dailyMail.ts): ticked from the start. A new account is asked once, here; afterwards the emails are
+ * "Email me the daily puzzle" (server/dailyMail.ts): empty until the player ticks it. A new account is asked once, here; afterwards the emails are
  * turned off with the link in them.
  */
 function DailyMailBox({ checked, onChange }: { checked: boolean; onChange: (wanted: boolean) => void }) {
@@ -93,7 +93,7 @@ interface Ask {
  */
 function AskNew({ name, mail, onDone }: { name: string | null; mail: boolean; onDone: (wantsMail: boolean) => void }) {
   const [draft, setDraft] = useState('');
-  const [wantsMail, setWantsMail] = useState(true);
+  const [wantsMail, setWantsMail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // It stays on the screen until the next page is ready: a second click must not go there twice.
@@ -305,7 +305,7 @@ export default function LoginPage() {
     const google = parseOAuthHash(window.location.hash);
     return (google !== null && !('error' in google)) || parseLichessHash(window.location.hash) !== null;
   });
-  const [wantsMail, setWantsMail] = useState(true);
+  const [wantsMail, setWantsMail] = useState(false);
   // The box for the daily puzzle and "Forgot password?" are there when the server can send emails (null: not known yet). `forgot` holds
   // what to say first (the link has expired).
   const [canMail, setCanMail] = useState<boolean | null>(null);

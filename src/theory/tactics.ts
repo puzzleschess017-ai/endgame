@@ -630,7 +630,7 @@ export function tacticForPath(pathname: string): Lesson | undefined {
 
 export const TACTICS: TheoryCollection = {
   base: TACTICS_BASE,
-  name: 'Tactics',
+  name: 'Chess tactics',
   allLabel: 'All tactics lessons',
   lessons: TACTICS_LESSONS,
   groups: [GROUP_MATERIAL, GROUP_FORCING, GROUP_MATES],

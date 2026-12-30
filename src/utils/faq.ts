@@ -29,11 +29,11 @@ export const FAQ: Record<string, PageFaqData> = {
     items: [
       {
         q: 'Do I need an account?',
-        a: `Not to look around: Puzzle Streak, Survival, Sprint, the coordinates trainer, Board Analysis and every lesson are open to everyone, and you can try a Woodpecker set of ${GUEST_SET} puzzles and a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles. For full Woodpecker sets, the blindfold levels, Mate in 2 and your own games you need a free account.`,
+        a: `Not to look around: Puzzle Streak, Survival, Sprint, Coordinate Training, Board Analysis and every lesson are open to everyone. You can also try a Woodpecker set of ${GUEST_SET} puzzles, a blindfold round of ${GUEST_BLINDFOLD_ROUND} puzzles, a Mate in 2, an endgame and a round of Chess Eval. A free account opens much more of each of them and keeps your results on every device.`,
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, and every blindfold level and drill.`,
+        a: `Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, as many rounds of Chess Eval as you like, and every blindfold level and drill.`,
       },
       {
         q: 'Is it right for my level?',
@@ -95,7 +95,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Do I need to know the coordinates?',
-        a: 'Yes, you type your moves in chess notation, for example Qh7#. If the names of the squares do not come without thinking yet, the Coordinates Trainer and the square colour drill help.',
+        a: 'Yes, you type your moves in chess notation, for example Qh7#. If the names of the squares do not come without thinking yet, Coordinate Training and the square colour drill help.',
       },
       {
         q: 'Which drills are there besides the mates?',
@@ -103,7 +103,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'Is blindfold training free?',
-        a: `You can try a round of ${GUEST_BLINDFOLD_ROUND} mate-in-1 puzzles without an account. A free account opens the first levels and keeps your results; Premium opens every level and every drill.`,
+        a: `You can try a round of ${GUEST_BLINDFOLD_ROUND} mate-in-1 puzzles and the square colour drill without an account. A free account opens the first levels and keeps your results; Premium opens every level and every drill.`,
       },
     ],
   },

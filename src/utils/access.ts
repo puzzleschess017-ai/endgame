@@ -39,7 +39,7 @@ export interface BlindfoldAccess {
   listMinutes: ListMinutes[];
   /** How long the mate may be: in 1, 2 or 3 moves. */
   mateIn: MateIn[];
-  /** Which drills may be played: square colours are free with an account, every other drill is Premium. */
+  /** Which drills may be played: square colours are open to everyone, every other drill is Premium. */
   drills: DrillKind[];
   /** How long a timed drill may run: the 1 minute run, or "No time limit" (practice, no record). */
   drillLimits: DrillLimit[];
@@ -89,7 +89,7 @@ export const ACCESS: Record<Tier, Access> = {
   // round. 5 puzzles and 2 cycles are the trial only: they are not a choice of an account.
   guest: {
     woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
-    blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
+    blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 1, per: 'ever' },
     evalRounds: { most: 1, per: 'ever' },
@@ -274,7 +274,7 @@ export function checkBlindfoldDrillLimit(tier: Tier, limit: DrillLimit): Check {
     : refuse(limit === 'endless' ? 'A drill with no time limit' : `A ${drillLimitLabel(limit)} drill`, tierFor((a) => a.blindfold.drillLimits, limit));
 }
 
-/** True when the tier may play some Blindfold drill (a guest's trial is a mate round only). */
+/** True when the tier may play some Blindfold drill (square colours without an account). */
 export function canPlayDrills(tier: Tier): boolean {
   return ACCESS[tier].blindfold.drills.length > 0;
 }

@@ -60,10 +60,10 @@ export default function StatisticsPage() {
               const lines = stats.modes[item.id] ?? [];
               return (
                 <div key={item.id} data-testid={`section-${item.id}`} className="flex flex-col gap-2">
-                  <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60">
+                  <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60">
                     <MenuIcon id={item.id} size={22} />
                     {item.label}
-                  </h4>
+                  </h3>
                   {lines.length === 0 ? (
                     <p className="text-sm font-medium text-white/50" data-testid={`empty-${item.id}`}>
                       No results yet

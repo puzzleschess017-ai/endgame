@@ -18,7 +18,7 @@ import { formatScore, pvToSan } from '../engine/uci';
 import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
-import { markTrainingStart, recordActivity, takeTrainingTime } from '../utils/activity';
+import { markTrainingStart, recordRunEnd, recordSolvedOther } from '../utils/activity';
 import {
   canStartRound,
   classOf,
@@ -129,7 +129,10 @@ export default function ChessEvalPage() {
     if (!position || right === null || answered) return;
     setAnswers([...answers, given]);
     saveEvalAnswer(position.id, given === right, tier, puzzleDay());
-    if (given === right) addXp(EVAL_XP);
+    if (given === right) {
+      addXp(EVAL_XP);
+      recordSolvedOther();
+    }
     playMoveSound(given === right ? 'success' : 'error');
   };
 
@@ -138,7 +141,7 @@ export default function ChessEvalPage() {
       setAt(at + 1);
       return;
     }
-    recordActivity({ mode: 'eval', ms: takeTrainingTime(), correct: rightCount, wrong: round.length - rightCount });
+    recordRunEnd('eval', 0);
     setResult(saveEvalBest(points));
     setPhase('finished');
     playMoveSound('success');

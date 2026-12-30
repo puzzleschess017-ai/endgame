@@ -825,7 +825,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
               xpKey={`blindfold-${roundStartedAtRef.current}`}
               path="/blindfold/tactics"
               guestCta="Create a free account"
-              guestText="Create a free account to save your result and keep training: more rounds, up to 7 pieces, and square colour drills."
+              guestText="Create a free account to save your result and keep training: more rounds and up to 7 pieces."
               onAgain={isGuest ? undefined : () => void startRound()}
               back={isGuest ? undefined : { label: 'Change settings', onClick: backToSetup }}
               offer={<PremiumOffer from="blindfold" text="Premium goes on to mates in 2 and 3, full boards of 32 pieces and all 10 drills." />}

@@ -41,3 +41,13 @@ test('the day a line comes back, in words', () => {
   const now = new Date(2026, 11, 30, 23, 50);
   assert.deepEqual(['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-06'].map((day) => reviewText(day, now)), ['Next review: Today', 'Next review: Today', 'Next review: Tomorrow', 'Next review: In 7 days']);
 });
+
+test('openingLines.ts is what the lessons and the extra lines give (after a change: npx tsx scripts/build-opening-lines.ts)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { openingLinesFile } = await import('./trainerOpeningsSource.ts');
+  assert.equal(readFileSync(new URL('./openingLines.ts', import.meta.url), 'utf8'), openingLinesFile());
+  for (const { slug, start, startFen, lines } of TRAINER_OPENINGS) {
+    assert.equal(positionAfter(start).fen(), startFen, slug);
+    for (const line of lines) assert.equal(positionAfter(line.moves).fen(), line.fen, line.id);
+  }
+});

@@ -189,13 +189,13 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
   '/coordinates': {
     h1: 'Chess Coordinates Trainer',
     paragraphs: ['Practise the names of the squares against the clock: a square is named, and you click it on the board as fast as you can. Knowing the coordinates by heart makes notation, puzzles and blindfold chess easier.'],
-    start: { href: '/coordinates', label: 'Start the coordinates trainer' },
+    start: { href: '/coordinates', label: 'Start Coordinate Training' },
   },
   '/blindfold/tactics': {
     h1: 'Blindfold Tactics',
     paragraphs: [
       'Memorize the position, then the pieces disappear and you find the checkmate without seeing them. You choose how many pieces are on the board, how long you have to memorize and how many moves the mate takes.',
-      'You can try a round of 5 mate-in-1 puzzles without an account. A free account opens the first levels and keeps your results; Premium opens every level and every drill.',
+      'You can try a round of 5 mate-in-1 puzzles and the square colour drill without an account. A free account opens the first levels and keeps your results; Premium opens every level and every drill.',
     ],
     sections: [
       {
