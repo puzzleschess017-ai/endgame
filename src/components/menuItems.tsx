@@ -48,6 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: 'streak' },
       { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
       { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
+      { id: 'chess-eval', href: '/chess-eval', label: 'Chess Eval', text: 'Who is better? Guess what Stockfish says', icon: 'eval' },
     ],
   },
   {

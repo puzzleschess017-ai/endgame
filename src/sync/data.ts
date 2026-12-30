@@ -12,6 +12,7 @@ import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mis
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
+import { EVAL_BEST_KEY, EVAL_SEEN_KEY, EVAL_TODAY_KEY } from '../utils/chessEval.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 
 /** How the value of a key is merged. */
@@ -39,6 +40,10 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: MATE2_TODAY_KEY, kind: 'mate2-today' },
   // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.
   { key: ENDGAME_STORAGE_KEY, kind: 'mate2' },
+  // Chess Eval: the positions answered, those of today, and the best round.
+  { key: EVAL_SEEN_KEY, kind: 'mate2' },
+  { key: EVAL_TODAY_KEY, kind: 'mate2-today' },
+  { key: EVAL_BEST_KEY, kind: 'best-number' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);

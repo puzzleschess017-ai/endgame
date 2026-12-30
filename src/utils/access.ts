@@ -74,6 +74,8 @@ export interface Access {
    * trial, new ones every `day` for an account. Infinity: all of them.
    */
   mate2: { most: number; per: 'ever' | 'day' };
+  /** Rounds of ten positions in Chess Eval (utils/chessEval.ts). */
+  evalRounds: { most: number; per: 'ever' | 'day' };
   /** The lines of every opening in the Opening Trainer: the first one only (without an account), or all. */
   openingLines: 'first' | 'all';
   /** How many endgames of the Endgame Trainer may be played: any one of the free ones for a guest's trial, all of those with an account (endgameNeeds). */
@@ -90,6 +92,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: [], drillLimits: [] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 1, per: 'ever' },
+    evalRounds: { most: 1, per: 'ever' },
     openingLines: 'first',
     endgames: 1,
     review: 50,
@@ -100,6 +103,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
+    evalRounds: { most: 1, per: 'day' },
     openingLines: 'all',
     endgames: FREE_ENDGAMES.length,
     review: 50,
@@ -109,6 +113,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, listMinutes: ALL_LIST_MINUTES, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: { most: Infinity, per: 'ever' },
+    evalRounds: { most: Infinity, per: 'ever' },
     openingLines: 'all',
     endgames: Infinity,
     review: Infinity,

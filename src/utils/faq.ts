@@ -145,6 +145,23 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/chess-eval': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'What does an evaluation of +1.5 mean?',
+        a: 'White stands better, by about a pawn and a half. A minus means that Black stands better. The number counts everything, not only the pieces: a safe king or active pieces can be worth as much as a pawn.',
+      },
+      {
+        q: 'Where do the positions come from?',
+        a: 'From games of strong players on Lichess. Stockfish has checked every position twice, and positions near the border of two answers were left out.',
+      },
+      {
+        q: 'Is Chess Eval free?',
+        a: 'Yes. You can try one round without an account, and a free account gets a new round every day. Premium opens as many rounds as you like.',
+      },
+    ],
+  },
   '/mate-in-2': {
     heading: 'Common questions',
     items: [

@@ -24,7 +24,7 @@ export interface PricingRow {
 }
 
 export interface PricingGroup {
-  id: 'open' | 'account' | 'games' | 'mate2' | 'woodpecker' | 'blindfold' | 'openings' | 'endgames';
+  id: 'open' | 'account' | 'games' | 'mate2' | 'eval' | 'woodpecker' | 'blindfold' | 'openings' | 'endgames';
   title: string;
   rows: PricingRow[];
 }
@@ -90,6 +90,16 @@ export function pricingGroups(): PricingGroup[] {
         row('Puzzles', (tier) => {
           const { most, per } = ACCESS[tier].mate2;
           return most === Infinity ? `All ${MATE2_COUNT} puzzles` : per === 'day' ? `${most} new ones a day` : `${most} puzzle to try`;
+        }),
+      ],
+    },
+    {
+      id: 'eval',
+      title: 'Chess Eval',
+      rows: [
+        row('Rounds of 10 positions', (tier) => {
+          const { most, per } = ACCESS[tier].evalRounds;
+          return most === Infinity ? 'As many as you like' : per === 'day' ? `${most} a day` : `${most} round to try`;
         }),
       ],
     },

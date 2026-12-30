@@ -34,6 +34,7 @@ const PAGES: Record<string, ComponentType> = {
   '/games': lazy(() => import('./pages/OwnGamesPage.tsx')),
   '/survival': lazy(() => import('./pages/SurvivalPage.tsx')),
   '/endgame-trainer': lazy(() => import('./pages/EndgameTrainerPage.tsx')),
+  '/chess-eval': lazy(() => import('./pages/ChessEvalPage.tsx')),
   '/sprint': lazy(() => import('./pages/SprintPage.tsx')),
   '/opening-trainer': lazy(() => import('./pages/OpeningTrainerPage.tsx')),
   '/puzzles': lazy(() => import('./pages/HubPage.tsx').then((m) => ({ default: () => <m.default id="puzzles" /> }))),

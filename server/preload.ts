@@ -29,6 +29,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/streak': 'src/pages/StreakPage.tsx',
   '/sprint': 'src/pages/SprintPage.tsx',
   '/puzzles': 'src/pages/HubPage.tsx',
+  '/chess-eval': 'src/pages/ChessEvalPage.tsx',
   '/blindfold': 'src/pages/HubPage.tsx',
   '/blindfold/tactics': 'src/pages/BlindfoldPage.tsx',
   '/login': 'src/pages/LoginPage.tsx',
