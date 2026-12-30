@@ -93,9 +93,9 @@ export function OpeningGallery({ title, group, onGroup, progress, due, onReview,
             <li key={slug}>
               <button type="button" onClick={() => onPick(opening)} data-id={slug} data-testid={`opening-${slug}`} className={cardClass(false)}>
                 <SmallBoard moves={start} fen={startFen} side={side} className="w-full" />
-                <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-3">
-                  <span className="break-words text-balance text-[14px] font-bold leading-snug text-white sm:text-[15px]">{name}</span>
-                  <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65">
+                <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:gap-1 sm:px-2.5 sm:py-2">
+                  <span className="break-words text-balance text-[14px] font-bold leading-snug text-white">{name}</span>
+                  <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65 sm:text-[12px]">
                     <span className="flex shrink-0 items-center gap-2">
                       <SideDisc side={side} />
                       {side === 'white' ? 'White' : 'Black'}

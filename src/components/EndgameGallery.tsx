@@ -92,9 +92,9 @@ export default function EndgameGallery({ title, chapter, onChapter, isDone, need
                 className={cardClass(item === next)}
               >
                 <DiagramBoard bare fen={item.fen} orientation={item.player} className={`block w-full ${shut ? 'opacity-50' : ''}`} />
-                <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-3">
-                  <span className={`break-words text-balance text-[14px] font-bold leading-snug sm:text-[15px] ${shut ? 'text-white/70' : 'text-white'}`}><EndgameName item={item} /></span>
-                  <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65">
+                <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:gap-1 sm:px-2.5 sm:py-2">
+                  <span className={`break-words text-balance text-[14px] font-bold leading-snug ${shut ? 'text-white/70' : 'text-white'}`}><EndgameName item={item} /></span>
+                  <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65 sm:text-[12px]">
                     <span className="flex shrink-0 items-center gap-2">
                       <SideDisc side={item.player} />
                       {item.goal === 'win' ? 'Win' : 'Draw'}
