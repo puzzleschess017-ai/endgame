@@ -241,13 +241,13 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               trialDays={PREMIUM_TRIAL_DAYS}
               action={(plan) =>
                 plan === 'free' ? (
-                  <a href="/login?tab=signup&next=%2F" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
+                  <a href="/login?tab=signup&next=%2F" rel="nofollow" className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
                     Sign up free
                   </a>
                 ) : (
                   // Straight to the sign-up, which says the terms again, and from there to the payment page.
                   <a
-                    href="/login?tab=signup&next=%2Fpricing"
+                    href="/login?tab=signup&next=%2Fpricing" rel="nofollow"
                     onClick={() => wantToBuy({ plan, trialDays: PREMIUM_TRIAL_DAYS })}
                     data-testid="welcome-buy"
                     className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center no-underline`}

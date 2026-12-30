@@ -76,7 +76,7 @@ export function UnlockNotice({ notice }: { notice: LockNotice | null }) {
       {signIn ? (
         <span>
           {what} is free once you have an account.{' '}
-          <a href={signInHref()} data-testid="unlock-sign-in" className="font-bold text-white underline underline-offset-2">
+          <a href={signInHref()} rel="nofollow" data-testid="unlock-sign-in" className="font-bold text-white underline underline-offset-2">
             Log in or sign up
           </a>
           .
@@ -109,7 +109,7 @@ export function UnlockLinks({ tier, accountLink = true, endgames = false }: { ti
     return (
       <div className="grid grid-cols-2 gap-1.5">
         <a
-          href={signUpHref()}
+          href={signUpHref()} rel="nofollow"
           data-testid="create-account-link"
           className={`flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-2 py-1.5 text-white no-underline hover:bg-white/15 ${focus}`}
         >

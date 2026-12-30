@@ -28,3 +28,18 @@ describe('nameFromEmail', () => {
     assert.ok(nameFromEmail(`${'a'.repeat(60)}@x.com`).length <= 32);
   });
 });
+
+it('every link to the login page tells Google not to follow it: each lesson and language would give one more address to read', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const root = new URL('../', import.meta.url);
+  const files = (readdirSync(root, { recursive: true }) as string[]).filter((name) => name.endsWith('.tsx'));
+  let links = 0;
+  for (const name of files) {
+    const code = readFileSync(new URL(name.replaceAll('\\', '/'), root), 'utf8');
+    for (const [link] of code.matchAll(/href=\{?(?:["'`]\/login|(?:signUpHref|signInHref|signUpLink)\().*/g)) {
+      links += 1;
+      assert.match(link, / rel="nofollow"/, `${name}: ${link}`);
+    }
+  }
+  assert.ok(links > 10);
+});

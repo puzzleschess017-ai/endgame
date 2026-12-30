@@ -96,7 +96,7 @@ export default function PricingPage() {
           action={(plan) =>
             plan === 'free' ? (
               !signedIn ? (
-                <a href="/login?tab=signup&next=%2Fpricing" onClick={forgetBuying} className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
+                <a href="/login?tab=signup&next=%2Fpricing" rel="nofollow" onClick={forgetBuying} className={`${SECONDARY_BUTTON_CLASS} !min-h-[48px] flex items-center justify-center no-underline`}>
                   Sign up free
                 </a>
               ) : null
