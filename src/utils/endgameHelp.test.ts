@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hintMove, inTablebase, verdictOf, verdictOfScore } from './endgameHelp.ts';
+import { bestReply, hintMove, inTablebase, verdictOf, verdictOfScore } from './endgameHelp.ts';
 import type { Outcome, TablebaseResult } from './tablebase.ts';
 
 test('the tablebase tells whether a move keeps the goal', () => {
@@ -38,4 +38,13 @@ test('the hint is a move that keeps the result', () => {
   assert.equal(hintMove(result(['a1a2', 'draw'], ['a1b1', 'loss']), 'a1b1'), 'a1a2');
   assert.equal(hintMove(null, 'a1b1'), 'a1b1');
   assert.equal(hintMove(result(), null), null);
+});
+
+test('the computer follows the table while the way to mate is known, and the engine in a draw', () => {
+  const result = (outcome: Outcome, matein: number | null) => ({ outcome, matein, moves: [{ uci: 'e4e5' }, { uci: 'e4d5' }] }) as TablebaseResult;
+  assert.equal(bestReply(result('loss', 12)), 'e4e5');
+  assert.equal(bestReply(result('win', 3)), 'e4e5');
+  assert.equal(bestReply(result('draw', null)), null);
+  assert.equal(bestReply(result('loss', null)), null);
+  assert.equal(bestReply(null), null);
 });

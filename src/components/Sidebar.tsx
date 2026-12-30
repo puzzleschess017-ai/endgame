@@ -60,7 +60,7 @@ function railItemState(active: boolean): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Every icon is a link: Puzzles, Blindfold, Tools and Library open a page
+ * The menu of big screens: a narrow rail of big icons. Every icon is a link: Puzzles, Blindfold and Tools open a page
  * with a card for each of their trainings (src/pages/HubPage.tsx). The statistics are in the profile menu, "My statistics".
  */
 function Rail({ path, signedIn }: { path: string; signedIn: boolean }) {

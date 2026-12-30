@@ -1083,6 +1083,11 @@ async function startServer() {
     res.set('Cache-Control', 'no-store').redirect(302, `${m[1] ?? ''}/daily` + req.originalUrl.slice(req.path.length));
   });
 
+  // The Library is a part of the page with the tools now: old links and search results go there, in every language.
+  app.get(/^(\/[a-z]{2})?\/library\/?$/, (req, res) => {
+    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/tools`);
+  });
+
   // The daily blindfold puzzle is gone from the site: old links go to Blindfold Tactics, in every language.
   app.get(/^(\/[a-z]{2})?\/blindfold\/daily\/?$/, (req, res) => {
     res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/blindfold/tactics`);

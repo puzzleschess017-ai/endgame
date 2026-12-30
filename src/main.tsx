@@ -39,7 +39,6 @@ const PAGES: Record<string, ComponentType> = {
   '/puzzles': lazy(() => import('./pages/HubPage.tsx').then((m) => ({ default: () => <m.default id="puzzles" /> }))),
   '/blindfold': lazy(() => import('./pages/HubPage.tsx').then((m) => ({ default: () => <m.default id="training" /> }))),
   '/tools': lazy(() => import('./pages/HubPage.tsx').then((m) => ({ default: () => <m.default id="tools" /> }))),
-  '/library': lazy(() => import('./pages/HubPage.tsx').then((m) => ({ default: () => <m.default id="library" /> }))),
   '/blindfold/tactics': lazy(() => import('./pages/BlindfoldPage.tsx')),
   '/blindfold/drills': lazy(() => import('./pages/BlindfoldPage.tsx').then((m) => ({ default: m.BlindfoldDrillsPage }))),
   '/blindfold/play': lazy(() => import('./pages/PlayPage.tsx').then((m) => ({ default: () => <m.default blindfold /> }))),

@@ -112,14 +112,14 @@ const HERO_POINTS = ['Free to start', '120,000+ puzzles', '12 languages'];
 /** The other modes, as links; `id` is the entry of the menu whose icon the card has. A phone shows two in a row, so there one is left out. */
 const MORE = [
   { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'The puzzles from our reels' },
+  { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer' },
   { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it' },
   { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock' },
   { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock' },
   { id: 'coordinates', href: '/coordinates', label: 'Coordinates', text: 'Know every square' },
   { id: 'blindfold-play', href: '/blindfold/play', label: 'Blindfold vs Computer', text: 'The pieces are hidden' },
-  { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'With Stockfish' },
-  { id: 'library', href: '/library', label: 'Library', text: 'Openings, endgames, tactics' },
-  { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', show: 'max-sm:hidden' },
+  { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'With Stockfish', show: 'max-sm:hidden' },
+  { id: 'library', href: '/tools#library', label: 'Library', text: 'Openings, endgames, tactics' },
 ];
 
 export default function WelcomeIntro({ premium, heroAside }: { premium: boolean; /** Beside the introduction: the daily puzzle. */ heroAside: ReactNode }) {
