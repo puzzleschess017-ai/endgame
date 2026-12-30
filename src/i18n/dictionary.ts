@@ -3,7 +3,6 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
   Play: { ru: "Игра", hi: "खेलें", es: "Jugar", de: "Spielen", ja: "対局", zh: "对弈", pt: "Jogar", sr: "Igraj", tr: "Oyna", fa: "بازی" },
   Stats: { ru: "Статистика", hi: "आँकड़े", es: "Estadísticas", de: "Statistik", ja: "統計", zh: "统计", pt: "Estatísticas", sr: "Statistika", tr: "İstatistik", fa: "آمار" },
   "Home": { ru: "Главная", hi: "होम", es: "Inicio", de: "Start", ja: "ホーム", zh: "首页", pt: "Início", sr: "Početna", tr: "Ana sayfa", fa: "خانه" },
-  "Dashboard": { ru: "Панель", hi: "डैशबोर्ड", es: "Panel", de: "Dashboard", ja: "ダッシュボード", zh: "仪表盘", pt: "Painel", sr: "Kontrolna tabla", tr: "Panel", fa: "داشبورد" },
   "Play vs Computer": { ru: "Игра с компьютером", hi: "कंप्यूटर के साथ खेलें", es: "Jugar contra la computadora", de: "Gegen den Computer spielen", ja: "コンピューターと対戦", zh: "与电脑对弈", pt: "Jogar contra o computador", sr: "Igraj protiv računara", tr: "Bilgisayara karşı oyna", fa: "بازی با کامپیوتر" },
   "Puzzles": { ru: "Задачи", hi: "पहेलियाँ", es: "Problemas", de: "Aufgaben", ja: "パズル", zh: "谜题", pt: "Problemas", sr: "Zadaci", tr: "Bulmacalar", fa: "معماها" },
   "Woodpecker Method": { ru: "Метод дятла", hi: "वुडपेकर विधि", es: "Método Woodpecker", de: "Woodpecker-Methode", ja: "ウッドペッカー法", zh: "啄木鸟训练法", pt: "Método Woodpecker", sr: "Woodpecker metod", tr: "Woodpecker Yöntemi", fa: "روش دارکوب" },

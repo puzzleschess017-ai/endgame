@@ -117,7 +117,7 @@ export default function HomePage() {
           <WelcomeIntro premium={tier === 'premium'} heroAside={<DailyPuzzleMini variant="hero" />} />
         ) : (
           <>
-            <h1 className="sr-only">Dashboard</h1>
+            <h1 className="sr-only">Home</h1>
             <div className="flex flex-col gap-4 sm:gap-5">
               {loadingResults ? (
                 <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />

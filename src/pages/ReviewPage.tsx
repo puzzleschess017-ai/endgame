@@ -253,7 +253,7 @@ export default function ReviewPage() {
                 )}
               </p>
               <a href="/" className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center no-underline`}>
-                Back to the Dashboard
+                Back to Home
               </a>
             </div>
           )}

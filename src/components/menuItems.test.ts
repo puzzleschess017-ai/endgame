@@ -8,8 +8,8 @@ import { ABOUT_PARAGRAPHS } from '../utils/aboutText.ts';
 import { groupById, isHere, MENU, MenuIcon, SITE_PARTS } from './menuItems.tsx';
 import { RailIcon } from './RailIcons.tsx';
 
-test('the order of the menu, with Woodpecker as an entry of its own and not a card of Puzzles', () => {
-  assert.deepEqual(MENU.map((entry) => entry.id), ['mate', 'woodpecker', 'training', 'puzzles', 'endgames', 'games', 'tools', 'premium']);
+test('the order of the menu, with Woodpecker as an entry of its own and not a card of Challenges', () => {
+  assert.deepEqual(MENU.map((entry) => entry.id), ['woodpecker', 'mate', 'endgames', 'training', 'puzzles', 'games', 'tools', 'premium']);
   assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint']);
   for (const { icon } of MENU) assert.match(renderToStaticMarkup(createElement(RailIcon, { name: icon, size: 36 })), /<svg/, icon);
 });
