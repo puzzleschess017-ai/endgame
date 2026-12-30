@@ -433,6 +433,7 @@ export default function StreakPage() {
               scoreTestId="final-streak"
               label={result.streak === 1 ? 'puzzle in a row' : 'puzzles in a row'}
               isNewBest={result.isNewBest}
+              toBeat={challenge ? undefined : { mine: result.streak, best: result.best }}
               xpKey={`streak-${runStartedAtRef.current}`}
               path="/streak"
               onAgain={() => (challenge ? leaveChallenge(true) : void startRun())}

@@ -5036,5 +5036,7 @@
  "One wrong square ends the run.": "Tek bir yanlış kare turu bitirir.",
  "You choose how long you see the pawns: 3, 5 or 10 seconds.": "Piyonları ne kadar göreceğinizi siz seçersiniz: 3, 5 ya da 10 saniye.",
  "Cancel in the first {n} days and you pay nothing.": "İlk {n} gün içinde iptal edin, hiçbir şey ödemezsiniz.",
- "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "1. seviyede bir piyon vardır, yalnızca tek bir kare boş kalana kadar her seviye bir tane ekler."
+ "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "1. seviyede bir piyon vardır, yalnızca tek bir kare boş kalana kadar her seviye bir tane ekler.",
+ "{n} short of your best": "Rekora {n} kaldı",
+ "You matched your best": "Rekorunuza eşit"
 }

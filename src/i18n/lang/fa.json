@@ -5036,5 +5036,7 @@
  "One wrong square ends the run.": "یک خانه اشتباه بازی را تمام می‌کند.",
  "You choose how long you see the pawns: 3, 5 or 10 seconds.": "خودتان انتخاب می‌کنید پیاده‌ها چه مدت دیده شوند: 3، 5 یا 10 ثانیه.",
  "Cancel in the first {n} days and you pay nothing.": "در {n} روز اول لغو کنید و چیزی نمی‌پردازید.",
- "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "سطح 1 یک پیاده دارد و هر سطح یکی اضافه می‌کند تا فقط یک خانه خالی بماند."
+ "Level 1 has one pawn, and every level adds one more, until only one square is empty.": "سطح 1 یک پیاده دارد و هر سطح یکی اضافه می‌کند تا فقط یک خانه خالی بماند.",
+ "{n} short of your best": "{n} تا رکورد شما",
+ "You matched your best": "رکورد خود را تکرار کردید"
 }

@@ -597,6 +597,7 @@ export default function Reconstruct({ username, kind, onKindChange }: Reconstruc
               scoreTestId="final-score"
               label={<>positions rebuilt perfectly ({levelDescription(settings.level)})</>}
               isNewBest={result.isNewBest}
+              toBeat={{ mine: result.perfect, best: result.best }}
               xpKey={`reconstruct-${startedAtRef.current}`}
               path="/blindfold/drills"
               onAgain={() => void startRound()}
