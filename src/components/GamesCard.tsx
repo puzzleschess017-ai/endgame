@@ -25,18 +25,19 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
       <div className="flex items-center gap-3 min-w-0">
         <RailIcon name="games" size={34} />
         <div className="min-w-0">
-          <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">
-            {found > 0 ? `Tactics: ${found} in ${games} games.` : `No tactics found in ${games} games.`}
-          </h2>
-          {searchAgain ? (
-            <p className="text-[13px] font-semibold text-white" data-testid="games-card-again">Your free search of the week is ready.</p>
-          ) : (
-            open > 0 && <p className="text-[13px] font-medium text-white/65">{`To solve: ${open}`}</p>
-          )}
+          <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">Your Games</h2>
+          <p className="flex flex-wrap gap-x-2 text-[13px] font-medium text-white/75">
+            <span>{found > 0 ? `Tactics: ${found} in ${games} games.` : `No tactics found in ${games} games.`}</span>
+            {searchAgain ? (
+              <span className="font-semibold text-white" data-testid="games-card-again">Your free search of the week is ready.</span>
+            ) : (
+              open > 0 && <span className="font-semibold text-white">{`To solve: ${open}`}</span>
+            )}
+          </p>
         </div>
       </div>
       <a href="/games" className={`${GAMES_BUTTON_CLASS} max-sm:w-full`} data-testid="games-card-go">
-        {open > 0 && !searchAgain ? 'Solve them' : 'Your Games'} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        {searchAgain ? 'Search again' : open > 0 ? 'Solve them' : 'Open'} <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </a>
     </section>
   );
