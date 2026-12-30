@@ -14,6 +14,8 @@ export interface Endgame {
   fen: string;
   player: 'white' | 'black';
   goal: 'win' | 'draw';
+  /** Won as soon as the player has a new queen that Black cannot take: what comes then is another endgame (queen vs rook). */
+  until?: 'queen';
   /** One line of help before the start. */
   tip: string;
   /** The lesson about it in Endgame Theory (/endgames/<slug>), where there is one. */
@@ -43,6 +45,7 @@ export const ENDGAME_LIST: Endgame[] = [
   { id: 'diagonal-opposition', group: 'pawn', title: 'Diagonal opposition', fen: '8/4k3/8/8/2KP4/8/8/8 w - - 0 1', player: 'white', goal: 'win', tip: 'You cannot stand opposite the black king yet. Take the opposition on the diagonal first.', lesson: 'king-and-pawn-opposition' },
   { id: 'shouldering', group: 'pawn', title: 'Shouldering', fen: '8/p7/P3K3/8/8/2k5/8/8 w - - 0 1', player: 'white', goal: 'win', tip: 'Go to the pawn, but on the way keep the black king out with your own king.' },
   { id: 'outflanking', group: 'pawn', title: 'Outflanking', fen: '8/8/5k2/8/3PK3/8/8/8 w - - 0 1', player: 'white', goal: 'win', tip: 'The black king stands on one side. Go forward on the other side.', lesson: 'king-and-pawn-opposition' },
+  { id: 'king-rook-pawn', group: 'pawn', title: 'King and rook pawn vs king', fen: '8/8/8/P2k4/1K6/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'With a pawn on the edge the corner saves you. Get in front of the pawn: White can never drive you out.', lesson: 'king-and-pawn-opposition' },
   { id: 'triangulation', group: 'pawn', title: 'Triangulation', fen: '2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1', player: 'white', goal: 'win', tip: 'Lose a move: your king walks a triangle, the black king cannot do the same.', lesson: 'triangulation' },
   { id: 'trebuchet', group: 'pawn', title: 'Trebuchet zugzwang: win it', fen: '8/8/8/2K1p3/4P1k1/8/8/8 w - - 0 1', player: 'white', goal: 'win', tip: 'Whoever comes to the pawns too early loses. Take the longer way and come second.' },
   { id: 'trebuchet-hold', group: 'pawn', title: 'Trebuchet opposition: hold it', fen: '8/8/8/1K2p3/4P1k1/8/8/8 w - - 0 1', player: 'white', goal: 'draw', tip: 'The black king is faster to the pawns. Come back in time to guard your own.' },
@@ -63,6 +66,9 @@ export const ENDGAME_LIST: Endgame[] = [
   { id: 'queen-bishop-pawn', group: 'queen', title: 'Queen vs bishop pawn', fen: '7K/8/8/8/8/1Q6/2p5/1k6 b - - 0 1', player: 'black', goal: 'draw', tip: 'Go into the corner: if the queen takes the pawn, it is stalemate.', lesson: 'queen-vs-pawn-on-the-seventh' },
   { id: 'queen-bishop-pawn-win', group: 'queen', title: 'Queen vs bishop pawn: close king', fen: '4Q3/8/8/1K6/8/8/2pk4/8 w - - 0 1', player: 'white', goal: 'win', tip: 'The corner trick does not save Black here, because your king is close. Come nearer with checks and look for mate.', lesson: 'queen-vs-pawn-on-the-seventh' },
   { id: 'queen-queen-pawn', group: 'queen', title: 'Queen vs queen and pawn', fen: '8/5k2/8/4KP2/8/8/2q5/Q7 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep your king in front of the pawn and give checks. Do not let White trade queens in a lost pawn endgame.' },
+  { id: 'rook-pawn-win', group: 'rook', title: 'Rook vs pawn: win it', fen: 'K7/8/5k2/6p1/8/8/8/R7 w - - 0 1', player: 'white', goal: 'win', tip: 'Put the rook on the fifth rank: the black king cannot step over it to help its pawn. Then bring your own king.' },
+  { id: 'rook-pawn-hold', group: 'rook', title: 'Rook vs pawn: hold it', fen: '8/8/8/4P3/4K3/2k5/8/7r w - - 0 1', player: 'white', goal: 'draw', tip: 'Go forward with your pawn, but on the way keep the black king out with your own king.' },
+  { id: 'two-pawns-rook', group: 'rook', title: 'Two connected pawns vs rook', fen: '8/8/1PP5/8/5k2/8/2r5/6K1 w - - 0 1', player: 'white', goal: 'win', until: 'queen', tip: 'Two pawns side by side on the sixth rank beat a rook. Push the one that has no rook behind it, walk away from the checks and get a new queen.' },
   { id: 'rook-bishop', group: 'rook', title: 'Rook vs bishop', fen: '7k/1R6/6K1/8/2b5/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Stay in the corner that is not of your bishop’s colour.', lesson: 'rook-vs-bishop' },
   { id: 'rook-knight', group: 'rook', title: 'Rook vs knight', fen: '3k4/8/3K4/4n3/8/8/8/R7 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the knight close to your king.' },
   { id: 'rook-knight-rook', group: 'rook', title: 'Rook and knight vs rook', fen: '4k3/7R/4K3/8/4N3/8/8/5r2 b - - 0 1', player: 'black', goal: 'draw', tip: 'Bring the king away from the edge and keep the rook active with checks.' },
@@ -72,9 +78,11 @@ export const ENDGAME_LIST: Endgame[] = [
   { id: 'philidor', group: 'rook', title: 'Philidor position', fen: '4k3/8/r7/3KP3/8/8/7R/8 w - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the rook on the sixth rank. When the pawn moves there, check from behind.', lesson: 'philidor-position' },
   { id: 'back-rank', group: 'rook', title: 'Back-rank defence', fen: '1r4k1/R7/6K1/6P1/8/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Waiting on the back rank is a draw only against a, b, g and h pawns: White has no room on the other side of the pawn. Against c, d, e and f pawns it loses.', lesson: 'philidor-position' },
   { id: 'safe-squares', group: 'rook', title: 'Safe squares', fen: 'R7/P5k1/8/8/8/4K3/8/r7 b - - 0 1', player: 'black', goal: 'draw', tip: 'Your king is safe only on g7 and h7. Keep the rook behind the pawn and check when the white king comes near.' },
+  { id: 'king-before-pawn', group: 'rook', title: 'King in front of its rook pawn', fen: 'K7/P4k2/8/8/8/8/1r6/7R w - - 0 1', player: 'white', goal: 'win', tip: 'Your own king blocks the pawn. Bring the rook to b8, and the king gets out of the corner.' },
   { id: 'vancura', group: 'rook', title: 'Vancura position', fen: 'R7/6k1/P4r2/1K6/8/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Attack the pawn from the side. When the white king comes to guard it, give checks from the side.', lesson: 'vancura-position' },
   { id: 'kling-horwitz', group: 'rook', title: 'Kling and Horwitz defence', fen: '4k3/R7/4K3/4P3/8/8/8/4r3 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the rook behind the pawn and go with the king to the short side.', lesson: 'philidor-position' },
   { id: 'long-side', group: 'rook', title: 'Long side defence', fen: '8/1R1K2k1/4P3/8/8/8/8/r7 b - - 0 1', player: 'black', goal: 'draw', tip: 'The king stays on the short side. The rook works from the long side, far from the white king.', lesson: 'philidor-position' },
+  { id: 'frontal-defence', group: 'rook', title: 'Frontal defence', fen: '3r4/8/5k2/8/2KP4/8/8/4R3 b - - 0 1', player: 'black', goal: 'draw', tip: 'The pawn is not over the middle yet. Give checks from the front, from far away: whenever the white king leaves the pawn, attack it.', lesson: 'philidor-position' },
   { id: 'three-vs-two', group: 'rook', title: '3 vs 2 on the same side', fen: '8/1R5p/5kp1/8/5P2/6PP/6K1/r7 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the rook active behind the white pawns. Every trade of pawns helps you.' },
   { id: 'four-vs-three', group: 'rook', title: '4 vs 3 on the same side', fen: '8/1R3pk1/6p1/7p/4P2P/6P1/r4PK1/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Your pawns already stand well on f7, g6 and h5. Keep the rook active and wait.' },
   { id: 'four-vs-three-active', group: 'rook', title: '4 vs 3 with a rook pawn: active rook', fen: '8/r4pk1/6p1/P6p/7P/6P1/R4PK1/8 w - - 0 1', player: 'white', goal: 'win', tip: 'Your rook stands behind your pawn, the black one is stuck in front of it. Walk with your king to the queenside.' },
@@ -88,6 +96,8 @@ export const ENDGAME_LIST: Endgame[] = [
   { id: 'wrong-bishop', group: 'minor', title: 'Wrong-colour bishop', fen: '6k1/8/6K1/7P/8/8/8/5B2 b - - 0 1', player: 'black', goal: 'draw', tip: 'The bishop does not cover h8. Your king belongs in that corner.', lesson: 'wrong-colored-bishop' },
   { id: 'knight-pawn', group: 'minor', title: 'Knight vs pawn', fen: '8/K7/5N2/8/8/2k5/3p4/8 w - - 0 1', player: 'white', goal: 'draw', tip: 'A check wins the time you need to stop the pawn.' },
   { id: 'knight-rook-pawn', group: 'minor', title: 'Knight vs rook pawn', fen: '8/8/6K1/8/k2N4/p7/8/8 w - - 0 1', player: 'white', goal: 'draw', tip: 'A knight is at its worst against a rook pawn. Look for the fork that saves you.' },
+  { id: 'knight-mate', group: 'minor', title: 'Knight vs rook pawn: checkmate', fen: '8/3N4/8/8/8/p7/k7/3K4 w - - 0 1', player: 'white', goal: 'win', tip: 'Lock the black king in the corner in front of its own pawn. When the pawn has to move, the knight gives mate.' },
+  { id: 'knight-tempo', group: 'minor', title: 'Knight and rook pawn: hold it', fen: '7K/4k2P/8/8/8/8/1N6/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'A knight cannot lose a move. Step to f7 or f8: the one that has the same colour as the square of the knight.' },
   { id: 'knight-knight-pawn', group: 'minor', title: 'Knight vs knight and pawn', fen: '8/4K1k1/4P3/8/1N2n3/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.' },
 ];
 
@@ -104,12 +114,14 @@ export type EndgameState = 'playing' | 'done' | 'failed';
  * How the game stands for the player. `moves`: how many moves the player has made. `lost`: the position is lost with best play,
  * so holding out long enough is no draw.
  */
-export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal'>, moves: number, lost = false): EndgameState {
+export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal' | 'until'>, moves: number, lost = false): EndgameState {
   if (chess.isCheckmate()) {
     const winner = chess.turn() === 'w' ? 'black' : 'white';
     return winner === endgame.player ? 'done' : 'failed';
   }
   if (chess.isDraw()) return endgame.goal === 'draw' ? 'done' : 'failed';
+  const side = endgame.player === 'white' ? 'w' : 'b';
+  if (endgame.until === 'queen' && chess.turn() === side && chess.findPiece({ type: 'q', color: side }).length > 0) return lost ? 'playing' : 'done';
   if (endgame.goal === 'draw' && moves >= HOLD_MOVES) return lost ? 'failed' : 'done';
   return 'playing';
 }

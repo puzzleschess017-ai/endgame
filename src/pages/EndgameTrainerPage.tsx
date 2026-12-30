@@ -153,7 +153,7 @@ export default function EndgameTrainerPage() {
       if (id !== request.current || !uci) return;
       const move = game.current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       playMoveSound(move.san.includes('+') ? 'check' : move.captured ? 'capture' : 'move');
-      settle();
+      settle(0, goneAt.current !== null);
     } catch {
       if (id === request.current) {
         answer.current = null;
@@ -260,7 +260,7 @@ export default function EndgameTrainerPage() {
   const dests = useMemo(() => (playable ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playable]);
   const last = game.current.history({ verbose: true }).at(-1);
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
-  const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
+  const status = state === 'done' ? (endgame.goal === 'win' ? (chess.isCheckmate() ? 'Checkmate! Well done.' : 'A new queen. Well done!') : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
   const gone = endgame.goal === 'win' ? 'This move gives away the win.' : 'This move gives away the draw.';
   // Nothing played yet: there is nothing to start again.
   const untouched = moves.current === 0 && !thinking;

@@ -4929,5 +4929,22 @@
  "Yes, you type your moves in chess notation, for example Qh7#. If the names of the squares do not come without thinking yet, Coordinate Training and the square colour drill help.": "بله، حرکات خود را با نماد شطرنج تایپ می‌کنید، برای مثال Qh7#. اگر نام خانه‌ها هنوز بی‌فکر به ذهنتان نمی‌آید، تمرین مختصات و تمرین رنگ خانه کمک می‌کنند.",
  "Chess Tactics": "تاکتیک‌های شطرنج",
  "Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of {n} and {n} puzzles: up to {n} puzzles, up to {n} cycles and every difficulty. Premium (${n}.{n} a month or ${n}.{n} a year, the first {n} days free) finds the chances you missed in your last {n} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in {n} puzzle, as many rounds of Chess Eval as you like, and every blindfold level and drill.": "تمرین رایگان است. حساب رایگان همه واریانت‌های مربی گشایش و همه دارکوب را دارد، جز مجموعه‌های آخر بازی و مجموعه‌های {n} و {n} معمایی: تا {n} معما، تا {n} دور و همه سطح‌های دشواری. پریمیوم (${n}.{n} در ماه یا ${n}.{n} در سال، {n} روز اول رایگان) فرصت‌هایی را که در {n} بازی آخر از دست داده‌اید پیدا می‌کند و با شما تمرین می‌کند، و همه آخر بازی‌های مربی آخر بازی، مجموعه‌های آخر بازی دارکوب، همه معماهای مات در {n}، هر تعداد دور ارزیابی وضعیت که بخواهید و همه سطح‌ها و تمرین‌های شطرنج کور را باز می‌کند.",
- "Create a free account to save your result and keep training: more rounds and up to 7 pieces.": "برای ذخیره نتیجه و ادامه تمرین یک حساب رایگان بسازید: دورهای بیشتر و تا ۷ مهره."
+ "Create a free account to save your result and keep training: more rounds and up to 7 pieces.": "برای ذخیره نتیجه و ادامه تمرین یک حساب رایگان بسازید: دورهای بیشتر و تا ۷ مهره.",
+ "King and rook pawn vs king": "شاه و پیاده کناری در برابر شاه",
+ "With a pawn on the edge the corner saves you. Get in front of the pawn: White can never drive you out.": "در برابر پیاده کناری، گوشه شما را نجات می‌دهد. جلوی پیاده بروید: سفید هرگز نمی‌تواند شما را از آنجا بیرون کند.",
+ "Rook vs pawn: win it": "رخ در برابر پیاده: ببرید",
+ "Put the rook on the fifth rank: the black king cannot step over it to help its pawn. Then bring your own king.": "رخ را در ردیف پنجم بگذارید: شاه سیاه نمی‌تواند از آن بگذرد و به پیاده‌اش کمک کند. سپس شاه خود را بیاورید.",
+ "Rook vs pawn: hold it": "رخ در برابر پیاده: دفاع کنید",
+ "Go forward with your pawn, but on the way keep the black king out with your own king.": "پیاده را جلو ببرید، اما در راه با شاه خود جلوی شاه سیاه را بگیرید.",
+ "Two connected pawns vs rook": "دو پیاده متصل در برابر رخ",
+ "Two pawns side by side on the sixth rank beat a rook. Push the one that has no rook behind it, walk away from the checks and get a new queen.": "دو پیاده کنار هم در ردیف ششم، رخ را شکست می‌دهند. پیاده‌ای را جلو ببرید که رخ پشت آن نیست، از کیش‌ها دور شوید و وزیر تازه‌ای بسازید.",
+ "King in front of its rook pawn": "شاه جلوی پیاده کناری خودش",
+ "Your own king blocks the pawn. Bring the rook to b8, and the king gets out of the corner.": "شاه خودتان راه پیاده را بسته است. رخ را به b8 بیاورید تا شاه از گوشه بیرون بیاید.",
+ "Frontal defence": "دفاع از روبه‌رو",
+ "The pawn is not over the middle yet. Give checks from the front, from far away: whenever the white king leaves the pawn, attack it.": "پیاده هنوز از وسط صفحه نگذشته است. از روبه‌رو و از دور کیش بدهید: همین که شاه سفید پیاده را رها کرد، به آن حمله کنید.",
+ "Knight vs rook pawn: checkmate": "اسب در برابر پیاده کناری: مات",
+ "Lock the black king in the corner in front of its own pawn. When the pawn has to move, the knight gives mate.": "شاه سیاه را در گوشه جلوی پیاده خودش زندانی کنید. وقتی پیاده ناچار به حرکت شود، اسب مات می‌کند.",
+ "Knight and rook pawn: hold it": "اسب و پیاده کناری: دفاع کنید",
+ "A knight cannot lose a move. Step to f7 or f8: the one that has the same colour as the square of the knight.": "اسب نمی‌تواند یک حرکت هدر بدهد. به f7 یا f8 بروید: خانه‌ای که همرنگ خانه اسب است.",
+ "A new queen. Well done!": "یک وزیر تازه. آفرین!"
 }

@@ -4929,5 +4929,22 @@
  "Yes, you type your moves in chess notation, for example Qh7#. If the names of the squares do not come without thinking yet, Coordinate Training and the square colour drill help.": "Evet, hamlelerinizi satranç notasyonuyla yazarsınız, örneğin Qh7#. Karelerin adları henüz düşünmeden gelmiyorsa Koordinat Antrenmanı ve kare rengi alıştırması yardımcı olur.",
  "Chess Tactics": "Satranç taktikleri",
  "Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of {n} and {n} puzzles: up to {n} puzzles, up to {n} cycles and every difficulty. Premium (${n}.{n} a month or ${n}.{n} a year, the first {n} days free) finds the chances you missed in your last {n} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in {n} puzzle, as many rounds of Chess Eval as you like, and every blindfold level and drill.": "Antrenman ücretsizdir. Ücretsiz hesap, Açılış Antrenörü'nün tüm varyantlarını ve oyun sonu setleri ile {n} ve {n} bulmacalık setler dışında Woodpecker'ın tamamını verir: {n} bulmacaya kadar, {n} tura kadar ve her zorluk. Premium (ayda ${n}.{n} veya yılda ${n}.{n}, ilk {n} gün ücretsiz) son {n} oyununuzda kaçırdığınız fırsatları bulup sizinle çalışır; ayrıca Oyun Sonu Antrenörü'ndeki tüm oyun sonlarını, Woodpecker oyun sonu setlerini, tüm {n} hamlede mat bulmacalarını, dilediğiniz kadar Konumu değerlendir turunu ve tüm kör satranç seviyelerini ve alıştırmalarını açar.",
- "Create a free account to save your result and keep training: more rounds and up to 7 pieces.": "Sonucunuzu kaydetmek ve antrenmana devam etmek için ücretsiz hesap oluşturun: daha fazla tur ve 7 taşa kadar."
+ "Create a free account to save your result and keep training: more rounds and up to 7 pieces.": "Sonucunuzu kaydetmek ve antrenmana devam etmek için ücretsiz hesap oluşturun: daha fazla tur ve 7 taşa kadar.",
+ "King and rook pawn vs king": "Şah ve kenar piyonu, şaha karşı",
+ "With a pawn on the edge the corner saves you. Get in front of the pawn: White can never drive you out.": "Kenar piyonunda sizi köşe kurtarır. Piyonun önüne geçin: beyaz sizi oradan asla çıkaramaz.",
+ "Rook vs pawn: win it": "Kale, piyona karşı: kazanın",
+ "Put the rook on the fifth rank: the black king cannot step over it to help its pawn. Then bring your own king.": "Kaleyi beşinci yataya koyun: siyah şah onu geçip piyonuna yardım edemez. Sonra şahınızı getirin.",
+ "Rook vs pawn: hold it": "Kale, piyona karşı: savunun",
+ "Go forward with your pawn, but on the way keep the black king out with your own king.": "Piyonla ilerleyin ama yolda şahınızla siyah şahın önünü kesin.",
+ "Two connected pawns vs rook": "İki bağlı piyon, kaleye karşı",
+ "Two pawns side by side on the sixth rank beat a rook. Push the one that has no rook behind it, walk away from the checks and get a new queen.": "Altıncı yatayda yan yana iki piyon kaleyi yener. Arkasında kale olmayanı sürün, şahlardan uzaklaşın ve yeni bir vezir çıkarın.",
+ "King in front of its rook pawn": "Şah kendi kenar piyonunun önünde",
+ "Your own king blocks the pawn. Bring the rook to b8, and the king gets out of the corner.": "Kendi şahınız piyonun önünü kapatıyor. Kaleyi b8 karesine getirin, şah köşeden çıksın.",
+ "Frontal defence": "Önden savunma",
+ "The pawn is not over the middle yet. Give checks from the front, from far away: whenever the white king leaves the pawn, attack it.": "Piyon henüz tahtanın ortasını geçmedi. Önden, uzaktan şah çekin: beyaz şah piyondan ayrıldığı anda piyona saldırın.",
+ "Knight vs rook pawn: checkmate": "At, kenar piyonuna karşı: mat",
+ "Lock the black king in the corner in front of its own pawn. When the pawn has to move, the knight gives mate.": "Siyah şahı köşede, kendi piyonunun önünde kilitleyin. Piyon oynamak zorunda kalınca at mat eder.",
+ "Knight and rook pawn: hold it": "At ve kenar piyonu: savunun",
+ "A knight cannot lose a move. Step to f7 or f8: the one that has the same colour as the square of the knight.": "At bir tempo kaybedemez. f7 ya da f8 karesine gidin: atın bulunduğu kareyle aynı renkte olana.",
+ "A new queen. Well done!": "Yeni bir vezir. Tebrikler!"
 }

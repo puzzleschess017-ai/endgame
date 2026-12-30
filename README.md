@@ -334,7 +334,7 @@ sets the guest choice, so they land on Home as a guest and the window does not c
 | From Your Games: the puzzles | the positions | all to solve | all to solve, in Woodpecker cycles, with a weekly report |
 | Mate in 2 | any one | 10 new ones a day | all 1167 |
 | Opening Trainer | the first line of every opening | every line | every line |
-| Endgame Trainer (`/endgame-trainer`) | one of the free ones | the 5 basic checkmates and one endgame of every other chapter (`FREE_ENDGAMES`) | all 58 |
+| Endgame Trainer (`/endgame-trainer`) | one of the free ones | the 5 basic checkmates and one endgame of every other chapter (`FREE_ENDGAMES`) | all 66 |
 | Streak, Sprint, Coordinates, Board Editor, Board Analysis with Check with engine, Statistics | yes | yes | yes |
 
 Under a result (missed chances, the end of a Woodpecker set, a blindfold round, a drill, an endgame) somebody signed in without

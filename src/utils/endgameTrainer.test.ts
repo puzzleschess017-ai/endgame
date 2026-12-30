@@ -48,6 +48,16 @@ test('a draw is held after enough moves; a win still has to be played out', () =
   assert.equal(endgameState(chess, { player: 'white', goal: 'win' }, HOLD_MOVES), 'playing');
 });
 
+test('two pawns against a rook: the new queen is the win, unless the rook takes it or the win is gone', () => {
+  const pawns = ENDGAME_LIST.find((e) => e.until === 'queen')!;
+  assert.equal(endgameState(new Chess('1Q6/8/2P3r1/8/5k2/8/8/2K5 w - - 0 1'), pawns, 0), 'done');
+  // Black to move: it could still be taken.
+  assert.equal(endgameState(new Chess('1Q6/8/2P3r1/8/5k2/8/8/2K5 b - - 0 1'), pawns, 5), 'playing');
+  assert.equal(endgameState(new Chess('1Q6/8/2P3r1/8/5k2/8/8/2K5 w - - 0 1'), pawns, 0, true), 'playing');
+  // Everywhere else the win is a checkmate.
+  assert.equal(endgameState(new Chess('1Q6/8/2P3r1/8/5k2/8/8/2K5 w - - 0 1'), { player: 'white', goal: 'win' }, 5), 'playing');
+});
+
 test('the basic checkmates and one endgame of every other chapter are free', () => {
   const free = (group: string) => ENDGAME_LIST.filter((e) => e.group === group && FREE_ENDGAMES.includes(e.id)).length;
   assert.deepEqual(ENDGAME_GROUPS.map((g) => free(g.id)), [5, 1, 1, 1, 1]);
