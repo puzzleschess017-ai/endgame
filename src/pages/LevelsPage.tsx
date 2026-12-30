@@ -5,6 +5,8 @@ import LevelCard from '../components/LevelCard';
 import { useAppearance } from '../hooks/useAppearance';
 import { MATE2_HINT_XP, MATE2_XP } from '../matein2/progress';
 import { EVAL_XP } from '../utils/chessEval';
+import { ENDGAME_HINT_XP, ENDGAME_XP } from '../utils/endgameTrainer';
+import { OPENING_LEARN_XP, OPENING_REVIEW_XP } from '../utils/openingProgress';
 import { useSyncVersion } from '../sync';
 import { readSavedUsername } from '../utils/profile';
 import { setPageTitle } from '../utils/pageTitle';
@@ -56,10 +58,12 @@ export default function LevelsPage() {
     { what: 'A solved puzzle', how: 'Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle', xp: '5–30 XP', note: 'The harder the puzzle, the more XP: a tenth of its rating.' },
     { what: 'A mate in 2', how: 'Mate in 2 puzzles', xp: `${MATE2_XP} XP`, note: `Solved without opening the solution. With the hint: ${MATE2_HINT_XP} XP.` },
     { what: 'The daily puzzle', how: 'Once a day, on top of the puzzle', xp: `+${DAILY_BONUS_XP} XP`, note: 'Solve it every day for the bonus.' },
+    { what: 'An endgame', how: 'Endgame Trainer', xp: `${ENDGAME_XP} XP`, note: `Once for every endgame. With the hint: ${ENDGAME_HINT_XP} XP.` },
+    { what: 'An opening line', how: 'Opening Trainer', xp: `${OPENING_LEARN_XP} XP`, note: `When you learn it. For every review on its day without a mistake: ${OPENING_REVIEW_XP} XP.` },
     { what: 'A right evaluation', how: 'Chess Eval', xp: `${EVAL_XP} XP`, note: 'For each right answer.' },
     { what: 'A blindfold answer', how: 'Blindfold training', xp: `${DRILL_XP.blindfold} XP`, note: 'For each right answer.' },
     { what: 'A drill answer', how: 'Training drills', xp: `${DRILL_XP.drills} XP`, note: 'For each right answer.' },
-    { what: 'A square found', how: 'Coordinates trainer', xp: `${DRILL_XP.coordinates} XP`, note: 'For each right square.' },
+    { what: 'A square found', how: 'Coordinate Training', xp: `${DRILL_XP.coordinates} XP`, note: 'For each right square.' },
   ];
 
   return (
@@ -75,7 +79,7 @@ export default function LevelsPage() {
         <LevelCard xp={xp} />
 
         <section className={`${CARD_BASE} p-6 flex flex-col gap-4`} aria-label="How to earn XP" data-testid="earn-xp">
-          <h3 className="text-lg font-bold text-white tracking-tight">How to earn XP</h3>
+          <h2 className="text-lg font-bold text-white tracking-tight">How to earn XP</h2>
           <ul className="flex flex-col divide-y divide-white/10">
             {earn.map((row) => (
               <li key={row.what} className="flex items-center justify-between gap-4 py-3">
@@ -97,7 +101,7 @@ export default function LevelsPage() {
         </section>
 
         <section className="flex flex-col gap-4" aria-label="All ranks" data-testid="ranks">
-          <h3 className="text-lg font-bold text-white tracking-tight">From Pawn to Grandmaster</h3>
+          <h2 className="text-lg font-bold text-white tracking-tight">From Pawn to Grandmaster</h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {ranks.map((rank) => {
               const reached = info.level >= rank.from;
@@ -145,7 +149,7 @@ export default function LevelsPage() {
         </section>
 
         <section className={`${CARD_BASE} p-6 flex flex-col gap-4`} aria-label="Every level" data-testid="every-level">
-          <h3 className="text-lg font-bold text-white tracking-tight">Every level</h3>
+          <h2 className="text-lg font-bold text-white tracking-tight">Every level</h2>
           <p className="text-sm font-medium text-white/60">The XP you need in all to reach each level.</p>
           <ol className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">
             {Array.from({ length: LAST_LISTED }, (_, i) => i + 1).map((level) => {

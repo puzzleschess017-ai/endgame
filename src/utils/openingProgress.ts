@@ -9,6 +9,9 @@ export const OPENING_PROGRESS_EVENT = 'ctg-opening-trainer';
 /** Days until the next review after box 0..4; after box 4 the line is learned (it still comes back after 60 days). */
 export const OPENING_STEPS = [1, 3, 7, 14, 30] as const;
 export const LEARNED_AFTER_DAYS = 60;
+/** A new line learned, and a review on its day without a mistake. */
+export const OPENING_LEARN_XP = 20;
+export const OPENING_REVIEW_XP = 10;
 
 export interface LineProgress {
   /** 0..5: reviews in a row without a mistake (5 = learned). */

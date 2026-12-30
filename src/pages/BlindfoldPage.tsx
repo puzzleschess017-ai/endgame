@@ -9,7 +9,7 @@ export default function BlindfoldTacticsPage() {
   return <Mate username={username} />;
 }
 
-/** /blindfold/drills: short exercises for the board in your head. A guest sees the page with every choice locked. */
+/** /blindfold/drills: short exercises for the board in your head. Square colours need no account. */
 export function BlindfoldDrillsPage() {
   const [username] = useState(() => readSavedUsername());
   return <Drills username={username} />;

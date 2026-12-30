@@ -21,7 +21,7 @@ export default function LevelCard({ xp }: { xp: XpState }) {
             <span className="text-2xl font-extrabold text-amber-300 tabular-nums">{info.level}</span>
           </span>
           <div>
-            <h3 className="text-sm font-semibold text-white/70">{`Level ${info.level}`}</h3>
+            <h2 className="text-sm font-semibold text-white/70">{`Level ${info.level}`}</h2>
             <p className="text-2xl font-bold tracking-tight text-white" data-testid="level-title">{info.title}</p>
           </div>
         </div>

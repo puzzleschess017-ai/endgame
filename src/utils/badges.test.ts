@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activityStats, BADGES, evaluateBadges, newlyEarned, woodpeckerStats, type BadgeStats } from './badges.ts';
+import { activityStats, BADGES, endgameStats, evaluateBadges, newlyEarned, openingStats, woodpeckerStats, type BadgeStats } from './badges.ts';
 
 const ZERO: BadgeStats = {
   puzzles: 0,
@@ -17,6 +17,8 @@ const ZERO: BadgeStats = {
   blindfoldBest: 0, blindfoldMate2Best: 0, blindfoldMate3Best: 0,
   dailyStreakBest: 0,
   dailySolved: 0,
+  endgames: 0, endgameMates: 0,
+  openingLines: 0, openings: 0, openingLinesKept: 0,
   level: 1,
 };
 
@@ -87,4 +89,29 @@ test('the new badges, earned before they existed, are not announced all at once'
   const badges = evaluateBadges({ ...ZERO, coordinatesRowBest: 45, woodpeckerPerfectBest: 50 });
   const { fresh } = newlyEarned(badges, new Set(['#v2', '#v3']));
   assert.deepEqual(fresh.map((b) => b.id).filter((id) => id.includes('-row-') || id.includes('perfect-')), []);
+});
+
+test('the endgames and the opening lines earn badges, and everybody who did them before gets them without a message', () => {
+  const solved = Object.fromEntries(['two-rooks', 'queen-mate', 'rook-mate', 'two-bishops', 'bishop-knight', 'lucena'].map((id) => [id, 'solved']));
+  const ends = endgameStats(JSON.stringify({ ...solved, philidor: 'shown', 'gone-from-the-list': 'solved' }));
+  assert.deepEqual(ends, { endgames: 6, endgameMates: 5 });
+  assert.deepEqual(endgameStats(null), { endgames: 0, endgameMates: 0 });
+  const line = (box: number) => ({ box, due: '2026-12-31', at: 1 });
+  const lines = openingStats({ 'italian-game:a': line(0), 'italian-game:b': line(5), 'ruy-lopez:c': line(1) });
+  assert.deepEqual(lines, { openingLines: 3, openings: 2, openingLinesKept: 1 });
+  const badges = evaluateBadges({ ...ZERO, ...ends, ...lines });
+  const mine = badges.filter((b) => b.earned).map((b) => b.id);
+  assert.deepEqual(mine, ['endgames-1', 'endgames-mates', 'openings-1', 'openings-kept']);
+  const old = newlyEarned(badges, new Set(['#v2', '#v3', '#v4']));
+  assert.deepEqual(old.fresh, []);
+  assert.deepEqual(newlyEarned(evaluateBadges({ ...ZERO, ...ends, ...lines, openingLines: 10 }), old.seen).fresh.map((b) => b.id), ['openings-10']);
+});
+
+test('the last badges of the endgames and the openings can be earned: they ask for what there is', async () => {
+  const { ENDGAME_LIST } = await import('./endgameTrainer.ts');
+  const { TRAINER_LINES } = await import('./trainerOpenings.ts');
+  const target = (id: string) => BADGES.find((b) => b.id === id)!.target;
+  assert.equal(target('endgames-all'), ENDGAME_LIST.length);
+  assert.equal(target('endgames-mates'), ENDGAME_LIST.filter((e) => e.group === 'basic').length);
+  assert.equal(target('openings-all'), TRAINER_LINES.length);
 });

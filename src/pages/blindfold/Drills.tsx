@@ -254,7 +254,6 @@ export default function Drills({ username }: BlindfoldModeProps) {
   }, []);
 
   // The rebuild drill is not a run of quick questions: it has its own page (and its own picker).
-  // A guest has no drills (the trial is a mate round): the drills page shows them the sign-up card instead.
   if (kind === 'reconstruct' && canPlayDrills(tier)) {
     return <Reconstruct username={username} kind={kind} onKindChange={setKind} />;
   }

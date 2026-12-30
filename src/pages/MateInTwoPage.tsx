@@ -567,7 +567,7 @@ export default function MateInTwoPage() {
                         ? 'bg-[#39ff88] border-[#39ff88] text-[#0a0a0a]'
                         : shut
                           ? // Locked: dimmed like the others also when it was solved, only the number keeps a little green.
-                            `bg-[#0d0d0d] border-white/5 hover:border-white/30 ${result === 'solved' ? 'text-[#39ff88]/50' : 'text-white/35'}`
+                            `bg-[#0d0d0d] border-white/5 hover:border-white/30 ${result === 'solved' ? 'text-[#39ff88]/70' : 'text-white/55'}`
                           : result === 'solved'
                             ? 'bg-[#39ff88]/15 border-[#39ff88]/40 text-[#39ff88]'
                             : result === 'shown'

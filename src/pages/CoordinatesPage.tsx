@@ -241,7 +241,7 @@ export default function CoordinatesPage() {
       {phase === 'setup' && (
         <div className={CARD_CLASS}>
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">Coordinates Trainer</h2>
+            <h2 className="text-xl font-bold text-white tracking-tight">Coordinate Training</h2>
             <p className="mt-1.5 text-sm font-medium text-white/75 leading-relaxed">
               Know every square without thinking. Score as many points as you can before the clock runs out.
             </p>

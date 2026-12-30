@@ -10,7 +10,7 @@ import { SideDisc } from './PhoneBar';
 import { useAuth } from '../auth';
 import { OPENINGS } from '../theory/openings';
 import { unlockHint, type Tier } from '../utils/access';
-import { lineState, positionAfter, reviewText, type LineMove, type LineState, type OpeningLine, type OpeningProgress } from '../utils/openingTrainer';
+import { lineState, reviewText, type LineMove, type LineState, type OpeningLine, type OpeningProgress } from '../utils/openingTrainer';
 import { TRAINER_LINES, TRAINER_OPENINGS, type TrainerOpening } from '../utils/trainerOpenings';
 
 const SECTION_CLASS = 'mx-auto flex w-full max-w-[1320px] flex-col gap-4 sm:gap-5';
@@ -26,9 +26,9 @@ export function Moves({ text }: { text: string }) {
 }
 
 /** The position after these moves, with the last one marked, from the side that is trained. */
-function SmallBoard({ moves, side, className }: { moves: LineMove[]; side: 'white' | 'black'; className: string }) {
+function SmallBoard({ moves, fen, side, className }: { moves: LineMove[]; fen: string; side: 'white' | 'black'; className: string }) {
   const last = moves[moves.length - 1];
-  return <DiagramBoard bare fen={positionAfter(moves).fen()} highlight={[last.from, last.to]} orientation={side} className={`block ${className}`} />;
+  return <DiagramBoard bare fen={fen} highlight={[last.from, last.to]} orientation={side} className={`block ${className}`} />;
 }
 
 /** The board of `id` comes into view: the player comes back from it. */
@@ -86,12 +86,12 @@ export function OpeningGallery({ title, group, onGroup, progress, due, onReview,
 
       <ul ref={list} className={GRID_CLASS} data-testid="opening-list">
         {TRAINER_OPENINGS.filter((opening) => opening.group === group).map((opening, at) => {
-          const { slug, name, side, lines, start } = opening;
+          const { slug, name, side, lines, start, startFen } = opening;
           const done = played(lines);
           return [
             <li key={slug}>
               <button type="button" onClick={() => onPick(opening)} data-id={slug} data-testid={`opening-${slug}`} className={cardClass(false)}>
-                <SmallBoard moves={start} side={side} className="w-full" />
+                <SmallBoard moves={start} fen={startFen} side={side} className="w-full" />
                 <span className="flex w-full flex-1 flex-col justify-between gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-3">
                   <span className="break-words text-balance text-[14px] font-bold leading-snug text-white sm:text-[15px]">{name}</span>
                   <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px] font-semibold text-white/65">
@@ -183,7 +183,7 @@ export function OpeningLines({ opening, progress, needs, locks, onPick, onBack, 
                 data-testid="opening-line"
                 className={`${cardClass(line === next)} max-lg:flex-row`}
               >
-                <SmallBoard moves={line.moves} side={side} className={`w-[38%] shrink-0 self-start lg:w-full ${shut ? 'opacity-50' : ''}`} />
+                <SmallBoard moves={line.moves} fen={line.fen} side={side} className={`w-[38%] shrink-0 self-start lg:w-full ${shut ? 'opacity-50' : ''}`} />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-3 lg:w-full">
                   <span className={`break-words text-[15px] font-bold leading-snug ${shut ? 'text-white/70' : 'text-white'}`}>{line.title}</span>
                   <span className="text-[13px] font-medium leading-snug text-white/65 rtl:text-right" translate="no" dir="ltr">

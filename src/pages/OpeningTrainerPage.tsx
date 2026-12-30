@@ -19,10 +19,14 @@ import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import { OPENINGS } from '../theory/openings';
+import { markTrainingStart, recordRunEnd, recordSolvedOther } from '../utils/activity';
+import { addXp } from '../utils/xp';
 import { ACCESS, type Tier } from '../utils/access';
 import { getLegalDests } from '../utils/chessHelpers';
 import {
+  OPENING_LEARN_XP,
   OPENING_PROGRESS_EVENT,
+  OPENING_REVIEW_XP,
   afterPlaying,
   lineOpen,
   lineState,
@@ -115,6 +119,11 @@ export default function OpeningTrainerPage() {
     };
   }, [syncVersion]);
 
+  const started = run?.start;
+  useEffect(() => {
+    if (started) markTrainingStart();
+  }, [started]);
+
   const shutOut = asked && !run ? asked.line : null;
   const sayLocked = useRef(() => {});
   sayLocked.current = shutOut ? locks.choose(shutOut.title, needs(shutOut), () => {}) : () => {};
@@ -168,8 +177,15 @@ export default function OpeningTrainerPage() {
     const next = { ...r, ply: r.ply + 1 };
     if (next.ply < r.line.moves.length) return next;
     if (r.mode === 'practice') return { ...next, done: true };
-    const saved = afterPlaying(loadOpeningProgress(), r.line.id, r.mode === 'learn' || r.mistakes === 0, new Date());
+    const good = r.mode === 'learn' || r.mistakes === 0;
+    const saved = afterPlaying(loadOpeningProgress(), r.line.id, good, new Date());
     saveOpeningProgress(saved);
+    // A line learned or reviewed on its day counts towards the daily goal; one with a mistake gives only its time.
+    if (good) {
+      recordSolvedOther();
+      addXp(r.mode === 'learn' ? OPENING_LEARN_XP : OPENING_REVIEW_XP);
+    }
+    recordRunEnd('openings', 0);
     setProgress(saved);
     playMoveSound('success');
     return { ...next, done: true, due: saved[r.line.id].due };

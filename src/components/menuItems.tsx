@@ -36,7 +36,7 @@ const OPENING_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer',
 /** The lessons: a tab over their trainer (utils/sectionTabs.ts). */
 const ENDGAME_THEORY: NavItem = { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' };
 const OPENING_THEORY: NavItem = { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' };
-const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'From Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };
+const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };
 
 /** The pages with cards. Their order in the menu is that of MENU. */
 export const NAV_GROUPS: NavGroup[] = [
@@ -76,7 +76,7 @@ export const NAV_GROUPS: NavGroup[] = [
       GAMES_ITEM,
       { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
-      { id: 'tactics', href: '/tactics', label: 'Chess Motifs', text: 'Forks, pins and the other tactics', icon: 'tactics' },
+      { id: 'tactics', href: '/tactics', label: 'Chess Tactics', text: 'Forks, pins and the other tactics', icon: 'tactics' },
       { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: 'legends' },
     ],
   },

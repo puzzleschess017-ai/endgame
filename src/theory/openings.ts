@@ -1,5 +1,6 @@
 // The opening theory lessons. Every line is written as moves, and the diagrams and practice positions are
-// computed from them with chess.js, so a typo in a move fails at once instead of showing a wrong board.
+// computed from them with chess.js when they are first shown (all of them at once froze a phone for a moment). The tests
+// read every one, so a typo in a move fails there instead of showing a wrong board.
 // A lesson also needs an entry in server/seo.ts (a test checks that).
 
 import { Chess } from 'chess.js';
@@ -14,14 +15,20 @@ export function after(pgn: string): string {
   return chess.fen();
 }
 
+/** An object with the position after a line of moves, worked out when it is first read. */
+function withPosition<T extends { pgn: string }>(item: T): T & { fen: string } {
+  let fen: string | undefined;
+  return Object.defineProperty(item, 'fen', { enumerable: true, get: () => (fen ??= after(item.pgn)) }) as T & { fen: string };
+}
+
 /** A diagram of the position after a line of moves. */
 function board(pgn: string, caption: string, arrows?: Array<[string, string]>): Diagram {
-  return { fen: after(pgn), caption, arrows, pgn };
+  return withPosition({ caption, arrows, pgn });
 }
 
 /** The "practise this" button: opens the line in Board Analysis, ready to step through. */
 function practise(pgn: string, label: string, line?: string): Lesson['practice'] {
-  return { fen: after(pgn), pgn, label, line };
+  return withPosition({ pgn, label, line });
 }
 
 export const OPENING_LESSONS: Lesson[] = [

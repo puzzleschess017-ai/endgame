@@ -1,4 +1,4 @@
-import { Bird, CalendarCheck, EyeOff, Flame, Lock, Puzzle, Target, Zap } from 'lucide-react';
+import { Bird, BookOpen, CalendarCheck, EyeOff, Flame, Lock, Puzzle, Swords, Target, Zap } from 'lucide-react';
 import type { BadgeGroup } from '../utils/badges';
 
 const ICONS = {
@@ -9,6 +9,8 @@ const ICONS = {
   level: Zap,
   training: Target,
   blindfold: EyeOff,
+  endgames: Swords,
+  openings: BookOpen,
 } satisfies Record<BadgeGroup, unknown>;
 
 /** Every group has its own colour; a badge not earned yet is grey with a small lock. */
@@ -20,6 +22,8 @@ export const BADGE_COLORS: Record<BadgeGroup, string> = {
   level: '#fbbf24',
   training: '#2dd4bf',
   blindfold: '#c084fc',
+  endgames: '#f472b6',
+  openings: '#818cf8',
 };
 
 export default function BadgeIcon({ group, earned, size = 56 }: { group: BadgeGroup; earned: boolean; size?: number }) {

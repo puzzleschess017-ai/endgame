@@ -72,7 +72,7 @@ export default function BadgesPage() {
             <section key={group} className="flex flex-col gap-2.5" aria-label={title} data-testid={`badge-group-${group}`}>
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: BADGE_COLORS[group] }} aria-hidden="true" />
-                <h3 className="text-lg font-bold text-white tracking-tight">{title}</h3>
+                <h2 className="text-lg font-bold text-white tracking-tight">{title}</h2>
                 <span className="text-sm font-semibold text-white/50 tabular-nums">{`${got} / ${list.length}`}</span>
               </div>
               <ul className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">

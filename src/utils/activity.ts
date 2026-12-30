@@ -4,7 +4,7 @@
 
 import { addXp, DRILL_XP } from './xp.ts';
 
-export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'sprint' | 'blindfold' | 'drills' | 'daily' | 'review' | 'eval';
+export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'sprint' | 'blindfold' | 'drills' | 'daily' | 'review' | 'eval' | 'openings';
 
 export const ACTIVITY_STORAGE_KEY = 'ctg_activity_v1';
 export const ACTIVITY_DAYS_KEPT = 400;
@@ -125,13 +125,25 @@ export function takeTrainingTime(now: number = Date.now()): number {
  * that is left before it ends still has its puzzles counted (and synced to the account).
  */
 export function recordSolvedPuzzle(now: number = Date.now()): void {
+  countOne(1, now);
+}
+
+/**
+ * The same for what is not a puzzle but counts towards the daily goal: a line of the Opening Trainer, a right answer in Chess Eval. The
+ * accuracy of the puzzles stays as it is.
+ */
+export function recordSolvedOther(now: number = Date.now()): void {
+  countOne(0, now);
+}
+
+function countOne(correct: 0 | 1, now: number): void {
   try {
     const log = loadActivity();
     const key = dayKey(now);
     const day = log[key] ?? emptyDay();
     day.ms += takeTrainingTime(now);
     day.puzzles += 1;
-    day.correct += 1;
+    day.correct += correct;
     log[key] = day;
     const keys = Object.keys(log).sort();
     for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
