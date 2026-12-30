@@ -4868,7 +4868,6 @@
  "Look at a position from a real game and say who is better. It trains the question you ask yourself in every game: do I stand well here, or do I have to defend?": "Gerçek bir oyundan bir konuma bakın ve kimin daha iyi olduğunu söyleyin. Bu, her oyunda kendinize sorduğunuz soruyu çalıştırır: burada iyi miyim, yoksa savunmam mı gerekiyor?",
  "How Chess Eval works": "Nasıl çalışır?",
  "A round has 10 positions from games of strong players, and there is no clock.": "Bir turda güçlü oyuncuların oyunlarından 10 konum vardır ve saat yoktur.",
- "You choose one of five answers: White or Black is winning, White or Black is better, or it is equal.": "Beş cevaptan birini seçersiniz: beyaz ya da siyah kazanıyor, beyaz ya da siyah daha iyi, ya da eşit.",
  "The right answer gives 10 points, one step away gives 5.": "Doğru cevap 10 puan, bir adım yanı 5 puan verir.",
  "After every answer you see the evaluation of Stockfish and the best line.": "Her cevaptan sonra Stockfish'in değerlendirmesini ve en iyi devamı görürsünüz.",
  "What to look at first": "Önce nelere bakmalı?",
@@ -4889,9 +4888,7 @@
  "Best round": "En iyi tur",
  "A right evaluation": "Doğru bir değerlendirme",
  "White is winning": "Beyaz kazanıyor",
- "White is better": "Beyaz daha iyi",
  "Equal": "Eşit",
- "Black is better": "Siyah daha iyi",
  "Black is winning": "Siyah kazanıyor",
  "Who is better?": "Kim daha iyi?",
  "Right!": "Doğru!",
@@ -4910,6 +4907,9 @@
  "Look at a position from a real game and say who is better. After every answer you see what Stockfish says and the best line.": "Gerçek bir oyundan bir konuma bakın ve kimin daha iyi olduğunu söyleyin. Her cevaptan sonra Stockfish'in ne dediğini ve en iyi devamı görürsünüz.",
  "{n} positions, no clock.": "{n} konum, saat yok.",
  "{n} points for the right answer, {n} when you are one step away.": "Doğru cevap {n} puan, bir adım yanındaysanız {n} puan.",
- "Better is about one to two pawns, winning is more than three.": "Daha iyi: yaklaşık bir ila iki piyon. Kazanıyor: üçten fazla.",
- "I got {n} of {n} points in Chess Eval. Can you beat it? https://www.chesstacticsguide.com/chess-eval": "Konum değerlendirmede {n#2} üzerinden {n#1} puan aldım. Daha iyisini yapabilir misiniz? https://www.chesstacticsguide.com/chess-eval"
+ "I got {n} of {n} points in Chess Eval. Can you beat it? https://www.chesstacticsguide.com/chess-eval": "Konum değerlendirmede {n#2} üzerinden {n#1} puan aldım. Daha iyisini yapabilir misiniz? https://www.chesstacticsguide.com/chess-eval",
+ "White is a bit better": "Beyaz biraz daha iyi",
+ "Black is a bit better": "Siyah biraz daha iyi",
+ "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "Beş cevaptan birini seçersiniz: beyaz ya da siyah kazanıyor, beyaz ya da siyah biraz daha iyi, ya da eşit.",
+ "A bit better is about one to two pawns, winning is more than three.": "Biraz daha iyi: yaklaşık bir ila iki piyon. Kazanıyor: üçten fazla."
 }

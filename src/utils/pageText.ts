@@ -151,7 +151,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
         heading: 'How Chess Eval works',
         bullets: [
           'A round has 10 positions from games of strong players, and there is no clock.',
-          'You choose one of five answers: White or Black is winning, White or Black is better, or it is equal.',
+          'You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.',
           'The right answer gives 10 points, one step away gives 5.',
           'After every answer you see the evaluation of Stockfish and the best line.',
         ],

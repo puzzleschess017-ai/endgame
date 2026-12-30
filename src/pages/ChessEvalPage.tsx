@@ -326,7 +326,7 @@ export default function ChessEvalPage() {
             <ul className="flex flex-col gap-1.5 text-sm font-medium text-white/80">
               <li>{`${EVAL_ROUND} positions, no clock.`}</li>
               <li>{`${EVAL_POINTS} points for the right answer, ${EVAL_CLOSE_POINTS} when you are one step away.`}</li>
-              <li>Better is about one to two pawns, winning is more than three.</li>
+              <li>A bit better is about one to two pawns, winning is more than three.</li>
             </ul>
             <p className="text-sm font-semibold text-white/75 tabular-nums">{best > 0 ? `Your best: ${best}` : 'No record yet.'}</p>
             {open ? (

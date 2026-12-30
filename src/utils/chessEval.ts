@@ -32,9 +32,9 @@ export const EVAL_LIMITS = { equal: 30, better: [90, 180], winning: 330 } as con
 
 export const EVAL_LABELS: Record<`${EvalClass}`, string> = {
   '2': 'White is winning',
-  '1': 'White is better',
+  '1': 'White is a bit better',
   '0': 'Equal',
-  '-1': 'Black is better',
+  '-1': 'Black is a bit better',
   '-2': 'Black is winning',
 };
 

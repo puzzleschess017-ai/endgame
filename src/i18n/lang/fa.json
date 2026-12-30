@@ -4868,7 +4868,6 @@
  "Look at a position from a real game and say who is better. It trains the question you ask yourself in every game: do I stand well here, or do I have to defend?": "به وضعیتی از یک بازی واقعی نگاه کنید و بگویید چه کسی بهتر است. این همان پرسشی را تمرین می‌دهد که در هر بازی از خود می‌پرسید: اینجا وضعم خوب است یا باید دفاع کنم؟",
  "How Chess Eval works": "روش کار",
  "A round has 10 positions from games of strong players, and there is no clock.": "هر دور 10 وضعیت از بازی‌های بازیکنان قوی دارد و ساعتی در کار نیست.",
- "You choose one of five answers: White or Black is winning, White or Black is better, or it is equal.": "یکی از پنج پاسخ را انتخاب می‌کنید: سفید یا سیاه برنده است، سفید یا سیاه بهتر است، یا برابر است.",
  "The right answer gives 10 points, one step away gives 5.": "پاسخ درست 10 امتیاز دارد و یک پله اختلاف 5 امتیاز.",
  "After every answer you see the evaluation of Stockfish and the best line.": "بعد از هر پاسخ، ارزیابی Stockfish و بهترین ادامه را می‌بینید.",
  "What to look at first": "اول به چه نگاه کنید",
@@ -4889,9 +4888,7 @@
  "Best round": "بهترین دور",
  "A right evaluation": "یک ارزیابی درست",
  "White is winning": "سفید برنده است",
- "White is better": "سفید بهتر است",
  "Equal": "برابر",
- "Black is better": "سیاه بهتر است",
  "Black is winning": "سیاه برنده است",
  "Who is better?": "چه کسی بهتر است؟",
  "Right!": "درست!",
@@ -4910,6 +4907,9 @@
  "Look at a position from a real game and say who is better. After every answer you see what Stockfish says and the best line.": "به وضعیتی از یک بازی واقعی نگاه کنید و بگویید چه کسی بهتر است. بعد از هر پاسخ می‌بینید Stockfish چه می‌گوید و بهترین ادامه چیست.",
  "{n} positions, no clock.": "{n} وضعیت، بدون ساعت.",
  "{n} points for the right answer, {n} when you are one step away.": "{n} امتیاز برای پاسخ درست، {n} امتیاز اگر یک پله اختلاف داشته باشید.",
- "Better is about one to two pawns, winning is more than three.": "بهتر یعنی حدود یک تا دو پیاده، برنده یعنی بیش از سه پیاده.",
- "I got {n} of {n} points in Chess Eval. Can you beat it? https://www.chesstacticsguide.com/chess-eval": "در ارزیابی وضعیت {n} از {n} امتیاز گرفتم. می‌توانید بهتر باشید؟ https://www.chesstacticsguide.com/chess-eval"
+ "I got {n} of {n} points in Chess Eval. Can you beat it? https://www.chesstacticsguide.com/chess-eval": "در ارزیابی وضعیت {n} از {n} امتیاز گرفتم. می‌توانید بهتر باشید؟ https://www.chesstacticsguide.com/chess-eval",
+ "White is a bit better": "سفید کمی بهتر است",
+ "Black is a bit better": "سیاه کمی بهتر است",
+ "You choose one of five answers: White or Black is winning, White or Black is a bit better, or it is equal.": "یکی از پنج پاسخ را انتخاب می‌کنید: سفید یا سیاه برنده است، سفید یا سیاه کمی بهتر است، یا برابر است.",
+ "A bit better is about one to two pawns, winning is more than three.": "کمی بهتر یعنی حدود یک تا دو پیاده، برنده یعنی بیش از سه پیاده."
 }
