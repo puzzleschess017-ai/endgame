@@ -60,6 +60,7 @@ describe('mergeData', () => {
   it('bests: the larger number wins, for a number and for a map', () => {
     assert.equal(mergeData('best-number', 7, 12, 'combine'), 12);
     assert.equal(mergeData('best-number', null, 3, 'combine'), 3);
+    assert.deepEqual(mergeData('least-map', { lucena: 50, vancura: 9 }, { lucena: 40, reti: 0 }, 'combine'), { lucena: 40, vancura: 9 });
     assert.deepEqual(mergeData('best-map', { '60': 5, '180': 9 }, { '60': 8, '300': 2 }, 'combine'), { '180': 9, '300': 2, '60': 8 });
   });
   it('daily puzzles: a day solved on either side is solved, junk is dropped', () => {

@@ -11,6 +11,7 @@ const COLOURS = {
   woodpecker: '#ffffff',
   puzzles: '#ffffff',
   training: '#ffffff',
+  endgameTrainer: '#ffffff',
   tools: '#ffffff',
   learn: '#ffffff',
   premium: '#fbbf24',

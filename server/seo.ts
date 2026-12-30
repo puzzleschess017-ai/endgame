@@ -116,15 +116,6 @@ export const PAGES: PageMeta[] = [
     priority: 0.9,
   },
   {
-    path: '/library',
-    title: HUB_TITLES['/library'],
-    description:
-      HUB_DESCRIPTIONS['/library'],
-    indexable: true,
-    kind: 'app',
-    priority: 0.9,
-  },
-  {
     path: '/streak',
     title: 'Chess Puzzle Streak: How Far Can You Go? | Chess Tactics Guide',
     description:

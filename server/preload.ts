@@ -40,7 +40,6 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/blindfold/play': 'src/pages/PlayPage.tsx',
   '/daily/archive': 'src/pages/DailyArchivePage.tsx',
   '/tools': 'src/pages/HubPage.tsx',
-  '/library': 'src/pages/HubPage.tsx',
   '/endgame-trainer': 'src/pages/EndgameTrainerPage.tsx',
   '/review': 'src/pages/ReviewPage.tsx',
   '/opening-trainer': 'src/pages/OpeningTrainerPage.tsx',

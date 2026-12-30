@@ -76,7 +76,7 @@ test('the visitor\'s own games come right under the introduction, and the game a
   assert.ok(html.indexOf('data-testid="home-games"') > html.indexOf('data-testid="welcome-aside"'));
   assert.ok(html.indexOf('data-testid="home-games"') < html.indexOf('data-testid="welcome-trainings"'));
   assert.match(html, /no account needed to look/);
-  assert.ok(html.includes('href="/library"') && !html.includes('href="/play"'));
+  assert.ok(html.includes('href="/tools#library"') && !html.includes('href="/play"'));
 });
 
 test('the cards of the other trainings fill their rows and have the icons of the menu', () => {
@@ -87,7 +87,7 @@ test('the cards of the other trainings fill their rows and have the icons of the
   assert.equal(cards.filter((card) => !card.includes('max-sm:hidden')).length, 8, 'four rows of two on a phone');
   cards.forEach((card) => assert.match(card, /<svg /));
   const card = (href: string) => cards.find((c) => c.includes(`href="${href}"`))!;
-  for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['survival', '/survival'], ['streak', '/streak'], ['library', '/library']]) {
+  for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['survival', '/survival'], ['streak', '/streak'], ['library', '/tools#library'], ['endgame-trainer', '/endgame-trainer']]) {
     assert.ok(card(href).includes(renderToStaticMarkup(createElement(MenuIcon, { id }))), id);
   }
   assert.ok(card('/mate-in-2').includes(renderToStaticMarkup(createElement(RailIcon, { name: 'mate', size: 30 }))));

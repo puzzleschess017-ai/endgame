@@ -242,9 +242,4 @@ export const HUB_TEXTS: Record<string, PageText> = {
     paragraphs: [HUB_DESCRIPTIONS['/tools']],
     start: { href: '/analysis', label: 'Open the analysis board' },
   },
-  '/library': {
-    h1: 'Library',
-    paragraphs: [HUB_DESCRIPTIONS['/library']],
-    start: { href: '/openings', label: 'Opening Theory' },
-  },
 };

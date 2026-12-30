@@ -4853,5 +4853,22 @@
  "From tomorrow a new puzzle comes to this address every morning.": "Yarından itibaren her sabah bu adrese yeni bir bulmaca gelecek.",
  "You get this email because an account was made with this address on Chess Tactics Guide.": "Bu e-postayı, bu adresle Chess Tactics Guide üzerinde bir hesap açıldığı için alıyorsunuz.",
  "Do not send me the daily puzzle": "Günün bulmacasını göndermeyin",
- "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "Hoş geldiniz e-postası ve günün bulmacası da Resend aracılığıyla gönderilir ve her bulmaca e-postasında onu kapatan bir bağlantı vardır."
+ "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "Hoş geldiniz e-postası ve günün bulmacası da Resend aracılığıyla gönderilir ve her bulmaca e-postasında onu kapatan bir bağlantı vardır.",
+ "Endgames": "Oyun sonu",
+ "Check any position, train your openings and read short lessons.": "Her konumu kontrol et, açılışlarını çalış ve kısa dersler oku.",
+ "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "Satranç Araçları ve Dersleri: Analiz, Açılışlar | Chess Tactics Guide",
+ "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "Stockfish ile ücretsiz analiz tahtası, tahta düzenleyici, açılış antrenörü ve açılışlar, oyun sonları, taktikler ve dünya şampiyonları üzerine kısa dersler.",
+ "Pick an endgame and play it against the computer. Each one has {n} positions.": "Bir oyun sonu seç ve bilgisayara karşı oyna. Her birinde {n} konum var.",
+ "Review {n} endgame due today": "Bugün {n} oyun sonunu tekrar et",
+ "Review {n} endgames due today": "Bugün {n} oyun sonunu tekrar et",
+ "Positions": "Konumlar",
+ "Position {n}": "Konum {n}",
+ "One mistake ends it.": "Tek hata bitirir.",
+ "Your best time!": "En iyi süren!",
+ "One mistake ends it. You got {n} of {n}.": "Tek hata bitirir. Başardığın: {n}/{n}.",
+ "All {n} in a row! Well done.": "{n} konum üst üste! Aferin.",
+ "You needed {n} moves. It cannot be done faster.": "{n} hamlede bitirdin. Daha hızlısı yok.",
+ "You needed {n} moves. The fastest way takes {n}.": "{n} hamlede bitirdin. En hızlı yol {n} hamle.",
+ "{n} in a row": "{n} üst üste",
+ "Your best time: {n}:{n}": "En iyi süren: {n}:{n}"
 }

@@ -43,6 +43,15 @@ export async function askTablebase(fen: string): Promise<TablebaseResult | null>
   }
 }
 
+/**
+ * The best answer of the computer when the table knows the way to mate: the one that holds out longest, or mates soonest. null: the
+ * engine answers. In a drawn position every holding move is the same to the table, and the engine sets the better traps.
+ */
+export function bestReply(result: TablebaseResult | null): string | null {
+  if (!result || result.matein === null || (result.outcome !== 'win' && result.outcome !== 'loss')) return null;
+  return result.moves[0]?.uci ?? null;
+}
+
 /** The move the hint shows: one that keeps the best result there is. Holding a draw, the engine's move if it is one of those. */
 export function hintMove(result: TablebaseResult | null, engineMove: string | null): string | null {
   if (!result || result.moves.length === 0) return engineMove;

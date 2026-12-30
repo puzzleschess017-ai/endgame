@@ -12,10 +12,10 @@ import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mis
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
-import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
+import { ENDGAME_REVIEW_KEY, ENDGAME_STORAGE_KEY, ENDGAME_TIMES_KEY } from '../utils/endgameTrainer.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'least-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -39,6 +39,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: MATE2_TODAY_KEY, kind: 'mate2-today' },
   // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.
   { key: ENDGAME_STORAGE_KEY, kind: 'mate2' },
+  { key: ENDGAME_TIMES_KEY, kind: 'least-map' },
+  { key: ENDGAME_REVIEW_KEY, kind: 'openings' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -106,6 +108,18 @@ function mergeBestMap(a: Json, b: Json): Json {
   return out;
 }
 
+/** Best times: the shorter one of the two. */
+function mergeLeastMap(a: Json, b: Json): Json {
+  const left = isObject(a) ? a : {};
+  const right = isObject(b) ? b : {};
+  const out: Record<string, number> = {};
+  for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
+    const times = [count(left[key]), count(right[key])].filter((ms) => ms > 0);
+    if (times.length > 0) out[key] = Math.min(...times);
+  }
+  return out;
+}
+
 /** The daily puzzles played: a day solved on either side is solved. */
 function mergeDaily(a: Json, b: Json): Json {
   const out: Record<string, string> = {};
@@ -131,6 +145,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return Math.max(count(a), count(b));
     case 'best-map':
       return mergeBestMap(a, b);
+    case 'least-map':
+      return mergeLeastMap(a, b);
     case 'daily':
       return mergeDaily(a, b);
     case 'xp':
@@ -157,6 +173,7 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
   switch (kind) {
     case 'activity':
     case 'best-map':
+    case 'least-map':
     case 'daily':
       return !isObject(value) || Object.keys(value).length === 0;
     case 'xp':
