@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
-import EndgameGallery from '../components/EndgameGallery';
+import EndgameGallery, { EndgameName } from '../components/EndgameGallery';
 import { BackButton, UnderTabs } from '../components/gallery';
 import { useLocks } from '../components/locks';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';
@@ -390,7 +390,7 @@ export default function EndgameTrainerPage() {
               locks={locks}
               onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
               current={opened || run.current > 0 ? endgame : undefined}
-              offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
+              offer={premium ? null : <PremiumOffer wide guests from="endgames" text={`The ${ENDGAME_LIST.filter((e) => e.group === 'basic' && e.goal === 'win').length} basic checkmates are free, and one endgame in every other chapter. Premium opens all ${ENDGAME_LIST.length}.`} />}
             />
           </UnderTabs>
         )
@@ -405,7 +405,7 @@ export default function EndgameTrainerPage() {
               </span>
             </div>
             <h2 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white tracking-tight">
-              <span className="min-w-0 break-words text-balance">{endgame.title}</span>
+              <span className="min-w-0 break-words text-balance"><EndgameName item={endgame} /></span>
               {isDone(endgame.id) && <Check className="w-6 h-6 shrink-0 text-[#39ff88]" strokeWidth={3} aria-label="Done" />}
             </h2>
           </div>
@@ -416,6 +416,15 @@ export default function EndgameTrainerPage() {
               <span>{goal}</span>
             </p>
             <p className="text-base font-medium leading-relaxed text-white/85">{endgame.tip}</p>
+            {endgame.why && (
+              <details key={endgame.id} className="group rounded-xl border border-white/12 bg-white/[0.03] px-4 py-2.5" data-testid="endgame-why">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-bold text-white [&::-webkit-details-marker]:hidden">
+                  Why is that so?
+                  <ChevronDown className="w-4 h-4 shrink-0 text-white/65 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="mt-2 text-[15px] font-medium leading-relaxed text-white/80">{endgame.why}</p>
+              </details>
+            )}
             {endgame.goal === 'draw' && <p className="text-sm font-medium text-white/65">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
           </div>
 

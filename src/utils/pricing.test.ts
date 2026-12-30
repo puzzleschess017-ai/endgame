@@ -65,7 +65,7 @@ describe('pricing table', () => {
   it('the Endgame Trainer: the basic checkmates and one of every other chapter are free, and all of them with Premium', () => {
     const r = find(/Endgames against/);
     assert.equal(ENDGAME_LIST.length, ENDGAMES_COUNT);
-    assert.deepEqual([r.guest, r.free, r.premium], ['1 endgame to try', '9 endgames: the basic checkmates and one from every other chapter', 'All 66 endgames']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 endgame to try', '10 endgames: the basic checkmates and one from every other chapter', 'All 100 endgames']);
   });
   it('the time to look at a position: seconds for the board, minutes for a piece list', () => {
     const board = find(/Time to memorize/), list = find(/piece list/);

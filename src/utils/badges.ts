@@ -238,7 +238,7 @@ export function activityStats(log: ActivityLog, now: number = Date.now()): Pick<
 export function endgameStats(raw: string | null): Pick<BadgeStats, 'endgames' | 'endgameMates'> {
   const results = parseMateProgress(raw);
   const solved = ENDGAME_LIST.filter(({ id }) => results[id] === 'solved');
-  return { endgames: solved.length, endgameMates: solved.filter(({ group }) => group === 'basic').length };
+  return { endgames: solved.length, endgameMates: solved.filter(({ group, goal }) => group === 'basic' && goal === 'win').length };
 }
 
 export function openingStats(progress: OpeningProgress): Pick<BadgeStats, 'openingLines' | 'openings' | 'openingLinesKept'> {

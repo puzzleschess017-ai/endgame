@@ -14,13 +14,13 @@ test('two cards, Free and Premium: Yearly is chosen at first, priced per month a
   assert.match(premium, /Yearly, save 48%/);
   assert.match(premium, /\$2\.08/);
   assert.match(premium, /Billed yearly at \$24\.99/);
-  assert.match(premium, /Endgame Trainer: all 66 endgames/);
+  assert.match(premium, /Endgame Trainer: all 100 endgames/);
   assert.match(premium, /Woodpecker: endgame sets and sets of up to 1000 puzzles/);
   assert.match(premium, /the last 100, every chance to train/);
   assert.match(premium, /Mate in 2: all 1167 puzzles/);
   assert.match(card('free'), /Your own games: 10 a week, every chance to solve/);
   assert.match(card('free'), /Mate in 2: 10 new puzzles a day/);
-  assert.match(card('free'), /Endgame Trainer: 9 endgames/);
+  assert.match(card('free'), /Endgame Trainer: 10 endgames/);
   assert.match(card('free'), /up to 300 puzzles, 9 cycles/);
 });
 

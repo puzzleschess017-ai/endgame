@@ -112,6 +112,6 @@ test('the last badges of the endgames and the openings can be earned: they ask f
   const { TRAINER_LINES } = await import('./trainerOpenings.ts');
   const target = (id: string) => BADGES.find((b) => b.id === id)!.target;
   assert.equal(target('endgames-all'), ENDGAME_LIST.length);
-  assert.equal(target('endgames-mates'), ENDGAME_LIST.filter((e) => e.group === 'basic').length);
+  assert.equal(target('endgames-mates'), ENDGAME_LIST.filter((e) => e.group === 'basic' && e.goal === 'win').length);
   assert.equal(target('openings-all'), TRAINER_LINES.length);
 });

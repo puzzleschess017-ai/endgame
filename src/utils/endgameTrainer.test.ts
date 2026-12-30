@@ -13,7 +13,12 @@ test('every endgame is a legal position with a goal, a lesson and a name of its 
     assert.equal(endgameState(chess, endgame, 0), 'playing', endgame.id);
     if (endgame.lesson) assert.ok(lessonBySlug(endgame.lesson), endgame.lesson);
   }
-  assert.equal(new Set(ENDGAME_LIST.map((e) => e.title)).size, ENDGAME_LIST.length);
+  // Positions of the same name stand together, with the numbers 2, 3 … from the second one on.
+  ENDGAME_LIST.forEach((e, at) => {
+    const before = ENDGAME_LIST[at - 1];
+    assert.equal(e.option, before?.title === e.title ? (before.option ?? 1) + 1 : undefined, e.id);
+  });
+  assert.equal(new Set(ENDGAME_LIST.map((e) => `${e.title} ${e.option ?? 1}`)).size, ENDGAME_LIST.length);
   assert.equal(new Set(ENDGAME_LIST.map((e) => e.fen)).size, ENDGAME_LIST.length);
 });
 
@@ -26,7 +31,7 @@ test('every name and every tip is translated', () => {
   const dir = new URL('../i18n/lang/', import.meta.url);
   for (const file of readdirSync(dir)) {
     const dict = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Record<string, string>;
-    for (const text of [...ENDGAME_GROUPS.map((g) => g.label), ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip])]) assert.ok(dict[text], `${file}: ${text}`);
+    for (const text of [...ENDGAME_GROUPS.map((g) => g.label), ...ENDGAME_LIST.flatMap((e) => [e.title, e.tip, ...(e.why ? [e.why] : [])])]) assert.ok(dict[text], `${file}: ${text}`);
   }
 });
 
@@ -60,6 +65,6 @@ test('two pawns against a rook: the new queen is the win, unless the rook takes 
 
 test('the basic checkmates and one endgame of every other chapter are free', () => {
   const free = (group: string) => ENDGAME_LIST.filter((e) => e.group === group && FREE_ENDGAMES.includes(e.id)).length;
-  assert.deepEqual(ENDGAME_GROUPS.map((g) => free(g.id)), [5, 1, 1, 1, 1]);
-  assert.equal(FREE_ENDGAMES.length, 9);
+  assert.deepEqual(ENDGAME_GROUPS.map((g) => free(g.id)), [6, 1, 1, 1, 1]);
+  assert.equal(FREE_ENDGAMES.length, 10);
 });
