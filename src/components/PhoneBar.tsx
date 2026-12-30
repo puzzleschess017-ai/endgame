@@ -22,9 +22,9 @@ export function SideDisc({ side }: { side: 'white' | 'black' }) {
 }
 
 /** The task ("Find the best move for White") and, on the right, the clock, the score or the lives. The panel says the same to a screen reader. */
-export function PhoneTask({ side, text, note, right, tall = false }: { side?: 'white' | 'black'; text: string; /** Under the task, in small letters: what to do now. */ note?: ReactNode; right?: ReactNode; /** As high as PhoneMemorize with a task, so the board stays where it is when one takes the place of the other. */ tall?: boolean }) {
+export function PhoneTask({ side, text, note, right, tall = false, steady = false }: { side?: 'white' | 'black'; text: string; /** Under the task, in small letters: what to do now. */ note?: ReactNode; right?: ReactNode; /** As high as PhoneMemorize with a task, so the board stays where it is when one takes the place of the other. */ tall?: boolean; /** The same, for PhoneMemorize without a task. */ steady?: boolean }) {
   return (
-    <div className={`${BAR_CLASS} ${tall ? `${TALL_CLASS} !text-lg` : ''} ${note ? 'flex-wrap content-center !gap-y-1.5' : ''}`} aria-hidden="true" data-testid="phone-task">
+    <div className={`${BAR_CLASS} ${tall ? `${TALL_CLASS} !text-lg` : steady ? '!min-h-[50px]' : ''} ${note ? 'flex-wrap content-center !gap-y-1.5' : ''}`} aria-hidden="true" data-testid="phone-task">
       {side && <SideDisc side={side} />}
       <span className="flex-1 min-w-0 leading-tight">{text}</span>
       {right !== undefined && <span className="shrink-0 text-lg tabular-nums text-[#39ff88]">{right}</span>}

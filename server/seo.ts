@@ -170,6 +170,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/pawn-memory',
+    title: 'Chess Memory Test: Remember the Pawns | Chess Tactics Guide',
+    description:
+      'A visual memory test on a whole chessboard: the pawns show for a moment, then you tap where they stood. One pawn on level 1, one more on every level, up to 64.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/endgame-trainer',
     title: 'Chess Endgame Trainer: Play Against Stockfish | Chess Tactics Guide',
     description:
