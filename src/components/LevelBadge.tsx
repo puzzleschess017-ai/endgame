@@ -31,18 +31,19 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
   if (hideUntilPlayed && total <= 0) return null;
   const info = levelFor(total);
   if (compact) {
-    // On a phone: the level in a small gold circle.
+    // On a phone: the level in a small gold circle. From a tablet on the word stands beside it: a number alone looked like a notification.
     return (
       <a
         href="/levels"
-        className="inline-flex items-center shrink-0 no-underline transition-colors rounded-full border border-white/12 bg-white/[0.04] hover:border-amber-300/50 h-9 px-1.5"
+        className="relative inline-flex items-center shrink-0 no-underline transition-colors rounded-full border border-white/12 bg-white/[0.04] hover:border-amber-300/50 h-9 px-1.5 md:pe-3 md:gap-1.5"
         data-testid="level-badge-compact"
         title={`${info.title} · ${info.into} / ${info.needed} XP`}
-        aria-label={`Level ${info.level}`}
       >
         <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#1a1300] text-xs font-extrabold tabular-nums" aria-hidden="true">
           {info.level}
         </span>
+        <span className="max-md:hidden text-xs font-bold text-white/85 whitespace-nowrap">{info.title}</span>
+        <span className="sr-only">{`Level ${info.level}`}</span>
       </a>
     );
   }
@@ -64,7 +65,6 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
       }`}
       data-testid={compact ? 'level-badge-compact' : 'level-badge'}
       title={`${info.title} · ${info.into} / ${info.needed} XP`}
-      aria-label={`Level ${info.level}`}
     >
       {square}
       {!compact && (

@@ -279,7 +279,7 @@ export default function PawnMemoryPage() {
               ))}
             </div>
             <SettingRow label="Time to memorize">
-              <div className={`grid grid-cols-2 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Time to memorize" data-testid="memory-seconds">
+              <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Time to memorize" data-testid="memory-seconds">
                 {MEMORY_SECONDS.map((value) => (
                   <button
                     key={value}
@@ -291,7 +291,7 @@ export default function PawnMemoryPage() {
                     }}
                     className={segmentClass(seconds === value, true)}
                   >
-                    {`${value} seconds`}
+                    {`${value} s`}
                   </button>
                 ))}
               </div>

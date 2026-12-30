@@ -128,11 +128,12 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
 
   const price = plan === 'monthly' ? PREMIUM_MONTHLY_LABEL : PREMIUM_YEARLY_LABEL;
   const trialDays = open?.trialDays ?? 0;
-  // Said next to the button, before the payment page: when the first payment comes, how much it is, and how to pay nothing.
+  // Said under the button, before the payment page: how to pay nothing. When the first payment comes and how much it is stands
+  // over the button, under the price (PricingPlans).
   const terms =
     trialDays > 0 ? (
       <p data-testid={`premium-terms-${plan}`} className="text-xs font-medium text-white/70 leading-snug text-center">
-        {`Free for ${trialDays} days, then ${price} a ${plan === 'monthly' ? 'month' : 'year'}. Cancel before that and you pay nothing.`}
+        {`Cancel in the first ${trialDays} days and you pay nothing.`}
       </p>
     ) : null;
   const buttonClass = PRIMARY_BUTTON_CLASS;

@@ -128,25 +128,23 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
   return (
     <div className="flex flex-col gap-12 sm:gap-20" data-testid="welcome">
       <section className="grid gap-8 lg:gap-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.08fr_1fr] items-start pt-1">
-        {/* On a phone the board comes straight after the heading: most visitors arrive from a puzzle on Instagram. */}
+        {/* Below lg the two buttons stand over the board, so the way in is seen without scrolling; on a phone the text goes under it. */}
         <div className="contents lg:flex lg:flex-col lg:gap-5 lg:self-center">
           <h1 className="max-lg:order-1 max-lg:-mb-3 hero-title text-[2.35rem] sm:text-6xl font-bold text-white tracking-tight leading-[1.04]">
             Spot tactics faster. <span className="block text-[#39ff88]">See the board in your head.</span>
           </h1>
-          <div className="max-lg:order-3 flex flex-col gap-5">
-            <p className="max-w-[56ch] text-base sm:text-lg font-medium text-white/75 leading-relaxed">
-              Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto px-7 flex items-center justify-center gap-2 no-underline`}>
-                Start training <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-              <a href="/blindfold/tactics?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto px-6 flex items-center justify-center gap-2 no-underline`}>
-                <EyeOff className="w-4 h-4" aria-hidden="true" /> Try blindfold
-              </a>
-            </div>
+          <p className="max-lg:order-2 max-lg:-mb-3 max-sm:order-5 max-sm:mb-0 max-w-[56ch] text-base sm:text-lg font-medium text-white/75 leading-relaxed">
+            Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
+          </p>
+          <div className="max-lg:order-3 max-lg:-mb-2 grid grid-cols-2 sm:flex gap-2 sm:gap-3">
+            <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto max-sm:!px-2 px-7 flex items-center justify-center gap-2 text-center leading-tight no-underline`}>
+              Start training <ArrowRight className="max-sm:hidden w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="/blindfold/tactics?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto max-sm:!px-2 px-6 flex items-center justify-center gap-2 text-center leading-tight no-underline`}>
+              <EyeOff className="max-sm:hidden w-4 h-4" aria-hidden="true" /> Try blindfold
+            </a>
           </div>
-          <ul className="max-lg:order-4 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
+          <ul className="max-lg:order-6 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
             {HERO_POINTS.map((point) => (
               <li key={point} className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#39ff88]" aria-hidden="true" />
@@ -155,7 +153,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
             ))}
           </ul>
         </div>
-        <div className="max-lg:order-2 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
+        <div className="max-lg:order-4 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
 
       <GamesSearch wide guest />

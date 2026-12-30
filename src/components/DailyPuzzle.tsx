@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
+import { EMPTY_FEN } from '../utils/blindfold';
 import { ArrowRight, CalendarDays, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import ChessboardPanel from './ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
@@ -216,6 +217,8 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
       onCancelPromotion: () => {},
     };
   }, [phase, puzzle]);
+  // Until the puzzle is there the board is empty: another position on it, for a moment, looked like the puzzle itself.
+  const waiting = phase === 'loading' && !puzzle;
   const finished = phase === 'solved' || phase === 'failed' || phase === 'done' || phase === 'practiced';
   // Read again when the puzzle is played: the day just played counts.
   const streak = useMemo(() => (day ? dailyStreak(loadDailyStore(), day) : null), [day, phase]);
@@ -251,7 +254,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           <div ref={taskRef} className="scroll-mt-3 lg:hidden flex items-center justify-center gap-2.5 min-h-[34px] -mb-1" data-testid="daily-task-mobile">
             {side && <TaskLine side={side} wrong={wrongShown} oneLine />}
           </div>
-          <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
+          <ChessboardPanel {...(solvedBoard ?? solver.boardProps)} {...(waiting ? { fen: EMPTY_FEN, viewOnly: true } : {})} boardTheme={appearance.boardTheme} pieceSet={appearance.pieceSet} />
         </>
       }
       panel={
