@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, Square } from 'chess.js';
 import type { Key } from 'chessground/types';
 import ChessboardPanel, { type PendingPromotion } from './components/ChessboardPanel';
+import SavedSets from './components/SavedSets';
 import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
 import { awardPuzzle } from './utils/xp';
@@ -25,11 +26,13 @@ import {
 } from './utils/chessHelpers';
 import { useAppearance } from './hooks/useAppearance';
 import { authHeaders, useAuth } from './auth';
-import { checkWoodpecker, defaultWoodpecker, ALL_DIFFICULTIES } from './utils/access';
+import { ACCESS, checkWoodpecker, defaultWoodpecker, ALL_DIFFICULTIES } from './utils/access';
 import { playMoveSound } from './utils/sound';
 import { recordFinishedCycles } from './utils/woodpeckerHistory';
 import { markTrialUsed, trialUsed } from './utils/guestTrial';
 import { nextCycle, resumeAfterReview, reviewSession, trimOldAttempts, type ReviewItem } from './utils/review';
+import { deleteSet, isSaved, keepPlace, listSavedSets, loadSavedSets, playedFurther, puzzleIds, saveSet, setOf, toSession, type SavedSet } from './utils/savedSets';
+import { useSyncVersion } from './sync';
 import { readSavedUsername } from './utils/profile';
 import { previewFen } from './utils/preview';
 import { PhoneTask } from './components/PhoneBar';
@@ -693,7 +696,60 @@ export default function App() {
     }
   }, [config, tier]);
 
+  // ---- Saved sets (Premium) ----
+
+  const syncVersion = useSyncVersion();
+  const [setsVersion, setSetsVersion] = useState(0);
+  const noteSets = useCallback(() => setSetsVersion((v) => v + 1), []);
+  const [opening, setOpening] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const savedSets = useMemo(() => listSavedSets(), [syncVersion, setsVersion]);
+  const saved = useMemo(() => isSaved(session), [session?.id, syncVersion, setsVersion]);
+
+  // The place of a saved set goes to the account at the end of a cycle, now and then while playing, and when the page is left.
+  useEffect(() => {
+    if (session && (session.status !== 'training' || session.currentPuzzleIndex % 5 === 0)) keepPlace(session);
+  }, [session?.id, session?.status, session?.currentCycle, session?.currentPuzzleIndex]);
+  useEffect(() => {
+    const keep = () => {
+      if (document.visibilityState === 'hidden') keepPlace(sessionRef.current);
+    };
+    document.addEventListener('visibilitychange', keep);
+    return () => {
+      document.removeEventListener('visibilitychange', keep);
+      keepPlace(sessionRef.current);
+    };
+  }, []);
+  // Played further on another device: it goes on from there.
+  useEffect(() => {
+    setSession((prev) => (prev ? (playedFurther(prev, loadSavedSets()) ?? prev) : prev));
+  }, [syncVersion]);
+
+  const handleOpenSet = useCallback(async (set: SavedSet) => {
+    setOpening(set.id);
+    setLoadError(null);
+    try {
+      if (typeof set.puzzles !== 'string') {
+        setSession(toSession(set, set.puzzles));
+        return;
+      }
+      const ids = puzzleIds(set);
+      const res = await fetch('/api/puzzles/set', { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) });
+      const data = (await res.json()) as { puzzles?: Puzzle[]; error?: string };
+      if (!res.ok) throw new Error(data.error || 'Could not load puzzles. Check your connection.');
+      if (!Array.isArray(data.puzzles) || data.puzzles.length === 0) throw new Error('Could not load puzzles. Check your connection.');
+      // A puzzle that is no longer in the database is left out, and with it what was noted about single puzzles.
+      const whole = data.puzzles.length === ids.length;
+      setSession(toSession(whole ? set : { ...set, done: '', last: undefined }, data.puzzles));
+    } catch (err) {
+      setLoadError(errorText(err, 'Could not load puzzles. Check your connection.'));
+    } finally {
+      setOpening(null);
+    }
+  }, []);
+
   const handleResetSession = useCallback(() => {
+    setSaveError(null);
     clearScheduledTimeouts();
     setPendingPromotion(null);
     setHintArrow(null);
@@ -701,10 +757,22 @@ export default function App() {
     saveSessionToStorage(null);
   }, [clearScheduledTimeouts]);
 
+  const handleSaveSet = useCallback(() => {
+    const current = sessionRef.current;
+    if (!current) return;
+    // What another device played further stays.
+    const further = playedFurther(setOf(current) ?? current, loadSavedSets()) !== null;
+    if (!further && !saveSet(current)) {
+      setSaveError('There is no room for more saved sets. Delete one first.');
+      return;
+    }
+    noteSets();
+    handleResetSession();
+  }, [handleResetSession, noteSets]);
+
   const handleRepeatSameSet = useCallback(() => {
     clearScheduledTimeouts();
-    setSession((prev) => {
-      if (!prev) return prev;
+    const again = (prev: TrainingSession): TrainingSession => {
       return {
         ...prev,
         id:
@@ -722,8 +790,18 @@ export default function App() {
         cycleResults: [],
         cycleAttempts: [],
       };
-    });
-  }, [clearScheduledTimeouts]);
+    };
+    const before = sessionRef.current;
+    if (!before) return;
+    const next = again(before);
+    // A saved set stays saved: it is the same set from the start (under a new id, which its cycles are counted by).
+    if (isSaved(before)) {
+      deleteSet(before.id);
+      saveSet(next);
+      noteSets();
+    }
+    setSession(next);
+  }, [clearScheduledTimeouts, noteSets]);
 
   /**
    * "Practise these": one cycle with only the missed and the slowest puzzles of the cycle that just ended. The
@@ -836,7 +914,17 @@ export default function App() {
               error={loadError}
               tier={tier}
               trialUsed={trialDone}
-            />
+            >
+              <SavedSets
+                sets={savedSets}
+                opening={opening}
+                onOpen={(set) => void handleOpenSet(set)}
+                onDelete={(id) => {
+                  deleteSet(id);
+                  noteSets();
+                }}
+              />
+            </SettingsPanel>
           ) : (
             <TrainingSidebar
               session={session}
@@ -853,6 +941,10 @@ export default function App() {
               onSolutionStep={handleSolutionStep}
               analysisHref={solutionStep !== null ? analysisLink(currentPuzzle) : ''}
               onResetSession={handleResetSession}
+              // A set that is saved keeps its place also after Premium.
+              onSaveSet={(ACCESS[tier].woodpecker.save || saved) && setOf(session) ? handleSaveSet : undefined}
+              saved={saved}
+              saveError={saveError}
               onStartNextCycleNow={startNextCycle}
               onRepeatSameSet={handleRepeatSameSet}
               onStartReview={handleStartReview}

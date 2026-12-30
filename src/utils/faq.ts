@@ -69,6 +69,10 @@ export const FAQ: Record<string, PageFaqData> = {
         a: 'The book describes up to seven cycles, each one finished in about half the time of the one before. Here you choose the number of cycles yourself; your time and accuracy are saved for every cycle, so you can see when the set has become automatic.',
       },
       {
+        q: 'Can I stop a set and go on later?',
+        a: 'Yes. The set you are playing waits in this browser until you come back. With Premium you can also save as many sets as you like: each one keeps its puzzles, its cycles and your place, and you go on with it on any device.',
+      },
+      {
         q: 'Does the Woodpecker method work?',
         a: 'It trains pattern recognition: after a few cycles you see the tactics of the set at a glance, and the same patterns come up in your own games. It works best together with playing and analysing your games, not instead of them.',
       },

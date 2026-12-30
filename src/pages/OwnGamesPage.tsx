@@ -26,6 +26,7 @@ import { useAppearance } from '../hooks/useAppearance';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import type { CycleCountOption, Puzzle } from '../types';
+import { saveSet } from '../utils/savedSets';
 import { ACCESS, ALL_GAMES_COUNTS, checkGamesCount, type GamesCount } from '../utils/access';
 import { markTrainingStart, recordRunEnd, recordSolvedPuzzle } from '../utils/activity';
 import { applyUciMove, loadSessionFromStorage, saveSessionToStorage } from '../utils/chessHelpers';
@@ -753,7 +754,9 @@ export default function OwnGamesPage() {
   const [replacing, setReplacing] = useState(false);
   const trainInCycles = () => {
     const running = loadSessionFromStorage();
-    if (running && running.status !== 'all_complete' && !replacing) {
+    // The set in progress is put away among the saved ones; only where that can not be done it is asked about.
+    const kept = running !== null && running.status !== 'all_complete' && ACCESS[tier].woodpecker.save && saveSet(running);
+    if (running && running.status !== 'all_complete' && !kept && !replacing) {
       setReplacing(true);
       return;
     }

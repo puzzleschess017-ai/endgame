@@ -14,13 +14,14 @@ import {
   RotateCcw,
   Trophy,
   Lightbulb,
+  Bookmark,
 } from 'lucide-react';
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { cycleGoalMs } from '../utils/cycleGoal';
 import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
-import PremiumOffer from './PremiumOffer';
+import PremiumOffer, { PremiumOfferLink } from './PremiumOffer';
 import { ACCESS } from '../utils/access';
 import SessionXp from './SessionXp';
 import ShareButton from './ShareButton';
@@ -70,6 +71,12 @@ interface TrainingSidebarProps {
   /** Board Analysis with this puzzle's line. */
   analysisHref: string;
   onResetSession: () => void;
+  /** Puts the set away to go on with later, and opens the settings; left out where the plan does not save sets. */
+  onSaveSet?: () => void;
+  /** The set is one of the saved ones: its place is kept, so there is nothing to end. */
+  saved?: boolean;
+  /** Why the set could not be saved. */
+  saveError?: string | null;
   onStartNextCycleNow: () => void;
   onRepeatSameSet: () => void;
   /** Starts a run with only the given puzzles (the missed and the slowest of the last cycle). */
@@ -95,6 +102,9 @@ export default function TrainingSidebar({
   onSolutionStep,
   analysisHref,
   onResetSession,
+  onSaveSet,
+  saved = false,
+  saveError = null,
   onStartNextCycleNow,
   onRepeatSameSet,
   onStartReview,
@@ -102,6 +112,9 @@ export default function TrainingSidebar({
   guest = false,
 }: TrainingSidebarProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const endSession = (
+    <EndSession confirm={confirmReset} setConfirm={setConfirmReset} onReset={onResetSession} onSave={onSaveSet} saved={saved} error={saveError} offer={!guest && !onSaveSet && !(session.review && !session.resume)} />
+  );
 
   const totalPuzzles = session.puzzles.length;
   const attemptedCount = session.cycleCorrect + session.cycleIncorrect;
@@ -187,7 +200,7 @@ export default function TrainingSidebar({
 
         {share && <ShareButton text={share.text} card={share.card} compact />}
 
-        {!guest && <EndSession confirm={confirmReset} setConfirm={setConfirmReset} onReset={onResetSession} />}
+        {!guest && endSession}
       </div>
     );
   }
@@ -317,6 +330,12 @@ export default function TrainingSidebar({
               >
                 New Settings
               </button>
+              {onSaveSet && !saved && (
+                <button type="button" onClick={onSaveSet} className={`${QUIET_CLASS} col-span-2 justify-self-center`} data-testid="save-set">
+                  <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Save this set for later</span>
+                </button>
+              )}
               {session.own && (
                 <a href="/games" data-testid="back-to-games" className="col-span-2 justify-self-center text-[13px] font-semibold text-white/75 hover:text-white underline underline-offset-4">
                   Back to your games
@@ -546,7 +565,7 @@ export default function TrainingSidebar({
         </button>
       )}
 
-      <EndSession confirm={confirmReset} setConfirm={setConfirmReset} onReset={onResetSession} />
+      {endSession}
     </div>
   );
 }
@@ -614,42 +633,73 @@ function ReviewBox({ result, onStart, midRun }: { result: CycleResult | undefine
   );
 }
 
-/** "End Session & Change Settings", with a confirmation. */
-function EndSession({ confirm: confirmReset, setConfirm: setConfirmReset, onReset: onResetSession }: { confirm: boolean; setConfirm: (v: boolean) => void; onReset: () => void }) {
+interface EndSessionProps {
+  confirm: boolean;
+  setConfirm: (v: boolean) => void;
+  onReset: () => void;
+  onSave?: () => void;
+  saved: boolean;
+  error: string | null;
+  /** Not for a review, which is not a set. */
+  offer: boolean;
+}
+
+const QUIET_CLASS = 'min-h-[36px] text-xs font-semibold text-white/75 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]';
+
+/** The ways out of a set: "Save for later" (Premium), and "End Session & Change Settings" with a confirmation. */
+function EndSession({ confirm: confirmReset, setConfirm: setConfirmReset, onReset: onResetSession, onSave, saved, error, offer }: EndSessionProps) {
   return (
-    <div className="border-t border-white/10 pt-3 flex items-center justify-between">
+    <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
       {!confirmReset ? (
-        <button
-          type="button"
-          onClick={() => setConfirmReset(true)}
-          className="text-xs font-semibold text-white/75 hover:text-white flex items-center gap-1.5 py-1.5 transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>End Session &amp; Change Settings</span>
-        </button>
-      ) : (
-        <div className="flex items-center gap-2 w-full justify-between">
-          <span className="text-xs font-semibold text-[#ffd2cc]">End current training?</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmReset(false);
-                onResetSession();
-              }}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#8f3848] hover:bg-[#a94255] text-white cursor-pointer"
-            >
-              Confirm
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          {onSave && (
+            <button type="button" onClick={onSave} className={QUIET_CLASS} data-testid="save-set">
+              <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{saved ? 'Save and change settings' : 'Save this set for later'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setConfirmReset(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d0d0d] border border-white/20 text-white cursor-pointer"
-            >
-              Cancel
+          )}
+          {!(onSave && saved) && (
+            <button type="button" onClick={() => setConfirmReset(true)} className={QUIET_CLASS} data-testid="end-session">
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>End Session &amp; Change Settings</span>
             </button>
-          </div>
+          )}
         </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 w-full justify-between">
+            <span className="text-xs font-semibold text-[#ffd2cc]">End current training?</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmReset(false);
+                  onResetSession();
+                }}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#8f3848] hover:bg-[#a94255] text-white cursor-pointer"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d0d0d] border border-white/20 text-white cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          {offer && (
+            <p className="text-xs font-semibold text-white/75">
+              <PremiumOfferLink from="woodpecker-save" text="Premium saves your sets for later" />
+            </p>
+          )}
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-xs font-semibold text-[#ffd2cc]">
+          {error}
+        </p>
       )}
     </div>
   );

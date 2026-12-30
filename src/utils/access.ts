@@ -29,6 +29,8 @@ export interface WoodpeckerAccess {
   counts: PuzzleCountOption[];
   difficulties: Difficulty[];
   types: PuzzleMode[];
+  /** Whether a set can be saved to go on with later (utils/savedSets.ts), as many as the player likes. */
+  save: boolean;
 }
 
 export interface BlindfoldAccess {
@@ -88,7 +90,7 @@ export const ACCESS: Record<Tier, Access> = {
   // A guest gets a trial (utils/guestTrial.ts): one Woodpecker set of 5 puzzles, solved twice, and one short Blindfold
   // round. 5 puzzles and 2 cycles are the trial only: they are not a choice of an account.
   guest: {
-    woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'] },
+    woodpecker: { cycles: [2], counts: [5], difficulties: ['easy', 'medium'], types: ['classic'], save: false },
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 1, per: 'ever' },
@@ -99,7 +101,7 @@ export const ACCESS: Record<Tier, Access> = {
   },
   // Woodpecker is free with an account, all of it but the endgame sets and the sets of 500 and 1000 puzzles.
   free: {
-    woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'] },
+    woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'], save: false },
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
@@ -109,7 +111,7 @@ export const ACCESS: Record<Tier, Access> = {
     review: 50,
   },
   premium: {
-    woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES },
+    woodpecker: { cycles: ALL_CYCLES, counts: ALL_COUNTS, difficulties: ALL_DIFFICULTIES, types: ALL_TYPES, save: true },
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, listMinutes: ALL_LIST_MINUTES, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: { most: Infinity, per: 'ever' },

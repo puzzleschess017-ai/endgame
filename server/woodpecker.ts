@@ -85,3 +85,10 @@ export function splitMixedCount(
   for (let i = 0; i < count - base * RATING_BANDS.length; i++) split[bands[i]] += 1;
   return split;
 }
+
+/** The ids of a saved set, or null when they are not 1 to 1000 ids of the Lichess database. */
+export function parseSetIds(body: unknown): string[] | null {
+  const ids = body && typeof body === 'object' ? (body as { ids?: unknown }).ids : null;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 1000) return null;
+  return ids.every((id): id is string => typeof id === 'string' && /^[A-Za-z0-9]{5}$/.test(id)) ? ids : null;
+}
