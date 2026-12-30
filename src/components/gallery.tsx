@@ -7,7 +7,7 @@ import { theoryOf } from '../utils/theoryLinks';
 export const FOCUS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
 
 /** Dense: the message under a tapped board takes a whole row, and the boards after it still fill the row above. */
-export const GRID_CLASS = 'grid grid-flow-row-dense grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6';
+export const GRID_CLASS = 'grid grid-flow-row-dense grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 2xl:grid-cols-8';
 
 /** A board with its name under it. `next`: the one to go on with. */
 export function cardClass(next: boolean): string {
