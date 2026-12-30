@@ -2,13 +2,11 @@
 // (src/utils/endgameTrainer.ts). It starts with all of them as small boards (components/EndgameGallery.tsx); the one that is chosen
 // is in the address (?endgame=lucena), so the Back button of the browser leads to the small boards again. The basic checkmates and
 // one endgame of every other chapter are free, the others are part of Premium: they have a lock. A guest may win one, then a free
-// account opens the rest of the free ones. Every endgame has five positions with the same idea; "5 in a row" plays them one after
-// the other against the clock, and one mistake ends it. A solved endgame comes back after a day, three days, a week and so on. What is
-// done is marked in the browser and on the account.
+// account opens the rest of the free ones. The endgames done are marked in the browser and on the account.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Timer, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import EndgameGallery from '../components/EndgameGallery';
 import { BackButton } from '../components/gallery';
@@ -26,15 +24,11 @@ import { useSyncVersion } from '../sync';
 import { endgameNeeds, FREE_ENDGAMES } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
-import { formatClock } from '../utils/clock';
-import {
-  ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, POSITIONS, ROW_HOLD_MOVES, endgameState, isDue, loadEndgames, loadReview, loadTimes, positionKey, positionsOf, positionToPlay, saveEndgame, saveReview, saveTime, solvedPositions,
-  type Endgame, type EndgameGroup, type EndgameState,
-} from '../utils/endgameTrainer';
+import { ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type Endgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
 import { onStep, stepBack, stepTo, swapStep } from '../utils/pageSteps';
 import { setPageTitle } from '../utils/pageTitle';
 import { TRAINING_TEXTS } from '../utils/pageText';
-import { askTablebase, bestReply, hintMove, inTablebase, verdictOf, verdictOfScore } from '../utils/endgameHelp';
+import { askTablebase, hintMove, inTablebase, verdictOf, verdictOfScore } from '../utils/endgameHelp';
 import { readSavedUsername } from '../utils/profile';
 import { playMoveSound } from '../utils/sound';
 import { addXp } from '../utils/xp';
@@ -47,17 +41,6 @@ const askedIndex = () => {
   const id = new URLSearchParams(window.location.search).get('endgame');
   return ENDGAME_LIST.findIndex((e) => e.id === id);
 };
-/** The position of the address ("&position=3"), or null. */
-const askedPosition = () => {
-  const at = Number(new URLSearchParams(window.location.search).get('position')) - 1;
-  return Number.isInteger(at) && at >= 0 && at < POSITIONS ? at : null;
-};
-
-/** The time so far, in whole seconds that are over. */
-const clockOf = (ms: number) => formatClock(Math.floor(ms / 1000) * 1000);
-
-/** "5 in a row": on, ended by a mistake, or done, with the time and whether it is the best one. */
-type Row = { state: 'on' | 'over' } | { state: 'done'; ms: number; best: boolean };
 
 export default function EndgameTrainerPage() {
   const [appearance, setAppearance] = useAppearance();
@@ -67,9 +50,7 @@ export default function EndgameTrainerPage() {
   const syncVersion = useSyncVersion();
   const [version, setVersion] = useState(0);
   const done = useMemo(() => loadEndgames(), [syncVersion, version]);
-  const review = useMemo(() => loadReview(), [syncVersion, version]);
-  const times = useMemo(() => loadTimes(), [syncVersion, version]);
-  const isDone = (id: string) => solvedPositions(done, id).includes(true);
+  const isDone = (id: string) => done[id] === 'solved';
   const needs = (item: Endgame) => endgameNeeds(item.id, isDone);
   const isShut = (item: Endgame) => locks.isLocked(needs(item));
   /** The endgame to go to among these: the first open one that is not done yet. */
@@ -78,9 +59,6 @@ export default function EndgameTrainerPage() {
   const [asked] = useState(askedIndex);
   const [index, setIndex] = useState(() => (asked >= 0 ? asked : pick(ENDGAME_LIST)));
   const endgame = ENDGAME_LIST[index];
-  const [position, setPosition] = useState(() => askedPosition() ?? positionToPlay(done, review, endgame.id));
-  const startFen = positionsOf(endgame)[position];
-  const [row, setRow] = useState<Row | null>(null);
   const locked = isShut(endgame);
   const [chapter, setChapter] = useState<EndgameGroup>(endgame.group);
   // Sent by a lesson: it starts at once.
@@ -92,7 +70,7 @@ export default function EndgameTrainerPage() {
   const [error, setError] = useState(false);
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   // The game with its moves (a repetition is a draw), and a number that says it has changed.
-  const game = useRef(new Chess(startFen));
+  const game = useRef(new Chess(endgame.fen));
   const [tick, setTick] = useState(0);
   const moves = useRef(0);
   const run = useRef(asked >= 0 ? 1 : 0);
@@ -104,17 +82,6 @@ export default function EndgameTrainerPage() {
   const goneAt = useRef<number | null>(null);
   /** The answer of the computer to the move of the player, found while that move is checked. */
   const answer = useRef<Promise<Thought | null> | null>(null);
-  /** The best answer the tablebase knows for the position on the board: the longest way to lose, or the quickest to win. */
-  const known = useRef<string | null>(null);
-  /** A move has thrown the goal away in this run, also when it was taken back. */
-  const slipped = useRef(false);
-  /** The fewest moves the mate takes from the start, once the player has given it. */
-  const [fastest, setFastest] = useState<number | null>(null);
-  /** The time of the player in "5 in a row": what is counted already, and since when it is their turn. */
-  const spent = useRef(0);
-  const since = useRef<number | null>(null);
-  const [shown, setShown] = useState(0);
-  const onward = useRef(0);
   const [hint, setHint] = useState<[Key, Key] | null>(null);
   const [hinted, setHinted] = useState(false);
   const bot = useRef<ChessBot | null>(null);
@@ -137,38 +104,21 @@ export default function EndgameTrainerPage() {
   // in no time, it takes the win of "distant-opposition" for a draw.
   const think = useCallback((fen: string) => bot.current!.think(fen, BOT_LEVEL, !inTablebase(fen)), []);
 
-  const inRow = row?.state === 'on';
-  /** The next position of "5 in a row". */
-  const goOn = useRef(() => {});
-
   /** `held`: the moves of the player that count for holding out, and whether the position is lost all the same. */
   const settle = useCallback((held = 0, lost = false) => {
-    const next = endgameState(game.current, endgame, held, lost, inRow ? ROW_HOLD_MOVES : HOLD_MOVES);
+    const next = endgameState(game.current, endgame, held, lost);
     setState(next);
     setTick((t) => t + 1);
     if (next === 'done') {
       playMoveSound('success');
-      if (saveEndgame(positionKey(endgame.id, position))) {
+      if (saveEndgame(endgame.id)) {
         recordSolvedPuzzle();
         addXp(hinted ? ENDGAME_HINT_XP : ENDGAME_XP);
       }
-      const last = position === POSITIONS - 1;
-      if (!inRow || last) saveReview(endgame.id, !hinted && !slipped.current, new Date());
-      if (inRow && last) {
-        const ms = spent.current + (since.current === null ? 0 : performance.now() - since.current);
-        setRow({ state: 'done', ms, best: saveTime(endgame.id, ms) });
-      } else if (inRow) {
-        onward.current = window.setTimeout(() => goOn.current(), 900);
-      } else if (endgame.goal === 'win') {
-        const id = request.current;
-        void askTablebase(startFen).then((result) => id === request.current && result?.matein && setFastest(result.matein));
-      }
       setVersion((v) => v + 1);
-    } else if (next === 'failed' && inRow) {
-      setRow({ state: 'over' });
     }
     return next;
-  }, [endgame, hinted, inRow, position, startFen]);
+  }, [endgame, hinted]);
 
   /** Checks the move the player has just made and answers it. `playOn`: the check is done, the player wants to go on. */
   const reply = useCallback(async (playOn = false) => {
@@ -182,13 +132,11 @@ export default function EndgameTrainerPage() {
       const thought = answer.current;
       // It is waited for later; until then a failure is not lost.
       thought.catch(() => undefined);
-      if (!playOn) known.current = null;
       if (!playOn && moves.current > 0) {
         let verdict;
         if (inTablebase(fen)) {
           const result = await askTablebase(fen);
           verdict = result && verdictOf(endgame.goal, result.outcome);
-          if (id === request.current) known.current = bestReply(result);
         } else {
           verdict = verdictOfScore(endgame.goal, (await thought)?.score ?? null);
         }
@@ -196,15 +144,12 @@ export default function EndgameTrainerPage() {
         if (verdict === 'kept') goneAt.current = null;
         else if (verdict && goneAt.current === null) {
           goneAt.current = moves.current;
-          slipped.current = true;
           playMoveSound('error');
-          if (!inRow) return setWarning(verdict);
-          setState('failed');
-          return setRow({ state: 'over' });
+          return setWarning(verdict);
         }
         if (settle(moves.current, verdict === 'lost') !== 'playing') return;
       }
-      const uci = known.current ?? (await thought)?.move;
+      const uci = (await thought)?.move;
       if (id !== request.current || !uci) return;
       const move = game.current.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       playMoveSound(move.san.includes('+') ? 'check' : move.captured ? 'capture' : 'move');
@@ -217,16 +162,13 @@ export default function EndgameTrainerPage() {
     } finally {
       if (id === request.current) setThinking(false);
     }
-  }, [settle, think, endgame, inRow]);
+  }, [settle, think, endgame]);
 
   /** Whatever was on its way or shown for the position that was on the board is over. */
   const clear = () => {
     request.current += 1;
-    window.clearTimeout(onward.current);
     bot.current!.cancel();
     answer.current = null;
-    known.current = null;
-    setFastest(null);
     setState('playing');
     setThinking(false);
     setError(false);
@@ -236,37 +178,28 @@ export default function EndgameTrainerPage() {
     setTick((t) => t + 1);
   };
 
-  /** Puts a position of an endgame on the board and starts it. `inARow`: as a part of "5 in a row"; from the first position on, the clock starts again. */
-  const start = (at: number, from = positionToPlay(done, review, ENDGAME_LIST[at].id), inARow = false) => {
+  /** Puts an endgame on the board and starts it. */
+  const start = (at: number) => {
     run.current += 1;
     clear();
-    game.current = new Chess(positionsOf(ENDGAME_LIST[at])[from]);
+    game.current = new Chess(ENDGAME_LIST[at].fen);
     moves.current = 0;
     goneAt.current = null;
-    slipped.current = false;
-    if (from === 0 || !inARow) {
-      spent.current = 0;
-      setShown(0);
-    }
-    setPosition(from);
-    setRow(inARow ? { state: 'on' } : null);
     setHinted(false);
     locks.clear();
     setIndex(at);
     setStarted(true);
     markTrainingStart();
   };
-  const open = (at: number, from = positionToPlay(done, review, ENDGAME_LIST[at].id), inARow = false) => {
-    const query = `endgame=${ENDGAME_LIST[at].id}${from > 0 && !inARow ? `&position=${from + 1}` : ''}`;
+  const open = (at: number) => {
+    const query = `endgame=${ENDGAME_LIST[at].id}`;
     if (started) swapStep(query);
     else stepTo(query, '');
-    start(at, from, inARow);
+    start(at);
   };
-  goOn.current = () => start(index, position + 1, true);
   /** Back to the small boards. */
   const leave = () => {
     clear();
-    setRow(null);
     setChapter(endgame.group);
     setStarted(false);
   };
@@ -275,7 +208,7 @@ export default function EndgameTrainerPage() {
   follow.current = () => {
     const at = askedIndex();
     if (at < 0) leave();
-    else start(at, askedPosition() ?? 0);
+    else start(at);
   };
   useEffect(() => onStep(() => follow.current()), []);
   const goBack = () => {
@@ -290,7 +223,6 @@ export default function EndgameTrainerPage() {
   useEffect(() => {
     if (computerToMove) void reply();
   }, [computerToMove, reply]);
-  useEffect(() => () => window.clearTimeout(onward.current), []);
 
   const play = (from: Key, to: Key, promotion?: Promotion) => {
     const move = game.current.move({ from: from as Square, to: to as Square, promotion });
@@ -302,7 +234,7 @@ export default function EndgameTrainerPage() {
   };
 
   const takeBack = () => {
-    if (row || thinking || moves.current === 0) return;
+    if (thinking || moves.current === 0) return;
     game.current.undo();
     if (game.current.turn() !== endgame.player[0]) game.current.undo();
     moves.current -= 1;
@@ -326,23 +258,9 @@ export default function EndgameTrainerPage() {
   const turn = chess.turn() === 'w' ? 'white' : 'black';
   const playable = started && state === 'playing' && !thinking && turn === endgame.player;
   const dests = useMemo(() => (playable ? getLegalDests(chess) : new Map<Key, Key[]>()), [chess, playable]);
-  // The clock of "5 in a row" runs only while it is the player's turn.
-  const counting = playable && inRow;
-  useEffect(() => {
-    if (!counting) return;
-    const from = performance.now();
-    since.current = from;
-    const timer = window.setInterval(() => setShown(spent.current + performance.now() - from), 250);
-    return () => {
-      window.clearInterval(timer);
-      spent.current += performance.now() - from;
-      since.current = null;
-      setShown(spent.current);
-    };
-  }, [counting]);
   const last = game.current.history({ verbose: true }).at(-1);
   const goal = endgame.goal === 'win' ? (endgame.player === 'white' ? 'Win with White' : 'Win with Black') : endgame.player === 'white' ? 'Hold the draw with White' : 'Hold the draw with Black';
-  const status = row?.state === 'over' ? `One mistake ends it. You got ${position} of ${POSITIONS}.` : row?.state === 'done' ? `All ${POSITIONS} in a row! Well done.` : state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
+  const status = state === 'done' ? (endgame.goal === 'win' ? 'Checkmate! Well done.' : 'You held the draw. Well done!') : state === 'failed' ? (chess.isCheckmate() ? 'Checkmate. Try again.' : endgame.goal === 'win' ? 'That is only a draw. Try again.' : 'You held out, but the position is lost. Try again.') : thinking ? 'The computer is thinking…' : 'Your move';
   const gone = endgame.goal === 'win' ? 'This move gives away the win.' : 'This move gives away the draw.';
   // Nothing played yet: there is nothing to start again.
   const untouched = moves.current === 0 && !thinking;
@@ -352,53 +270,10 @@ export default function EndgameTrainerPage() {
   useEffect(() => {
     if (warning && !wide) warningBox.current?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [warning, wide]);
-  /** The same position once more; "5 in a row" from the first one. */
-  const again = () => (row ? open(index, 0, true) : open(index, position));
   const smallButton = `${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 disabled:opacity-40 max-lg:!px-1.5 max-lg:gap-1.5 max-lg:text-[13px] max-lg:leading-tight min-w-0 max-lg:hyphens-auto max-[360px]:!px-1 max-[360px]:text-xs`;
   const premium = tier === 'premium';
   // Without Premium the next one is the next open one that is not done yet, in whichever chapter it is.
   const next = premium ? ENDGAME_LIST[index + 1] : [...ENDGAME_LIST.slice(index + 1), ...ENDGAME_LIST.slice(0, index)].find((e) => !isShut(e) && !isDone(e.id));
-  // The way on after a position: the next one of the same endgame that is not solved. A guest has had the trial by then.
-  const solved = solvedPositions(done, endgame.id);
-  const after = [1, 2, 3, 4].map((step) => (position + step) % POSITIONS).find((at) => !solved[at]);
-  const morePositions = state === 'done' && !row && tier !== 'guest' ? after : undefined;
-  const best = times[endgame.id];
-  const choice = (
-    <div className="flex flex-col gap-2" data-testid="endgame-positions">
-      {/* Side by side on a big screen, so the buttons under it stay in sight on a low one. */}
-      <div className="flex flex-col gap-2 lg:flex-row">
-        <div className="grid grow grid-cols-5 gap-2 lg:gap-1.5" role="group" aria-label="Positions">
-          {solved.map((ok, at) => (
-            <button
-              key={at}
-              type="button"
-              aria-label={`Position ${at + 1}`}
-              aria-pressed={at === position}
-              onClick={() => open(index, at)}
-              data-testid={`endgame-position-${at + 1}`}
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl lg:min-h-[40px] lg:gap-0.5 lg:rounded-lg border text-base font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88] ${
-                at === position ? 'border-white bg-[#262626]' : 'border-white/15 bg-[#0f0f0f] hover:border-white/50'
-              } ${ok ? 'text-[#39ff88]' : 'text-white/80'}`}
-            >
-              {at + 1}
-              {ok && <Check className="h-4 w-4 shrink-0" strokeWidth={3.5} aria-label="Done" />}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={() => open(index, 0, true)} className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 whitespace-nowrap lg:!w-auto lg:shrink-0 lg:!min-h-[40px] lg:!py-1.5 lg:!px-3 lg:gap-1.5`} data-testid="endgame-row">
-          <Timer className="h-4 w-4 shrink-0" aria-hidden="true" /> {`${POSITIONS} in a row`}
-        </button>
-      </div>
-      {!row && best !== undefined && <p className="text-sm font-semibold text-white/65" data-testid="endgame-best">{`Your best time: ${clockOf(best)}`}</p>}
-      {row && (
-        <p className="flex items-center justify-between gap-3 text-[15px] font-semibold text-white/80" data-testid="endgame-row-note">
-          <span>One mistake ends it.</span>
-          <span className="text-xl font-bold tabular-nums text-[#39ff88]" data-testid="endgame-row-clock">{clockOf(row.state === 'done' ? row.ms : shown)}</span>
-        </p>
-      )}
-      {row?.state === 'done' && row.best && <p className="text-sm font-bold text-[#39ff88]">Your best time!</p>}
-    </div>
-  );
   // The buttons of the endgame: in the panel on a big screen, right under the board on a phone.
   const controls = warning ? (
     <div ref={warningBox} role="alert" className="scroll-mb-3 flex flex-col gap-3 rounded-xl border border-[#ff9a9a]/50 bg-[#ff9a9a]/10 p-4" data-testid="endgame-warning">
@@ -419,18 +294,7 @@ export default function EndgameTrainerPage() {
     </div>
   ) : (
     <div className="flex flex-col gap-2 lg:gap-3">
-      {inRow ? null : morePositions !== undefined ? (
-        <div data-way-on className="flex flex-col gap-2">
-          <button type="button" onClick={() => open(index, morePositions)} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next-position">
-            Next position <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
-          </button>
-          {next && (
-            <button type="button" onClick={() => open(ENDGAME_LIST.indexOf(next))} className={SECONDARY_BUTTON_CLASS} data-testid="endgame-next">
-              Next endgame
-            </button>
-          )}
-        </div>
-      ) : state === 'done' && next ? (
+      {state === 'done' && next ? (
         <div data-way-on>
           <button type="button" onClick={() => open(ENDGAME_LIST.indexOf(next))} className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`} data-testid="endgame-next">
             Next endgame <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
@@ -451,7 +315,7 @@ export default function EndgameTrainerPage() {
           )}
         </div>
       ) : state === 'failed' ? (
-        <button type="button" onClick={again} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
+        <button type="button" onClick={() => open(index)} className={PRIMARY_BUTTON_CLASS} data-way-on data-testid="endgame-try-again">
           Try again
         </button>
       ) : error ? (
@@ -459,19 +323,14 @@ export default function EndgameTrainerPage() {
           Try again
         </button>
       ) : null}
-      {/* Over, or "5 in a row": there is no hint and nothing to take back. */}
-      <div className={state === 'done' || row ? 'grid' : 'grid grid-cols-3 gap-2 lg:grid-cols-2'}>
-        {state !== 'done' && !row && (
-          <>
-            <button type="button" onClick={() => void showHint()} disabled={!playable || hint !== null} title="Shows a good move" className={`${smallButton} !text-amber-200 lg:col-span-2`} data-testid="endgame-hint">
-              <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
-            </button>
-            <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0} className={smallButton} data-testid="endgame-take-back">
-              <Undo2 className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Take back
-            </button>
-          </>
-        )}
-        <button type="button" onClick={again} disabled={untouched && !row} className={smallButton} data-testid="endgame-again">
+      <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+        <button type="button" onClick={() => void showHint()} disabled={!playable || hint !== null} title="Shows a good move" className={`${smallButton} !text-amber-200 lg:col-span-2`} data-testid="endgame-hint">
+          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
+        </button>
+        <button type="button" onClick={takeBack} disabled={thinking || moves.current === 0 || state === 'done'} className={smallButton} data-testid="endgame-take-back">
+          <Undo2 className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Take back
+        </button>
+        <button type="button" onClick={() => open(index)} disabled={untouched} className={smallButton} data-testid="endgame-again">
           <RotateCcw className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Start again
         </button>
       </div>
@@ -479,8 +338,6 @@ export default function EndgameTrainerPage() {
   );
 
   const count = ENDGAME_LIST.filter((e) => isDone(e.id)).length;
-  const today = new Date();
-  const due = ENDGAME_LIST.filter((e) => !isShut(e) && isDue(review, e.id, today));
 
   return (
     <TrainerLayout
@@ -490,7 +347,7 @@ export default function EndgameTrainerPage() {
       playing={started && state === 'playing' && run.current}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={started ? <PhoneTask side={endgame.player} text={warning ? gone : state === 'playing' ? goal : status} right={row ? clockOf(shown) : endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
+      phoneBar={started ? <PhoneTask side={endgame.player} text={warning ? gone : state === 'playing' ? goal : status} right={endgame.goal === 'draw' && state === 'playing' ? `${moves.current}/${HOLD_MOVES}` : undefined} /> : undefined}
       board={
         <ChessboardPanel
           fen={fen}
@@ -527,9 +384,7 @@ export default function EndgameTrainerPage() {
               locks.clear();
               setChapter(id);
             }}
-            solved={(id) => solvedPositions(done, id).filter(Boolean).length}
-            due={due}
-            onReview={() => open(ENDGAME_LIST.indexOf(due[0]))}
+            isDone={isDone}
             needs={needs}
             locks={locks}
             onPick={(item) => open(ENDGAME_LIST.indexOf(item))}
@@ -553,15 +408,13 @@ export default function EndgameTrainerPage() {
             </h2>
           </div>
 
-          {choice}
-
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-3 rounded-xl border border-[#39ff88]/50 bg-[#39ff88]/10 px-4 py-3 text-lg font-bold leading-tight text-white" data-testid="endgame-goal">
               <SideDisc side={endgame.player} />
               <span>{goal}</span>
             </p>
             <p className="text-base font-medium leading-relaxed text-white/85">{endgame.tip}</p>
-            {endgame.goal === 'draw' && <p className="text-sm font-medium text-white/65">{`Hold out for ${row ? ROW_HOLD_MOVES : HOLD_MOVES} moves and the draw is yours.`}</p>}
+            {endgame.goal === 'draw' && <p className="text-sm font-medium text-white/65">{`Hold out for ${HOLD_MOVES} moves and the draw is yours.`}</p>}
           </div>
 
           {!warning && (
@@ -569,13 +422,8 @@ export default function EndgameTrainerPage() {
               {error ? 'The engine could not be downloaded. Check your connection and try again.' : status}
             </p>
           )}
-          {state === 'done' && fastest !== null && (
-            <p className="text-[15px] font-medium text-white/80" data-testid="endgame-fastest">
-              {moves.current <= fastest ? `You needed ${moves.current} moves. It cannot be done faster.` : `You needed ${moves.current} moves. The fastest way takes ${fastest}.`}
-            </p>
-          )}
           {wide && controls}
-          {hinted && !solved[position] && <p className="text-[13px] font-medium text-white/60">{`With the hint: ${ENDGAME_HINT_XP} XP.`}</p>}
+          {hinted && !isDone(endgame.id) && <p className="text-[13px] font-medium text-white/60">{`With the hint: ${ENDGAME_HINT_XP} XP.`}</p>}
           {endgame.lesson && (
             <a href={`/endgames/${endgame.lesson}`} className="inline-flex items-center gap-2 self-start text-[15px] font-bold text-[#39ff88] no-underline hover:underline underline-offset-2">
               <BookOpen className="w-4 h-4" aria-hidden="true" /> Read the lesson

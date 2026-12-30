@@ -4857,18 +4857,5 @@
  "Endgames": "آخر بازی",
  "Check any position, train your openings and read short lessons.": "هر وضعیتی را بررسی کن، گشایش‌هایت را تمرین کن و درس‌های کوتاه بخوان.",
  "Chess Tools and Lessons: Analysis, Openings | Chess Tactics Guide": "ابزارها و درس‌های شطرنج: تحلیل، گشایش‌ها | Chess Tactics Guide",
- "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "صفحهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، مربی گشایش و درس‌های کوتاه دربارهٔ گشایش‌ها، آخر بازی‌ها، تاکتیک و قهرمانان جهان.",
- "Pick an endgame and play it against the computer. Each one has {n} positions.": "یک آخر بازی انتخاب کن و در برابر کامپیوتر بازی کن. هر کدام {n} وضعیت دارد.",
- "Review {n} endgame due today": "امروز {n} آخر بازی را مرور کن",
- "Review {n} endgames due today": "امروز {n} آخر بازی را مرور کن",
- "Positions": "وضعیت‌ها",
- "Position {n}": "وضعیت {n}",
- "One mistake ends it.": "یک اشتباه پایان کار است.",
- "Your best time!": "بهترین زمان تو!",
- "One mistake ends it. You got {n} of {n}.": "یک اشتباه پایان کار است. {n} از {n} را انجام دادی.",
- "All {n} in a row! Well done.": "هر {n} تا پشت سر هم! آفرین.",
- "You needed {n} moves. It cannot be done faster.": "{n} حرکت لازم داشتی. سریع‌تر از این نمی‌شود.",
- "You needed {n} moves. The fastest way takes {n}.": "{n} حرکت لازم داشتی. سریع‌ترین راه {n} حرکت است.",
- "{n} in a row": "{n} تا پشت سر هم",
- "Your best time: {n}:{n}": "بهترین زمان تو: {n}:{n}"
+ "A free analysis board with Stockfish, a board editor, an opening trainer, and short lessons on openings, endgames, tactics and the world champions.": "صفحهٔ تحلیل رایگان با Stockfish، ویرایشگر صفحه، مربی گشایش و درس‌های کوتاه دربارهٔ گشایش‌ها، آخر بازی‌ها، تاکتیک و قهرمانان جهان."
 }

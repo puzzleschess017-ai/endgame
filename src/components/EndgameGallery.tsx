@@ -5,21 +5,16 @@ import { Lock } from 'lucide-react';
 import DiagramBoard from './DiagramBoard';
 import { cardClass, DoneMark, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
 import { UnlockNotice, type Locks } from './locks';
-import { PRIMARY_BUTTON_CLASS } from './panelUi';
 import { SideDisc } from './PhoneBar';
 import { useAuth } from '../auth';
 import { FREE_ENDGAMES, unlockHint, type Tier } from '../utils/access';
-import { ENDGAME_GROUPS, ENDGAME_LIST, POSITIONS, type Endgame, type EndgameGroup } from '../utils/endgameTrainer';
+import { ENDGAME_GROUPS, ENDGAME_LIST, type Endgame, type EndgameGroup } from '../utils/endgameTrainer';
 
 interface EndgameGalleryProps {
   title: string;
   chapter: EndgameGroup;
   onChapter: (id: EndgameGroup) => void;
-  /** How many of its positions are solved. */
-  solved: (id: string) => number;
-  /** The open endgames that come back today, and the way to play the first of them. */
-  due: Endgame[];
-  onReview: () => void;
+  isDone: (id: string) => boolean;
   /** The lowest plan that may play it. */
   needs: (item: Endgame) => Tier;
   locks: Locks;
@@ -30,9 +25,8 @@ interface EndgameGalleryProps {
   offer: ReactNode;
 }
 
-export default function EndgameGallery({ title, chapter, onChapter, solved, due, onReview, needs, locks, onPick, current, offer }: EndgameGalleryProps) {
+export default function EndgameGallery({ title, chapter, onChapter, isDone, needs, locks, onPick, current, offer }: EndgameGalleryProps) {
   const { tier } = useAuth();
-  const isDone = (id: string) => solved(id) > 0;
   const premium = tier === 'premium';
   const count = ENDGAME_LIST.filter((e) => isDone(e.id)).length;
   const isFree = (item: Endgame) => FREE_ENDGAMES.includes(item.id);
@@ -49,14 +43,8 @@ export default function EndgameGallery({ title, chapter, onChapter, solved, due,
   return (
     <section className="mx-auto flex w-full max-w-[1320px] flex-col gap-4 sm:gap-5" aria-label={title} data-testid="endgame-trainer">
       <GalleryHead title={title} count={`${count} of ${ENDGAME_LIST.length} solved`} part={count / ENDGAME_LIST.length} countId="endgame-count">
-        {`Pick an endgame and play it against the computer. Each one has ${POSITIONS} positions.`}
+        Pick an endgame and play it against Stockfish.
       </GalleryHead>
-
-      {due.length > 0 && (
-        <button type="button" onClick={onReview} className={`${PRIMARY_BUTTON_CLASS} sm:!w-auto sm:self-start sm:!px-8`} data-testid="review-due">
-          {due.length === 1 ? 'Review 1 endgame due today' : `Review ${due.length} endgames due today`}
-        </button>
-      )}
 
       <GalleryTabs
         label={title}
@@ -95,13 +83,8 @@ export default function EndgameGallery({ title, chapter, onChapter, solved, due,
                     </span>
                     {shut ? (
                       <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    ) : due.includes(item) ? (
-                      <Mark tone="due">Review today</Mark>
                     ) : isDone(item.id) ? (
-                      <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                        {`${solved(item.id)}/${POSITIONS}`}
-                        <DoneMark />
-                      </span>
+                      <DoneMark />
                     ) : !premium && isFree(item) ? (
                       <Mark tone="free">Free</Mark>
                     ) : (

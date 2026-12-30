@@ -4,8 +4,6 @@
 // reached against the best play. endgameTrainer.test.ts keeps the rules of each position in order.
 import { Chess } from 'chess.js';
 import type { MateProgress } from '../matein2/progress.ts';
-import { MORE_POSITIONS } from './endgamePositions.ts';
-import { afterPlaying, lineState, parseOpeningProgress, type OpeningProgress } from './openingProgress.ts';
 
 export type EndgameGroup = 'basic' | 'pawn' | 'queen' | 'rook' | 'minor';
 
@@ -93,20 +91,8 @@ export const ENDGAME_LIST: Endgame[] = [
   { id: 'knight-knight-pawn', group: 'minor', title: 'Knight vs knight and pawn', fen: '8/4K1k1/4P3/8/1N2n3/8/8/8 b - - 0 1', player: 'black', goal: 'draw', tip: 'Keep the knight close to the pawn. You may give it up for the pawn: a knight alone cannot mate.' },
 ];
 
-/** Every endgame has this many positions: the one of the list, and four more with the same idea (endgamePositions.ts). */
-export const POSITIONS = 5;
-export const positionsOf = (endgame: Pick<Endgame, 'id' | 'fen'>): string[] => [endgame.fen, ...MORE_POSITIONS[endgame.id]];
-
-/** The name a position is saved under. The first one has the name of the endgame, as before there were more. */
-export const positionKey = (id: string, position: number): string => (position === 0 ? id : `${id}#${position + 1}`);
-
-/** Which positions of an endgame are solved. */
-export const solvedPositions = (done: MateProgress, id: string): boolean[] => Array.from({ length: POSITIONS }, (_, at) => done[positionKey(id, at)] === 'solved');
-
 /** Holding a draw for this many of your own moves is enough. */
 export const HOLD_MOVES = 20;
-/** The same in "5 in a row": every move is checked there, and five draws of 20 moves would take too long. */
-export const ROW_HOLD_MOVES = 10;
 export const ENDGAME_XP = 30;
 /** Reached with the hint. */
 export const ENDGAME_HINT_XP = 15;
@@ -118,13 +104,13 @@ export type EndgameState = 'playing' | 'done' | 'failed';
  * How the game stands for the player. `moves`: how many moves the player has made. `lost`: the position is lost with best play,
  * so holding out long enough is no draw.
  */
-export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal'>, moves: number, lost = false, hold = HOLD_MOVES): EndgameState {
+export function endgameState(chess: Chess, endgame: Pick<Endgame, 'player' | 'goal'>, moves: number, lost = false): EndgameState {
   if (chess.isCheckmate()) {
     const winner = chess.turn() === 'w' ? 'black' : 'white';
     return winner === endgame.player ? 'done' : 'failed';
   }
   if (chess.isDraw()) return endgame.goal === 'draw' ? 'done' : 'failed';
-  if (endgame.goal === 'draw' && moves >= hold) return lost ? 'failed' : 'done';
+  if (endgame.goal === 'draw' && moves >= HOLD_MOVES) return lost ? 'failed' : 'done';
   return 'playing';
 }
 
@@ -137,7 +123,7 @@ export function loadEndgames(): MateProgress {
   }
 }
 
-/** Marks a position as solved (`id`: see positionKey); true when it is the first time. */
+/** Marks an endgame as done; true when it is the first time. */
 export function saveEndgame(id: string): boolean {
   const saved = loadEndgames();
   if (saved[id] === 'solved') return false;
@@ -147,61 +133,4 @@ export function saveEndgame(id: string): boolean {
     // storage unavailable: it counts for this visit only
   }
   return true;
-}
-
-/** The best times of "5 in a row", in milliseconds: endgame -> time. Kept on the account too (src/sync/data.ts). */
-export const ENDGAME_TIMES_KEY = 'ctg_endgame_times_v1';
-
-export function loadTimes(): Record<string, number> {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(ENDGAME_TIMES_KEY) ?? '{}');
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > 0));
-  } catch {
-    return {};
-  }
-}
-
-/** Saves a time when it is the best one; true then. */
-export function saveTime(id: string, ms: number): boolean {
-  const times = loadTimes();
-  if (times[id] !== undefined && times[id] <= ms) return false;
-  try {
-    localStorage.setItem(ENDGAME_TIMES_KEY, JSON.stringify({ ...times, [id]: Math.round(ms) }));
-  } catch {
-    // storage unavailable: the time is shown once
-  }
-  return true;
-}
-
-/** When an endgame comes back: after 1, 3, 7, 14 and 30 days, as the lines of the Opening Trainer do (openingProgress.ts). */
-export const ENDGAME_REVIEW_KEY = 'ctg_endgame_review_v1';
-const reviewId = (id: string) => `endgame:${id}`;
-
-export function loadReview(): OpeningProgress {
-  try {
-    return parseOpeningProgress(JSON.parse(localStorage.getItem(ENDGAME_REVIEW_KEY) ?? 'null'));
-  } catch {
-    return {};
-  }
-}
-
-export const isDue = (review: OpeningProgress, id: string, now: Date): boolean => lineState(review, reviewId(id), now) === 'due';
-
-/** After a solved position. `clean`: without the hint and without a mistake. Playing it again before its day changes nothing. */
-export function saveReview(id: string, clean: boolean, now: Date): void {
-  const review = loadReview();
-  const state = lineState(review, reviewId(id), now);
-  if (state !== 'new' && state !== 'due') return;
-  try {
-    localStorage.setItem(ENDGAME_REVIEW_KEY, JSON.stringify(afterPlaying(review, reviewId(id), clean, now)));
-  } catch {
-    // storage unavailable: it does not come back
-  }
-}
-
-/** The position to play next: the first one that is not solved, or, when an endgame comes back with all of them solved, another one each time. */
-export function positionToPlay(done: MateProgress, review: OpeningProgress, id: string): number {
-  const open = solvedPositions(done, id).indexOf(false);
-  return open >= 0 ? open : (review[reviewId(id)]?.box ?? 0) % POSITIONS;
 }
