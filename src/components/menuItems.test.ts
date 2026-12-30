@@ -10,7 +10,7 @@ import { RailIcon } from './RailIcons.tsx';
 
 test('the order of the menu, with Woodpecker as an entry of its own and not a card of Challenges', () => {
   assert.deepEqual(MENU.map((entry) => entry.id), ['woodpecker', 'mate', 'endgames', 'openings', 'training', 'puzzles', 'tools', 'premium']);
-  assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint', 'chess-eval']);
+  assert.deepEqual(groupById('puzzles').items.map((item) => item.id), ['streak', 'survival', 'sprint', 'chess-eval', 'pawn-memory']);
   for (const { icon } of MENU) assert.match(renderToStaticMarkup(createElement(RailIcon, { name: icon, size: 36 })), /<svg/, icon);
 });
 

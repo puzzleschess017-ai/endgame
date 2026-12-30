@@ -145,6 +145,27 @@ export const FAQ: Record<string, PageFaqData> = {
       },
     ],
   },
+  '/pawn-memory': {
+    heading: 'Common questions',
+    items: [
+      {
+        q: 'Does remembering pawns help my chess?',
+        a: 'It trains you to hold a picture of the board in your head, and you need that picture when you calculate. It is a warm-up: it does not replace solving puzzles and playing.',
+      },
+      {
+        q: 'How many pawns can people remember?',
+        a: 'Most people can hold only a few separate things in mind at once. Whoever sees groups of pawns instead of single squares gets much further.',
+      },
+      {
+        q: 'Do I always have to start at level 1?',
+        a: 'No. Once you have cleared level 10, you can also start there, and later at 20, 30 and so on.',
+      },
+      {
+        q: 'Is Pawn Memory free?',
+        a: 'Yes, all 64 levels, with or without an account. A free account keeps your best level on every device.',
+      },
+    ],
+  },
   '/chess-eval': {
     heading: 'Common questions',
     items: [

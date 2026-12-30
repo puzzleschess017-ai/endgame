@@ -3,7 +3,7 @@ import type { BoardTheme } from '../types';
 import { BOARD_FRAME_CLASS, BOARD_THEMES, snapBoardSize } from '../utils/appearance';
 import { FILES, RANKS, isDarkSquare } from '../utils/coordinates';
 
-export type SquareMark = 'correct' | 'wrong';
+export type SquareMark = 'correct' | 'wrong' | 'missed';
 
 interface CoordinateBoardProps {
   orientation: 'white' | 'black';
@@ -12,15 +12,20 @@ interface CoordinateBoardProps {
   marks: Partial<Record<string, SquareMark>>;
   /** When set, every square is a button that reports its name. */
   onSquareClick?: (square: string) => void;
+  /** Pieces on the board: the address of the image per square. */
+  pieces?: Partial<Record<string, string>>;
+  /** The squares are called by their names for a screen reader (where finding the name is not the exercise). */
+  named?: boolean;
 }
 
 const MARK_CLASS: Record<SquareMark, string> = {
   correct: 'bg-[#39ff88]/75',
   wrong: 'bg-[#ff5a5a]/75',
+  missed: 'bg-[#fbbf24]/70',
 };
 
 /**
- * Empty, pieceless board made of plain HTML so it can be clicked square by square.
+ * Empty board (Pawn Memory puts pawns on it) made of plain HTML so it can be clicked square by square.
  * It deliberately has no file or rank labels: the point is to learn the squares without them.
  */
 export default function CoordinateBoard({
@@ -28,6 +33,8 @@ export default function CoordinateBoard({
   theme,
   marks,
   onSquareClick,
+  pieces,
+  named = false,
 }: CoordinateBoardProps) {
   const colors = BOARD_THEMES.find((t) => t.id === theme) ?? BOARD_THEMES[0];
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -70,9 +77,13 @@ export default function CoordinateBoard({
             const mark = marks[square];
             const base = `relative min-w-0 min-h-0 ${dark ? colors.darkClass : colors.lightClass}`;
 
-            const content = mark ? (
-              <span aria-hidden="true" className={`absolute inset-0 ${MARK_CLASS[mark]}`} />
-            ) : null;
+            const piece = pieces?.[square];
+            const content = (
+              <>
+                {mark && <span aria-hidden="true" className={`absolute inset-0 ${MARK_CLASS[mark]}`} />}
+                {piece && <img src={piece} alt="" draggable={false} className="absolute inset-0 h-full w-full pointer-events-none" />}
+              </>
+            );
 
             if (!onSquareClick) {
               return (
@@ -87,7 +98,7 @@ export default function CoordinateBoard({
                 key={square}
                 type="button"
                 data-square={square}
-                aria-label="Board square"
+                aria-label={named ? square : 'Board square'}
                 onClick={() => onSquareClick(square)}
                 className={`${base} cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#39ff88]`}
               >

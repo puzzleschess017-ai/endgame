@@ -57,7 +57,7 @@ export function pricingGroups(): PricingGroup[] {
       title: 'Free, no account needed',
       rows: [
         row('Puzzle Streak, Survival, Sprint and the daily puzzle', () => true),
-        row('Coordinate Training and Blindfold vs Computer', () => true),
+        row('Pawn Memory, Coordinate Training and Blindfold vs Computer', () => true),
         row('Board Analysis with Stockfish and every lesson', canUseEngine),
       ],
     },

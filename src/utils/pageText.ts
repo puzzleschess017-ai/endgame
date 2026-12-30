@@ -168,6 +168,30 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/chess-eval', label: 'Start a round' },
   },
+  '/pawn-memory': {
+    h1: 'Pawn Memory',
+    paragraphs: ['A visual memory test on a whole chessboard. The pawns show for a moment, then they are gone, and you tap every square they stood on.'],
+    sections: [
+      {
+        heading: 'How Pawn Memory works',
+        bullets: [
+          'Level 1 has one pawn, and every level adds one more. Level 64 is the whole board.',
+          'The pawns can stand on any of the 64 squares from the first level on.',
+          'The more pawns there are, the longer you see them, up to 10 seconds.',
+          'A wrong square costs a life and the level starts again with other squares. The third mistake ends the run.',
+        ],
+      },
+      {
+        heading: 'How to remember more pawns',
+        bullets: [
+          'Look for shapes: a line, a triangle, a pair. Four shapes are easier to keep than twelve squares.',
+          'Go over the board in the same order every time, for example from left to right.',
+          'With more than half of the board full, remember the empty squares.',
+        ],
+      },
+    ],
+    start: { href: '/pawn-memory', label: 'Start at level 1' },
+  },
   '/sprint': {
     h1: 'Puzzle Sprint',
     paragraphs: [
