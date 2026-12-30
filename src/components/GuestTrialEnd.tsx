@@ -7,13 +7,13 @@ export function GuestButtons({ path }: { path: string }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2" data-testid="guest-buttons">
       <a
-        href={signUpLink(path)}
+        href={signUpLink(path)} rel="nofollow"
         data-testid="guest-trial-signup"
         className={`${START_BUTTON_CLASS} !min-h-[42px] !px-3 !py-1.5 !text-[15px] !leading-tight fit-text whitespace-nowrap overflow-hidden flex items-center justify-center text-center no-underline`}
       >
         Create a free account
       </a>
-      <a href={`/login?next=${encodeURIComponent(afterSignIn(path))}`} className={`${SECONDARY_BUTTON_CLASS} !w-auto !py-1.5 whitespace-nowrap flex items-center justify-center no-underline`}>
+      <a href={`/login?next=${encodeURIComponent(afterSignIn(path))}`} rel="nofollow" className={`${SECONDARY_BUTTON_CLASS} !w-auto !py-1.5 whitespace-nowrap flex items-center justify-center no-underline`}>
         Log in
       </a>
     </div>
@@ -31,7 +31,7 @@ export default function GuestTrialEnd({ path, text, cta = 'Create a free account
       <p className={`${tight ? 'text-[13px]' : 'text-sm'} font-semibold text-white leading-snug ${wide ? 'sm:text-[15px]' : ''}`}>{text}</p>
       <div className={wide ? 'flex flex-col gap-2 sm:shrink-0' : 'contents'}>
         <a
-          href={signUpLink(path)}
+          href={signUpLink(path)} rel="nofollow"
           data-testid="guest-trial-signup"
           className={`${START_BUTTON_CLASS} ${wide ? '!px-6 !py-2.5' : tight ? '!px-3 !py-1.5 !min-h-[44px]' : '!px-3'} max-sm:!text-[15px] flex items-center justify-center gap-2 text-center no-underline`}
         >
@@ -40,7 +40,7 @@ export default function GuestTrialEnd({ path, text, cta = 'Create a free account
         <p className="text-center text-[13px] font-semibold text-white/75">
           Free, no card needed.{' '}
           <a
-            href={`/login?next=${encodeURIComponent(afterSignIn(path))}`}
+            href={`/login?next=${encodeURIComponent(afterSignIn(path))}`} rel="nofollow"
             className="text-white/85 hover:text-white underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
           >
             I already have an account

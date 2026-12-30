@@ -106,14 +106,14 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean; n
     return (
       <span className="flex items-center gap-2 shrink-0">
         <a
-          href={`/login?next=${back}`}
+          href={`/login?next=${back}`} rel="nofollow"
           data-testid="top-login"
           className="flex items-center justify-center min-h-[40px] px-4 rounded-xl border border-white/20 hover:border-white text-white text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
           Log in
         </a>
         <a
-          href={`/login?tab=signup&next=${back}`}
+          href={`/login?tab=signup&next=${back}`} rel="nofollow"
           data-testid="top-signup"
           className="flex items-center justify-center min-h-[40px] px-4 rounded-xl bg-[#39ff88] hover:bg-[#5cff9d] text-[#0a0a0a] text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
         >
@@ -127,14 +127,14 @@ export function TopLogin({ compact = false, next = '/' }: { compact?: boolean; n
   return (
     <span className="flex items-center gap-1.5 shrink-0">
       <a
-        href={`/login?next=${back}`}
+        href={`/login?next=${back}`} rel="nofollow"
         data-testid="top-login"
         className="flex items-center justify-center min-h-[36px] px-2 rounded-lg border border-white/20 hover:border-white text-white text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
       >
         Log in
       </a>
       <a
-        href={`/login?tab=signup&next=${back}`}
+        href={`/login?tab=signup&next=${back}`} rel="nofollow"
         data-testid="top-signup"
         className="flex items-center justify-center min-h-[36px] px-2 rounded-lg bg-[#39ff88] hover:bg-[#5cff9d] text-[#0a0a0a] text-[13px] font-bold no-underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]"
       >

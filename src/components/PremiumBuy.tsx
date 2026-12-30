@@ -145,7 +145,7 @@ export default function PremiumBuy({ plan, open, signedIn, returnTo, unlocking }
       ) : !signedIn ? (
         <>
           <a
-            href={`/login?tab=signup&next=${encodeURIComponent(returnTo)}`}
+            href={`/login?tab=signup&next=${encodeURIComponent(returnTo)}`} rel="nofollow"
             onClick={() => wantToBuy({ plan, trialDays })}
             data-testid={`premium-signup-${plan}`}
             className={`${buttonClass} flex items-center justify-center text-center no-underline`}

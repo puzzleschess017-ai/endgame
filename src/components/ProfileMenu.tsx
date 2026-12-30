@@ -67,7 +67,7 @@ export default function ProfileMenu({ guestName, align, className = '', testId =
     return (
       <div className={`${showName ? 'min-w-0 flex-1' : 'shrink-0'} ${className}`}>
         <a
-          href="/login"
+          href="/login" rel="nofollow"
           data-testid={testId}
           aria-label={guestName || 'Guest'}
           title="Log in or sign up"

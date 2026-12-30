@@ -48,14 +48,14 @@ export default function AccessGate() {
         <div className="flex flex-col gap-2.5">
           <a
             ref={firstButton}
-            href="/login?tab=signup"
+            href="/login?tab=signup" rel="nofollow"
             data-testid="gate-create"
             className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >
             <UserPlus className="w-5 h-5" aria-hidden="true" /> Create a free account
           </a>
           <a
-            href="/login"
+            href="/login" rel="nofollow"
             data-testid="gate-sign-in"
             className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
           >

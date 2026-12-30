@@ -109,7 +109,7 @@ export function GuestStart({ path = '/blindfold/tactics' }: { path?: string }) {
   return (
     <div className="flex flex-col gap-1.5" data-testid="blindfold-guest">
       <a
-        href={`/login?tab=signup&next=${next}`}
+        href={`/login?tab=signup&next=${next}`} rel="nofollow"
         data-testid="blindfold-create"
         className={`${START_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
       >
@@ -118,7 +118,7 @@ export function GuestStart({ path = '/blindfold/tactics' }: { path?: string }) {
       <p className="text-center text-[13px] font-semibold text-white/75">
         Free, no card needed.{' '}
         <a
-          href={`/login?next=${next}`}
+          href={`/login?next=${next}`} rel="nofollow"
           data-testid="blindfold-sign-in"
           className="text-white/85 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
         >
