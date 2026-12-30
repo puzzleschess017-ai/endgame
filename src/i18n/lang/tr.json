@@ -4378,8 +4378,6 @@
  "Endgames against Stockfish": "Stockfish'e karşı oyun sonları",
  "The Endgame Trainer": "Oyun Sonu Antrenörü",
  "All {n} endgames": "{n} oyun sonunun hepsi",
- "Get Premium: unlock endgames": "Premium alın: oyun sonlarını açın",
- "unlocks endgames": "oyun sonlarını açar",
  "Free, no account needed": "Ücretsiz, hesap gerekmez",
  "Puzzle Streak, Survival, Sprint and the daily puzzle": "Bulmaca Serisi, Bulmaca Hayatta Kalma, Puzzle Sprint ve günün bulmacası",
  "Board Analysis with Stockfish and every lesson": "Stockfish ile tahta analizi ve tüm dersler",
@@ -5053,5 +5051,7 @@
  "Sets saved for later, on every device": "Sonrası için kaydedilen setler, her cihazda",
  "Woodpecker: endgames, up to {n} puzzles, and unlimited saved sets": "Woodpecker: oyun sonları, {n} bulmacaya kadar ve sınırsız kayıtlı set",
  "Can I stop a set and go on later?": "Bir seti bırakıp sonra devam edebilir miyim?",
- "Yes. The set you are playing waits in this browser until you come back. With Premium you can also save as many sets as you like: each one keeps its puzzles, its cycles and your place, and you go on with it on any device.": "Evet. Oynadığınız set, siz dönene kadar bu tarayıcıda bekler. Premium ile istediğiniz kadar set de kaydedebilirsiniz: her biri bulmacalarını, turlarını ve kaldığınız yeri korur, herhangi bir cihazda devam edersiniz."
+ "Yes. The set you are playing waits in this browser until you come back. With Premium you can also save as many sets as you like: each one keeps its puzzles, its cycles and your place, and you go on with it on any device.": "Evet. Oynadığınız set, siz dönene kadar bu tarayıcıda bekler. Premium ile istediğiniz kadar set de kaydedebilirsiniz: her biri bulmacalarını, turlarını ve kaldığınız yeri korur, herhangi bir cihazda devam edersiniz.",
+ "endgames and saved sets": "oyun sonları ve kayıtlı setler",
+ "Premium: endgames and saved sets": "Premium: oyun sonları ve kayıtlı setler"
 }

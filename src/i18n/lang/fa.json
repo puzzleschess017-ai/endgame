@@ -4378,8 +4378,6 @@
  "Endgames against Stockfish": "آخر بازی‌ها در برابر Stockfish",
  "The Endgame Trainer": "مربی آخر بازی",
  "All {n} endgames": "هر {n} آخر بازی",
- "Get Premium: unlock endgames": "پریمیوم بگیرید: آخر بازی‌ها را باز کنید",
- "unlocks endgames": "آخر بازی‌ها را باز می‌کند",
  "Free, no account needed": "رایگان، بدون نیاز به حساب",
  "Puzzle Streak, Survival, Sprint and the daily puzzle": "زنجیره معما، بقای معما، Puzzle Sprint و معمای روز",
  "Board Analysis with Stockfish and every lesson": "تحلیل صفحه با Stockfish و همهٔ درس‌ها",
@@ -5053,5 +5051,7 @@
  "Sets saved for later, on every device": "مجموعه‌های ذخیره‌شده برای بعد، در همه دستگاه‌ها",
  "Woodpecker: endgames, up to {n} puzzles, and unlimited saved sets": "دارکوب: آخر بازی‌ها، تا {n} معما و مجموعه‌های ذخیره‌شده نامحدود",
  "Can I stop a set and go on later?": "آیا می‌توانم مجموعه‌ای را رها کنم و بعداً ادامه دهم؟",
- "Yes. The set you are playing waits in this browser until you come back. With Premium you can also save as many sets as you like: each one keeps its puzzles, its cycles and your place, and you go on with it on any device.": "بله. مجموعه‌ای که بازی می‌کنید تا بازگشت شما در این مرورگر می‌ماند. با پریمیوم می‌توانید هر تعداد مجموعه که بخواهید ذخیره کنید: هر کدام معماها، دورها و جای شما را نگه می‌دارد و در هر دستگاهی ادامه می‌دهید."
+ "Yes. The set you are playing waits in this browser until you come back. With Premium you can also save as many sets as you like: each one keeps its puzzles, its cycles and your place, and you go on with it on any device.": "بله. مجموعه‌ای که بازی می‌کنید تا بازگشت شما در این مرورگر می‌ماند. با پریمیوم می‌توانید هر تعداد مجموعه که بخواهید ذخیره کنید: هر کدام معماها، دورها و جای شما را نگه می‌دارد و در هر دستگاهی ادامه می‌دهید.",
+ "endgames and saved sets": "آخر بازی‌ها و ذخیره مجموعه‌ها",
+ "Premium: endgames and saved sets": "پریمیوم: آخر بازی‌ها و ذخیره مجموعه‌ها"
 }
