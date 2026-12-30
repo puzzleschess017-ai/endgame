@@ -345,6 +345,7 @@ export default function CoordinatesPage() {
           scoreTestId="final-score"
           label={result.correct === 1 ? 'point' : 'points'}
           isNewBest={result.isNewBest}
+          toBeat={result.infinite ? undefined : { mine: result.correct, best: result.best }}
           xpKey={`coordinates-${startAtRef.current}`}
           path="/coordinates"
           onAgain={startRun}

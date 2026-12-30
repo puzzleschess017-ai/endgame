@@ -504,6 +504,7 @@ export default function Drills({ username }: BlindfoldModeProps) {
               scoreTestId="final-correct"
               label={<>correct answers ({drillLabel(kind)})</>}
               isNewBest={result.isNewBest}
+              toBeat={result.endless ? undefined : { mine: result.correct, best: result.best }}
               xpKey={`drills-${startedAtRef.current}`}
               path="/blindfold/drills"
               onAgain={start}

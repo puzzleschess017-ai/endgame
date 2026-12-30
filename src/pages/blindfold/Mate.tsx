@@ -822,6 +822,7 @@ export default function Mate({ username }: BlindfoldModeProps) {
                 </>
               }
               isNewBest={result.isNewBest}
+              toBeat={isGuest ? undefined : { mine: result.correct, best: result.best }}
               xpKey={`blindfold-${roundStartedAtRef.current}`}
               path="/blindfold/tactics"
               guestCta="Create a free account"

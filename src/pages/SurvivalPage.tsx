@@ -358,6 +358,7 @@ export default function SurvivalPage() {
               scoreTestId="final-solved"
               label={result.solved === 1 ? 'puzzle solved' : 'puzzles solved'}
               isNewBest={result.isNewBest}
+              toBeat={{ mine: result.solved, best: result.best }}
               xpKey={`survival-${runStartedAtRef.current}`}
               path="/survival"
               onAgain={() => void startRun()}
