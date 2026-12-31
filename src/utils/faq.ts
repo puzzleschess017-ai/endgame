@@ -182,6 +182,15 @@ export const FAQ: Record<string, PageFaqData> = {
       { q: "Does the Knight's Tour help my chess?", a: 'You learn to see the jumps of the knight without counting, and which squares it can hardly leave. It is a puzzle and a warm-up, not a replacement for tactics.' },
     ],
   },
+  '/chess-clock': {
+    heading: 'Common questions',
+    items: [
+      { q: 'What does 3+2 mean on a chess clock?', a: 'Each player has 3 minutes for the whole game and gets 2 more seconds after every move. 5+0 means 5 minutes and nothing added.' },
+      { q: 'Who starts the clock?', a: 'Black taps first, and the time of White begins. White moves, taps the own half, and then the time of Black runs.' },
+      { q: 'Which time should we choose?', a: 'For a quick game 5+3, for a calm one 15+10. In games of an hour or more there is time to calculate properly, and you learn the most from them.' },
+      { q: 'Does the screen stay on?', a: 'Yes, while the clock is running, in every newer browser. The time is also right if the phone locks: it is measured from the last tap.' },
+    ],
+  },
   '/eight-queens': {
     heading: 'Common questions',
     items: [

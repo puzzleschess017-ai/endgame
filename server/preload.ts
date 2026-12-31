@@ -32,6 +32,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/chess-eval': 'src/pages/ChessEvalPage.tsx',
   '/pawn-memory': 'src/pages/PawnMemoryPage.tsx',
   '/memory-cards': 'src/pages/MemoryCardsPage.tsx',
+  '/chess-clock': 'src/pages/ChessClockPage.tsx',
   '/knights-tour': 'src/pages/KnightsTourPage.tsx',
   '/eight-queens': 'src/pages/QueensPage.tsx',
   '/blindfold': 'src/pages/HubPage.tsx',

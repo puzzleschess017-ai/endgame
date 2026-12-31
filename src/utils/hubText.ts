@@ -8,5 +8,5 @@ export const HUB_TITLES: Record<string, string> = {
 export const HUB_DESCRIPTIONS: Record<string, string> = {
   '/puzzles': "Free chess puzzles that get harder one by one, and games to play alone: Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.",
   '/blindfold': 'Free blindfold chess training: find mates without seeing the pieces, learn the squares, train with short drills and play a whole game blindfold.',
-  '/tools': 'A free analysis board with Stockfish, a board editor, puzzles from your own games, and short lessons on tactics and the world champions.',
+  '/tools': 'A free analysis board with Stockfish, a board editor, a chess clock, puzzles from your own games, and short lessons on tactics and the world champions.',
 };
