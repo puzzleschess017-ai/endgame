@@ -143,6 +143,31 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/spot-the-blunder': {
+    h1: 'Spot the Blunder',
+    paragraphs: ['Two moves are drawn on the board. One is fine, the other loses. It trains the check that saves the most points: before you play a move, look at what your opponent can do after it.'],
+    sections: [
+      {
+        heading: 'How Spot the Blunder works',
+        bullets: [
+          'A round has 10 positions, from easy to hard, and there is no clock.',
+          'Every blunder was really played in a game on Lichess.',
+          'You say which of the two moves is the blunder.',
+          'After every answer the board plays the blunder and how it is punished.',
+        ],
+      },
+      {
+        heading: 'How to see a blunder before you play it',
+        bullets: [
+          'Imagine the move on the board, and then look for every check, capture and threat of your opponent.',
+          'Ask what the piece did on its old square: did it guard something?',
+          'Look at the squares around both kings.',
+          'Look for two of your pieces that a knight, a pawn or a queen can attack at once.',
+        ],
+      },
+    ],
+    start: { href: '/spot-the-blunder', label: 'Start a round' },
+  },
   '/chess-eval': {
     h1: 'Guess the Eval',
     paragraphs: ['Look at a position from a real game and say who is better. It trains the question you ask yourself in every game: do I stand well here, or do I have to defend?'],

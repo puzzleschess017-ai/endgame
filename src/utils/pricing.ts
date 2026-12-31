@@ -96,9 +96,9 @@ export function pricingGroups(): PricingGroup[] {
     },
     {
       id: 'eval',
-      title: 'Chess Eval',
+      title: 'Chess Eval and Spot the Blunder',
       rows: [
-        row('Rounds of 10 positions', (tier) => {
+        row('Rounds of 10 positions, in each', (tier) => {
           const { most, per } = ACCESS[tier].evalRounds;
           return most === Infinity ? 'As many as you like' : per === 'day' ? `${most} a day` : `${most} round to try`;
         }),

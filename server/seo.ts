@@ -161,6 +161,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/spot-the-blunder',
+    title: 'Spot the Blunder: Which Chess Move Loses? | Chess Tactics Guide',
+    description:
+      'Two moves on the board, and one of them is a blunder from a real game. Find the one you must not play, then see how it is punished. Free, 10 positions a round.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/chess-eval',
     title: 'Guess the Eval: Chess Evaluation Trainer | Chess Tactics Guide',
     description:

@@ -14,6 +14,7 @@ import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mis
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
 import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
+import { BLUNDER_BEST_KEY, BLUNDER_SEEN_KEY, BLUNDER_TODAY_KEY } from '../utils/spotBlunder.ts';
 import { EVAL_BEST_KEY, EVAL_SEEN_KEY, EVAL_TODAY_KEY } from '../utils/chessEval.ts';
 import { MEMORY_BOARDS } from '../utils/pawnMemory.ts';
 import { TOUR_BOARDS } from '../utils/knightsTour.ts';
@@ -54,6 +55,10 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: EVAL_SEEN_KEY, kind: 'mate2' },
   { key: EVAL_TODAY_KEY, kind: 'mate2-today' },
   { key: EVAL_BEST_KEY, kind: 'best-number' },
+  // Spot the Blunder: the same three.
+  { key: BLUNDER_SEEN_KEY, kind: 'mate2' },
+  { key: BLUNDER_TODAY_KEY, kind: 'mate2-today' },
+  { key: BLUNDER_BEST_KEY, kind: 'best-number' },
   // Pawn Memory: the best level on each of its boards.
   ...MEMORY_BOARDS.map((board) => ({ key: board.bestKey, kind: 'best-number' as const })),
   // Knight's Tour the same; the solutions found in 8 Queens are a list like the solved problems; and the highest level of Memory Cards.

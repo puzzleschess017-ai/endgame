@@ -15,6 +15,7 @@ import { foundOn, loadQueens, QUEENS_SIZES, QUEENS_SOLUTIONS } from './queens';
 import { CARD_LEVELS, loadCardsBest } from './memoryCards';
 import { loadSurvivalBest } from './survival';
 import { EVAL_MAX, loadEvalBest } from './chessEval';
+import { BLUNDER_ROUND, loadBlunderBest } from './spotBlunder';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
 import { MATE2_COUNT, loadMateProgress } from '../matein2/progress';
 
@@ -97,6 +98,9 @@ export function collectHomeStats(): HomeStats {
   const bestEval = loadEvalBest();
   const evalLines: StatLine[] = bestEval > 0 ? [{ label: 'Best round', value: `${bestEval} / ${EVAL_MAX}` }] : [];
 
+  const bestBlunder = loadBlunderBest();
+  const blunderLines: StatLine[] = bestBlunder > 0 ? [{ label: 'Best round', value: `${bestBlunder} / ${BLUNDER_ROUND}` }] : [];
+
   // The largest board first: the card on the Challenges page shows the first line.
   const memoryLines: StatLine[] = [...MEMORY_BOARDS]
     .reverse()
@@ -155,6 +159,7 @@ export function collectHomeStats(): HomeStats {
     streakLines.length +
     survivalLines.length +
     evalLines.length +
+    blunderLines.length +
     memoryLines.length +
     tourLines.length +
     queensLines.length +
@@ -182,6 +187,7 @@ export function collectHomeStats(): HomeStats {
       coordinates: coordinateLines,
       streak: streakLines,
       survival: survivalLines,
+      'spot-the-blunder': blunderLines,
       'chess-eval': evalLines,
       'pawn-memory': memoryLines,
       'knights-tour': tourLines,

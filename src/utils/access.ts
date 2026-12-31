@@ -80,6 +80,8 @@ export interface Access {
   mate2: { most: number; per: 'ever' | 'day' };
   /** Rounds of ten positions in Chess Eval (utils/chessEval.ts). */
   evalRounds: { most: number; per: 'ever' | 'day' };
+  /** The same in Spot the Blunder (utils/spotBlunder.ts). */
+  blunderRounds: { most: number; per: 'ever' | 'day' };
   /** The lines of every opening in the Opening Trainer: the first one only (without an account), or all. */
   openingLines: 'first' | 'all';
   /** How many endgames of the Endgame Trainer may be played: any one of the free ones for a guest's trial, all of those with an account (endgameNeeds). */
@@ -97,6 +99,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 1, per: 'ever' },
     evalRounds: { most: 1, per: 'ever' },
+    blunderRounds: { most: 1, per: 'ever' },
     openingLines: 'first',
     endgames: 1,
     review: 50,
@@ -108,6 +111,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
     evalRounds: { most: 1, per: 'day' },
+    blunderRounds: { most: 1, per: 'day' },
     openingLines: 'all',
     endgames: FREE_ENDGAMES.length,
     review: 50,
@@ -118,6 +122,7 @@ export const ACCESS: Record<Tier, Access> = {
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: { most: Infinity, per: 'ever' },
     evalRounds: { most: Infinity, per: 'ever' },
+    blunderRounds: { most: Infinity, per: 'ever' },
     openingLines: 'all',
     endgames: Infinity,
     review: Infinity,

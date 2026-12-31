@@ -37,6 +37,15 @@ export interface BoardEditOptions {
   dragEnabled: boolean;
 }
 
+/** An arrow of a page's own colour (chessground's brushes), such as the two moves of Spot the Blunder. */
+export interface BoardArrow {
+  from: Key;
+  to: Key;
+  brush: 'green' | 'red' | 'blue' | 'yellow';
+}
+
+const NO_ARROWS: BoardArrow[] = [];
+
 interface ChessboardPanelProps {
   fen: string;
   orientation: 'white' | 'black';
@@ -47,6 +56,8 @@ interface ChessboardPanelProps {
   hintArrow: [Key, Key] | null;
   /** A frame around the piece on this square: the one that has to move (the hint of Mate in 2). */
   hintSquare?: Key | null;
+  /** More arrows; keep the list the same between renders (useMemo). */
+  arrows?: BoardArrow[];
   viewOnly: boolean;
   syncToken: number;
   boardTheme: BoardTheme;
@@ -103,7 +114,8 @@ const FRAME =
   '<rect x="4.5" y="4.5" width="91" height="91" rx="5" fill="none" stroke="#06351a" stroke-width="10"/><rect x="4.5" y="4.5" width="91" height="91" rx="5" fill="none" stroke="#39ff88" stroke-width="7"/>';
 
 /** What the site draws on the board for the player: an arrow for a whole move, a frame around the piece only. */
-function hintShapes(arrow: [Key, Key] | null, square: Key | null): DrawShape[] {
+function hintShapes(arrow: [Key, Key] | null, square: Key | null, arrows: BoardArrow[]): DrawShape[] {
+  if (arrows.length > 0) return arrows.map(({ from, to, brush }) => ({ orig: from, dest: to, brush }));
   if (arrow) return [{ orig: arrow[0], dest: arrow[1], brush: 'green' }];
   return square ? [{ orig: square, customSvg: { html: FRAME } }] : [];
 }
@@ -215,6 +227,7 @@ function ChessboardPanel({
   check,
   hintArrow,
   hintSquare = null,
+  arrows = NO_ARROWS,
   viewOnly,
   syncToken,
   boardTheme,
@@ -568,7 +581,7 @@ function ChessboardPanel({
       drawable: {
         enabled: true,
         visible: true,
-        autoShapes: hintShapes(hintArrow, hintSquare),
+        autoShapes: hintShapes(hintArrow, hintSquare, arrows),
       },
     });
 
@@ -672,7 +685,7 @@ function ChessboardPanel({
       drawable: {
         enabled: true,
         visible: true,
-        autoShapes: hintShapes(hintArrow, hintSquare),
+        autoShapes: hintShapes(hintArrow, hintSquare, arrows),
       },
     });
 
@@ -684,7 +697,7 @@ function ChessboardPanel({
       });
       return () => window.cancelAnimationFrame(rafId);
     }
-  }, [fen, orientation, turnColor, dests, lastMove, check, hintArrow, hintSquare, viewOnly, syncToken, drawPiecesCanvas, edit?.dragEnabled]);
+  }, [fen, orientation, turnColor, dests, lastMove, check, hintArrow, hintSquare, arrows, viewOnly, syncToken, drawPiecesCanvas, edit?.dragEnabled]);
 
   useEffect(() => {
     if (useCanvasPieces) {
@@ -721,7 +734,8 @@ function ChessboardPanel({
           useCanvasPieces ? 'canvas-pieces-active' : ''
         } relative w-full`}
       >
-        <div ref={stageRef} className="relative w-full aspect-square flex items-center justify-center">
+        {/* Two arrows that say different things have to be told apart: they are drawn stronger than a hint. */}
+        <div ref={stageRef} className={`relative w-full aspect-square flex items-center justify-center ${arrows.length > 0 ? '[&_.cg-shapes]:!opacity-90' : ''}`}>
           <div
             style={boardPx ? { width: `${boardPx}px`, height: `${boardPx}px` } : undefined}
             className={
