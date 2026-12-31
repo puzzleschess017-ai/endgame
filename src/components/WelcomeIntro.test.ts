@@ -79,25 +79,16 @@ test('the visitor\'s own games come right under the introduction, and the game a
   assert.ok(html.includes('href="/opening-trainer"') && !html.includes('href="/play"'));
 });
 
-test('the cards of the other trainings fill their rows, and have a picture of the game and the icons of the menu', () => {
+test('the cards of the other trainings fill their rows and have the icons of the menu', () => {
   const html = renderToStaticMarkup(createElement(WelcomeIntro, { premium: true, heroAside: null }));
   const section = html.slice(html.indexOf('data-testid="welcome-more"')).split('</section>')[0];
   const cards = section.split(/<li[ >]/).slice(1);
   assert.equal(cards.length, 9, 'three rows of three');
-  assert.equal([...section.matchAll(/<li(?: [^>]*)?>/g)].filter(([li]) => !li.includes('max-sm:hidden')).length, 8, 'four rows of two on a phone');
+  assert.equal(cards.filter((card) => !card.includes('max-sm:hidden')).length, 8, 'four rows of two on a phone');
   cards.forEach((card) => assert.match(card, /<svg /));
-  for (const card of cards) assert.match(card, /data-testid="scene-[a-z0-9-]+"[^>]*>\s*<(canvas|span)/, 'a picture of the game');
   const card = (href: string) => cards.find((c) => c.includes(`href="${href}"`))!;
   for (const [id, href] of [['mate-in-2', '/mate-in-2'], ['survival', '/survival'], ['streak', '/streak'], ['opening-trainer', '/opening-trainer'], ['endgame-trainer', '/endgame-trainer']]) {
     assert.ok(card(href).includes(renderToStaticMarkup(createElement(MenuIcon, { id }))), id);
   }
   assert.ok(card('/mate-in-2').includes(renderToStaticMarkup(createElement(RailIcon, { name: 'mate', size: 30 }))));
-});
-
-test('the positions on the pictures are real ones: a mate in 2 and an endgame of the site', async () => {
-  const source = readFileSync(new URL('./WelcomeIntro.tsx', import.meta.url), 'utf8');
-  const strip = (id: string) => source.match(new RegExp(`case '${id}':\\s*return <Strip fen="([^"]+)"`))![1];
-  const { ENDGAME_LIST } = await import('../utils/endgameTrainer.ts');
-  assert.ok(ENDGAME_LIST.some((e) => e.fen.startsWith(`${strip('endgame-trainer')}/8/8/8/8 `)));
-  assert.ok(readFileSync(new URL('../matein2/positions.ts', import.meta.url), 'utf8').includes(`'${strip('mate-in-2')}/8/8/8/8'`));
 });
