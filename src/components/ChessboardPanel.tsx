@@ -45,6 +45,8 @@ export interface BoardArrow {
 }
 
 const NO_ARROWS: BoardArrow[] = [];
+/** Thinner than the arrow of a hint (10), so that two of them leave the pieces easy to see. */
+const ARROW_WIDTH = 6;
 
 interface ChessboardPanelProps {
   fen: string;
@@ -115,7 +117,7 @@ const FRAME =
 
 /** What the site draws on the board for the player: an arrow for a whole move, a frame around the piece only. */
 function hintShapes(arrow: [Key, Key] | null, square: Key | null, arrows: BoardArrow[]): DrawShape[] {
-  if (arrows.length > 0) return arrows.map(({ from, to, brush }) => ({ orig: from, dest: to, brush }));
+  if (arrows.length > 0) return arrows.map(({ from, to, brush }) => ({ orig: from, dest: to, brush, modifiers: { lineWidth: ARROW_WIDTH } }));
   if (arrow) return [{ orig: arrow[0], dest: arrow[1], brush: 'green' }];
   return square ? [{ orig: square, customSvg: { html: FRAME } }] : [];
 }
