@@ -5288,5 +5288,17 @@
  "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "معماها و چالش‌های شطرنج: {n} راه تمرین | Chess Tactics Guide",
  "Free chess puzzles at your level, others that get harder, and games to play alone: Spot the Blunder, Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.": "معماهای رایگان شطرنج در سطح شما یا هر بار سخت‌تر، و بازی‌های یک‌نفره: اشتباه را پیدا کنید، ارزیابی وضعیت، حافظه پیاده‌ها، گشت اسب و ۸ وزیر.",
  "Rated Puzzles, Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle": "معماهای ریتینگ‌دار، زنجیره معما، بقای معما، Puzzle Sprint، دارکوب، مرور، بازی‌های خودتان و معمای روز",
- "It goes up when you solve a puzzle and down when you miss one.": "با حل هر معما بالا می‌رود و با اشتباه پایین می‌آید."
+ "It goes up when you solve a puzzle and down when you miss one.": "با حل هر معما بالا می‌رود و با اشتباه پایین می‌آید.",
+ "Steinitz": "Steinitz",
+ "Capablanca": "Capablanca",
+ "Alekhine": "Alekhine",
+ "Botvinnik": "Botvinnik",
+ "Smyslov": "Smyslov",
+ "Tal": "Tal",
+ "Petrosian": "Petrosian",
+ "Spassky": "Spassky",
+ "Fischer": "Fischer",
+ "Carlsen": "Carlsen",
+ "Gukesh": "Gukesh",
+ "Euwe": "Euwe"
 }

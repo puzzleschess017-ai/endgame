@@ -5288,5 +5288,17 @@
  "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: {n} Çalışma Yolu | Chess Tactics Guide",
  "Free chess puzzles at your level, others that get harder, and games to play alone: Spot the Blunder, Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.": "Seviyenizde ya da giderek zorlaşan ücretsiz satranç bulmacaları ve tek kişilik oyunlar: Hatayı Bulun, Konumu değerlendir, Piyon Hafızası, 8 Vezir ve dahası.",
  "Rated Puzzles, Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle": "Reytingli Bulmacalar, Bulmaca Serisi, Bulmaca Hayatta Kalma, Puzzle Sprint, Woodpecker, İnceleme, kendi oyunlarınız ve günün bulmacası",
- "It goes up when you solve a puzzle and down when you miss one.": "Bir bulmacayı çözdüğünüzde yükselir, kaçırdığınızda düşer."
+ "It goes up when you solve a puzzle and down when you miss one.": "Bir bulmacayı çözdüğünüzde yükselir, kaçırdığınızda düşer.",
+ "Steinitz": "Steinitz",
+ "Capablanca": "Capablanca",
+ "Alekhine": "Alekhine",
+ "Botvinnik": "Botvinnik",
+ "Smyslov": "Smyslov",
+ "Tal": "Tal",
+ "Petrosian": "Petrosian",
+ "Spassky": "Spassky",
+ "Fischer": "Fischer",
+ "Carlsen": "Carlsen",
+ "Gukesh": "Gukesh",
+ "Euwe": "Euwe"
 }
