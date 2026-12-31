@@ -2,7 +2,7 @@
 // visitor's own games, the two main trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, EyeOff } from 'lucide-react';
+import { ArrowRight, Check, EyeOff, Heart, X } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import GamesSearch from './GamesSearch';
 import { MenuIcon } from './menuItems';
@@ -22,10 +22,11 @@ const MINI_LIGHT = '#debd91';
 const MINI_DARK = '#b87541';
 
 /**
- * A small board for the example, drawn from a FEN (pieces only; "" for an empty one). Drawn on a canvas like the big
+ * A small board for the example, drawn from a FEN (pieces only; "" for an empty one), or a strip of one: `ranks` of its
+ * ranks, the FEN having only those, from an even rank down. Drawn on a canvas like the big
  * board: Samsung Internet's dark mode darkens CSS squares and turns <img> black pieces white, but leaves a canvas alone.
  */
-function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
+function MiniBoard({ fen, faded = false, ranks = 8, className = 'max-w-[200px] rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)]' }: { fen: string; faded?: boolean; ranks?: number; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [px, setPx] = useState(0);
 
@@ -58,8 +59,8 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
       const ctx = canvas.getContext('2d');
       if (!ctx || cancelled) return;
       canvas.width = size;
-      canvas.height = size;
-      for (let i = 0; i < 64; i++) {
+      canvas.height = Math.round(sq * ranks);
+      for (let i = 0; i < ranks * 8; i++) {
         const x = (i % 8) * sq;
         const y = Math.floor(i / 8) * sq;
         ctx.fillStyle = (Math.floor(i / 8) + (i % 8)) % 2 === 0 ? MINI_LIGHT : MINI_DARK;
@@ -77,12 +78,13 @@ function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [fen, px]);
+  }, [fen, px, ranks]);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)] ${faded ? 'opacity-70' : ''}`}
+      className={`block w-full ${className} ${faded ? 'opacity-70' : ''}`}
+      style={{ aspectRatio: `8 / ${ranks}` }}
       aria-hidden="true"
     />
   );
@@ -108,6 +110,110 @@ const CYCLES = [
 ];
 
 const HERO_POINTS = ['Free to start', '120,000+ puzzles', '12 languages'];
+
+/**
+ * Four ranks of a board over the whole width of a card, with an arrow or a lit square. Squares are counted from the top
+ * left corner of the strip: [column, row]. The positions are real ones from the pages behind the cards.
+ */
+function Strip({ fen, arrow, lit, faded }: { fen: string; arrow?: [number, number, number, number]; lit?: [number, number]; faded?: boolean }) {
+  return (
+    <>
+      <MiniBoard fen={fen} ranks={4} faded={faded} className="" />
+      {(arrow || lit) && (
+        <svg viewBox="0 0 8 4" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          {lit && <rect x={lit[0]} y={lit[1]} width="1" height="1" fill="#39ff88" />}
+          {arrow && (() => {
+            const [x1, y1, x2, y2] = arrow.map((n) => n + 0.5);
+            const long = Math.hypot(x2 - x1, y2 - y1);
+            const [dx, dy] = [(x2 - x1) / long, (y2 - y1) / long];
+            // The line ends where the head begins.
+            const [bx, by] = [x2 - dx * 0.42, y2 - dy * 0.42];
+            return (
+              <g fill="#15a34a" stroke="#15a34a" opacity="0.9">
+                <line x1={x1} y1={y1} x2={bx} y2={by} strokeWidth="0.2" strokeLinecap="round" />
+                <path stroke="none" d={`M${x2} ${y2}L${bx - dy * 0.3} ${by + dx * 0.3}L${bx + dy * 0.3} ${by - dx * 0.3}Z`} />
+              </g>
+            );
+          })()}
+        </svg>
+      )}
+    </>
+  );
+}
+
+const SCENE_CLASS = 'absolute inset-0 flex items-center justify-center';
+const BUBBLE_CLASS = 'rounded-lg sm:rounded-xl bg-[#0a0a0a]/95 px-2 py-1 sm:px-3 sm:py-1.5 text-sm sm:text-lg font-bold leading-none';
+
+/** The picture of a card: a glimpse of the game itself. Every one is as high as four ranks of a board. */
+function Scene({ id }: { id: string }): ReactNode {
+  switch (id) {
+    case 'mate-in-2':
+      return <Strip fen="2K1k1b1/4pppN/4R1Q1/8" />;
+    case 'endgame-trainer':
+      return <Strip fen="1r4k1/R7/6K1/6P1" />;
+    case 'opening-trainer':
+      // After 1.e4 e5 2.Nf3 Nc6: the bishop goes to c4.
+      return <Strip fen="4P3/5N2/PPPP1PPP/RNBQKB1R" arrow={[5, 3, 2, 0]} />;
+    case 'analysis':
+      // The same opening from the other side, after 3.Bc4: Stockfish likes 3...Bc5 best, and White stands 0.2 better.
+      return (
+        <>
+          <Strip fen="r1bqkbnr/pppp1ppp/2n5/4p3" arrow={[5, 0, 2, 3]} />
+          <span className={`${BUBBLE_CLASS} absolute right-2 bottom-2 tabular-nums text-white`} dir="ltr">+0.2</span>
+        </>
+      );
+    case 'coordinates':
+      return (
+        <>
+          <Strip fen="8/8/8/8" lit={[4, 2]} />
+          <span className={SCENE_CLASS}>
+            <span className={`${BUBBLE_CLASS} -translate-y-1/2 !text-xl sm:!text-3xl text-[#39ff88]`} dir="ltr">e4</span>
+          </span>
+        </>
+      );
+    case 'blindfold-play':
+      return (
+        <>
+          <Strip fen="" faded />
+          <span className={`${SCENE_CLASS} gap-1.5 sm:gap-2.5`} dir="ltr">
+            <span className={`${BUBBLE_CLASS} text-white`}>1. e4</span>
+            <span className={`${BUBBLE_CLASS} text-[#39ff88]`}>c5</span>
+          </span>
+        </>
+      );
+    case 'streak':
+      return (
+        <span className={`${SCENE_CLASS} flex-col gap-2 sm:gap-3.5`}>
+          <span className="text-4xl sm:text-6xl font-extrabold leading-none tabular-nums text-[#39ff88]">5</span>
+          <span className="flex gap-1 sm:gap-1.5" dir="ltr">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className={`flex h-4 w-4 sm:h-6 sm:w-6 items-center justify-center rounded sm:rounded-md ${i < 5 ? 'bg-[#39ff88] text-[#0d0d0d]' : 'bg-[#e5484d] text-white'}`}>
+                {i < 5 ? <Check className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={3.5} /> : <X className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={3.5} />}
+              </span>
+            ))}
+          </span>
+        </span>
+      );
+    case 'survival':
+      return (
+        <span className={`${SCENE_CLASS} gap-1.5 sm:gap-3`} dir="ltr">
+          {[0, 1, 2].map((i) => (
+            <Heart key={i} className={`h-9 w-9 sm:h-14 sm:w-14 ${i < 2 ? 'fill-[#f43f5e] text-[#f43f5e]' : 'fill-white/10 text-white/25'}`} strokeWidth={1.5} />
+          ))}
+        </span>
+      );
+    default:
+      // Sprint: the clock and what is left of the time.
+      return (
+        <span className={`${SCENE_CLASS} flex-col gap-2.5 sm:gap-4 px-5 sm:px-10`} dir="ltr">
+          <span className="text-4xl sm:text-6xl font-extrabold leading-none tabular-nums text-white">1:42</span>
+          <span className="h-1.5 sm:h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+            <span className="block h-full w-[57%] rounded-full bg-[#fbbf24]" />
+          </span>
+        </span>
+      );
+  }
+}
 
 /** The other modes, as links; `id` is the entry of the menu whose icon the card has. A phone shows two in a row, so there one is left out. */
 const MORE = [
@@ -214,11 +320,19 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <ul className="grid gap-2.5 sm:gap-3 grid-cols-2 sm:grid-cols-3">
           {MORE.map(({ id, href, label, text, show }) => (
             <li key={href} className={show}>
-              <a href={href} className="h-full rounded-2xl bg-[#171717] border border-white/10 hover:border-[#39ff88]/60 p-3.5 sm:p-5 flex flex-col gap-3 no-underline">
-                <MenuIcon id={id} />
-                <span className="flex flex-col gap-1">
-                  <span className="text-[15px] sm:text-lg font-bold text-white leading-tight hyphens-auto [overflow-wrap:anywhere]">{label}</span>
+              <a href={href} className="group h-full rounded-2xl bg-[#171717] border border-white/10 hover:border-[#39ff88]/60 flex flex-col no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]">
+                <span className="relative block aspect-[2/1] overflow-hidden rounded-t-[15px] bg-[#0d0d0d]" aria-hidden="true" data-testid={`scene-${id}`}>
+                  <Scene id={id} />
+                </span>
+                <span className="flex items-center gap-4 p-3 sm:p-5">
+                  {/* On a phone two cards share the row, and the name needs all of it. */}
+                  <span className="max-sm:hidden shrink-0">
+                    <MenuIcon id={id} />
+                  </span>
+                  <span className="flex flex-col gap-1 min-w-0">
+                  <span className="text-[15px] max-[379px]:text-sm sm:text-lg font-bold text-white leading-tight hyphens-auto [overflow-wrap:anywhere]">{label}</span>
                   <span className="text-sm font-medium text-white/60 leading-snug">{text}</span>
+                  </span>
                 </span>
               </a>
             </li>
