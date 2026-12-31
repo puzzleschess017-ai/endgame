@@ -7,6 +7,7 @@ import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../uti
 import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
 import { mergeXp, parseXp, XP_STORAGE_KEY } from '../utils/xp.ts';
 import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts';
+import { mergeTraining, parseTraining, TRAINING_KEY } from '../utils/dailyTraining.ts';
 import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/motifStats.ts';
 import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
@@ -21,7 +22,7 @@ import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today' | 'saved-sets';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today' | 'saved-sets' | 'training';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -57,6 +58,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   ...TOUR_BOARDS.map((board) => ({ key: board.bestKey, kind: 'best-number' as const })),
   { key: QUEENS_KEY, kind: 'mate2' },
   { key: CARDS_BEST_KEY, kind: 'best-number' },
+  // The training of the day on Home.
+  { key: TRAINING_KEY, kind: 'training' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);
@@ -169,6 +172,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeToday(a, b) as unknown as Json;
     case 'saved-sets':
       return mergeSavedSets(a, b) as unknown as Json;
+    case 'training':
+      return mergeTraining(a, b) as unknown as Json;
   }
 }
 
@@ -197,6 +202,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return (parseToday(value)?.played.length ?? 0) === 0;
     case 'saved-sets':
       return Object.keys(parseSavedSets(value)).length === 0;
+    case 'training':
+      return Object.keys(parseTraining(value)).length === 0;
     case 'history':
       return !Array.isArray(value) || value.length === 0;
     case 'best-number':

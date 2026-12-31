@@ -2,7 +2,11 @@
 // Every finished run of every mode adds one session to its day. Only day totals are stored, so the
 // record stays small: about 100 bytes per day that was trained, the last 400 days.
 
+import { recordTraining, type TrainingStep } from './dailyTraining.ts';
+import { dayKey, shiftDay } from './day.ts';
 import { addXp, DRILL_XP } from './xp.ts';
+
+export { dayKey, shiftDay };
 
 export type ActivityMode = 'woodpecker' | 'coordinates' | 'streak' | 'survival' | 'sprint' | 'blindfold' | 'drills' | 'daily' | 'review' | 'eval' | 'openings' | 'memory' | 'tour' | 'queens' | 'cards';
 
@@ -31,14 +35,6 @@ export interface ActivityInput {
   puzzles?: number;
   /** For tests. */
   now?: number;
-}
-
-/** Local calendar day, "2026-11-24". */
-export function dayKey(time: number): string {
-  const d = new Date(time);
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${month}-${day}`;
 }
 
 function emptyDay(): DayTotals {
@@ -86,6 +82,7 @@ export function recordActivity(input: ActivityInput): void {
     const keys = Object.keys(log).sort();
     for (const old of keys.slice(0, Math.max(0, keys.length - ACTIVITY_DAYS_KEPT))) delete log[old];
     localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(log));
+    recordTraining('puzzles', Math.floor(input.puzzles ?? 0), input.now);
     // Coordinates give XP for each right answer at the end of the run. Puzzles, blindfold and the drills give theirs
     // at once, as each one is solved (awardAnswer).
     const perAnswer = input.mode === 'coordinates' ? DRILL_XP.coordinates : 0;
@@ -122,9 +119,11 @@ export function takeTrainingTime(now: number = Date.now()): number {
 /**
  * Counts one solved puzzle on today's totals at once, without adding a session. Modes that count each puzzle
  * this way (the streak, your own games, Review Mistakes) add their session at the end with recordRunEnd, so a run
- * that is left before it ends still has its puzzles counted (and synced to the account).
+ * that is left before it ends still has its puzzles counted (and synced to the account). `step`: what it is in the training
+ * of the day on Home.
  */
-export function recordSolvedPuzzle(now: number = Date.now()): void {
+export function recordSolvedPuzzle(now: number = Date.now(), step: TrainingStep = 'puzzles'): void {
+  recordTraining(step, 1, now);
   countOne(1, now);
 }
 
@@ -222,11 +221,6 @@ export function dailySeries(log: ActivityLog, count: number, now: number = Date.
       accuracy: answered === 0 ? null : Math.round((d.correct / answered) * 100),
     };
   });
-}
-
-export function shiftDay(key: string, delta: number): string {
-  const [y, m, d] = key.split('-').map(Number);
-  return dayKey(new Date(y, m - 1, d + delta, 12).getTime());
 }
 
 export interface DayStreaks {

@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
+import DailyTrainingCard from '../components/DailyTrainingCard';
 import GamesCard from '../components/GamesCard';
 import PremiumCard from '../components/PremiumCard';
 import ContinueCard from '../components/ContinueCard';
@@ -119,6 +120,7 @@ export default function HomePage() {
           <>
             <h1 className="sr-only">Home</h1>
             <div className="flex flex-col gap-4 sm:gap-5">
+              <DailyTrainingCard loading={loadingResults} />
               {loadingResults ? (
                 <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />
               ) : (
