@@ -5,7 +5,7 @@ import { puzzleDay } from '../utils/daily.ts';
 export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 
 /** How many puzzles there are (positions.ts is too big to load for its length; a test compares the two). */
-export const MATE2_COUNT = 1167;
+export const MATE2_COUNT = 2142;
 
 /** What a visitor has played. A puzzle counts once it is solved, its solution is shown, or a wrong move is made. */
 export interface Played {
