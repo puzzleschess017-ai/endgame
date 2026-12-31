@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { groupById, MenuIcon, type NavItem } from '../components/menuItems';
-import { RailIcon, railColour } from '../components/RailIcons';
+import { glyphColour, RailIcon } from '../components/RailIcons';
 import { useSyncVersion } from '../sync';
 import { setPageTitle } from '../utils/pageTitle';
 import { HUB_TITLES } from '../utils/hubText';
@@ -26,7 +26,7 @@ function Best({ line }: { line?: StatLine }) {
 /** `beside`: the icon next to the text on a wide screen, so that a long list fits without scrolling. */
 function Card({ item, line, beside }: { item: NavItem; line?: StatLine; beside: boolean }) {
   return (
-    <a href={item.href} data-testid={`hub-${item.id}`} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5 ${beside ? 'lg:flex-row lg:items-center' : ''}`}>
+    <a href={item.href} data-testid={`hub-${item.id}`} style={{ ['--card' as string]: glyphColour(item.icon) }} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5 ${beside ? 'lg:flex-row lg:items-center' : ''}`}>
       <MenuIcon id={item.id} size={42} />
       <span className="min-w-0 flex-1 flex flex-col gap-1.5">
         <span className="text-lg font-bold leading-tight text-white">{item.label}</span>
@@ -55,7 +55,7 @@ export default function HubPage({ id }: { id: string }) {
   );
   return (
     <AppShell username={username}>
-      <div className="w-full max-w-[960px] mx-auto flex flex-col gap-5 sm:gap-6" data-testid={`hub-page-${id}`} style={{ ['--card' as string]: railColour(group.icon) }}>
+      <div className="w-full max-w-[960px] mx-auto flex flex-col gap-5 sm:gap-6" data-testid={`hub-page-${id}`}>
         <header className="flex items-center gap-4">
           <RailIcon name={group.icon} size={48} />
           <div className="min-w-0">
