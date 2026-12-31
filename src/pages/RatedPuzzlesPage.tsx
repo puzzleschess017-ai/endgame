@@ -340,11 +340,11 @@ export default function RatedPuzzlesPage() {
               <li>No clock: take your time. One wrong move ends the puzzle.</li>
             </ul>
             {/* The first column is as wide as the longer word ("Schwierigkeit"). */}
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 text-[13px] font-semibold text-white">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-[13px] font-semibold text-white">
               <span>Difficulty</span>
               <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`} role="group" aria-label="Difficulty">
                 {RATED_LEVELS.map((l) => (
-                  <button key={l.value} type="button" aria-pressed={choice.level === l.value} data-testid={`rated-${l.value}`} onClick={() => choose({ ...choice, level: l.value })} className={segmentClass(choice.level === l.value, true)}>
+                  <button key={l.value} type="button" aria-pressed={choice.level === l.value} data-testid={`rated-${l.value}`} onClick={() => choose({ ...choice, level: l.value })} className={`${segmentClass(choice.level === l.value, true)} !px-0.5`}>
                     {l.label}
                   </button>
                 ))}
