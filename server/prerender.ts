@@ -85,7 +85,7 @@ function indexHtml(collection: TheoryCollection): string {
 type AppText = PageText;
 
 /** The training pages in the order of the menu: the links on every one of them. */
-const SITE_LINKS = ['/daily', '/mate-in-2', '/woodpecker', '/blindfold', '/blindfold/drills', '/blindfold/tactics', '/coordinates', '/blindfold/play', '/blindfold/guide', '/puzzles', '/streak', '/survival', '/sprint', '/spot-the-blunder', '/chess-eval', '/pawn-memory', '/memory-cards', '/knights-tour', '/eight-queens', '/chess-clock', '/games', '/tools', '/opening-trainer', '/endgame-trainer', '/analysis', '/editor', '/openings', '/endgames', '/tactics', '/pricing'];
+const SITE_LINKS = ['/daily', '/mate-in-2', '/woodpecker', '/blindfold', '/blindfold/drills', '/blindfold/tactics', '/coordinates', '/blindfold/play', '/blindfold/guide', '/puzzles', '/rated-puzzles', '/streak', '/survival', '/sprint', '/spot-the-blunder', '/chess-eval', '/pawn-memory', '/memory-cards', '/knights-tour', '/eight-queens', '/chess-clock', '/games', '/tools', '/opening-trainer', '/endgame-trainer', '/analysis', '/editor', '/openings', '/endgames', '/tactics', '/pricing'];
 
 function cellText(cell: Cell): string {
   return cell === true ? 'yes' : cell === false ? 'no' : cell;

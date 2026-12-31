@@ -24,12 +24,12 @@ function endgameOf(day: string, premium: boolean): Endgame {
   return open.find((e) => done[e.id] !== 'solved') ?? open[Number(day.slice(-2)) % open.length];
 }
 
-/** The puzzles come from the player's own games or mistakes, and from the Puzzle Streak for somebody who has neither. Any puzzle solved counts. */
+/** The puzzles come from the player's own games or mistakes, and from Rated Puzzles for somebody who has neither. Any puzzle solved counts. */
 function puzzlesOf(reviewLimit: number): Pick<Task, 'icon' | 'detail' | 'href'> {
   const store = loadShownGames();
   if (store && chances(store).some((p) => !p.solved)) return { icon: 'games', detail: 'From your own games', href: '/games' };
   if (dueItems(openReview(loadReview(), reviewLimit), new Date()).length > 0) return { icon: 'puzzles', detail: 'The ones you missed before', href: '/review' };
-  return { icon: 'puzzles', detail: 'Puzzle Streak', href: '/streak' };
+  return { icon: 'puzzles', detail: 'At your level', href: '/rated-puzzles' };
 }
 
 /** The training of the day, first on the Dashboard: three short things to do, in this order, and the days in a row they were all done. */

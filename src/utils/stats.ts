@@ -16,6 +16,7 @@ import { CARD_LEVELS, loadCardsBest } from './memoryCards';
 import { loadSurvivalBest } from './survival';
 import { EVAL_MAX, loadEvalBest } from './chessEval';
 import { BLUNDER_ROUND, loadBlunderBest } from './spotBlunder';
+import { formatRating, loadRating } from './rating.ts';
 import { loadWoodpeckerHistory, summarizeWoodpecker } from './woodpeckerHistory';
 import { MATE2_COUNT, loadMateProgress } from '../matein2/progress';
 
@@ -88,6 +89,9 @@ export function collectHomeStats(): HomeStats {
     .map((d) => ({ label: `Find the square, ${d} s`, value: loadBestScore(d) }))
     .filter((l) => l.value > 0)
     .map((l) => ({ label: l.label, value: String(l.value) }));
+
+  const rating = loadRating();
+  const ratedLines: StatLine[] = rating.games > 0 ? [{ label: 'Your puzzle rating', value: formatRating(rating) }] : [];
 
   const bestStreak = loadBestStreak();
   const streakLines: StatLine[] = bestStreak > 0 ? [{ label: 'Best streak', value: String(bestStreak) }] : [];
@@ -185,6 +189,7 @@ export function collectHomeStats(): HomeStats {
     modes: {
       woodpecker: woodLines,
       coordinates: coordinateLines,
+      'rated-puzzles': ratedLines,
       streak: streakLines,
       survival: survivalLines,
       'spot-the-blunder': blunderLines,

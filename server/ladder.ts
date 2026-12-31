@@ -3,6 +3,7 @@
 import type Database from 'better-sqlite3';
 import type { LadderCurve } from '../src/utils/ladderFeed.ts';
 import { SPRINT_LADDER, SPRINT_SPREAD, sprintTarget } from '../src/utils/sprint.ts';
+import { isMotif, motifPattern, type Motif } from '../src/utils/motifs.ts';
 import { STREAK_LADDER, STREAK_SPREAD, streakTarget } from '../src/utils/streak.ts';
 
 export interface LadderRow {
@@ -23,6 +24,8 @@ export interface LadderParams {
   count: number;
   /** With a seed the same request always gives the same puzzles (a challenge between friends, src/utils/challenge.ts). */
   seed?: number;
+  /** Only puzzles with this tactical motif (Rated Puzzles). Not together with a curve or a seed. */
+  motif?: Motif;
 }
 
 const LADDER_LIMITS = { minStart: 0, maxStart: 3200, minStep: 5, maxStep: 100 };
@@ -60,6 +63,10 @@ export function parseLadderParams(query: Record<string, unknown>): LadderParams 
   if (!Number.isInteger(step) || step < L.minStep || step > L.maxStep) return null;
   if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) return null;
   const params: LadderParams = { ...(curve ? { curve } : {}), start, step, count };
+  if (query.motif !== undefined) {
+    if (!isMotif(query.motif) || curve || query.seed !== undefined) return null;
+    return { ...params, motif: query.motif };
+  }
   if (query.seed === undefined) return params;
   const seed = Number(query.seed);
   if (!Number.isInteger(seed) || seed < 1 || seed > MAX_RAND_KEY) return null;
@@ -120,7 +127,41 @@ function pickNear(
   return null;
 }
 
+/** How far from its rung a puzzle with a motif may be, where there are few of them. */
+const MOTIF_REACH = 400;
+
+/**
+ * The ladder of one motif. A motif has too few puzzles for the way of `pickNear` (it would read the whole table for each rung), so
+ * all of them between the ratings are listed once, and every rung takes a random one of those near it.
+ */
+function pickOfMotif(database: Database.Database, params: LadderParams, motif: Motif): LadderRow[] {
+  const targets = ladderTargets(params);
+  const list = database.prepare(`
+    SELECT puzzle_id, rating FROM puzzles
+    WHERE rating >= ? AND rating <= ? AND (' ' || themes || ' ') LIKE ?
+      AND (length(moves) - length(replace(moves, ' ', '')) + 1) <= ${MAX_MOVES_PER_PUZZLE}
+  `);
+  const between = (reach: number) =>
+    list.all(targets[0] - reach, targets[targets.length - 1] + reach, motifPattern(motif)) as Array<Pick<LadderRow, 'puzzle_id' | 'rating'>>;
+  let left = between(params.step);
+  if (left.length < params.count) left = between(MOTIF_REACH);
+  const full = database.prepare('SELECT puzzle_id, fen, moves, rating, rating_deviation, popularity, themes FROM puzzles WHERE puzzle_id = ?');
+  const out: LadderRow[] = [];
+  for (const target of targets) {
+    for (let window = Math.max(5, Math.ceil(params.step / 2)); window <= MOTIF_REACH * 2; window *= 2) {
+      const near = left.filter((r) => Math.abs(r.rating - target) <= window);
+      if (near.length === 0) continue;
+      const { puzzle_id } = near[Math.floor(Math.random() * near.length)];
+      left = left.filter((r) => r.puzzle_id !== puzzle_id);
+      out.push(full.get(puzzle_id) as LadderRow);
+      break;
+    }
+  }
+  return out.sort((a, b) => a.rating - b.rating);
+}
+
 export function pickLadderPuzzles(database: Database.Database, params: LadderParams): LadderRow[] {
+  if (params.motif) return pickOfMotif(database, params, params.motif);
   const used = new Set<string>();
   const out: LadderRow[] = [];
   const halfWindow = params.curve ? CURVES[params.curve].spread : Math.ceil(params.step / 2);

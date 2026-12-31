@@ -199,6 +199,15 @@ export const FAQ: Record<string, PageFaqData> = {
       { q: 'Why does it start with 4 queens?', a: 'With 2 or 3 queens on a board of that size there is no solution. 4 is the first number that works, and it has 2 solutions.' },
     ],
   },
+  '/rated-puzzles': {
+    heading: 'Common questions',
+    items: [
+      { q: 'What is a good puzzle rating?', a: 'It depends on how long you have played. Around 1000 you see simple forks and mates in one, around 1500 combinations of two or three moves, and above 2000 long and quiet ones.' },
+      { q: 'Is a puzzle rating the same as a rating in games?', a: 'No. It is usually higher, because in a puzzle you know that there is something to find. Compare it only with your own rating of last month.' },
+      { q: 'Which puzzles change my rating?', a: 'Only Rated Puzzles and the daily puzzle, each puzzle once. The other modes, such as Puzzle Streak and Woodpecker, do not change it.' },
+      { q: 'Are Rated Puzzles free?', a: 'Yes, with no daily limit. You can play without an account; a free account keeps your rating on every device.' },
+    ],
+  },
   '/spot-the-blunder': {
     heading: 'Common questions',
     items: [

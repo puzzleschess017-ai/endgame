@@ -952,7 +952,8 @@ async function startServer() {
     }
     try {
       const puzzles = pickLadderPuzzles(getDb(), params).map(formatPuzzle);
-      if (puzzles.length === 0) {
+      // A motif may have no puzzle at all near a rating (a mate in one at 2500): the page then says so.
+      if (puzzles.length === 0 && !params.motif) {
         res.status(500).json({ error: 'No puzzles available for this rating range.' });
         return;
       }

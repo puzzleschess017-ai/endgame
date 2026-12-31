@@ -21,6 +21,7 @@ Contact: igor@chesstacticsguide.com
 - [Blindfold Chess Tactics](https://www.chesstacticsguide.com/blindfold/tactics): mates without seeing the pieces
 - [Blindfold Chess Drills](https://www.chesstacticsguide.com/blindfold/drills): square colours, checks, knight routes and other visualization drills
 - [Puzzles From Your Own Games](https://www.chesstacticsguide.com/games): the mates and winning moves you missed in your Lichess or Chess.com games
+- [Rated Puzzles](https://www.chesstacticsguide.com/rated-puzzles): puzzles at the player's level with a puzzle rating, no clock and no daily limit
 - [Puzzle Streak](https://www.chesstacticsguide.com/streak): puzzles get harder with every one solved; one mistake ends the run; a link challenges a friend to the same puzzles
 - [Puzzle Survival](https://www.chesstacticsguide.com/survival): puzzles that get harder one by one, 3 lives, no clock
 - [Puzzle Sprint](https://www.chesstacticsguide.com/sprint): as many puzzles as possible in 3 or 5 minutes; a link challenges a friend to the same puzzles

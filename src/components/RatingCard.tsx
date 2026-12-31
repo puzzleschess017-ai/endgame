@@ -21,7 +21,7 @@ function Sparkline({ values }: { values: number[] }) {
 
 /**
  * Home, inside the card of the daily puzzle: the player's own puzzle rating, how it moved this week, and its line over the
- * last 30 days. It opens Statistics (the chart with the numbers). Shown only once a puzzle has been rated.
+ * last 30 days. It opens Rated Puzzles, where it can be moved. Shown only once a puzzle has been rated.
  */
 export default function RatingCard({ rating }: { rating: RatingState }) {
   const values = ratingSeries(rating, DAYS)
@@ -33,7 +33,7 @@ export default function RatingCard({ rating }: { rating: RatingState }) {
   const change = weekAgo !== null ? Math.round(rating.rating) - weekAgo : 0;
   return (
     <a
-      href="/statistics"
+      href="/rated-puzzles"
       aria-label="Your puzzle rating"
       data-testid="rating-card"
       className="rounded-xl bg-violet-400/[0.08] border border-violet-300/30 hover:border-violet-300/70 px-3 py-2.5 flex flex-col gap-1 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-violet-300"

@@ -76,3 +76,17 @@ test('a seed must be a whole number in range', () => {
   assert.deepEqual(parseLadderParams({ start: '600', step: '30', count: '5' }), { start: 600, step: 30, count: 5 });
   for (const seed of ['0', '-1', '1.5', 'x', '', '2147483648']) assert.equal(parseLadderParams({ seed }), null, seed);
 });
+
+test('a ladder of one motif has only puzzles with it, each once, and reaches further where there are few', () => {
+  const db = sample();
+  db.exec("UPDATE puzzles SET themes = 'endgame fork short' WHERE rating % 10 = 0");
+  db.exec("UPDATE puzzles SET themes = 'forkish' WHERE rating % 10 = 1");
+  db.exec("UPDATE puzzles SET themes = 'pin' WHERE rating BETWEEN 1300 AND 1301");
+  const rows = pickLadderPuzzles(db, { start: 1425, step: 30, count: 6, motif: 'fork' });
+  assert.equal(new Set(rows.map((r) => r.puzzle_id)).size, 6);
+  for (const r of rows) assert.ok(r.themes === 'endgame fork short' && r.rating >= 1410 && r.rating <= 1590, String(r.rating));
+  assert.equal(pickLadderPuzzles(db, { start: 1425, step: 30, count: 6, motif: 'pin' }).length, 6);
+  assert.deepEqual(pickLadderPuzzles(db, { start: 2425, step: 30, count: 6, motif: 'pin' }), []);
+  assert.deepEqual(parseLadderParams({ start: '600', step: '30', count: '6', motif: 'fork' }), { start: 600, step: 30, count: 6, motif: 'fork' });
+  for (const bad of [{ motif: 'x' }, { motif: '' }, { motif: ['fork'] }, { motif: 'fork', curve: 'streak' }, { motif: 'fork', seed: '7' }]) assert.equal(parseLadderParams(bad), null, JSON.stringify(bad));
+});

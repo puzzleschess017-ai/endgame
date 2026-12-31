@@ -60,7 +60,7 @@ export default function LevelsPage() {
   });
 
   const earn = [
-    { what: 'A solved puzzle', how: 'Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle', xp: '5–30 XP', note: 'The harder the puzzle, the more XP: a tenth of its rating.' },
+    { what: 'A solved puzzle', how: 'Rated Puzzles, Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle', xp: '5–30 XP', note: 'The harder the puzzle, the more XP: a tenth of its rating.' },
     { what: 'A mate in 2', how: 'Mate in 2 puzzles', xp: `${MATE2_XP} XP`, note: `Solved without opening the solution. With the hint: ${MATE2_HINT_XP} XP.` },
     { what: 'The daily puzzle', how: 'Once a day, on top of the puzzle', xp: `+${DAILY_BONUS_XP} XP`, note: 'Solve it every day for the bonus.' },
     { what: 'An endgame', how: 'Endgame Trainer', xp: `${ENDGAME_XP} XP`, note: `Once for every endgame. With the hint: ${ENDGAME_HINT_XP} XP.` },

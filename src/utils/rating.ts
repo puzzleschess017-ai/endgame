@@ -1,20 +1,21 @@
 // The visitor's puzzle rating (Glicko-1, the system Lichess's puzzle ratings come from), beside the XP: XP only grows, the
-// rating says how strong somebody is now. Every puzzle of Streak, Survival, Woodpecker and the daily puzzle counts once,
-// on the first try: the ids of rated puzzles are kept, so a puzzle seen again (a later Woodpecker cycle, the same daily
-// puzzle) does not change the rating a second time. Sprint does not count: there the clock makes people guess.
+// rating says how strong somebody is now. Only Rated Puzzles and the daily puzzle count, every
+// puzzle once, on the first try: the ids of rated puzzles are kept, so a puzzle seen again does not change it a second time. The other modes do not
+// count: Streak and Survival start far below a strong player, Sprint is a race with the clock, and in Woodpecker the player
+// chooses how hard the puzzles are.
 // Synced with the account (src/sync/data.ts, kind "rating").
 import { dayKey } from './activity.ts';
 import { announceProgress } from './xp.ts';
 
 export const RATING_STORAGE_KEY = 'ctg_puzzle_rating_v1';
 /**
- * Lower and surer than Glicko's own 1500 and 350: a Puzzle Streak starts at about 800 and ends with a miss, so somebody new
- * would lose 300 points with one wrong move, right after a good run.
+ * Lower and surer than Glicko's own 1500 and 350, so that one wrong move does not take hundreds of points from somebody new. In
+ * Rated Puzzles the rating is within about 100 points of the player after 20 to 30 puzzles, a very strong player needs 50.
  */
 export const RATING_START = 1200;
 export const RATING_START_RD = 250;
 /** One puzzle never moves the rating more than this. */
-export const RATING_MAX_STEP = 60;
+export const RATING_MAX_STEP = 100;
 /** The deviation never gets smaller than this, so the rating keeps following the player's form. */
 export const RATING_MIN_RD = 60;
 /** Above this deviation the rating is provisional (shown with a "?"), as on Lichess. */
@@ -22,7 +23,7 @@ export const RATING_PROVISIONAL_RD = 110;
 export const RATING_IDS_KEPT = 3000;
 /**
  * A puzzle more than this far from the player's rating does not count (as on Lichess, where puzzles are picked near
- * the player's rating): an easy one slipped at the start of a Streak would otherwise pull a new rating down by hundreds.
+ * the player's rating): a daily puzzle far too easy or too hard says little about the player.
  */
 export const RATING_WINDOW = 600;
 export const RATING_DAYS_KEPT = 400;
@@ -85,7 +86,7 @@ export function applyResult(state: RatingState, puzzle: RatedPuzzle, solved: boo
   if (!puzzle.puzzleId || !Number.isFinite(puzzle.rating) || puzzle.rating <= 0) return null;
   if (state.ids.includes(puzzle.puzzleId)) return null;
   const ids = [...state.ids, puzzle.puzzleId].slice(-RATING_IDS_KEPT);
-  // Too easy or too hard to tell anything: remembered as seen (so a later Woodpecker cycle does not count it either).
+  // Too easy or too hard to tell anything: remembered as seen.
   if (Math.abs(puzzle.rating - state.rating) > RATING_WINDOW) return { ...state, ids };
   const opponentRd = Math.min(350, Math.max(50, puzzle.ratingDeviation ?? 80));
   const next = glicko(state.rating, state.rd, puzzle.rating, opponentRd, solved);

@@ -47,6 +47,7 @@ export const NAV_GROUPS: NavGroup[] = [
     intro: 'Solve puzzles and beat your best score.',
     icon: 'puzzles',
     items: [
+      { id: 'rated-puzzles', href: '/rated-puzzles', label: 'Rated Puzzles', text: 'At your level: find your puzzle rating', icon: 'rated' },
       { id: 'streak', href: '/streak', label: 'Puzzle Streak', text: 'One mistake ends it', icon: 'streak' },
       { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
       { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
