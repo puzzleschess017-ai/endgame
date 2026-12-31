@@ -33,7 +33,7 @@ export const FAQ: Record<string, PageFaqData> = {
       },
       {
         q: 'What is free, and what does Premium add?',
-        a: `Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every difficulty. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, as many rounds of Chess Eval as you like, and every blindfold level and drill.`,
+        a: `Training is free. A free account gets every line of the Opening Trainer and all of Woodpecker except the endgame sets, the Mixed level and the sets of 500 and 1000 puzzles: up to ${most(ACCESS.free.woodpecker.counts)} puzzles, up to ${most(ACCESS.free.woodpecker.cycles)} cycles and every level from Easy to Expert. Premium (${PREMIUM_MONTHLY_LABEL} a month or ${PREMIUM_YEARLY_LABEL} a year, the first ${PREMIUM_TRIAL_DAYS} days free) finds the chances you missed in your last ${most(ACCESS.premium.games.counts)} games and trains them with you, and opens every endgame of the Endgame Trainer, endgame Woodpecker sets, every Mate in 2 puzzle, as many rounds of Chess Eval as you like, and every blindfold level and drill.`,
       },
       {
         q: 'Is it right for my level?',
@@ -164,14 +164,6 @@ export const FAQ: Record<string, PageFaqData> = {
         q: 'Is Pawn Memory free?',
         a: 'Yes, all three boards and all their levels, with or without an account. A free account keeps your best levels on every device.',
       },
-    ],
-  },
-  '/loose-pieces': {
-    heading: 'Common questions',
-    items: [
-      { q: 'What is a loose piece in chess?', a: 'A piece that no piece or pawn of its own side defends. If it is attacked, it has to move or it is lost.' },
-      { q: 'Where do the positions come from?', a: 'From real games: they are the starting positions of puzzles in the open Lichess database.' },
-      { q: 'What is a good result?', a: 'There is no fixed number. First look for fewer wrong taps, and the speed comes by itself. Your best is saved, so you can see it grow.' },
     ],
   },
   '/memory-cards': {

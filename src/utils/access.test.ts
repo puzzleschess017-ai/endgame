@@ -52,10 +52,11 @@ describe('the three tiers', () => {
     for (const kind of DRILL_KINDS) assert.equal(ok(checkBlindfoldDrill('guest', kind)), kind === 'color', kind);
     for (const limit of ['minute', 'endless'] as const) assert.equal(ok(checkBlindfoldDrillLimit('guest', limit)), limit === 'minute');
   });
-  it('signed in: all of Woodpecker but the endgame sets and the sets of 500 and 1000 puzzles', () => {
+  it('signed in: all of Woodpecker but the endgame sets, the Mixed level and the sets of 500 and 1000 puzzles', () => {
     const w = ACCESS.free.woodpecker;
     assert.deepEqual(w.types, ['classic']);
-    assert.deepEqual(w.difficulties, ALL_DIFFICULTIES);
+    assert.deepEqual(w.difficulties, ['easy', 'medium', 'hard', 'expert']);
+    assert.equal(tierFor((a) => a.woodpecker.difficulties, 'mixed'), 'premium');
     assert.deepEqual(w.counts, [20, 50, 100, 200, 300]);
     assert.deepEqual(w.cycles, ALL_CYCLES);
     assert.ok(!ALL_CYCLES.includes(2), '2 cycles are the trial of a guest');
@@ -170,7 +171,7 @@ describe('checkWoodpecker', () => {
   it('accepts a setup inside the limits', () => {
     assert.ok(ok(checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2 })));
     assert.ok(!ok(checkWoodpecker('guest', classic)));
-    for (const puzzleCount of ACCESS.free.woodpecker.counts) for (const totalCycles of ALL_CYCLES) for (const difficulty of ALL_DIFFICULTIES) {
+    for (const puzzleCount of ACCESS.free.woodpecker.counts) for (const totalCycles of ALL_CYCLES) for (const difficulty of ACCESS.free.woodpecker.difficulties) {
       assert.ok(ok(checkWoodpecker('free', { puzzleCount, totalCycles, difficulty, puzzleMode: 'classic' })));
     }
   });
@@ -180,6 +181,9 @@ describe('checkWoodpecker', () => {
       const endgame = checkWoodpecker('free', { ...classic, difficulty, puzzleMode: 'endgame' });
       assert.deepEqual([endgame.ok, !endgame.ok && endgame.needs], [false, 'premium'], difficulty);
     }
+    const mixed = checkWoodpecker('free', { ...classic, difficulty: 'mixed' });
+    assert.deepEqual([mixed.ok, !mixed.ok && mixed.needs], [false, 'premium']);
+    assert.ok(ok(checkWoodpecker('premium', { ...classic, difficulty: 'mixed' })));
     const hard = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2, difficulty: 'hard' });
     assert.deepEqual([hard.ok, !hard.ok && hard.needs], [false, 'free']);
     const expert = checkWoodpecker('guest', { ...classic, puzzleCount: 5, totalCycles: 2, difficulty: 'expert' });

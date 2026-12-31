@@ -29,7 +29,8 @@ describe('pricing table', () => {
     const counts = find(/Puzzles in a set/);
     assert.deepEqual([counts.guest, counts.free, counts.premium], ['5 (trial set)', 'Up to 300', 'Up to 1000']);
     assert.equal(ACCESS.premium.woodpecker.counts.at(-1), 1000);
-    assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard, Expert, Mixed');
+    assert.equal(find(/Difficulty/).free, 'Easy, Medium, Hard, Expert');
+    assert.equal(find(/Difficulty/).premium, 'Easy, Medium, Hard, Expert, Mixed');
     assert.equal(find(/Puzzle types/).free, 'Classic');
     assert.equal(find(/Puzzle types/).premium, 'Classic, Endgame');
   });

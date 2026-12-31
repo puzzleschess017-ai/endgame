@@ -51,7 +51,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'survival', href: '/survival', label: 'Puzzle Survival', text: 'Three lives, no clock', icon: 'survival' },
       { id: 'sprint', href: '/sprint', label: 'Puzzle Sprint', text: 'Race the clock', icon: 'sprint' },
       { id: 'chess-eval', href: '/chess-eval', label: 'Chess Eval', text: 'Who is better? Guess what Stockfish says', icon: 'eval' },
-      { id: 'loose-pieces', href: '/loose-pieces', label: 'Loose Pieces', text: 'Find the pieces nobody defends', icon: 'loose' },
       { id: 'pawn-memory', href: '/pawn-memory', label: 'Pawn Memory', text: 'One more pawn to remember on every level', icon: 'memory' },
       { id: 'memory-cards', href: '/memory-cards', label: 'Memory Cards', text: 'Find the pairs of pieces, level by level', icon: 'cards' },
       { id: 'knights-tour', href: '/knights-tour', label: "Knight's Tour", text: 'Visit every square once', icon: 'tour' },

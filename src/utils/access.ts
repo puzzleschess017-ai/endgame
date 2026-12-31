@@ -18,6 +18,8 @@ export const ALL_COUNTS: PuzzleCountOption[] = [20, 50, 100, 200, 300, 500, 1000
 /** The big Woodpecker sets are Premium. */
 const FREE_COUNTS = ALL_COUNTS.filter((count) => count < 500);
 export const ALL_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'mixed'];
+/** Mixed, an even share of every level, is Premium. */
+const FREE_DIFFICULTIES = ALL_DIFFICULTIES.filter((difficulty) => difficulty !== 'mixed');
 export const ALL_TYPES: PuzzleMode[] = ['classic', 'endgame'];
 export const ALL_LEVELS: BlindfoldLevel[] = [6, 7, 8, 10, 32];
 export const ALL_MEMORIZE: MemorizeSeconds[] = [5, 10, 15];
@@ -99,9 +101,9 @@ export const ACCESS: Record<Tier, Access> = {
     endgames: 1,
     review: 50,
   },
-  // Woodpecker is free with an account, all of it but the endgame sets and the sets of 500 and 1000 puzzles.
+  // Woodpecker is free with an account, all of it but the endgame sets, the Mixed level and the sets of 500 and 1000 puzzles.
   free: {
-    woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: ALL_DIFFICULTIES, types: ['classic'], save: false },
+    woodpecker: { cycles: ALL_CYCLES, counts: FREE_COUNTS, difficulties: FREE_DIFFICULTIES, types: ['classic'], save: false },
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
