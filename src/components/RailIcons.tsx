@@ -1,20 +1,19 @@
 // The icons of the menu (src/components/Sidebar.tsx) and of the pages behind it. All of one pack, game-icons.net (by Lorc, Delapouite
-// and others, CC BY 3.0; the About page names it). The site is black and white with green for actions and yellow for Premium: the icons are white, only the crown is yellow; the cards of one page
-// have the same.
+// and others, CC BY 3.0; the About page names it). Every icon has one colour of its own, the same one everywhere on the site.
 import type { ReactNode } from 'react';
 
-/** The entries of the menu, all white, only the crown of Premium is yellow. */
+/** The entries of the menu. The amber of the crown belongs to Premium alone. */
 const COLOURS = {
-  home: '#ffffff',
-  games: '#ffffff',
-  mate: '#ffffff',
-  woodpecker: '#ffffff',
-  puzzles: '#ffffff',
-  training: '#ffffff',
-  endgameTrainer: '#ffffff',
-  openings: '#ffffff',
-  tools: '#ffffff',
-  learn: '#ffffff',
+  home: '#60a5fa',
+  games: '#38bdf8',
+  mate: '#a78bfa',
+  woodpecker: '#f87171',
+  puzzles: '#22d3ee',
+  training: '#f472b6',
+  endgameTrainer: '#fb923c',
+  openings: '#4ade80',
+  tools: '#2dd4bf',
+  learn: '#60a5fa',
   premium: '#fbbf24',
 } as const;
 
@@ -102,6 +101,35 @@ const GLYPHS = {
 } satisfies Record<string, ReactNode>;
 
 export type GlyphName = keyof typeof GLYPHS;
+
+/** The icons on the pages behind the menu. Neighbours on one page differ. */
+const CARD_COLOURS: Partial<Record<GlyphName, string>> = {
+  streak: '#fb923c',
+  survival: '#f87171',
+  sprint: '#60a5fa',
+  eval: '#a78bfa',
+  loose: '#22d3ee',
+  memory: '#facc15',
+  cards: '#f472b6',
+  tour: '#4ade80',
+  queens: '#2dd4bf',
+  drills: '#c084fc',
+  blindfold: '#f472b6',
+  coordinates: '#60a5fa',
+  computer: '#4ade80',
+  analysis: '#60a5fa',
+  editor: '#fb923c',
+  tactics: '#4ade80',
+  legends: '#facc15',
+  endgames: '#fb923c',
+  openingTrainer: '#4ade80',
+  review: '#f87171',
+};
+
+/** The colour of any icon of the set. */
+export function glyphColour(name: GlyphName): string {
+  return CARD_COLOURS[name] ?? (COLOURS as Partial<Record<GlyphName, string>>)[name] ?? '#ffffff';
+}
 
 export function railColour(name: RailIconName): string {
   return COLOURS[name];

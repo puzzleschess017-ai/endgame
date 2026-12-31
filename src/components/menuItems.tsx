@@ -1,6 +1,6 @@
 // The entries of the menu, the pages that list them (src/pages/HubPage.tsx) and their icons. Apart from Sidebar.tsx, so that a page
 // (Home, Statistics) can use them without the menu itself.
-import { Glyph, RailIcon, railColour, type GlyphName, type RailIconName } from './RailIcons';
+import { Glyph, RailIcon, glyphColour, type GlyphName, type RailIconName } from './RailIcons';
 
 export interface NavItem {
   id: string;
@@ -138,21 +138,20 @@ export function groupById(id: string): NavGroup {
 /** The training modes with results on the Statistics page, in menu order. */
 export const MODE_ITEMS: NavItem[] = [WOODPECKER_ITEM, MATE_ITEM, ...groupById('training').items, ...groupById('puzzles').items, GAMES_ITEM, REVIEW_ITEM];
 
-/** The icon of a page, the same on its card, on Home and on the Statistics page, in the colour of its entry in the menu. */
+/** The icon of a page, the same on its card, on Home and on the Statistics page, in the same colour. */
 export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === MATE_ITEM.id) return <RailIcon name="mate" size={size} />;
   if (id === WOODPECKER_ITEM.id) return <RailIcon name="woodpecker" size={size} />;
   if (id === ENDGAME_ITEM.id) return <RailIcon name="endgameTrainer" size={size} />;
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
-  // Review Mistakes has no place in the menu: the colour of its button in the top bar.
-  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour="#ffffff" size={size} />;
+  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour={glyphColour(REVIEW_ITEM.icon)} size={size} />;
   if (id === OPENING_ITEM.id) return <RailIcon name="openings" size={size} />;
   const theory = [ENDGAME_THEORY, OPENING_THEORY].find((item) => item.id === id);
-  if (theory) return <Glyph name={theory.icon} colour={railColour('learn')} size={size} />;
+  if (theory) return <Glyph name={theory.icon} colour={glyphColour(theory.icon)} size={size} />;
   // A group itself.
   const whole = NAV_GROUPS.find((g) => g.id === id);
   if (whole) return <RailIcon name={whole.icon} size={size} />;
   const group = NAV_GROUPS.find((g) => g.items.some((item) => item.id === id));
   const item = group?.items.find((entry) => entry.id === id);
-  return group && item ? <Glyph name={item.icon} colour={railColour(group.icon)} size={size} /> : null;
+  return item ? <Glyph name={item.icon} colour={glyphColour(item.icon)} size={size} /> : null;
 }
