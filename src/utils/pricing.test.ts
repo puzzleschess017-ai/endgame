@@ -50,7 +50,7 @@ describe('pricing table', () => {
   });
   it('Mate in 2: one puzzle for a guest, 10 new ones a day with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
-    assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 1167 puzzles']);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 2142 puzzles']);
   });
   it('Chess Eval: one round for a guest, one a day with a free account, no limit with Premium', () => {
     const r = find(/Rounds of 10/);
