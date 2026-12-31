@@ -17,8 +17,10 @@ import {
   type DailyStreak,
 } from '../utils/daily';
 import { archivePath, isArchiveDay } from '../utils/dailyArchive';
+import type { RatingState } from '../utils/rating';
 import DailyStreakNote from './DailyStreakNote';
 import NextPuzzleClock from './NextPuzzleClock';
+import RatingCard from './RatingCard';
 import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { useAuth } from '../auth';
 
@@ -45,17 +47,18 @@ function xy(square: string, flipped: boolean): { x: number; y: number } {
   return { x: flipped ? 7 - file : file, y: flipped ? rank : 7 - rank };
 }
 
-/** Beside the daily puzzle on Home: the puzzle's rating, the time to the next one, yesterday's puzzle. */
-function DailySidePanel({ state }: { state: MiniState }) {
+/** Beside the daily puzzle on Home: the player's own rating, the puzzle's rating, the time to the next one, yesterday's puzzle. */
+function DailySidePanel({ state, rating }: { state: MiniState; rating?: RatingState }) {
   const yesterday = previousPuzzleDay(state.day);
   return (
     <div
-      className="flex flex-col gap-4 border-t border-white/10 pt-4 md:border-t-0 md:pt-0 md:border-l md:pl-6 md:w-[250px] md:shrink-0"
+      className="flex flex-col gap-2.5 border-t border-white/10 pt-4 md:border-t-0 md:pt-0 md:border-l md:pl-6 md:w-[250px] md:shrink-0"
       data-testid="daily-side"
     >
+      {rating && <RatingCard rating={rating} />}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2 flex flex-col">
-          <span className="text-[11px] font-semibold text-white/60">Rating</span>
+          <span className="text-[11px] font-semibold text-white/60">Puzzle rating</span>
           <span className="text-base font-bold text-white tabular-nums" data-testid="daily-rating">{state.rating}</span>
         </div>
         <div className="rounded-xl bg-[#0d0d0d] border border-white/10 px-3 py-2 flex flex-col">
@@ -66,7 +69,7 @@ function DailySidePanel({ state }: { state: MiniState }) {
       {isArchiveDay(yesterday) && (
         <a
           href={archivePath(yesterday)}
-          className="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#39ff88] hover:text-[#8dffbd] no-underline"
+          className="mt-1 self-start inline-flex items-center gap-1.5 text-sm font-semibold text-[#39ff88] hover:text-[#8dffbd] no-underline"
           data-testid="daily-yesterday"
         >
           <History className="w-4 h-4" aria-hidden="true" /> Yesterday's puzzle
@@ -80,7 +83,7 @@ function DailySidePanel({ state }: { state: MiniState }) {
  * `card`: a wide card of its own (Home for someone signed in). `hero`: an upright one for beside the welcome text
  * (Home for a guest), where it takes the place of the phone screenshots: a puzzle to play beats a picture of one.
  */
-export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card' | 'hero' }) {
+export default function DailyPuzzleMini({ variant = 'card', rating }: { variant?: 'card' | 'hero'; /** The player's own puzzle rating, once there is one: it stands in the same card. */ rating?: RatingState }) {
   const [state, setState] = useState<MiniState | null>(null);
   // "No account needed" is only for someone who has none yet.
   const signedIn = useAuth().session !== null;
@@ -130,7 +133,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
   }, [variant, today]);
 
   const hero = variant === 'hero';
-  if (failed) return null;
+  if (failed) return rating ? <RatingCard rating={rating} /> : null;
   const flipped = state?.orientation === 'black';
 
   const board = (
@@ -252,7 +255,7 @@ export default function DailyPuzzleMini({ variant = 'card' }: { variant?: 'card'
           <span className="mt-1 flex">{action}</span>
         </span>
       </a>
-      {state && <DailySidePanel state={state} />}
+      {state && <DailySidePanel state={state} rating={rating} />}
       </div>
     </section>
   );

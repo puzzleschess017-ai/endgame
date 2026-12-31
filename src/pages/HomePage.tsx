@@ -8,7 +8,6 @@ import GamesCard from '../components/GamesCard';
 import PremiumCard from '../components/PremiumCard';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
-import RatingCard from '../components/RatingCard';
 import MotifRadarCard from '../components/MotifRadarCard';
 import { findResume, openBadges } from '../utils/resume';
 import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
@@ -127,7 +126,7 @@ export default function HomePage() {
               {loadingResults ? (
                 <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />
               ) : (
-                <DailyPuzzleMini />
+                <DailyPuzzleMini rating={rating.games > 0 ? rating : undefined} />
               )}
               <GamesCard loading={loadingResults} />
               {!loadingResults && <PremiumCard />}
@@ -150,8 +149,6 @@ export default function HomePage() {
               </div>
             ) : (
             <div className="flex flex-col gap-8" data-testid="home-results">
-            <div className="flex flex-col gap-4">
-            {rating.games > 0 && <RatingCard rating={rating} />}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
@@ -161,7 +158,6 @@ export default function HomePage() {
                   trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
                 })}
               />
-            </div>
             </div>
 
             {!anyTraining && (
