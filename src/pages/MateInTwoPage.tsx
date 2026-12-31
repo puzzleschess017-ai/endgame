@@ -215,7 +215,7 @@ export default function MateInTwoPage() {
     setPhase('solved');
     setFresh(!progress[position.setup]);
     if (!progress[position.setup]) {
-      recordSolvedPuzzle();
+      recordSolvedPuzzle(Date.now(), 'mate');
       addXp(hinted ? MATE2_HINT_XP : MATE2_XP);
     }
     countToday();

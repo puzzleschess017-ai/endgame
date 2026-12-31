@@ -5178,5 +5178,13 @@
  "Easy, Medium, Hard, Expert": "Kolay, Orta, Zor, Uzman",
  "Free chess puzzles that get harder one by one, and games to play alone: Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.": "Birer birer zorlaşan ücretsiz satranç bulmacaları ve tek kişilik oyunlar: Konumu değerlendir, Piyon Hafızası, Hafıza Kartları, At Turu ve 8 Vezir.",
  "Memory Cards, Knight's Tour and 8 Queens": "Hafıza Kartları, At Turu ve 8 Vezir",
- "Chess Puzzles and Challenges: 8 Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: Sekiz Çalışma Yolu | Chess Tactics Guide"
+ "Chess Puzzles and Challenges: 8 Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: Sekiz Çalışma Yolu | Chess Tactics Guide",
+ "Today's training": "Bugünün antrenmanı",
+ "Today's training is done!": "Bugünün antrenmanı tamamlandı!",
+ "Five puzzles": "Beş bulmaca",
+ "One mate in {n}": "Bir {n} hamlede mat",
+ "Hard: take your time": "Zor: acele etmeyin",
+ "One endgame": "Bir oyunsonu",
+ "From your own games": "Kendi oyunlarınızdan",
+ "The ones you missed before": "Daha önce kaçırdıklarınız"
 }
