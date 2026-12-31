@@ -166,7 +166,7 @@ export default function LineChart({
 
           <div className="mt-2 flex" aria-hidden="true">
             {points.map((p) => (
-              <div key={p.key} className="flex-1 text-center text-xs font-medium text-white/60 whitespace-nowrap">
+              <div key={p.key} className="flex-1 min-w-0 flex justify-center text-xs font-medium text-white/60 whitespace-nowrap">
                 {p.label}
               </div>
             ))}

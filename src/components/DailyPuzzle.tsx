@@ -135,6 +135,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
     onSolved,
     onFailed,
     hintOnFail: false,
+    rated: true,
     awardXp: () => !revealedRef.current,
   });
   const { loadPuzzle } = solver;

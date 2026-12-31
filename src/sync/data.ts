@@ -5,6 +5,7 @@
 import { ACTIVITY_DAYS_KEPT, ACTIVITY_STORAGE_KEY } from '../utils/activity.ts';
 import { WOODPECKER_HISTORY_LIMIT, WOODPECKER_HISTORY_STORAGE_KEY } from '../utils/woodpeckerHistory.ts';
 import { DAILY_DAYS_KEPT, DAILY_STORAGE_KEY } from '../utils/daily.ts';
+import { mergeRating, parseRating, RATING_STORAGE_KEY } from '../utils/rating.ts';
 import { mergeXp, parseXp, XP_STORAGE_KEY } from '../utils/xp.ts';
 import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts';
 import { mergeTraining, parseTraining, TRAINING_KEY } from '../utils/dailyTraining.ts';
@@ -22,7 +23,7 @@ import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
 /** How the value of a key is merged. */
-export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today' | 'saved-sets' | 'training';
+export type DataKind = 'activity' | 'history' | 'best-number' | 'best-map' | 'daily' | 'xp' | 'rating' | 'set' | 'motifs' | 'review' | 'openings' | 'games' | 'mate2' | 'mate2-today' | 'saved-sets' | 'training';
 
 export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: ACTIVITY_STORAGE_KEY, kind: 'activity' },
@@ -37,6 +38,7 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: 'ctg_drills_best_v1', kind: 'best-map' },
   { key: DAILY_STORAGE_KEY, kind: 'daily' },
   { key: XP_STORAGE_KEY, kind: 'xp' },
+  { key: RATING_STORAGE_KEY, kind: 'rating' },
   { key: LESSONS_READ_KEY, kind: 'set' },
   { key: MOTIF_STATS_KEY, kind: 'motifs' },
   { key: REVIEW_KEY, kind: 'review' },
@@ -156,6 +158,8 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
       return mergeDaily(a, b);
     case 'xp':
       return mergeXp(a, b, mode);
+    case 'rating':
+      return mergeRating(a, b) as unknown as Json;
     case 'set':
       return mergeRead(a, b);
     case 'motifs':
@@ -186,6 +190,8 @@ export function isEmptyData(kind: DataKind, value: Json): boolean {
       return !isObject(value) || Object.keys(value).length === 0;
     case 'xp':
       return parseXp(value).total === 0;
+    case 'rating':
+      return parseRating(value).games === 0;
     case 'set':
       return parseRead(value).length === 0;
     case 'motifs':

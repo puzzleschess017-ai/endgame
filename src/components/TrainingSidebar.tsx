@@ -23,7 +23,7 @@ import { selectReview, type ReviewItem } from '../utils/review';
 import GuestTrialEnd from './GuestTrialEnd';
 import PremiumOffer, { PremiumOfferLink } from './PremiumOffer';
 import { ACCESS } from '../utils/access';
-import SessionXp from './SessionXp';
+import SessionXp, { SessionRating } from './SessionXp';
 import ShareButton from './ShareButton';
 import { levelFor, loadXp } from '../utils/xp';
 import type { ShareCardSpec } from '../utils/shareCard';
@@ -146,7 +146,10 @@ export default function TrainingSidebar({
             </h2>
           </div>
           {/* The XP of this set so far, the same pill as while playing. */}
-          <SessionXp sessionKey={`woodpecker-${session.id}`} />
+          <div className="shrink-0 flex flex-col items-end gap-1.5">
+            <SessionXp sessionKey={`woodpecker-${session.id}`} />
+            <SessionRating sessionKey={`woodpecker-${session.id}`} />
+          </div>
         </div>
 
         <div className="grid grid-cols-3 rounded-xl bg-[#0d0d0d] border border-white/10 divide-x divide-white/10" data-testid="cycle-stats">
@@ -283,7 +286,10 @@ export default function TrainingSidebar({
             <div className="text-xs font-bold text-[#39ff88] uppercase tracking-wider">Training Complete</div>
             <h2 className="text-xl font-bold text-white">{`All ${session.config.totalCycles} Cycles Finished`}</h2>
           </div>
-          <SessionXp sessionKey={`woodpecker-${session.id}`} />
+          <div className="shrink-0 flex flex-col items-end gap-1.5">
+            <SessionXp sessionKey={`woodpecker-${session.id}`} />
+            <SessionRating sessionKey={`woodpecker-${session.id}`} />
+          </div>
         </div>
 
         {first && last && (
@@ -371,7 +377,10 @@ export default function TrainingSidebar({
 
   return (
     <div className="bg-[#171717] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 shadow-[0_16px_44px_rgba(0,0,0,0.45)]">
-      <SessionXp sessionKey={`woodpecker-${session.id}`} />
+      <div className="flex items-center gap-2">
+        <SessionXp sessionKey={`woodpecker-${session.id}`} />
+        <SessionRating sessionKey={`woodpecker-${session.id}`} />
+      </div>
       {/* Cycle Progress Strip */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">

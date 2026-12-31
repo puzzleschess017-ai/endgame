@@ -11,6 +11,7 @@ import type { Puzzle } from '../types';
 import { applyUciMove, getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { playMoveSound } from '../utils/sound';
 import { previewFen, type PreviewMode } from '../utils/preview';
+import { ratePuzzle } from '../utils/rating';
 import { awardPuzzle, type XpGain } from '../utils/xp';
 import { recordMotifResult } from '../utils/motifStats';
 import { recordMistake } from '../utils/mistakeReview';
@@ -54,6 +55,8 @@ interface Options {
   awardXp?: () => boolean;
   /** A missed puzzle joins the review queue (src/utils/mistakeReview.ts); default true, false on the review page itself. */
   recordMistakes?: boolean;
+  /** Whether the puzzles change the player's puzzle rating (src/utils/rating.ts). Only where every puzzle is new and there is no clock. */
+  rated?: boolean;
 }
 
 function previewBoard(fen: string): SolverBoard {
@@ -71,7 +74,9 @@ function previewBoard(fen: string): SolverBoard {
 const colorOf = (chess: Chess): Color => (chess.turn() === 'w' ? 'white' : 'black');
 const asKey = (square: string) => square as Key;
 
-export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = true, awardXp, recordMistakes = true }: Options) {
+export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = true, awardXp, recordMistakes = true, rated = false }: Options) {
+  const ratedRef = useRef(rated);
+  ratedRef.current = rated;
   const recordMistakesRef = useRef(recordMistakes);
   recordMistakesRef.current = recordMistakes;
   const [board, setBoard] = useState<SolverBoard>(() => previewBoard(previewFen(mode)));
@@ -223,6 +228,7 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
         setSyncToken((t) => t + 1);
         recordMotifResult(puzzle.themes, false);
         if (recordMistakesRef.current) recordMistake(puzzle);
+        if (ratedRef.current) ratePuzzle(puzzle, false);
         onFailedRef.current(puzzle, { expectedUci, expectedSan: expectedMove?.san ?? expectedUci });
         return;
       }
@@ -243,7 +249,10 @@ export function usePuzzleSolver({ mode, onSolved, onFailed, onXp, hintOnFail = t
           check: test.inCheck() ? turn : false,
           locked: true,
         }));
-        const gain = (awardXpRef.current?.() ?? true) ? awardPuzzle(puzzle) : null;
+        // With the answer shown first a solve says nothing about the player: no XP and no rating.
+        const unaided = awardXpRef.current?.() ?? true;
+        if (ratedRef.current && unaided) ratePuzzle(puzzle, true);
+        const gain = unaided ? awardPuzzle(puzzle) : null;
         if (gain) onXpRef.current?.(gain);
         recordMotifResult(puzzle.themes, true);
         onSolvedRef.current(puzzle);

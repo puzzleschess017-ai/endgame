@@ -1857,12 +1857,7 @@
  "{n} more badges": "{n} نشان دیگر",
  "+{n} this week": "+{n} این هفته",
  "-{n} this week": "-{n} این هفته",
- "Solve puzzles in Puzzle Streak, Survival, Woodpecker or the daily puzzle to get your rating.": "برای گرفتن ریتینگ در زنجیره معما، بقا، دارکوب یا معمای روزانه معما حل کنید.",
- "Provisional: {n} puzzles rated. A few more and it settles.": "موقت: {n} معما ارزیابی شده. چند معمای دیگر و تثبیت می‌شود.",
- "{n} puzzles rated": "{n} معما ارزیابی شده",
  "best {n}": "بهترین {n}",
- "Puzzle rating {n}": "ریتینگ معما {n}",
- "Puzzle rating {n}?": "ریتینگ معما {n}؟",
  "1 day in a row": "۱ روز پشت سر هم",
  "{n} days in a row": "{n} روز پشت سر هم",
  "Play today's puzzle to keep your streak going": "برای ادامه زنجیره، معمای امروز را بازی کنید",
@@ -1931,7 +1926,6 @@
  "Best: {n} days": "بهترین: {n} روز",
  "A new puzzle every day, the same one for everybody.": "هر روز یک معمای جدید، برای همه یکسان.",
  "A new puzzle every day.": "هر روز یک معمای جدید.",
- "Based on {n} puzzles": "بر پایه {n} معما",
  "Level {n}": "سطح {n}",
  "Grandmaster": "استاد بزرگ",
  "+{n} XP this week": "+{n} XP این هفته",
@@ -5188,5 +5182,11 @@
  "From your own games": "از بازی‌های خودتان",
  "The ones you missed before": "آن‌هایی که قبلاً از دست دادید",
  "You have done all {n} free endgames, so today you repeat one.": "هر {n} آخر بازی رایگان را تمام کرده‌اید، پس امروز یکی را تکرار می‌کنید.",
- "Premium opens {n} more": "پریمیوم {n} تای دیگر باز می‌کند"
+ "Premium opens {n} more": "پریمیوم {n} تای دیگر باز می‌کند",
+ "Your puzzle rating": "ریتینگ معمای شما",
+ "The question mark goes away after a few more puzzles.": "علامت سؤال پس از چند معمای دیگر برداشته می‌شود.",
+ "From tomorrow you see here how it moves.": "از فردا اینجا می‌بینید که چگونه تغییر می‌کند.",
+ "Day by day": "روز به روز",
+ "Your rating at the end of each day you trained": "ریتینگ شما در پایان هر روز تمرین",
+ "It goes up when you solve a puzzle and down when you miss one. Puzzles of Puzzle Streak, Woodpecker and the daily puzzle count, each one once. Puzzle Sprint does not count, because there you race the clock.": "با حل هر معما بالا می‌رود و با اشتباه پایین می‌آید. معماهای زنجیره معما، دارکوب و معمای روز حساب می‌شوند، هر کدام فقط یک بار. Puzzle Sprint حساب نمی‌شود، چون آنجا با ساعت مسابقه می‌دهید."
 }

@@ -8,11 +8,13 @@ import GamesCard from '../components/GamesCard';
 import PremiumCard from '../components/PremiumCard';
 import ContinueCard from '../components/ContinueCard';
 import NextBadgeCard from '../components/NextBadgeCard';
+import RatingCard from '../components/RatingCard';
 import MotifRadarCard from '../components/MotifRadarCard';
 import { findResume, openBadges } from '../utils/resume';
 import { dailyStreak, loadDailyStore, puzzleDay } from '../utils/daily';
 import { collectBadgeStats, evaluateBadges } from '../utils/badges';
 import { loadMotifStats, MOTIF_STATS_EVENT } from '../utils/motifStats';
+import { loadRating } from '../utils/rating';
 import { PROGRESS_EVENT } from '../utils/xp';
 import { PremiumCrown } from '../components/ProfileMenu';
 import WelcomeIntro from '../components/WelcomeIntro';
@@ -66,6 +68,7 @@ export default function HomePage() {
   const overview = useMemo(() => collectOverview(), [syncVersion, progressVersion]);
   const badges = useMemo(() => evaluateBadges(collectBadgeStats()), [syncVersion, progressVersion]);
   const motifStats = useMemo(() => loadMotifStats(), [syncVersion, progressVersion]);
+  const rating = useMemo(() => loadRating(), [syncVersion, progressVersion]);
   const resume = useMemo(() => findResume(), [syncVersion, progressVersion]);
   const [username] = useState(() => readSavedUsername());
   const [range, setRange] = useState<Range>(7);
@@ -147,6 +150,8 @@ export default function HomePage() {
               </div>
             ) : (
             <div className="flex flex-col gap-8" data-testid="home-results">
+            <div className="flex flex-col gap-4">
+            {rating.games > 0 && <RatingCard rating={rating} />}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="home-row">
               <DailyGoalCard log={overview.log} />
               <ContinueCard item={resume} />
@@ -156,6 +161,7 @@ export default function HomePage() {
                   trained: (overview.log[dayKey(Date.now())]?.sessions ?? 0) > 0,
                 })}
               />
+            </div>
             </div>
 
             {!anyTraining && (

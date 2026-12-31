@@ -106,6 +106,7 @@ export default function SurvivalPage() {
 
   const solver = usePuzzleSolver({
     mode: 'survival',
+    rated: true,
     onSolved: () => handleSolvedRef.current(),
     onFailed: (p, info) => handleFailedRef.current(p, info),
   });
@@ -302,7 +303,7 @@ export default function SurvivalPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <RunHead xpKey={`survival-${runStartedAtRef.current}`} onEnd={backToSetup} endLabel="End run (not saved)" />
+              <RunHead rated xpKey={`survival-${runStartedAtRef.current}`} onEnd={backToSetup} endLabel="End run (not saved)" />
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-white">Lives</span>
                 <span
@@ -360,6 +361,7 @@ export default function SurvivalPage() {
               isNewBest={result.isNewBest}
               toBeat={{ mine: result.solved, best: result.best }}
               xpKey={`survival-${runStartedAtRef.current}`}
+              rated
               path="/survival"
               onAgain={() => void startRun()}
               share={
