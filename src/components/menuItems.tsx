@@ -80,6 +80,7 @@ export const NAV_GROUPS: NavGroup[] = [
       GAMES_ITEM,
       { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
+      { id: 'clock', href: '/chess-clock', label: 'Chess Clock', text: 'For a game over the board', icon: 'clock' },
       { id: 'tactics', href: '/tactics', label: 'Chess Tactics', text: 'Forks, pins and the other tactics', icon: 'tactics' },
       { id: 'legends', href: '/world-champions', label: 'World Champions', text: 'Their best games', icon: 'legends' },
     ],

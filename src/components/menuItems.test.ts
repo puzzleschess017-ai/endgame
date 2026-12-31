@@ -25,7 +25,7 @@ test('one entry of the menu is marked on every page of the menu', () => {
 test('the cards on top: the drills and the tactics in Blindfold, Your Games first in Tools, the theory of the openings and the endgames not there but with their trainers', () => {
   assert.deepEqual(groupById('training').items.map((item) => item.id), ['blindfold-drills', 'blindfold', 'coordinates', 'blindfold-play']);
   const tools = groupById('tools');
-  assert.deepEqual(tools.items.map((item) => item.id), ['games', 'analysis', 'editor', 'tactics', 'legends']);
+  assert.deepEqual(tools.items.map((item) => item.id), ['games', 'analysis', 'editor', 'clock', 'tactics', 'legends']);
   for (const [path, entry] of [['/endgames/lucena-position', 'endgames'], ['/openings', 'openings'], ['/opening-trainer', 'openings']]) {
     assert.deepEqual(MENU.filter((e) => isHere(e, path)).map((e) => e.id), [entry], path);
   }

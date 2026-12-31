@@ -241,6 +241,22 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/knights-tour', label: 'Start on the 5×5 board' },
   },
+  '/chess-clock': {
+    h1: 'Chess Clock',
+    paragraphs: ['A free chess clock for a game over the board. It works in the browser of any phone, tablet or computer, without an app and without an account.'],
+    sections: [
+      {
+        heading: 'How the chess clock works',
+        bullets: [
+          'Choose the time: 3+2 means 3 minutes for each player and 2 more seconds after every move.',
+          'Put the phone between you. Each player taps the own half after a move, and the time of the other one runs.',
+          'The first tap belongs to Black: it starts the time of White.',
+          'On a computer, Space changes the side. Pause stops both times.',
+        ],
+      },
+    ],
+    start: { href: '/chess-clock', label: 'Open the clock' },
+  },
   '/eight-queens': {
     h1: '8 Queens Puzzle',
     paragraphs: ['Place eight queens on the chessboard so that none of them attacks another. The puzzle is from 1848, and it has 92 solutions.'],

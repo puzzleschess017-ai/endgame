@@ -33,6 +33,7 @@ Contact: igor@chesstacticsguide.com
 ## Tools
 
 - [Board Analysis](https://www.chesstacticsguide.com/analysis): load a FEN or PGN and check it with Stockfish
+- [Chess Clock](https://www.chesstacticsguide.com/chess-clock): a free clock for two players at one board, with added seconds
 - [Board Editor](https://www.chesstacticsguide.com/editor): set up any position and copy the FEN
 
 ## Tactics lessons

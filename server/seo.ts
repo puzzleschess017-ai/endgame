@@ -197,6 +197,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/chess-clock',
+    title: 'Chess Clock Online: Free for Phone and Computer | Chess Tactics Guide',
+    description:
+      'A free online chess clock for two players. Choose 3+2, 5+3, 10+0 or your own time, put the phone between you and tap after every move. No app needed.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.8,
+  },
+  {
     path: '/eight-queens',
     title: "8 Queens Puzzle Online: Can You Find All 92? | Chess Tactics Guide",
     description:
