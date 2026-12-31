@@ -1857,12 +1857,7 @@
  "{n} more badges": "{n} rozet daha",
  "+{n} this week": "Bu hafta +{n}",
  "-{n} this week": "Bu hafta -{n}",
- "Solve puzzles in Puzzle Streak, Survival, Woodpecker or the daily puzzle to get your rating.": "Reytinginizi almak için Bulmaca Serisi, Hayatta Kalma, Woodpecker veya günlük bulmacada bulmaca çözün.",
- "Provisional: {n} puzzles rated. A few more and it settles.": "Geçici: {n} bulmaca değerlendirildi. Birkaç tane daha ve oturur.",
- "{n} puzzles rated": "{n} bulmaca değerlendirildi",
  "best {n}": "en iyi {n}",
- "Puzzle rating {n}": "Bulmaca reytingi {n}",
- "Puzzle rating {n}?": "Bulmaca reytingi {n}?",
  "1 day in a row": "Üst üste 1 gün",
  "{n} days in a row": "Üst üste {n} gün",
  "Play today's puzzle to keep your streak going": "Serinizi sürdürmek için bugünün bulmacasını oynayın",
@@ -1931,7 +1926,6 @@
  "Best: {n} days": "En iyi: {n} gün",
  "A new puzzle every day, the same one for everybody.": "Her gün yeni bir bulmaca, herkes için aynı.",
  "A new puzzle every day.": "Her gün yeni bir bulmaca.",
- "Based on {n} puzzles": "{n} bulmacaya dayalı",
  "Level {n}": "Seviye {n}",
  "Grandmaster": "Büyükusta",
  "+{n} XP this week": "Bu hafta +{n} XP",
@@ -5188,5 +5182,11 @@
  "From your own games": "Kendi oyunlarınızdan",
  "The ones you missed before": "Daha önce kaçırdıklarınız",
  "You have done all {n} free endgames, so today you repeat one.": "{n} ücretsiz oyunsonunun hepsini tamamladınız, bugün birini tekrarlıyorsunuz.",
- "Premium opens {n} more": "Premium {n} tane daha açar"
+ "Premium opens {n} more": "Premium {n} tane daha açar",
+ "Your puzzle rating": "Bulmaca reytinginiz",
+ "The question mark goes away after a few more puzzles.": "Soru işareti birkaç bulmaca sonra kaybolur.",
+ "From tomorrow you see here how it moves.": "Yarından itibaren nasıl değiştiğini burada görürsünüz.",
+ "Day by day": "Günden güne",
+ "Your rating at the end of each day you trained": "Çalıştığınız her günün sonundaki reytinginiz",
+ "It goes up when you solve a puzzle and down when you miss one. Puzzles of Puzzle Streak, Woodpecker and the daily puzzle count, each one once. Puzzle Sprint does not count, because there you race the clock.": "Bir bulmacayı çözdüğünüzde yükselir, kaçırdığınızda düşer. Bulmaca Serisi, Woodpecker ve günün bulmacası sayılır, her bulmaca yalnızca bir kez. Puzzle Sprint sayılmaz, çünkü orada zamana karşı yarışırsınız."
 }

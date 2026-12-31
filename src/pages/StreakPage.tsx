@@ -163,7 +163,7 @@ export default function StreakPage() {
     [finishRun],
   );
 
-  const solver = usePuzzleSolver({ mode: 'streak', onSolved: handleSolved, onFailed: handleFailed });
+  const solver = usePuzzleSolver({ mode: 'streak', onSolved: handleSolved, onFailed: handleFailed, rated: true });
 
   /** Loads the next puzzle of this run. Safe to call again after an error. */
   const showNextPuzzle = useCallback(async () => {
@@ -371,7 +371,7 @@ export default function StreakPage() {
 
           {phase === 'running' && (
             <div className={CARD_CLASS}>
-              <RunHead xpKey={`streak-${runStartedAtRef.current}`} onEnd={endRun} endLabel="End run" />
+              <RunHead rated xpKey={`streak-${runStartedAtRef.current}`} onEnd={endRun} endLabel="End run" />
               <div className="text-center">
                 <div className="text-xs font-semibold text-white/65">Current streak</div>
                 <div
@@ -435,6 +435,7 @@ export default function StreakPage() {
               isNewBest={result.isNewBest}
               toBeat={challenge ? undefined : { mine: result.streak, best: result.best }}
               xpKey={`streak-${runStartedAtRef.current}`}
+              rated
               path="/streak"
               onAgain={() => (challenge ? leaveChallenge(true) : void startRun())}
               againLabel={challenge ? 'Play new puzzles' : undefined}

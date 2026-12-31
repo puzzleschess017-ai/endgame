@@ -6,7 +6,7 @@ import { nearBest } from '../utils/nearBest';
 import { ChallengeButton } from './Challenge';
 import GuestTrialEnd from './GuestTrialEnd';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
-import SessionXp from './SessionXp';
+import SessionXp, { SessionRating } from './SessionXp';
 import ShareButton from './ShareButton';
 
 // The panel beside the board during a run and at its end, the same in every mode (Streak, Sprint, Coordinates,
@@ -19,10 +19,13 @@ const GUEST_TEXT =
   'Your XP and your best results are only saved in this browser. Create a free account to keep them on every device.';
 
 /** The first line of the panel while playing: the XP of this run, and the way out of it. */
-export function RunHead({ xpKey, onEnd, endLabel }: { xpKey: string; onEnd: () => void; endLabel: string }) {
+export function RunHead({ xpKey, rated, onEnd, endLabel }: { xpKey: string; /** The puzzles of this run change the puzzle rating. */ rated?: boolean; onEnd: () => void; endLabel: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <SessionXp sessionKey={xpKey} />
+      <div className="flex items-center gap-2">
+        <SessionXp sessionKey={xpKey} />
+        {rated && <SessionRating sessionKey={xpKey} />}
+      </div>
       <button
         type="button"
         onClick={onEnd}
@@ -48,6 +51,8 @@ interface RunEndProps {
   toBeat?: { mine: number; best: number };
   /** The key of the run for SessionXp (the same one RunHead had); left out where a run gives no XP pill. */
   xpKey?: string;
+  /** The puzzles of this run changed the puzzle rating: it stands beside the XP. */
+  rated?: boolean;
   /** The small tiles under the number, and any note. */
   children?: ReactNode;
   /** For a guest: where to come back to after signing up. */
@@ -75,7 +80,12 @@ export function RunEnd(p: RunEndProps) {
           <h2 className="text-xl font-bold text-white tracking-tight leading-tight">{p.title}</h2>
           {p.subtitle && <p className="text-sm font-semibold text-white/60">{p.subtitle}</p>}
         </div>
-        {p.xpKey && <SessionXp sessionKey={p.xpKey} />}
+        {p.xpKey && (
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-2">
+            <SessionXp sessionKey={p.xpKey} />
+            {p.rated && <SessionRating sessionKey={p.xpKey} />}
+          </div>
+        )}
       </div>
 
       <div className="flex max-sm:flex-wrap items-end gap-x-3 gap-y-1">

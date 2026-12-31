@@ -75,6 +75,17 @@ describe('mergeData', () => {
     assert.deepEqual(serialize(mergeData('xp', b, a, 'reconcile')), serialize(mergeData('xp', a, b, 'reconcile')));
   });
 
+  it('rating: the copy with more rated puzzles is kept, the same in either order', () => {
+    const a = { rating: 1620, rd: 80, games: 30, peak: 1630, days: { '2026-12-08': 1620 }, ids: ['a'] };
+    const b = { rating: 1500, rd: 300, games: 2, peak: 0, days: { '2026-12-01': 1500 }, ids: ['b'] };
+    const m = mergeData('rating', a, b, 'combine') as { rating: number; ids: string[] };
+    assert.equal(m.rating, 1620);
+    assert.deepEqual([...m.ids].sort(), ['a', 'b']);
+    assert.deepEqual(serialize(mergeData('rating', b, a, 'reconcile')), serialize(mergeData('rating', a, b, 'reconcile')));
+    const c = { ...a, ids: ['c'] };
+    assert.deepEqual(serialize(mergeData('rating', c, a, 'reconcile')), serialize(mergeData('rating', a, c, 'reconcile')));
+  });
+
   it('serialize gives the same text whatever the order of the keys', () => {
     assert.equal(serialize({ b: 1, a: { d: 1, c: 2 } }), serialize({ a: { c: 2, d: 1 }, b: 1 }));
   });

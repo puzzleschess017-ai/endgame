@@ -8,10 +8,14 @@ import { collectHomeStats } from '../utils/stats';
 import LineChart from '../components/LineChart';
 import { formatDuration } from '../utils/chessHelpers';
 import { loadWoodpeckerHistory } from '../utils/woodpeckerHistory';
+import { formatRating, isProvisional, loadRating } from '../utils/rating';
+import { dateLocale } from '../i18n';
 import { accuracyAxis, groupSets, speedSummary, type ProgressSet } from '../utils/progress';
 import { setPageTitle } from '../utils/pageTitle';
 
 const SETS_SHOWN = 20;
+/** The last days with rated puzzles on the chart of the rating. */
+const RATING_DAYS_SHOWN = 30;
 
 function setLabel(set: ProgressSet): string {
   const date = new Date(set.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -30,6 +34,9 @@ export default function StatisticsPage() {
   const [username] = useState(() => readSavedUsername());
   const sets = useMemo(() => groupSets(loadWoodpeckerHistory()).slice(0, SETS_SHOWN), [syncVersion]);
   const [chosenSet, setChosenSet] = useState<string | null>(null);
+  const rating = useMemo(() => loadRating(), [syncVersion]);
+  const ratingDays = Object.keys(rating.days).sort().slice(-RATING_DAYS_SHOWN);
+  const ratingValues = ratingDays.map((d) => rating.days[d]);
   const progressSet = sets.find((s) => s.id === chosenSet) ?? sets[0];
 
   useEffect(() => {
@@ -83,6 +90,40 @@ export default function StatisticsPage() {
             })}
           </div>
         </section>
+
+        {rating.games > 0 && (
+          <section className={`${CARD_BASE} p-6 flex flex-col gap-4`} data-testid="rating" aria-label="Your puzzle rating">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <div>
+                <h2 className="text-lg font-bold text-white tracking-tight">Your puzzle rating</h2>
+                <p className="text-4xl font-bold tracking-tight tabular-nums text-violet-300 mt-1" data-testid="rating-value">{formatRating(rating)}</p>
+              </div>
+              {rating.peak > 0 && <p className="text-sm font-semibold text-white/70 tabular-nums">{`Best: ${rating.peak}`}</p>}
+            </div>
+            {ratingDays.length >= 2 && (
+              <LineChart
+                id="rating"
+                title="Day by day"
+                subtitle="Your rating at the end of each day you trained"
+                points={ratingDays.map((day, i) => {
+                  const [y, m, d] = day.split('-').map(Number);
+                  const label = new Date(y, m - 1, d, 12).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' });
+                  // Four dates at most under the line, or they run into each other on a phone.
+                  return { key: day, label: i % Math.ceil(ratingDays.length / 4) === 0 ? label : '', fullLabel: label, value: rating.days[day] };
+                })}
+                color="#a78bfa"
+                unit=""
+                xTitle="Date"
+                min={Math.floor((Math.min(...ratingValues) - 20) / 50) * 50}
+                max={Math.ceil((Math.max(...ratingValues) + 20) / 50) * 50}
+              />
+            )}
+            <p className="text-sm font-medium text-white/60 leading-relaxed">
+              It goes up when you solve a puzzle and down when you miss one. Puzzles of Puzzle Streak, Woodpecker and the daily puzzle count, each one once. Puzzle Sprint does not count, because there you race the clock.
+              {isProvisional(rating) && <> <span>The question mark goes away after a few more puzzles.</span></>}
+            </p>
+          </section>
+        )}
 
         {progressSet && (
           <section className={`${CARD_BASE} p-6 flex flex-col gap-4`} data-testid="progress" aria-label="Woodpecker progress">
