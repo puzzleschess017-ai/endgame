@@ -5186,5 +5186,7 @@
  "Hard: take your time": "Zor: acele etmeyin",
  "One endgame": "Bir oyunsonu",
  "From your own games": "Kendi oyunlarınızdan",
- "The ones you missed before": "Daha önce kaçırdıklarınız"
+ "The ones you missed before": "Daha önce kaçırdıklarınız",
+ "You have done all {n} free endgames, so today you repeat one.": "{n} ücretsiz oyunsonunun hepsini tamamladınız, bugün birini tekrarlıyorsunuz.",
+ "Premium opens {n} more": "Premium {n} tane daha açar"
 }

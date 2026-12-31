@@ -5186,5 +5186,7 @@
  "Hard: take your time": "دشوار: عجله نکنید",
  "One endgame": "یک آخر بازی",
  "From your own games": "از بازی‌های خودتان",
- "The ones you missed before": "آن‌هایی که قبلاً از دست دادید"
+ "The ones you missed before": "آن‌هایی که قبلاً از دست دادید",
+ "You have done all {n} free endgames, so today you repeat one.": "هر {n} آخر بازی رایگان را تمام کرده‌اید، پس امروز یکی را تکرار می‌کنید.",
+ "Premium opens {n} more": "پریمیوم {n} تای دیگر باز می‌کند"
 }
