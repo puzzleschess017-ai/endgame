@@ -30,7 +30,6 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/sprint': 'src/pages/SprintPage.tsx',
   '/puzzles': 'src/pages/HubPage.tsx',
   '/chess-eval': 'src/pages/ChessEvalPage.tsx',
-  '/loose-pieces': 'src/pages/LoosePiecesPage.tsx',
   '/pawn-memory': 'src/pages/PawnMemoryPage.tsx',
   '/memory-cards': 'src/pages/MemoryCardsPage.tsx',
   '/knights-tour': 'src/pages/KnightsTourPage.tsx',

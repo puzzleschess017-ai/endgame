@@ -17,7 +17,6 @@ import { MEMORY_BOARDS } from '../utils/pawnMemory.ts';
 import { TOUR_BOARDS } from '../utils/knightsTour.ts';
 import { QUEENS_KEY } from '../utils/queens.ts';
 import { CARDS_BEST_KEY } from '../utils/memoryCards.ts';
-import { LOOSE_BEST_KEY } from '../utils/loosePieces.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
@@ -58,7 +57,6 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   ...TOUR_BOARDS.map((board) => ({ key: board.bestKey, kind: 'best-number' as const })),
   { key: QUEENS_KEY, kind: 'mate2' },
   { key: CARDS_BEST_KEY, kind: 'best-number' },
-  { key: LOOSE_BEST_KEY, kind: 'best-number' },
 ];
 
 export const SYNCED_KEYS = SYNCED.map((entry) => entry.key);

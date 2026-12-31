@@ -170,15 +170,6 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
-    path: '/loose-pieces',
-    title: 'Loose Pieces: Find the Undefended Pieces | Chess Tactics Guide',
-    description:
-      'A one-minute chess exercise: in positions from real games, tap every piece nobody defends. Undefended pieces are where forks and other tactics start.',
-    indexable: true,
-    kind: 'app',
-    priority: 0.8,
-  },
-  {
     path: '/pawn-memory',
     title: 'Chess Memory Test: Remember the Pawns | Chess Tactics Guide',
     description:

@@ -1099,6 +1099,11 @@ async function startServer() {
     res.redirect(301, `${m[1] ?? ''}/world-champions${m[2] ?? ''}` + req.originalUrl.slice(req.path.length));
   });
 
+  // Loose Pieces was a game in Challenges for one day.
+  app.get(/^(\/[a-z]{2})?\/loose-pieces\/?$/, (req, res) => {
+    res.redirect(301, `${req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? ''}/puzzles`);
+  });
+
   // The e-books are gone from the site: old links and search results go to Home, in every language.
   app.get(/^(\/[a-z]{2})?\/ebooks\/?$/, (req, res) => {
     res.redirect(301, req.path.match(/^\/[a-z]{2}(?=\/)/)?.[0] ?? '/');

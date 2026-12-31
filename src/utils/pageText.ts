@@ -27,7 +27,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     h1: 'Woodpecker Method Online: Free Chess Puzzles',
     paragraphs: [
       'Train the Woodpecker method online, for free: choose a set of puzzles from the Lichess database, solve it, then solve the same set again, faster each cycle. Repeating the same positions is how the patterns stick.',
-      'You choose how many puzzles are in a set (20 to 1000), how many cycles you go through (3 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 5 puzzles without an account. A free account opens everything except the endgame sets and the sets of 500 and 1000 puzzles, which are part of Premium.',
+      'You choose how many puzzles are in a set (20 to 1000), how many cycles you go through (3 to 9), the difficulty (Easy, Medium, Hard, Expert or Mixed) and the puzzle type (classic or endgame). You can try a set of 5 puzzles without an account. A free account opens everything except the endgame sets, the Mixed level and the sets of 500 and 1000 puzzles, which are part of Premium.',
     ],
     sections: [
       {
@@ -192,29 +192,6 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
       },
     ],
     start: { href: '/pawn-memory', label: 'Start at level 1' },
-  },
-  '/loose-pieces': {
-    h1: 'Loose Pieces',
-    paragraphs: ['A piece that nobody defends is a loose piece. This exercise shows positions from real games, and you tap every loose piece you see before the minute is over.'],
-    sections: [
-      {
-        heading: 'How Loose Pieces works',
-        bullets: [
-          'Every position has two to five loose pieces, of both colours. When you have found them all, the next one comes.',
-          'Kings and pawns do not count.',
-          'A tap on a defended piece costs 3 seconds.',
-          'A pinned piece still counts as a defender.',
-        ],
-      },
-      {
-        heading: 'Why loose pieces matter',
-        bullets: [
-          'A fork or a discovered attack wins something when one of the two targets is not defended.',
-          'Before every move, ask which pieces are loose: first the ones of your opponent, then your own.',
-        ],
-      },
-    ],
-    start: { href: '/loose-pieces', label: 'Start a minute' },
   },
   '/memory-cards': {
     h1: 'Chess Memory Cards',
