@@ -119,7 +119,8 @@ export default function StatisticsPage() {
               />
             )}
             <p className="text-sm font-medium text-white/60 leading-relaxed">
-              It goes up when you solve a puzzle and down when you miss one. Puzzles of Puzzle Streak, Woodpecker and the daily puzzle count, each one once. Puzzle Sprint does not count, because there you race the clock.
+              <span>It goes up when you solve a puzzle and down when you miss one.</span>{' '}
+              <span>Only Rated Puzzles and the daily puzzle count, every puzzle once.</span>
               {isProvisional(rating) && <> <span>The question mark goes away after a few more puzzles.</span></>}
             </p>
           </section>

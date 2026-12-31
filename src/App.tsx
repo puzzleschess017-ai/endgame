@@ -5,7 +5,6 @@ import ChessboardPanel, { type PendingPromotion } from './components/ChessboardP
 import SavedSets from './components/SavedSets';
 import SettingsPanel from './components/SettingsPanel';
 import TrainerLayout from './components/TrainerLayout';
-import { ratePuzzle } from './utils/rating';
 import { awardPuzzle } from './utils/xp';
 import { errorText } from './utils/errorText';
 import PageFaq from './components/PageFaq';
@@ -420,8 +419,6 @@ export default function App() {
           type: 'error',
           message: 'Incorrect move — try again',
         });
-        // The rating counts the first try only: a second miss, or the puzzle in a later cycle, changes nothing.
-        ratePuzzle(currentPuzzle, false);
 
         setSession((prev) => {
           if (!prev || prev.currentPuzzleFailed) return prev;
@@ -473,7 +470,6 @@ export default function App() {
           return;
         }
         // XP only for a puzzle solved without a mistake or the hint arrow.
-        ratePuzzle(currentPuzzle, true);
         awardPuzzle(currentPuzzle);
         recordMotifResult(currentPuzzle.themes, true);
 
@@ -585,7 +581,6 @@ export default function App() {
 
     // Using the hint means the puzzle was not solved unaided, so it counts as
     // incorrect (once per puzzle), exactly like a wrong move does.
-    ratePuzzle(currentPuzzle, false);
     setSession((prev) => {
       if (!prev || prev.currentPuzzleFailed) return prev;
       return {

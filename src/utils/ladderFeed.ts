@@ -2,6 +2,7 @@
 // The server builds the puzzles in batches (/api/puzzles/ladder); this class asks for the next
 // batch before the current one runs out, so the player never waits between puzzles.
 import type { Puzzle } from '../types';
+import type { Motif } from './motifs';
 
 /** How the puzzles of a run get harder: `streak` for Streak and Survival (utils/streak.ts), `sprint` for Sprint (utils/sprint.ts). */
 export type LadderCurve = 'streak' | 'sprint';
@@ -14,6 +15,8 @@ export interface LadderBatchRequest {
   count: number;
   /** The same seed gives the same puzzles (utils/challenge.ts). */
   seed?: number;
+  /** Only puzzles with this tactical motif. */
+  motif?: Motif;
 }
 
 export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]>;
@@ -21,8 +24,8 @@ export type FetchLadderBatch = (request: LadderBatchRequest) => Promise<Puzzle[]
 /** Same limit as the server (server/ladder.ts). */
 export const LADDER_MAX_START = 3200;
 
-export async function fetchLadderBatch({ curve, start, step, count, seed }: LadderBatchRequest): Promise<Puzzle[]> {
-  const response = await fetch(`/api/puzzles/ladder?${curve ? `curve=${curve}&` : ''}start=${start}&step=${step}&count=${count}${seed ? `&seed=${seed}` : ''}`);
+export async function fetchLadderBatch({ curve, start, step, count, seed, motif }: LadderBatchRequest): Promise<Puzzle[]> {
+  const response = await fetch(`/api/puzzles/ladder?${curve ? `curve=${curve}&` : ''}start=${start}&step=${step}&count=${count}${seed ? `&seed=${seed}` : ''}${motif ? `&motif=${motif}` : ''}`);
   if (!response.ok) {
     let message = `Could not load puzzles (${response.status})`;
     try {

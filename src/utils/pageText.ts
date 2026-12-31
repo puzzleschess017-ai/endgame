@@ -143,6 +143,23 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
     ],
     start: { href: '/survival', label: 'Start a survival run' },
   },
+  '/rated-puzzles': {
+    h1: 'Rated Puzzles',
+    paragraphs: ['Chess puzzles at your own level, one after another, with no clock and no daily limit. Every puzzle moves your rating, so you always know how strong you are in tactics.'],
+    sections: [
+      {
+        heading: 'How the puzzle rating works',
+        bullets: [
+          'Everybody starts at 1200. The question mark beside the rating goes away after about ten puzzles.',
+          'A solved puzzle gives points and a missed one takes them: more when the result is a surprise.',
+          'You get puzzles close to your rating, or easier or harder ones if you like. An easier one gives fewer points and a harder one more.',
+          'Choose one motif, such as the fork or the pin, or play them all mixed.',
+          'Every puzzle counts once, on the first try. One wrong move ends it, and then you see the solution.',
+        ],
+      },
+    ],
+    start: { href: '/rated-puzzles', label: 'Start solving' },
+  },
   '/spot-the-blunder': {
     h1: 'Spot the Blunder',
     paragraphs: ['Two moves are drawn on the board. One is fine, the other loses. It trains the check that saves the most points: before you play a move, look at what your opponent can do after it.'],

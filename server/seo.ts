@@ -161,6 +161,15 @@ export const PAGES: PageMeta[] = [
     priority: 0.8,
   },
   {
+    path: '/rated-puzzles',
+    title: 'Rated Chess Puzzles: Find Your Puzzle Rating | Chess Tactics Guide',
+    description:
+      'Free chess puzzles at your own level, with no clock and no daily limit. Every puzzle moves your rating, and the next ones follow it. No account needed.',
+    indexable: true,
+    kind: 'app',
+    priority: 0.9,
+  },
+  {
     path: '/spot-the-blunder',
     title: 'Spot the Blunder: Which Chess Move Loses? | Chess Tactics Guide',
     description:
