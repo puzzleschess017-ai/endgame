@@ -5,6 +5,7 @@ import LevelCard from '../components/LevelCard';
 import { useAppearance } from '../hooks/useAppearance';
 import { MATE2_HINT_XP, MATE2_XP } from '../matein2/progress';
 import { EVAL_XP } from '../utils/chessEval';
+import { BLUNDER_XP } from '../utils/spotBlunder';
 import { ENDGAME_HINT_XP, ENDGAME_XP } from '../utils/endgameTrainer';
 import { OPENING_LEARN_XP, OPENING_REVIEW_XP } from '../utils/openingProgress';
 import { useSyncVersion } from '../sync';
@@ -64,6 +65,7 @@ export default function LevelsPage() {
     { what: 'The daily puzzle', how: 'Once a day, on top of the puzzle', xp: `+${DAILY_BONUS_XP} XP`, note: 'Solve it every day for the bonus.' },
     { what: 'An endgame', how: 'Endgame Trainer', xp: `${ENDGAME_XP} XP`, note: `Once for every endgame. With the hint: ${ENDGAME_HINT_XP} XP.` },
     { what: 'An opening line', how: 'Opening Trainer', xp: `${OPENING_LEARN_XP} XP`, note: `When you learn it. For every review on its day without a mistake: ${OPENING_REVIEW_XP} XP.` },
+    { what: 'A blunder found', how: 'Spot the Blunder', xp: `${BLUNDER_XP} XP`, note: 'For each right answer.' },
     { what: 'A right evaluation', how: 'Chess Eval', xp: `${EVAL_XP} XP`, note: 'For each right answer.' },
     { what: 'A blindfold answer', how: 'Blindfold training', xp: `${DRILL_XP.blindfold} XP`, note: 'For each right answer.' },
     { what: 'A drill answer', how: 'Training drills', xp: `${DRILL_XP.drills} XP`, note: 'For each right answer.' },

@@ -199,6 +199,15 @@ export const FAQ: Record<string, PageFaqData> = {
       { q: 'Why does it start with 4 queens?', a: 'With 2 or 3 queens on a board of that size there is no solution. 4 is the first number that works, and it has 2 solutions.' },
     ],
   },
+  '/spot-the-blunder': {
+    heading: 'Common questions',
+    items: [
+      { q: 'What is a blunder in chess?', a: 'A very bad move: one that loses a piece, the game or a won position at once. In chess notation it is marked with two question marks, for example Qd8??.' },
+      { q: 'How do I stop blundering?', a: 'Before every move, stop for a moment and ask what your opponent can do after it: every check, every capture, every threat. That is exactly what you practise here.' },
+      { q: 'Where do the positions come from?', a: 'From games on Lichess. Somebody really played the losing move, and Stockfish has checked that the other one is fine.' },
+      { q: 'Is Spot the Blunder free?', a: 'Yes. You can try one round without an account, and a free account gets a new round every day. Premium opens as many rounds as you like.' },
+    ],
+  },
   '/chess-eval': {
     heading: 'Common questions',
     items: [
