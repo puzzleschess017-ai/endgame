@@ -6,6 +6,7 @@ import { dayDone, loadTraining, stepDone, TRAINING_GOAL, trainingRow, type Train
 import { ENDGAME_LIST, loadEndgames, type Endgame } from '../utils/endgameTrainer';
 import { dueItems, loadReview, openReview } from '../utils/mistakeReview';
 import { chances, loadShownGames } from '../utils/ownGames';
+import { PremiumOfferLink } from './PremiumOffer';
 import { RailIcon, type RailIconName } from './RailIcons';
 
 interface Task {
@@ -42,6 +43,8 @@ export default function DailyTrainingCard({ loading = false }: { loading?: boole
   const row = trainingRow(log, day);
   const over = dayDone(today);
   const endgame = endgameOf(day, tier === 'premium');
+  /** A free account that has done its endgames repeats one of them every day: it is told so, and where the new ones are. */
+  const repeats = tier === 'free' && loadEndgames()[endgame.id] === 'solved' && !stepDone(today, 'endgame');
   const tasks: Task[] = [
     { step: 'puzzles', title: 'Five puzzles', ...puzzlesOf(ACCESS[tier].review) },
     { step: 'mate', icon: 'mate', title: 'One mate in 2', detail: 'Hard: take your time', href: '/mate-in-2' },
@@ -97,6 +100,11 @@ export default function DailyTrainingCard({ loading = false }: { loading?: boole
           );
         })}
       </ol>
+      {repeats && (
+        <p className="text-[13px] font-semibold text-white/65 leading-snug" data-testid="training-repeats">
+          <span>{`You have done all ${FREE_ENDGAMES.length} free endgames, so today you repeat one.`}</span> <PremiumOfferLink from="training" text={`Premium opens ${ENDGAME_LIST.length - FREE_ENDGAMES.length} more`} />
+        </p>
+      )}
     </section>
   );
 }
