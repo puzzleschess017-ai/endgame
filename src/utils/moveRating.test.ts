@@ -60,6 +60,26 @@ test('a piece given for nothing is never a good move, also in a won game', () =>
   assert.equal(rate(won, 'f5g3', lines, [line(1, -930, 'f2g3')]).rating, 'excellent', 'the engine sees what the piece is given for');
 });
 
+test('a pawn given for nothing is not a good move, a gambit is', () => {
+  // 1. e3 Qxe3+: White is two pawns down already, so the chance to win falls by 4% only.
+  const worse = 'r1b1kb1r/pppp1ppp/2n5/8/2P2q2/8/PP2P1PP/RN1QKBNR w KQkq - 0 1';
+  const lines = [line(1, -329, 'b1c3'), line(2, -342, 'd1d2')];
+  assert.equal(offered(worse, 'e2e3', true), 1);
+  assert.equal(rate(worse, 'e2e3', lines, [line(1, 393, 'f4e3')]).rating, 'inaccuracy');
+  assert.equal(rate(worse, 'b2b3', lines, [line(1, 387, 'f4f6')]).rating, 'good', 'nothing can be taken there');
+  // 1... d5 2. cxd5 hits the knight as well.
+  const better = 'r1b1kb1r/pppp1ppp/2n5/8/2P5/8/PP2K1PP/RN3BNR b kq - 0 1';
+  assert.equal(rate(better, 'd7d5', [line(1, 447, 'd7d6'), line(2, 442, 'g7g6')], [line(1, -371, 'c4d5')]).rating, 'inaccuracy');
+  // The Queen's Gambit costs nothing by the engine.
+  assert.equal(rate('rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2', 'c2c4', [line(1, 35, 'g1f3'), line(2, 32, 'e2e3')], [line(1, -28, 'e7e6')]).rating, 'excellent');
+  // Also a rook up, where one pawn less changes nothing.
+  const rookUp = '4k3/8/8/3p4/8/8/2P5/R3K3 w Q - 0 1';
+  assert.equal(rate(rookUp, 'c2c4', [line(1, 1000, 'a1a5'), line(2, 990, 'e1d2')], [line(1, -930, 'd5c4')]).rating, 'inaccuracy');
+  assert.equal(rate(rookUp, 'c2c3', [line(1, 1000, 'a1a5'), line(2, 990, 'e1d2')], [line(1, -930, 'e8d7')]).rating, 'excellent', 'nothing is given there');
+  // A little worse than the best, and the other side takes the pawn.
+  assert.equal(rate('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'f2f4', [line(1, 35, 'g1f3'), line(2, 25, 'b1c3')], [line(1, 0, 'e5f4')]).rating, 'inaccuracy');
+});
+
 test('great is the only move that keeps what the position gives', () => {
   const fen = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1';
   assert.equal(rate('3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1', 'f3e1', [line(1, -20, 'f3e1'), line(2, -500, 'f3d2')], [line(1, 20, 'd8d1')]).rating, 'great');

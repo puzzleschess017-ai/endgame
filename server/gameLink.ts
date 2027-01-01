@@ -94,8 +94,11 @@ const lichessTurns = createTurns();
 const chesscomTurns = createTurns();
 
 class SiteError extends Error {
-  constructor(readonly status: number) {
+  status: number;
+  // Written out: plain node, which runs the real server, does not know the short form (`readonly status` in the brackets).
+  constructor(status: number) {
     super(`The site answered ${status}`);
+    this.status = status;
   }
 }
 
