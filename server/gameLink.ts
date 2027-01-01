@@ -10,6 +10,8 @@ const USER_AGENT = 'ChessTacticsGuide/1.0 (+https://www.chesstacticsguide.com/co
 const TIMEOUT_MS = 15000;
 /** A daily game can only be looked for month by month: at most this many are read. */
 const MAX_MONTHS = 48;
+/** How many months before and after the one its number leads to a live game is looked for. */
+const MONTHS_AROUND = 9;
 /** A daily game can end this many months after it began. */
 const MONTHS_AFTER = 6;
 
@@ -71,20 +73,42 @@ export async function findInMonths(months: string[], link: GameLink, read: (mont
     return has(months.filter((m) => m.slice(-7) >= from).slice(0, MONTHS_AFTER));
   }
   if (link.daily || !/^\d+$/.test(link.id)) return has(months.slice(-MAX_MONTHS).reverse());
-  // The numbers of live games only grow, so half of the months fall away with every one that is read. Most links are to a
-  // game just played: the newest month comes first.
+  // The numbers of live games grow, so half of the months fall away with every one that is read. Most links are to a game just
+  // played: the newest month comes first.
   const wanted = Number(link.id);
-  let left = months;
-  let mid = months.length - 1;
-  for (; left.length > 0; mid = left.length >> 1) {
-    const games = await read(left[mid]);
-    const game = games.find((g) => isGame(g, link.id));
-    if (game) return game;
+  const seen = new Set<number>();
+  /** The game when it is in that month, else the way to it: older (-1), newer (1), about here (0), or null from a month without live games. */
+  const look = async (i: number): Promise<{ game?: MonthGame; way: number | null }> => {
+    seen.add(i);
+    const games = await read(months[i]);
     const numbers = games.map((g) => Number(/\/live\/(\d+)$/.exec(g.url ?? '')?.[1])).filter((n) => n > 0);
-    if (numbers.length === 0) left = left.filter((_, i) => i !== mid);
-    else if (wanted < Math.min(...numbers)) left = left.slice(0, mid);
-    else if (wanted > Math.max(...numbers)) left = left.slice(mid + 1);
-    else return null;
+    return { game: games.find((g) => isGame(g, link.id)), way: numbers.length === 0 ? null : wanted < Math.min(...numbers) ? -1 : wanted > Math.max(...numbers) ? 1 : 0 };
+  };
+  let low = 0;
+  let high = months.length - 1;
+  let at = high;
+  while (low <= high) {
+    // A month of daily games only says nothing of the way: the one before it is asked.
+    let from = at;
+    let found = await look(from);
+    while (!found.game && found.way === null && from > low) found = await look(--from);
+    if (found.game) return found.game;
+    if (found.way === 0) {
+      at = from;
+      break;
+    }
+    if (found.way === -1) high = from - 1;
+    else low = at + 1;
+    if (low <= high) at = (low + high) >> 1;
+  }
+  // Since 2025 Chess.com gives its numbers from two rows at once, one some five months behind the other, so a number leads only to
+  // about the right month: the ones around it are read too, the nearest first.
+  for (let away = 1; away <= MONTHS_AROUND; away++) {
+    for (const i of [at - away, at + away]) {
+      if (i < 0 || i >= months.length || seen.has(i)) continue;
+      const { game } = await look(i);
+      if (game) return game;
+    }
   }
   return null;
 }
