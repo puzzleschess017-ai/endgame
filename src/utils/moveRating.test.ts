@@ -49,6 +49,17 @@ test('a queen offered for a mate is brilliant, taking one that hangs is not', ()
   assert.equal(rate(hangs, 'd1d5', [line(1, 900, 'd1d5'), line(2, -900, 'e1e2')], [line(1, -900, 'e8e7')]).rating, 'best');
 });
 
+test('a piece given for nothing is never a good move, also in a won game', () => {
+  // A knight goes to g3, where the king takes it. Black is a queen up and wins all the same.
+  const won = '2r2r1k/p2q3P/1p2ppp1/2pp1n2/3P1P2/2N1PN2/PP3K2/7R b - - 0 1';
+  const lines = [line(1, 952, 'c5d4'), line(2, 934, 'g6g5')];
+  const gift = rate(won, 'f5g3', lines, [line(1, -752, 'f2g3')]);
+  assert.equal(gift.rating, 'inaccuracy');
+  assert.equal(gift.better, 'c5d4');
+  assert.equal(rate(won, 'f5d6', lines, [line(1, -752, 'f2e2')]).rating, 'good', 'nothing is given there');
+  assert.equal(rate(won, 'f5g3', lines, [line(1, -930, 'f2g3')]).rating, 'excellent', 'the engine sees what the piece is given for');
+});
+
 test('great is the only move that keeps what the position gives', () => {
   const fen = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1';
   assert.equal(rate('3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1', 'f3e1', [line(1, -20, 'f3e1'), line(2, -500, 'f3d2')], [line(1, 20, 'd8d1')]).rating, 'great');

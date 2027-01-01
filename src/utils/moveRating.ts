@@ -18,6 +18,8 @@ const ONLY_GOOD_MOVE = 0.15;
 const OFFER = 2;
 const STILL_FINE = 0.5;
 const WON_ANYWAY = 0.93;
+/** A piece given for nothing: this much is lost by the engine too (centipawns). In a won game that is hardly felt as a chance to win. */
+const PIECE_GIVEN = 100;
 /** Miss: the chance the other side gave away was worth this much, and the position after it is not lost. */
 const HAD_CHANCE = 0.7;
 const NOT_LOST = 0.35;
@@ -89,7 +91,9 @@ export function rateMove({ before, look, uci, after, lookAfter, book = false, la
   const chances = isBest || mates ? 0 : Math.max(0, winChance(bestScore) - winChance(score));
   // Walking into a mate is never a small thing, also when the position was bad already (the limits of Lichess).
   const walkedIn = chances > 0 && score <= -MATE && bestScore > -MATE ? (bestScore < -999 ? INACCURACY_DROP : bestScore < -700 ? MISTAKE_DROP : BLUNDER_DROP) : 0;
-  const drop = Math.max(chances, walkedIn);
+  // A knight left to be taken is no good move, also with a queen more: there the chance to win falls from 97% to 94% only.
+  const gave = !isBest && !mates && score < MATE && bestScore - score >= PIECE_GIVEN && offered(before, uci) >= OFFER ? INACCURACY_DROP : 0;
+  const drop = Math.max(chances, walkedIn, gave);
   const accuracy = accuracyOf(drop);
   const better = isBest || mates || drop < INACCURACY_DROP ? undefined : best?.pv[0];
   const as = (rating: MoveRating): RatedMove => ({ rating, accuracy, drop, ...(better ? { better } : {}) });
