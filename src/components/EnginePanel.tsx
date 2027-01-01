@@ -1,6 +1,7 @@
 import { Cpu } from 'lucide-react';
+import MoveIcon from './MoveIcon';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
-import { formatScore, numberMoves, pvToSan, whiteShare } from '../engine/uci';
+import { formatScore, numberMoves, pvToSan } from '../engine/uci';
 import { ENGINE_DEPTH, type EngineState } from '../hooks/useEngine';
 import { ENGINE_TIER, unlockHint, type Tier } from '../utils/access';
 
@@ -15,6 +16,9 @@ interface EnginePanelProps {
   /** A line was clicked: play its first move. */
   onPlay: (uci: string) => void;
 }
+
+/** The third line gives way on a low screen, so the whole card fits beside the board. */
+const SHORT_HIDES = 'lg:[@media(max-height:720px)]:hidden';
 
 const STATUS_TEXT: Partial<Record<EngineState['status'], string>> = {
   loading: 'Starting the engine…',
@@ -34,7 +38,6 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
   const needs: Tier = ENGINE_TIER;
   const locked = locks.isLocked(needs);
   const top = state.lines[0];
-  const share = top ? whiteShare(top) : 50;
   const message = STATUS_TEXT[state.status];
 
   return (
@@ -55,6 +58,14 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
           <Cpu className="h-4 w-4 text-white" aria-hidden="true" />
           Check with engine
         </span>
+        {/* What the switch brings, before it is on: the marks of the moves. */}
+        {!on && !locked && (
+          <span className="ml-auto flex items-center gap-1" aria-hidden="true" data-testid="engine-marks">
+            {(['brilliant', 'best', 'mistake', 'blunder'] as const).map((rating) => (
+              <MoveIcon key={rating} rating={rating} title={false} className="w-[18px] h-[18px]" />
+            ))}
+          </span>
+        )}
         <span
           aria-hidden="true"
           className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-[#39ff88]' : 'bg-white/20'}`}
@@ -78,25 +89,18 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
       {on && !message && (
         <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] p-2.5" data-testid="engine-results" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
-            <span data-testid="engine-score" className="text-lg font-bold tabular-nums text-white">
+            <span dir="ltr" data-testid="engine-score" className="text-lg lg:leading-5 font-bold tabular-nums text-white">
               {top ? formatScore(top) : '…'}
             </span>
             <span data-testid="engine-depth" className="text-xs font-semibold tabular-nums text-white/60">
               {state.status === 'done' ? `Depth ${state.depth}` : `Depth ${state.depth} / ${ENGINE_DEPTH}`}
             </span>
           </div>
-          <div
-            className="flex h-2 overflow-hidden rounded-full bg-[#2e2e2e]"
-            role="img"
-            aria-label={top ? `Evaluation ${formatScore(top)} for White` : 'Evaluation not known yet'}
-          >
-            <div data-testid="engine-bar" className="h-full bg-white transition-[width] duration-300" style={{ width: `${share}%` }} />
-          </div>
-          <ul className="flex flex-col gap-0.5" data-testid="engine-lines">
+          <ul className="flex flex-col gap-0.5" data-testid="engine-lines" dir="ltr">
             {state.lines.map((line) => {
               const san = pvToSan(fen, line.pv, 8);
               return (
-                <li key={line.multipv}>
+                <li key={line.multipv} className={line.multipv > 2 ? SHORT_HIDES : undefined}>
                   <button
                     type="button"
                     data-testid={`engine-line-${line.multipv}`}

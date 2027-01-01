@@ -299,7 +299,7 @@ export const PAGES: PageMeta[] = [
     path: '/analysis',
     title: 'Chess Board Analysis With Stockfish | Chess Tactics Guide',
     description:
-      'Board analysis: set up or load any chess position, play moves on the board and check them with the Stockfish engine.',
+      'Board analysis: load a game or any chess position and see every move rated with Stockfish, from brilliant to blunder. Free.',
     indexable: true,
     kind: 'app',
     priority: 0.8,

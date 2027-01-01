@@ -1,0 +1,130 @@
+// How good every move of a game was, in the words chess players know: brilliant, great, best, ... blunder (Board Analysis). Read from the
+// scores of the engine before and after the move, as a chance to win (combination.ts). Pure code, tested without an engine.
+import { Chess } from 'chess.js';
+import type { EngineLine } from '../engine/uci.ts';
+import { exchange, isSimple, lookAt, MATE, scoreOf, winChance } from './combination.ts';
+
+export const MOVE_RATINGS = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder', 'forced'] as const;
+export type MoveRating = (typeof MOVE_RATINGS)[number];
+
+/** How much of the chance to win (0..1) a move may give away and still be called so. The last three are the limits of Lichess. */
+export const EXCELLENT_DROP = 0.02;
+export const INACCURACY_DROP = 0.05;
+export const MISTAKE_DROP = 0.1;
+export const BLUNDER_DROP = 0.15;
+/** Great: the second best move is worse by this much. */
+const ONLY_GOOD_MOVE = 0.15;
+/** Brilliant: at least this much is offered (pawns), the side stands at least level after it, and no other move wins as easily. */
+const OFFER = 2;
+const STILL_FINE = 0.5;
+const WON_ANYWAY = 0.93;
+/** Miss: the chance the other side gave away was worth this much, and the position after it is not lost. */
+const HAD_CHANCE = 0.7;
+const NOT_LOST = 0.35;
+
+/** What the engine says about one position, for the side to move: its two best lines, best first. None when the game is over there. */
+export interface PositionLook {
+  lines: EngineLine[];
+}
+
+export interface RatedMove {
+  rating: MoveRating;
+  /** The best move there (UCI), when the one played was an inaccuracy or worse. */
+  better?: string;
+  /** 0..100, as Lichess counts the accuracy of one move. */
+  accuracy: number;
+  /** How much of the chance to win the move gave away. */
+  drop: number;
+}
+
+/** The score of a position for the side to move, also when the game is over there. */
+export function scoreAt(fen: string, look: PositionLook): number {
+  if (look.lines.length > 0) return scoreOf(look.lines[0]);
+  return new Chess(fen).isCheckmate() ? -10000 : 0;
+}
+
+/** What the other side can win at once after this move, less what the move itself took, in pawns. Pawns left hanging do not count. */
+export function offered(before: string, uci: string): number {
+  const chess = new Chess(before);
+  const mine = chess.turn();
+  const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  const took = move.captured ? { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }[move.captured] : 0;
+  let most = 0;
+  for (const row of chess.board()) {
+    for (const piece of row) {
+      if (piece && piece.color === mine && piece.type !== 'p' && piece.type !== 'k') most = Math.max(most, exchange(chess, piece.square));
+    }
+  }
+  return most - took;
+}
+
+/** The accuracy of one move, 0..100 (the formula Lichess has published). */
+export function accuracyOf(drop: number): number {
+  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-4.354 * drop) - 3.1669));
+}
+
+export interface MoveToRate {
+  /** The position before the move, and what the engine says there. */
+  before: string;
+  look: PositionLook;
+  uci: string;
+  /** The position after it, and what the engine says there. */
+  after: string;
+  lookAfter: PositionLook;
+  /** The move is in the lines of the Opening Trainer, and so were all before it. */
+  book?: boolean;
+  /** The move of the other side just before: where it went, and how much it gave away. */
+  last?: { to: string; drop: number };
+}
+
+export function rateMove({ before, look, uci, after, lookAfter, book = false, last }: MoveToRate): RatedMove {
+  const chess = new Chess(before);
+  const best = look.lines[0];
+  const bestScore = scoreAt(before, look);
+  const second = look.lines[1] ? scoreOf(look.lines[1]) : null;
+  const isBest = best?.pv[0] === uci;
+  // The move the engine has as its second best has a score of the same search: surer than the one of the next position.
+  const score = isBest ? bestScore : look.lines[1]?.pv[0] === uci ? scoreOf(look.lines[1]) : -scoreAt(after, lookAfter);
+  const mates = new Chess(after).isCheckmate();
+  const chances = isBest || mates ? 0 : Math.max(0, winChance(bestScore) - winChance(score));
+  // Walking into a mate is never a small thing, also when the position was bad already (the limits of Lichess).
+  const walkedIn = chances > 0 && score <= -MATE && bestScore > -MATE ? (bestScore < -999 ? INACCURACY_DROP : bestScore < -700 ? MISTAKE_DROP : BLUNDER_DROP) : 0;
+  const drop = Math.max(chances, walkedIn);
+  const accuracy = accuracyOf(drop);
+  const better = isBest || mates || drop < INACCURACY_DROP ? undefined : best?.pv[0];
+  const as = (rating: MoveRating): RatedMove => ({ rating, accuracy, drop, ...(better ? { better } : {}) });
+
+  if (chess.moves().length === 1) return as('forced');
+  if (book && drop < MISTAKE_DROP) return as('book');
+  if (drop < EXCELLENT_DROP) {
+    const chance = winChance(score);
+    const easy = second !== null && winChance(second) >= WON_ANYWAY;
+    if (!mates && chance >= STILL_FINE && !easy && offered(before, uci) >= OFFER) return as('brilliant');
+    if (isBest && second !== null && winChance(bestScore) - winChance(second) >= ONLY_GOOD_MOVE && !isSimple(chess, lookAt(chess, uci), last?.to ?? '')) return as(mates ? 'best' : 'great');
+    return as(isBest || mates ? 'best' : 'excellent');
+  }
+  if (drop < INACCURACY_DROP) return as('good');
+  if (drop < MISTAKE_DROP) return as('inaccuracy');
+  const gift = last !== undefined && last.drop >= MISTAKE_DROP && (bestScore >= MATE || winChance(bestScore) >= HAD_CHANCE);
+  if (gift && winChance(score) >= NOT_LOST) return as('miss');
+  return as(drop < BLUNDER_DROP ? 'mistake' : 'blunder');
+}
+
+/** The position without the two move counters: the same one by another order of moves is the same. */
+export const positionKey = (fen: string): string => fen.split(' ').slice(0, 4).join(' ');
+
+export interface SideSummary {
+  /** 0..100, null when the side has not moved. */
+  accuracy: number | null;
+  counts: Partial<Record<MoveRating, number>>;
+}
+
+/** The moves of a side together: how many of each kind, and its accuracy (half the plain mean, half the harmonic one, so one blunder counts). */
+export function summarize(moves: RatedMove[]): SideSummary {
+  const counts: SideSummary['counts'] = {};
+  for (const { rating } of moves) counts[rating] = (counts[rating] ?? 0) + 1;
+  if (moves.length === 0) return { accuracy: null, counts };
+  const mean = moves.reduce((sum, m) => sum + m.accuracy, 0) / moves.length;
+  const harmonic = moves.length / moves.reduce((sum, m) => sum + 1 / Math.max(1, m.accuracy), 0);
+  return { accuracy: Math.round((mean + harmonic) / 2), counts };
+}

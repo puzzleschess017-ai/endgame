@@ -50,7 +50,7 @@ export function cameUp(best: number, before: number, margin = 0): boolean {
 const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
 /** What the captures on one square bring to the side to move, in pawns, when both sides take with the cheapest piece and stop in time. */
-function exchange(chess: Chess, square: string): number {
+export function exchange(chess: Chess, square: string): number {
   const take = chess
     .moves({ verbose: true })
     .filter((m) => m.to === square && m.captured)
