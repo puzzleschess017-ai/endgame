@@ -23,6 +23,7 @@ import {
   type LegendGame,
 } from '../legends';
 import { guessOptions, moveSquares } from '../legends/guess';
+import { scrollToShow } from '../utils/scrollToShow';
 import ShareButton from '../components/ShareButton';
 import type { ShareCardSpec } from '../utils/shareCard';
 
@@ -423,6 +424,26 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
     }
   }, [ply]);
 
+  // A key moment opens its question on the board and in the card. Either can be off the screen (the page is long), and then
+  // only the number of the move was seen and no moves to choose from: the page moves just enough to show both.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
+  const showQuestion = useCallback(() => {
+    const board = boardRef.current?.getBoundingClientRect();
+    const card = noteRef.current?.getBoundingClientRect();
+    if (!board || !card) return;
+    const by = scrollToShow(board, card, window.innerHeight, window.innerWidth >= 1280 ? 80 : 0);
+    if (by !== 0) window.scrollBy({ top: by, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, []);
+  const jump = (next: number) => {
+    setPlaying(false);
+    go(next);
+    requestAnimationFrame(showQuestion);
+  };
+  useEffect(() => {
+    if (quiz) showQuestion();
+  }, [quiz, showQuestion]);
+
   useEffect(() => {
     if (justAnswered !== null && justAnswered !== ply) setJustAnswered(null);
   }, [ply, justAnswered]);
@@ -472,10 +493,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
       return (
         <button
           type="button"
-          onClick={() => {
-            setPlaying(false);
-            go(hiddenFrom);
-          }}
+          onClick={() => jump(hiddenFrom)}
           aria-current={current ? 'true' : undefined}
           aria-label={i === hiddenFrom ? 'Hidden move: open the question' : 'Hidden move'}
           title="Answer the question first"
@@ -530,7 +548,7 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
-          <div key={celebrate ? `glow-${ply}` : 'board'} className={`mx-auto w-full max-w-[520px] rounded-lg ${celebrate ? 'guess-glow' : ''}`}>
+          <div ref={boardRef} key={celebrate ? `glow-${ply}` : 'board'} className={`mx-auto w-full max-w-[520px] rounded-lg ${celebrate ? 'guess-glow' : ''}`}>
             <DiagramBoard
               fen={position.fen}
               orientation={orientation}
@@ -569,7 +587,45 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <div className={`${CARD} min-h-[132px] p-4 ${celebrate ? 'goal-celebrate' : ''}`} aria-live="polite" data-testid="game-note">
+          {options.size > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+              <label className="flex cursor-pointer items-center gap-2 text-white/80">
+                <input type="checkbox" checked={guessing} onChange={(e) => setGuessing(e.target.checked)} className="h-4 w-4 accent-[#39ff88]" data-testid="guess-toggle" />
+                Guess the key moves
+              </label>
+              {guessing && answers.size > 0 && (
+                <span className="tabular-nums text-[#39ff88]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
+              )}
+              {allAnswered && (
+                <div className="w-full" data-testid="guess-share">
+                  <ShareButton
+                    text={`I found ${correct} of ${options.size} key moves in ${gameTitle(game)}, ${game.place}. Can you find them? https://www.chesstacticsguide.com${gamePath(legend, game)}`}
+                    label="Share your score"
+                    card={shareCard}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {keyMoments.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2" data-testid="key-moments">
+              <span className="text-xs font-bold uppercase tracking-wider text-white/60">Key moments</span>
+              {keyMoments.map((n) => (
+                <button
+                  key={n.ply}
+                  type="button"
+                  onClick={() => jump(n.ply)}
+                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0a0a0a]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
+                >
+                  {guessing && options.has(n.ply) && !answers.has(n.ply) ? moveLabel(n.ply, '?') : moveLabel(n.ply, n.san)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* The question stands right under the key moments, so a click on one shows its moves there. On a phone it stays next to the board. */}
+          <div ref={noteRef} className={`${CARD} order-first min-h-[132px] p-4 lg:order-none ${celebrate ? 'goal-celebrate' : ''}`} aria-live="polite" data-testid="game-note">
             {quiz ? (
               <div data-testid="guess-quiz">
                 <p className="flex items-center gap-1.5 text-sm font-bold text-amber-300">
@@ -622,43 +678,6 @@ function GameView({ legend, game, index }: { legend: Legend; game: LegendGame; i
               </>
             )}
           </div>
-
-          {options.size > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-              <label className="flex cursor-pointer items-center gap-2 text-white/80">
-                <input type="checkbox" checked={guessing} onChange={(e) => setGuessing(e.target.checked)} className="h-4 w-4 accent-[#39ff88]" data-testid="guess-toggle" />
-                Guess the key moves
-              </label>
-              {guessing && answers.size > 0 && (
-                <span className="tabular-nums text-[#39ff88]" data-testid="guess-score">{`${correct} of ${options.size} found`}</span>
-              )}
-              {allAnswered && (
-                <div className="w-full" data-testid="guess-share">
-                  <ShareButton
-                    text={`I found ${correct} of ${options.size} key moves in ${gameTitle(game)}, ${game.place}. Can you find them? https://www.chesstacticsguide.com${gamePath(legend, game)}`}
-                    label="Share your score"
-                    card={shareCard}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-
-          {keyMoments.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2" data-testid="key-moments">
-              <span className="text-xs font-bold uppercase tracking-wider text-white/60">Key moments</span>
-              {keyMoments.map((n) => (
-                <button
-                  key={n.ply}
-                  type="button"
-                  onClick={() => { setPlaying(false); go(n.ply); }}
-                  className={`rounded-lg border px-2.5 py-1 text-sm font-bold tabular-nums ${n.ply === ply ? 'border-[#39ff88] bg-[#39ff88] text-[#0a0a0a]' : 'border-[#39ff88]/40 text-[#39ff88] hover:border-[#39ff88]'}`}
-                >
-                  {guessing && options.has(n.ply) && !answers.has(n.ply) ? moveLabel(n.ply, '?') : moveLabel(n.ply, n.san)}
-                </button>
-              ))}
-            </div>
-          )}
 
           <div className={`${CARD} relative max-h-[300px] overflow-y-auto p-2 lg:max-h-[360px]`} data-testid="move-list">
             <ol className="grid grid-cols-[2.4rem_1fr_1fr] gap-y-0.5">
