@@ -45,6 +45,20 @@ describe('a game from its link', () => {
     }
     for (const n of [10001, 10120, 10170, 99999]) assert.equal((await open(`https://www.chess.com/game/live/${n}`, routes)).result.ok, false);
   });
+  it('is found also when the numbers come from two rows at once', async () => {
+    // Every month has games of a fast row and of one four months behind it, as Chess.com has had them since 2025.
+    const two = Object.fromEntries(months.map((m, i) => [m, { body: { games: [game(10500 + i * 100), game(10101 + i * 100), ...(i % 3 === 0 ? [game(10570 + i * 100)] : [])] } }]));
+    for (let i = 0; i < 10; i++) {
+      for (const n of [10500 + i * 100, 10101 + i * 100]) assert.ok((await open(`https://www.chess.com/game/live/${n}`, { ...routes, ...two })).result.ok, String(n));
+    }
+  });
+  it('months of daily games only do not lead the wrong way', async () => {
+    const daily = { games: [{ ...game(1), url: 'https://www.chess.com/game/daily/86998824' }] };
+    for (let i = 0; i < 10; i++) {
+      const only = Object.fromEntries(months.map((m, k) => [m, { body: k === i ? { games: [game(10100 + i * 100)] } : k % 2 ? daily : { games: [game(10150 + k * 100)] } }]));
+      assert.ok((await open(`https://www.chess.com/game/live/${10100 + i * 100}`, { ...routes, ...only })).result.ok, String(i));
+    }
+  });
   it('a UUID says its month', async () => {
     const id = '43735ca7-eda0-11f1-85e4-2495a101000f';
     assert.equal(new Date(timeOfUuid(id)!).toISOString().slice(0, 10), '2026-12-01');
