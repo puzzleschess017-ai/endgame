@@ -16,7 +16,7 @@ import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
 import NextPuzzleClock from '../components/NextPuzzleClock';
-import { PremiumOfferButton, PremiumOfferLink } from '../components/PremiumOffer';
+import { PremiumOfferButton } from '../components/PremiumOffer';
 import RemindByEmail from '../components/RemindByEmail';
 import { useAuth } from '../auth';
 import {
@@ -347,11 +347,11 @@ export default function MateInTwoPage() {
       <PremiumOfferButton from="mate2" className="!leading-tight" />
     </div>
   );
-  // How many of the day's free puzzles are played and what Premium opens: always right under the buttons, while a puzzle is open, when it
-  // is solved and after its solution.
+  // How many of the day's free puzzles are played: always right under the buttons, while a puzzle is open, when it is solved and after its
+  // solution. Premium is offered only when all of them are played.
   const todayLine = tier === 'free' && !locked && !(finished && lastOne) && (
-    <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today-line">
-      <span data-testid="mate2-today">{`${played.today.size} of ${A_DAY} free puzzles today.`}</span> <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
+    <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today">
+      {`${played.today.size} of ${A_DAY} free puzzles today.`}
     </p>
   );
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
