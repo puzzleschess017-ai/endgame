@@ -8,7 +8,7 @@ import { useAuth } from '../auth';
 import { noteOffer } from '../utils/noteOffer';
 import { usePremiumOpen } from './PremiumBuy';
 
-export type OfferPlace = 'home' | 'top' | 'games' | 'mate2' | 'mate2-line' | 'review' | 'woodpecker' | 'woodpecker-save' | 'blindfold' | 'drills' | 'endgames' | 'eval' | 'blunder' | 'training';
+export type OfferPlace = 'home' | 'top' | 'games' | 'mate2' | 'mate2-line' | 'review' | 'woodpecker' | 'woodpecker-save' | 'blindfold' | 'drills' | 'endgames' | 'eval' | 'blunder';
 
 const BUTTON_CLASS =
   'btn-shine [--glow:252,211,77] w-full min-h-[44px] rounded-xl bg-amber-300 hover:bg-amber-200 px-4 py-2 text-[#0d0d0d] text-[15px] font-bold text-center flex items-center justify-center gap-2 no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300';
