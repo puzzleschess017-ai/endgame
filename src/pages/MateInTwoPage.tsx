@@ -16,7 +16,8 @@ import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
 import NextPuzzleClock from '../components/NextPuzzleClock';
-import PremiumOffer, { PremiumOfferButton, PremiumOfferLink } from '../components/PremiumOffer';
+import { PremiumOfferButton, PremiumOfferLink } from '../components/PremiumOffer';
+import RemindByEmail from '../components/RemindByEmail';
 import { useAuth } from '../auth';
 import {
   isLocked,
@@ -321,14 +322,31 @@ export default function MateInTwoPage() {
     guestText
   ) : (
     <>
-      <span>{`You have played your ${A_DAY} free puzzles for today. Premium opens all ${MATE_POSITIONS.length} now.`}</span>{' '}
-      <span className="whitespace-nowrap font-medium text-white/75">
-        <span>{`${A_DAY} new ones in`}</span> <NextPuzzleClock className="font-bold text-white" testId="mate2-clock" />
+      <span className="block text-[17px] font-bold text-white leading-snug">
+        <span>{`${A_DAY} new puzzles in`}</span> <NextPuzzleClock className="whitespace-nowrap text-[#39ff88]" testId="mate2-clock" />
       </span>
+      <span className="block mt-0.5 text-[13px] font-medium text-white/80 leading-snug">{`You have played your ${A_DAY} free puzzles for today. Premium opens all ${MATE_POSITIONS.length} now.`}</span>
     </>
   );
-  const lockedButtons = guest ? <GuestButtons path="/mate-in-2" /> : <PremiumOfferButton from="mate2" className="!min-h-[42px] !py-1.5" />;
-  const lockedBox = guest ? <GuestTrialEnd path="/mate-in-2" text={guestText} /> : <PremiumOffer from="mate2" text={lockedText} />;
+  // For a free account the way on is to come back: first the reminder, then Premium. In one row they are as high as the row of buttons
+  // they take the place of.
+  const lockedButtons = guest ? (
+    <GuestButtons path="/mate-in-2" />
+  ) : (
+    <div className="grid grid-flow-col auto-cols-fr gap-2" data-testid="mate2-way-on">
+      <RemindByEmail half />
+      <PremiumOfferButton from="mate2" className="min-w-0 !min-h-[42px] !gap-1.5 !px-2 !py-1 !text-sm !leading-[1.15]" />
+    </div>
+  );
+  const lockedBox = guest ? (
+    <GuestTrialEnd path="/mate-in-2" text={guestText} />
+  ) : (
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-testid="mate2-way-on">
+      <p>{lockedText}</p>
+      <RemindByEmail />
+      <PremiumOfferButton from="mate2" className="!leading-tight" />
+    </div>
+  );
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
   const actions = !finished && !locked && (
     <div className="flex gap-2" data-testid="mate2-actions">
@@ -358,7 +376,7 @@ export default function MateInTwoPage() {
   const next = lastOne ? (
     wide ? (
       <>
-        <p className="text-sm font-semibold leading-snug text-white">{lockedText}</p>
+        <p className="text-sm font-semibold leading-snug text-white" data-testid="mate2-day-done">{lockedText}</p>
         {lockedButtons}
       </>
     ) : (

@@ -23,6 +23,7 @@ const wants = (more: Partial<DailyMail> = {}): DailyMail => ({ lang: 'en', tz: '
 interface User {
   id: string;
   email: string;
+  created_at?: string;
   app_metadata: Record<string, unknown>;
 }
 
@@ -197,6 +198,23 @@ describe('the sending', () => {
     assert.ok(!JSON.stringify(body).includes('service'));
   });
 
+  it('tells an account without Premium that its new free puzzles are open', async () => {
+    const { w, mails, users } = world([account(ANA, 'ana@example.com', wants()), account(BO, 'bo@example.com', wants())]);
+    const page = { lang: 'en', tz: 'Europe/Belgrade', solved: '' };
+    await mails.tell(ANA, page);
+    await mails.tell(BO, page, true);
+    assert.deepEqual(users.map((user) => kept(user).mail?.premium), [undefined, true]);
+    w.now += 13 * HOUR;
+    assert.equal(await mails.run(), 2);
+    const [ana, bo] = ['ana@example.com', 'bo@example.com'].map((to) => w.mails.find((mail) => mail.body.to[0] === to)!.body.text as string);
+    assert.ok(ana.includes(`Mate in 2: 10 new puzzles are waiting today: ${SITE}/mate-in-2?utm_source=daily-mail&utm_medium=email#mail=${ANA}.`));
+    assert.ok(!bo.includes('/mate-in-2'));
+    // It stays so when the puzzle has gone out, until a visit without Premium.
+    assert.equal(kept(users[1]).mail?.premium, true);
+    await mails.tell(BO, page);
+    assert.equal(kept(users[1]).mail?.premium, undefined);
+  });
+
   it('runs at most once in five minutes, and does not pass the limit of a day: who was here last comes first', async () => {
     const people = Array.from({ length: 230 }, (_, i) => account(`${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`, `u${i}@example.com`, wants({ seen: EVENING - (i % 100) * HOUR })));
     const { w, mails } = world(people, 90);
@@ -271,6 +289,15 @@ describe('the thanks for signing up', () => {
     assert.equal(await mails.run(), 1);
   });
 
+  it('do not go to an account that is older than a day: it turns the reminder on later', async () => {
+    const made = (hours: number) => new Date(EVENING - hours * HOUR).toISOString();
+    const { w, mails, users } = world([{ ...account(ANA, 'ana@example.com'), created_at: made(25) }, { ...account(BO, 'bo@example.com'), created_at: made(1) }]);
+    for (const { id } of users) assert.equal(await mails.tell(id, { ...page, on: true }), 'on');
+    assert.deepEqual(w.mails.map((mail) => mail.body.to), [['bo@example.com']]);
+    w.now += 13 * HOUR;
+    assert.equal(await mails.run(), 2);
+  });
+
   it('never stand in the way of the answer, and leave emails for the others', async () => {
     const loud = console.error;
     console.error = () => {};
@@ -309,11 +336,16 @@ describe('the emails', () => {
     // The picture and the button go to the same place.
     assert.equal(plain(email.html).split(`href="${link}"`).length, 3);
     for (const part of [plain(email.html), email.text]) assert.ok(part.includes(link) && part.includes(parts.offUrl));
+    // The new free puzzles, only when there are any.
+    const more = `${SITE}/mate-in-2?utm_source=daily-mail&utm_medium=email#mail=id.sign`;
+    const both = dailyEmail({ ...parts, mates: 10 });
+    for (const part of [plain(both.html), both.text]) assert.ok(part.includes(link) && part.includes(more) && part.includes('Mate in 2: 10 new puzzles are waiting today'));
+    for (const part of [plain(email.html), email.text]) assert.ok(!part.includes(more) && !part.includes('waiting today'));
   });
 
   it('is written in every language of the site, every word of it', () => {
     const lines = (lang: SiteLang) =>
-      [dailyEmail({ ...parts, lang }), welcomeEmail({ ...parts, lang, daily: true, solved: false }), welcomeEmail({ ...parts, lang, daily: false, solved: true })].flatMap((email) => {
+      [dailyEmail({ ...parts, lang, mates: 10 }), welcomeEmail({ ...parts, lang, daily: true, solved: false }), welcomeEmail({ ...parts, lang, daily: false, solved: true })].flatMap((email) => {
         const button = email.html.match(/border-radius:10px">([^<]+)<\/a>/)![1];
         return [email.subject, button, ...email.text.split('\n\n').filter((line) => !line.startsWith('http')).map((line) => line.replace(/: http.*/, ''))];
       });

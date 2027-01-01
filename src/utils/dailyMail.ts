@@ -1,14 +1,16 @@
-// The daily puzzle by email (server/dailyMail.ts), seen from the page: the answer given in the form that makes an account, and telling
-// the server that the player is here.
+// The daily puzzle by email (server/dailyMail.ts), seen from the page: the answer given in the form that makes an account or at the end
+// of the free puzzles of the day (RemindByEmail), and telling the server that the player is here.
 import { auth, authHeaders } from '../auth';
 import { currentLang } from '../i18n';
 import { loadDailyResult, puzzleDay } from './daily';
 import { PROGRESS_EVENT } from './xp';
 
 /** on or off; new: this account was never asked; closed: the server cannot send emails. */
-type MailState = 'on' | 'off' | 'new' | 'closed';
+export type MailState = 'on' | 'off' | 'new' | 'closed';
 
 const KEPT_KEY = 'ctg_daily_mail_v1';
+/** The server has said something new. */
+const KEPT_EVENT = 'ctg-daily-mail';
 /** How often the server hears that the player is here. */
 const TELL_MS = 12 * 3_600_000;
 const RETRY_MS = 5 * 60_000;
@@ -40,11 +42,30 @@ function keep(kept: Kept): void {
   } catch {
     // storage blocked: the server is simply told more often
   }
+  window.dispatchEvent(new Event(KEPT_EVENT));
 }
 
 const userNow = () => auth.getState().session?.userId ?? null;
 /** A sign-in that has just run out is renewed in a moment, and `look` comes again then. */
 const isValid = () => (auth.getState().session?.expiresAt ?? 0) * 1000 > Date.now();
+
+/** What the server said last about the signed-in account; null: nothing yet. An answer that is still on its way counts as heard. */
+export function dailyMailState(): MailState | null {
+  const user = userNow();
+  const kept = user ? readKept(user) : null;
+  if (!kept) return null;
+  return kept.wanted === undefined ? kept.state : kept.wanted ? 'on' : 'off';
+}
+
+/** Calls `run` whenever dailyMailState() may have changed. Returns how to stop. */
+export function onDailyMailState(run: () => void): () => void {
+  const stop = auth.subscribe(run);
+  window.addEventListener(KEPT_EVENT, run);
+  return () => {
+    stop();
+    window.removeEventListener(KEPT_EVENT, run);
+  };
+}
 
 /** Today's puzzle, when it is solved: it is not sent any more. */
 function solvedToday(): string {
@@ -134,7 +155,7 @@ export async function hasAnswered(): Promise<boolean> {
   return state === 'on' || state === 'off';
 }
 
-/** The new account answers. Should the server not hear it now, it is told again later (watchDailyMail). */
+/** The player answers. Should the server not hear it now, it is told again later (watchDailyMail). */
 export const answerDailyMail = (wanted: boolean): void => say(wanted);
 
 // ---- Opened from an email ----

@@ -1,7 +1,7 @@
 // The emails to a player: thanks for signing up, once, and the daily puzzle every morning, to everybody who wants it.
 //
-//   1. "Email me the daily puzzle" is ticked in the form that makes an account (src/pages/LoginPage.tsx). Whoever does not want it takes
-//      the tick away; nothing more is asked on the site after that. With the answer the thanks go out, whatever it was
+//   1. "Email me the daily puzzle" is ticked in the form that makes an account (src/pages/LoginPage.tsx); with the answer the thanks go
+//      out, whatever it was. "Remind me by email" at the end of the free puzzles of the day (Mate in 2) turns it on too
 //   2. the answer is kept with the account in Supabase (`ctg_daily_mail` in its app_metadata), which only the server can write: no
 //      table is needed. Beside it stand the language, the time zone and when the player was last here, which the page tells about
 //      twice a day (src/utils/dailyMail.ts)
@@ -11,6 +11,7 @@
 // Needs the two keys of the password email (server/passwordReset.ts). Without them nobody is asked and nothing is sent.
 import crypto from 'node:crypto';
 import { isLocalizedLang, type SiteLang } from '../src/i18n/paths.ts';
+import { ACCESS } from '../src/utils/access.ts';
 import { dayKey } from './daily.ts';
 import { dailyEmail, welcomeEmail, type Email } from './emails.ts';
 import type { ResetSettings } from './passwordReset.ts';
@@ -28,6 +29,8 @@ export interface DailyMail {
   day: string;
   /** The last daily puzzle the player solved on the site. */
   solved: string;
+  /** Had Premium at the last visit: it has no free puzzles of the day to come back for. */
+  premium?: true;
 }
 
 /** new: this account was never asked. */
@@ -62,7 +65,7 @@ export function parseDailyMail(value: unknown): { state: MailState; mail: DailyM
   const kept = value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
   if (!kept) return { state: 'new', mail: null };
   if (kept.on !== true || typeof kept.seen !== 'number' || !cleanDay(kept.day)) return { state: 'off', mail: null };
-  return { state: 'on', mail: { lang: cleanLang(kept.lang), tz: cleanZone(kept.tz), seen: kept.seen, day: cleanDay(kept.day), solved: cleanDay(kept.solved) } };
+  return { state: 'on', mail: { lang: cleanLang(kept.lang), tz: cleanZone(kept.tz), seen: kept.seen, day: cleanDay(kept.day), solved: cleanDay(kept.solved), ...(kept.premium === true ? { premium: true as const } : {}) } };
 }
 
 // ---- When ----
@@ -141,7 +144,7 @@ export function createDailyMails({ settings, puzzleOf, limit = MOST_A_DAY, fetch
   const keptBy = (user: Record<string, unknown>) => parseDailyMail((user.app_metadata as Record<string, unknown> | undefined)?.[DAILY_MAIL_KEY]);
   const read = async (userId: string) => {
     const user = await ask(`/${userId}`);
-    return { ...keptBy(user), email: typeof user.email === 'string' ? user.email : '' };
+    return { ...keptBy(user), email: typeof user.email === 'string' ? user.email : '', made: Date.parse(String(user.created_at)) };
   };
   /** Supabase changes only the keys it is given: the rest of the app_metadata (the subscription) stays as it is. */
   const write = (userId: string, mail: DailyMail | null) => ask(`/${userId}`, { method: 'PUT', body: { app_metadata: { [DAILY_MAIL_KEY]: mail ? { on: true, ...mail } : { on: false } } } });
@@ -186,7 +189,8 @@ export function createDailyMails({ settings, puzzleOf, limit = MOST_A_DAY, fetch
   /** sent: Resend has it, or will never take it (a bad address). stop: it takes nothing now, so the rest waits for the next run. */
   async function send({ id, email, mail }: Reader, day: string, puzzle: { fen: string; moves: string }): Promise<'sent' | 'stop'> {
     // Should two servers run at the same moment (during a deploy), Resend sends it once; 409: this very email has gone out already.
-    const res = await deliver(id, email, `daily-${id}-${day}`, dailyEmail({ ...linksOf(id, mail.lang), day, puzzle }), true);
+    const mates = mail.premium ? undefined : ACCESS.free.mate2.most;
+    const res = await deliver(id, email, `daily-${id}-${day}`, dailyEmail({ ...linksOf(id, mail.lang), day, puzzle, mates }), true);
     return res.ok || [400, 409, 422].includes(res.status) ? 'sent' : 'stop';
   }
 
@@ -209,17 +213,17 @@ export function createDailyMails({ settings, puzzleOf, limit = MOST_A_DAY, fetch
   let ranAt = 0;
 
   return {
-    /** What the page of a signed-in player says: that the player is here, and with `on` (a new account) also whether it is wanted. */
-    async tell(userId: string, body: Record<string, unknown>): Promise<MailState> {
+    /** What the page of a signed-in player says: that the player is here, and with `on` (an answer) also whether it is wanted. */
+    async tell(userId: string, body: Record<string, unknown>, premium = false): Promise<MailState> {
       if (!USER_ID.test(userId)) return 'new';
       const kept = await read(userId);
       const on = typeof body.on === 'boolean' ? body.on : kept.state === 'on';
       if (typeof body.on !== 'boolean' && !on) return kept.state;
       const [lang, tz, solved, old] = [cleanLang(body.lang), cleanZone(body.tz), cleanDay(body.solved), kept.mail];
-      if (on) await write(userId, { lang, tz, seen: now(), day: old?.day ?? dayOfStart(tz, now()), solved: solved || (old?.solved ?? '') });
+      if (on) await write(userId, { lang, tz, seen: now(), day: old?.day ?? dayOfStart(tz, now()), solved: solved || (old?.solved ?? ''), ...(premium ? { premium } : {}) });
       else if (kept.state !== 'off') await write(userId, null);
-      // The first answer of an account comes when it is made.
-      if (kept.state === 'new') await thank(userId, kept.email, { lang, daily: on, solved: solved === dayKey(new Date(now())) });
+      // The first answer of an account comes when it is made. An older one, never asked before, is not thanked for signing up.
+      if (kept.state === 'new' && !(now() - kept.made > DAY)) await thank(userId, kept.email, { lang, daily: on, solved: solved === dayKey(new Date(now())) });
       return on ? 'on' : 'off';
     },
 

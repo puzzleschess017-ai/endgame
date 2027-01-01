@@ -392,12 +392,14 @@ With the same two keys (`SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`) every new
 at once, and then the daily puzzle by email (`server/dailyMail.ts`; how they look is in `server/emails.ts`).
 
 "Email me the daily puzzle" is ticked in the sign-up form; an account made with Google or Lichess from the Log in tab, which has no such
-box, is asked once on the screen after it. That is the only place: afterwards the link in every email turns it off (`/unsubscribe`), and
-so does the *Unsubscribe* button of Gmail and others. The thanks go out with that answer, also when it is no; then they say nothing about
+box, is asked once on the screen after it. Later "Remind me by email" turns it on, under the last of the free puzzles of the day in
+Mate in 2 (`src/components/RemindByEmail.tsx`). The link in every email turns it off (`/unsubscribe`), and so does the *Unsubscribe*
+button of Gmail and others. The thanks go out with that answer, also when it is no; then they say nothing about
 the daily puzzle. At most half as many thanks as daily puzzles go out in a day, should somebody make accounts by the hundred.
 
 - **What is sent**: the position of the day as a picture (`server/boardImage.ts`, inside the email), in the language of the player.
-  The button opens `/daily/<day>`, which is the daily puzzle on that day and its page in the archive later.
+  The button opens `/daily/<day>`, which is the daily puzzle on that day and its page in the archive later. An account without
+  Premium also reads that its new free puzzles of Mate in 2 are open, with a link to them.
 - **When**: once a day, from 9 to 21 o'clock where the player lives, but not when the puzzle of the day is solved already, and not to
   somebody who has not been on the site for 30 days (it goes on with the next visit).
 - **Where it is kept**: in the `app_metadata` of the account (`ctg_daily_mail`), so no table is needed. The page of a signed-in
