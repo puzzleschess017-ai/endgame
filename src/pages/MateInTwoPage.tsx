@@ -347,32 +347,41 @@ export default function MateInTwoPage() {
       <PremiumOfferButton from="mate2" className="!leading-tight" />
     </div>
   );
+  // How many of the day's free puzzles are played and what Premium opens: always right under the buttons, while a puzzle is open, when it
+  // is solved and after its solution.
+  const todayLine = tier === 'free' && !locked && !(finished && lastOne) && (
+    <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today-line">
+      <span data-testid="mate2-today">{`${played.today.size} of ${A_DAY} free puzzles today.`}</span> <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
+    </p>
+  );
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.
   const actions = !finished && !locked && (
-    <div className="flex gap-2" data-testid="mate2-actions">
-      <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-prev">
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        onClick={() => setHints({ ...hints, [phase]: true })}
-        disabled={!playable || marked !== null}
-        title="Shows which piece to move"
-        data-testid="mate2-hint"
-        className={`${SECONDARY_BUTTON_CLASS} !w-auto shrink-0 !px-3 flex items-center justify-center gap-1.5 !text-amber-200`}
-      >
-        <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
-      </button>
-      <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} !w-auto min-w-0 flex-1 !px-2 sm:!px-2.5 flex items-center justify-center gap-1.5 leading-tight`}>
-        {/* Not on a phone: without the icon the words fit on one line in every language but one. */}
-        <Eye className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Show solution
-      </button>
-      <button type="button" onClick={() => open(index + 1)} aria-label="Next" title="Next" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-skip">
-        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-      </button>
-    </div>
+    <>
+      <div className="flex gap-2" data-testid="mate2-actions">
+        <button type="button" onClick={() => open(index - 1)} aria-label="Previous" title="Previous" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-prev">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setHints({ ...hints, [phase]: true })}
+          disabled={!playable || marked !== null}
+          title="Shows which piece to move"
+          data-testid="mate2-hint"
+          className={`${SECONDARY_BUTTON_CLASS} !w-auto shrink-0 !px-3 flex items-center justify-center gap-1.5 !text-amber-200`}
+        >
+          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" /> Hint
+        </button>
+        <button type="button" onClick={showSolution} data-testid="mate2-show" className={`${SECONDARY_BUTTON_CLASS} !w-auto min-w-0 flex-1 !px-2 sm:!px-2.5 flex items-center justify-center gap-1.5 leading-tight`}>
+          {/* Not on a phone: without the icon the words fit on one line in every language but one. */}
+          <Eye className="w-4 h-4 shrink-0 max-sm:hidden" aria-hidden="true" /> Show solution
+        </button>
+        <button type="button" onClick={() => open(index + 1)} aria-label="Next" title="Next" className={`${SECONDARY_BUTTON_CLASS} !w-11 shrink-0 !px-0 flex items-center justify-center`} data-testid="mate2-skip">
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </button>
+      </div>
+      {todayLine}
+    </>
   );
-  const todayText = <span data-testid="mate2-today">{`${played.today.size} of ${A_DAY} free puzzles today.`}</span>;
   const next = lastOne ? (
     wide ? (
       <>
@@ -387,12 +396,15 @@ export default function MateInTwoPage() {
       <button type="button" onClick={() => open(upNext)} data-testid="mate2-next" className={`${PRIMARY_BUTTON_CLASS} flex items-center justify-center gap-2`}>
         Next puzzle <ArrowRight className="w-4 h-4" aria-hidden="true" />
       </button>
-      {tier === 'free' && (
-        <p className="mt-2 text-center text-[13px] font-semibold text-white/65">
-          {todayText} <PremiumOfferLink from="mate2-line" text={`Premium opens all ${MATE_POSITIONS.length}`} />
-        </p>
-      )}
+      {todayLine}
     </>
+  );
+  // On a big screen under the numbers, so these stay as high as they can be.
+  const follow = finished && (
+    <div className="grid grid-cols-2 gap-2">
+      <FollowInstagram />
+      <SubscribeYouTube />
+    </div>
   );
   // What stands under the board when a puzzle is over may end below the edge of a phone: bring all of it into view.
   const underBoard = useRef<HTMLDivElement>(null);
@@ -476,7 +488,6 @@ export default function MateInTwoPage() {
                   <p className="font-medium text-white/75" data-testid="mate2-slow">
                     <strong className="font-bold text-amber-300">{hinted ? `With the hint: ${MATE2_HINT_XP} XP.` : `Hard, worth ${MATE2_XP} XP.`}</strong> <span>Take your time: there is no clock. Look at every reply of Black before you move.</span>
                   </p>
-                  {tier === 'free' && <p className="text-[13px] font-semibold text-white/60">{todayText}</p>}
                 </div>
                 {wide && tier !== 'premium' && (
                   <p className={`[grid-area:1/1] font-semibold text-white ${locked ? '' : 'invisible'}`} data-testid="mate2-locked">
@@ -503,7 +514,7 @@ export default function MateInTwoPage() {
           )}
 
           {finished && (
-            <div className="rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 text-sm font-medium text-white/80" data-testid="mate2-solution">
+            <div className="rounded-xl border border-white/10 bg-[#0d0d0d] px-3.5 py-3 lg:py-2 text-sm font-medium text-white/80" data-testid="mate2-solution">
               <p className="font-bold text-white">
                 <span>Solution</span>: <span translate="no">1. {position.key}</span>
               </p>
@@ -517,20 +528,11 @@ export default function MateInTwoPage() {
             </div>
           )}
 
-          {(wide || finished) && (
-            <div className="flex flex-col gap-2">
-              {wide && (finished ? next : locked ? lockedButtons : actions)}
-              {finished && (
-                <div className="grid grid-cols-2 gap-2">
-                  <FollowInstagram />
-                  <SubscribeYouTube />
-                </div>
-              )}
-            </div>
-          )}
+          {wide && <div>{finished ? (lastOne ? <div className="flex flex-col gap-2">{next}</div> : next) : locked ? lockedButtons : actions}</div>}
+          {!wide && follow}
 
-          {/* On a big screen the solution takes the place of the numbers, so the panel always fits without scrolling. */}
-          <div className={`flex flex-col gap-2 border-t border-white/10 pt-4 lg:pt-3 ${finished ? 'lg:hidden' : ''}`}>
+          {/* The numbers stay when a puzzle is over, so any of them can be picked. */}
+          <div className="flex flex-col gap-2 border-t border-white/10 pt-4 lg:pt-3">
             <p className="flex items-center justify-between gap-3 text-sm font-bold text-white">
               <span className="flex items-center gap-2">
                 <Swords className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
@@ -599,6 +601,7 @@ export default function MateInTwoPage() {
               })}
             </div>
           </div>
+          {wide && follow}
         </section>
       }
     />
