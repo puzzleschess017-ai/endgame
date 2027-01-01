@@ -23,7 +23,6 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSyncVersion } from '../sync';
 import { endgameNeeds, FREE_ENDGAMES } from '../utils/access';
 import { markTrainingStart, recordSolvedPuzzle } from '../utils/activity';
-import { recordTraining } from '../utils/dailyTraining';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { ENDGAME_LIST, ENDGAME_HINT_XP, ENDGAME_XP, HOLD_MOVES, endgameState, loadEndgames, saveEndgame, type Endgame, type EndgameGroup, type EndgameState } from '../utils/endgameTrainer';
 import { onStep, stepBack, stepTo, swapStep } from '../utils/pageSteps';
@@ -113,11 +112,8 @@ export default function EndgameTrainerPage() {
     if (next === 'done') {
       playMoveSound('success');
       if (saveEndgame(endgame.id)) {
-        recordSolvedPuzzle(Date.now(), 'endgame');
+        recordSolvedPuzzle();
         addXp(hinted ? ENDGAME_HINT_XP : ENDGAME_XP);
-      } else {
-        // Won once more: no puzzle solved, but the endgame of the day is done.
-        recordTraining('endgame', 1);
       }
       setVersion((v) => v + 1);
     }
