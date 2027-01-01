@@ -3,8 +3,8 @@
 import type { EngineLine } from '../engine/uci';
 import { formatScore, whiteShare } from '../engine/uci';
 
-export default function EvalBar({ line, orientation }: { line: Pick<EngineLine, 'cp' | 'mate'> | null; orientation: 'white' | 'black' }) {
-  const share = line ? whiteShare(line) : 50;
+export default function EvalBar({ line, orientation, won }: { line: Pick<EngineLine, 'cp' | 'mate'> | null; orientation: 'white' | 'black'; /** The side that has given mate: the bar is all its own. */ won?: 'white' | 'black' }) {
+  const share = won ? (won === 'white' ? 100 : 0) : line ? whiteShare(line) : 50;
   const text = line ? formatScore(line).replace(/^[+-]/, '') : '';
   const whiteBetter = share >= 50;
   // The white part grows from White's side of the board.

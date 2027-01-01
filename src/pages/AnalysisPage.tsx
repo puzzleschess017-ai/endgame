@@ -19,6 +19,10 @@ import ChessboardPanel, { type PendingPromotion } from '../components/Chessboard
 import { SEGMENT_FRAME_CLASS, segmentClass, COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import EnginePanel, { bestEngineMove } from '../components/EnginePanel';
 import { useEngine } from '../hooks/useEngine';
+import { useMoveRatings } from '../hooks/useMoveRatings';
+import MoveIcon, { BoardMark, MOVE_LOOKS } from '../components/MoveIcon';
+import ReviewSummary from '../components/ReviewSummary';
+import { pvToSan } from '../engine/uci';
 import EvalBar from '../components/EvalBar';
 import { useAuth } from '../auth';
 import { canUseEngine } from '../utils/access';
@@ -36,6 +40,7 @@ import {
   moveRows,
   parsePgn,
   playMove,
+  positionAt,
   statusAt,
   toEnd,
   toStart,
@@ -59,6 +64,9 @@ function readAutoplayOnImport(): boolean {
     return true;
   }
 }
+
+/** From this many moves on it is a game: how each side played is worth a table. */
+const SUMMARY_FROM = 8;
 
 const NAV_BUTTON_CLASS =
   'py-1.5 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -126,7 +134,7 @@ export default function AnalysisPage() {
       .querySelector('meta[name="description"]')
       ?.setAttribute(
         'content',
-        'Board analysis: set up or load any chess position, play moves on the board and check them with the Stockfish engine.',
+        'Board analysis: load a game or any chess position and see every move rated with Stockfish, from brilliant to blunder. Free.',
       );
   }, []);
 
@@ -142,6 +150,11 @@ export default function AnalysisPage() {
   // The engine is limited by ENGINE_TIER (free for everybody now): a switch left on while a tier is not allowed does nothing.
   const engineAllowed = canUseEngine(tier);
   const engine = useEngine(engineOn && engineAllowed, fen);
+
+  const reviewing = engineOn && engineAllowed;
+  const ratings = useMoveRatings(reviewing, analysis);
+  const rated = analysis.index > 0 ? ratings.moves[analysis.index - 1] : null;
+  const better = rated?.better ? pvToSan(positionAt(analysis, analysis.index - 1), [rated.better], 1)[0] : undefined;
 
   const atStart = analysis.index === 0;
   const atEnd = analysis.index === analysis.moves.length;
@@ -293,6 +306,8 @@ export default function AnalysisPage() {
     setPending(null);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
     setPlaying(autoplayOnImport && result.moves.length > 0);
+    // Somebody who brings a game wants to know how it was played.
+    if (engineAllowed) setEngineOn(true);
     setPgnError(null);
     setLoading(false);
     setPgnDraft('');
@@ -303,6 +318,7 @@ export default function AnalysisPage() {
 
   const moveButton = (san: string, index: number) => {
     const current = analysis.index === index;
+    const mark = ratings.moves[index - 1]?.rating;
     return (
       <button
         type="button"
@@ -310,11 +326,12 @@ export default function AnalysisPage() {
         data-current={current}
         aria-current={current ? 'step' : undefined}
         onClick={() => navigate((a) => goTo(a, index))}
-        className={`flex-1 text-left px-2.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
+        className={`flex-1 min-w-0 flex items-center justify-between gap-1.5 text-left px-2.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#39ff88] ${
           current ? 'bg-[#39ff88] text-[#0d0d0d]' : 'text-white hover:bg-white/10'
         }`}
       >
-        {san}
+        <span translate="no" dir="ltr">{san}</span>
+        {mark && <MoveIcon rating={mark} className="w-[18px] h-[18px]" />}
       </button>
     );
   };
@@ -441,7 +458,7 @@ export default function AnalysisPage() {
       board={
         <div className="flex items-stretch gap-1.5 sm:gap-2">
           {/* The evaluation bar while the engine is on. */}
-          {engineOn && engineAllowed && <EvalBar line={engine.lines[0] ?? null} orientation={orientation} />}
+          {engineOn && engineAllowed && <EvalBar line={engine.lines[0] ?? null} orientation={orientation} won={chess.isCheckmate() ? (turn === 'w' ? 'black' : 'white') : undefined} />}
           <div className="flex-1 min-w-0">
         <ChessboardPanel
           fen={fen}
@@ -462,6 +479,7 @@ export default function AnalysisPage() {
             setPending(null);
             sync();
           }}
+          overlay={rated && lastMove ? <BoardMark key={`${analysis.index} ${fen}`} rating={rated.rating} square={lastMove.to} orientation={orientation} /> : undefined}
         />
           </div>
         </div>
@@ -485,10 +503,19 @@ export default function AnalysisPage() {
             <h2 className="text-xl font-bold text-white tracking-tight">Board Analysis</h2>
           </div>
 
-          <div className="flex flex-col gap-1" aria-live="polite">
-            <p data-testid="analysis-status" className="text-xs font-semibold text-white/70">
-              {status.text}
-            </p>
+          <div className="flex min-h-[20px] items-center gap-x-2" aria-live="polite">
+            {rated && lastMove && !status.over ? (
+              <p data-testid="move-verdict" className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-semibold text-white leading-tight">
+                <MoveIcon rating={rated.rating} title={false} className="w-5 h-5" />
+                <strong translate="no" dir="ltr">{lastMove.san}</strong>
+                <span>{MOVE_LOOKS[rated.rating].label}</span>
+                {better && <span className="text-white/70">{`Best was ${better}`}</span>}
+              </p>
+            ) : (
+              <p data-testid="analysis-status" className="text-xs font-semibold text-white/70">
+                {status.text}
+              </p>
+            )}
           </div>
 
           <EnginePanel
@@ -547,6 +574,8 @@ export default function AnalysisPage() {
               </ol>
             )}
           </div>
+
+          {reviewing && analysis.moves.length >= SUMMARY_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} />}
 
           <div className="grid grid-cols-3 gap-2">
             <button

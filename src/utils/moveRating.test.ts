@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Chess } from 'chess.js';
+import type { EngineLine } from '../engine/uci.ts';
+import { accuracyOf, offered, positionKey, rateMove, summarize, type MoveToRate, type RatedMove } from './moveRating.ts';
+import { bookPositions } from './openingBook.ts';
+
+const line = (multipv: number, cp: number | null, pv: string, mate: number | null = null): EngineLine => ({ multipv, depth: 14, cp, mate, pv: pv.split(' ') });
+/** Scores are for the side to move: before the move for the player, after it for the other side. */
+function rate(before: string, uci: string, lines: EngineLine[], afterLines: EngineLine[], more: Partial<MoveToRate> = {}): RatedMove {
+  const chess = new Chess(before);
+  chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return rateMove({ before, look: { lines }, uci, after: chess.fen(), lookAfter: { lines: afterLines }, ...more });
+}
+const START = new Chess().fen();
+
+test('the more of the chance to win a move gives away, the worse its name', () => {
+  const best = [line(1, 30, 'e2e4'), line(2, 25, 'd2d4')];
+  const after = (cp: number) => [line(1, -cp, 'e7e5')];
+  assert.equal(rate(START, 'e2e4', best, after(30)).rating, 'best');
+  assert.equal(rate(START, 'd2d4', best, after(-300)).rating, 'excellent', 'the second best line has its own score of the same search');
+  assert.equal(rate(START, 'g1f3', best, after(20)).rating, 'excellent');
+  assert.equal(rate(START, 'a2a3', best, after(-5)).rating, 'good');
+  assert.equal(rate(START, 'g2g4', best, after(-50)).rating, 'inaccuracy');
+  assert.equal(rate(START, 'f2f3', best, after(-100)).rating, 'mistake');
+  const blunder = rate(START, 'h2h4', best, after(-400));
+  assert.equal(blunder.rating, 'blunder');
+  assert.equal(blunder.better, 'e2e4', 'the better move is told');
+  assert.equal(rate(START, 'a2a3', best, after(-5)).better, undefined, 'not for a move that is good enough');
+});
+
+test('a blunder in a position that is won or lost anyway is none', () => {
+  assert.equal(rate(START, 'a2a3', [line(1, 1900, 'e2e4'), line(2, 1800, 'd2d4')], [line(1, -1500, 'e7e5')]).rating, 'excellent');
+});
+
+test('walking into a mate is a mistake at least, also from a bad position', () => {
+  const mated = [line(1, null, 'd8h4', 1)];
+  assert.equal(rate(START, 'g2g4', [line(1, 0, 'e2e4')], mated).rating, 'blunder');
+  assert.equal(rate(START, 'g2g4', [line(1, -750, 'e2e4')], mated).rating, 'mistake');
+  assert.equal(rate(START, 'g2g4', [line(1, -1500, 'e2e4')], mated).rating, 'inaccuracy');
+});
+
+test('a queen offered for a mate is brilliant, taking one that hangs is not', () => {
+  // Morphy, the Opera game: 16. Qb8+ Nxb8 17. Rd8#
+  const opera = '4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16';
+  assert.ok(offered(opera, 'b3b8') >= 8);
+  assert.equal(rate(opera, 'b3b8', [line(1, null, 'b3b8 d7b8 d1d8', 2), line(2, 20, 'b3e6')], [line(1, null, 'd7b8', -1)]).rating, 'brilliant');
+  const hangs = '4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1';
+  assert.equal(rate(hangs, 'd1d5', [line(1, 900, 'd1d5'), line(2, -900, 'e1e2')], [line(1, -900, 'e8e7')]).rating, 'best');
+});
+
+test('great is the only move that keeps what the position gives', () => {
+  const fen = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1';
+  assert.equal(rate('3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1', 'f3e1', [line(1, -20, 'f3e1'), line(2, -500, 'f3d2')], [line(1, 20, 'd8d1')]).rating, 'great');
+  assert.equal(rate(fen, 'd1d8', [line(1, null, 'd1d8', 1), line(2, 500, 'd1a1')], []).rating, 'best', 'a mate is the best move there is');
+});
+
+test('a chance of the other side not taken is a miss, unless the move loses', () => {
+  const lines = [line(1, 400, 'e2e4'), line(2, 0, 'd2d4')];
+  const last = { to: 'e5', drop: 0.3 };
+  assert.equal(rate(START, 'a2a3', lines, [line(1, 0, 'e7e5')], { last }).rating, 'miss');
+  assert.equal(rate(START, 'a2a3', lines, [line(1, 600, 'e7e5')], { last }).rating, 'blunder');
+  assert.equal(rate(START, 'a2a3', lines, [line(1, 0, 'e7e5')]).rating, 'blunder');
+});
+
+test('the only legal move and a book move have their own names', () => {
+  assert.equal(rate('7k/8/6K1/8/8/8/8/R7 b - - 0 1', 'h8g8', [line(1, null, 'h8g8', -1)], [line(1, null, 'a1a8', 1)]).rating, 'forced');
+  const book = bookPositions();
+  const chess = new Chess();
+  for (const san of ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']) {
+    chess.move(san);
+    assert.ok(book.has(positionKey(chess.fen())), san);
+  }
+  assert.equal(rate(START, 'e2e4', [line(1, 30, 'd2d4')], [line(1, -25, 'e7e5')], { book: true }).rating, 'book');
+  assert.equal(rate(START, 'e2e4', [line(1, 300, 'd2d4')], [line(1, 300, 'e7e5')], { book: true }).rating, 'blunder', 'a trap in a line is not praised');
+});
+
+test('the accuracy of a side: 100 for best moves, and one blunder is felt', () => {
+  assert.equal(Math.round(accuracyOf(0)), 100);
+  assert.ok(accuracyOf(0.5) < 10);
+  const move = (rating: RatedMove['rating'], drop: number): RatedMove => ({ rating, drop, accuracy: accuracyOf(drop) });
+  assert.deepEqual(summarize([]), { accuracy: null, counts: {} });
+  const good = summarize([move('best', 0), move('best', 0), move('good', 0.03)]);
+  assert.ok(good.accuracy! >= 94 && good.accuracy! <= 99);
+  assert.deepEqual(good.counts, { best: 2, good: 1 });
+  assert.ok(summarize([move('best', 0), move('best', 0), move('blunder', 0.5)]).accuracy! < 60);
+});

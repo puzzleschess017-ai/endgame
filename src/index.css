@@ -824,3 +824,16 @@ html[data-navigated] #main .page-fade { animation: page-in 220ms ease-out backwa
     display: none;
   }
 }
+
+/* The mark of a move in Board Analysis arrives with a small pop. */
+@keyframes move-mark-in {
+  from { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  to { transform: scale(1); }
+}
+.move-mark {
+  animation: move-mark-in 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .move-mark { animation: none; }
+}
