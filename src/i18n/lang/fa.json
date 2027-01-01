@@ -5304,5 +5304,15 @@
  "Best was {sq}": "بهترین حرکت {sq} بود",
  "Rating the moves: {n} of {n}": "در حال ارزیابی حرکت‌ها: {n} از {n}",
  "Board analysis: load a game or any chess position and see every move rated with Stockfish, from brilliant to blunder. Free.": "تحلیل صفحه: یک بازی یا هر پوزیسیونی را بارگذاری کنید و ارزیابی هر حرکت را با Stockfish ببینید، از حرکت درخشان تا اشتباه فاحش. رایگان.",
- "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free for everybody, no account needed.": "هر پوزیسیون شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن را با Stockfish بررسی کنید. یک بازی را بچسبانید تا هر حرکت نشان خود را بگیرد، از حرکت درخشان تا اشتباه فاحش، و هر طرف دقت خود را. برای همه رایگان، بدون نیاز به حساب."
+ "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free for everybody, no account needed.": "هر پوزیسیون شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن را با Stockfish بررسی کنید. یک بازی را بچسبانید تا هر حرکت نشان خود را بگیرد، از حرکت درخشان تا اشتباه فاحش، و هر طرف دقت خود را. برای همه رایگان، بدون نیاز به حساب.",
+ "Import a game": "وارد کردن بازی",
+ "Link to a game on Chess.com or Lichess": "لینک بازی در Chess.com یا Lichess",
+ "Loading...": "در حال بارگذاری...",
+ "Username of one of the two players": "نام کاربری یکی از دو بازیکن",
+ "Type the username of one of the two players.": "نام کاربری یکی از دو بازیکن را بنویسید.",
+ "That is not a link to a game on Chess.com or Lichess.": "این لینک یک بازی در Chess.com یا Lichess نیست.",
+ "This game was not found among the games of that player. Check the username: it must be one of the two players.": "این بازی میان بازی‌های آن بازیکن پیدا نشد. نام کاربری را بررسی کنید: باید یکی از دو بازیکن باشد.",
+ "Only games of standard chess can be opened here.": "اینجا فقط بازی‌های شطرنج معمولی باز می‌شوند.",
+ "There is no such game on Lichess.": "چنین بازی‌ای در Lichess وجود ندارد.",
+ "The game could not be loaded in time. Try again.": "بازی به‌موقع بارگذاری نشد. دوباره تلاش کنید."
 }
