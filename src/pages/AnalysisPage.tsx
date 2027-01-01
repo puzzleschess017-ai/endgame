@@ -25,7 +25,7 @@ import ReviewSummary from '../components/ReviewSummary';
 import { pvToSan } from '../engine/uci';
 import EvalBar from '../components/EvalBar';
 import { useAuth } from '../auth';
-import { canUseEngine } from '../utils/access';
+import { ACCESS, canUseEngine } from '../utils/access';
 import TrainerLayout from '../components/TrainerLayout';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppearance } from '../hooks/useAppearance';
@@ -45,10 +45,14 @@ import {
   toEnd,
   toStart,
   type Analysis,
+  type Players,
 } from '../utils/analysis';
 import { copyText } from '../utils/clipboard';
 import { looksLikeGameLink, readGameLink } from '../utils/gameLink';
 import { loadOwnGames } from '../utils/ownGames';
+import { REVIEW_FROM, reviewsUsed, takeGameLink, takeReview } from '../utils/gameReviews';
+import GuestTrialEnd from '../components/GuestTrialEnd';
+import PremiumOffer from '../components/PremiumOffer';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { buildFen, parseFen, validateFen } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
@@ -78,8 +82,24 @@ function readChesscomName(): string {
   }
 }
 
-/** From this many moves on it is a game: how each side played is worth a table. */
-const SUMMARY_FROM = 8;
+/** The players of a game opened by its address (?pgn=). */
+function initialPlayers(): Players | undefined {
+  const pgn = new URLSearchParams(window.location.search).get('pgn');
+  const parsed = pgn ? parsePgn(pgn) : null;
+  return parsed?.ok ? parsed.players : undefined;
+}
+
+/** Who plays this side: over the board the one at the top, under it the one at the bottom. */
+function PlayerName({ players, side }: { players: Players; side: 'white' | 'black' }) {
+  const { name, rating } = players[side];
+  return (
+    <p className="flex min-w-0 items-center gap-2 text-sm font-bold leading-5 text-white" data-testid={`player-${side}`}>
+      <span className={`h-3 w-3 shrink-0 rounded-full border border-white/60 ${side === 'white' ? 'bg-white' : 'bg-black'}`} role="img" aria-label={side === 'white' ? 'White' : 'Black'} />
+      <span className="truncate" translate="no">{name || '?'}</span>
+      {rating && <span className="font-semibold text-white/60 tabular-nums" translate="no">{rating}</span>}
+    </p>
+  );
+}
 
 const NAV_BUTTON_CLASS =
   'py-1.5 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
@@ -119,11 +139,12 @@ function isTyping(target: EventTarget | null): boolean {
 
 export default function AnalysisPage() {
   const [appearance, setAppearance] = useAppearance();
-  const { tier } = useAuth();
+  const { tier, status: authStatus } = useAuth();
   const [engineOn, setEngineOn] = useState(false);
   const [username] = useState(() => readSavedUsername());
 
   const [analysis, setAnalysis] = useState<Analysis>(initialAnalysis);
+  const [players, setPlayers] = useState(initialPlayers);
   const [orientation, setOrientation] = useState<'white' | 'black'>(() => (new URLSearchParams(window.location.search).get('side') === 'black' ? 'black' : 'white'));
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [syncToken, setSyncToken] = useState(0);
@@ -131,11 +152,13 @@ export default function AnalysisPage() {
   const [fenDraft, setFenDraft] = useState<string | null>(null);
   const narrow = useMediaQuery('(max-width: 1023px)');
   /** Beside the board there is room for one card: the moves and the engine, or loading a position. A phone shows both. */
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => !/[?&](pgn|fen)=/.test(window.location.search));
+  /** The game on the board came in when the visitor had none left: it opens, and its moves get no marks. */
+  const [closed, setClosed] = useState(false);
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
-  const [linkDraft, setLinkDraft] = useState('');
+  const [linkDraft, setLinkDraft] = useState(takeGameLink);
   const [linkName, setLinkName] = useState(readChesscomName);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
@@ -170,7 +193,7 @@ export default function AnalysisPage() {
   const engine = useEngine(engineOn && engineAllowed, fen);
 
   const reviewing = engineOn && engineAllowed;
-  const ratings = useMoveRatings(reviewing, analysis);
+  const ratings = useMoveRatings(reviewing && !closed, analysis);
   const rated = analysis.index > 0 ? ratings.moves[analysis.index - 1] : null;
   const better = rated?.better ? pvToSan(positionAt(analysis, analysis.index - 1), [rated.better], 1)[0] : undefined;
 
@@ -196,6 +219,7 @@ export default function AnalysisPage() {
       return;
     }
     setAnalysis(result.analysis);
+    setLoading(false);
     soundFor(result.move);
   };
 
@@ -300,6 +324,8 @@ export default function AnalysisPage() {
     setPlaying(false);
     setPending(null);
     setAnalysis(createAnalysis(newFen));
+    setClosed(false);
+    setPlayers(undefined);
     setFenDraft(null);
     setFenError(null);
     sync();
@@ -315,8 +341,10 @@ export default function AnalysisPage() {
     setLoading(false);
   };
 
-  const openGame = (result: { startFen: string; moves: Analysis['moves'] }) => {
+  const openGame = (result: { startFen: string; moves: Analysis['moves']; players?: Players }) => {
     setPending(null);
+    setClosed(!takeReview(tier, result));
+    setPlayers(result.players);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
     setPlaying(autoplayOnImport && result.moves.length > 0);
     // Somebody who brings a game wants to know how it was played.
@@ -389,6 +417,17 @@ export default function AnalysisPage() {
     }
   };
 
+  // A link typed on Home opens by itself, once it is known who is here; a game on Chess.com only when the name is known too.
+  const fromHome = useRef(linkDraft !== '');
+  useEffect(() => {
+    if (!fromHome.current || authStatus !== 'ready') return;
+    fromHome.current = false;
+    if (link && (link.site === 'lichess' || linkName.trim())) void importLink();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authStatus]);
+
+  const reviews = reviewsUsed(tier);
+
   const moveButton = (san: string, index: number) => {
     const current = analysis.index === index;
     const mark = ratings.moves[index - 1]?.rating;
@@ -413,70 +452,80 @@ export default function AnalysisPage() {
   const hintArrow: [Key, Key] | null = arrowUci ? [arrowUci.slice(0, 2) as Key, arrowUci.slice(2, 4) as Key] : null;
   const editorHref = `/editor?fen=${encodeURIComponent(fen)}`;
 
-  const sharePanel = (
-    <div className={COMPACT_CARD_CLASS} data-testid="share-panel">
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void importLink();
-        }}
-      >
-        <label htmlFor="tb-link" className="text-sm font-bold text-white">
-          Link to a game on Chess.com or Lichess
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="tb-link"
-            data-testid="link-input"
-            value={linkDraft}
-            onChange={(e) => changeLink(e.target.value)}
-            placeholder="https://www.chess.com/game/live/..."
-            inputMode="url"
-            spellCheck={false}
-            autoComplete="off"
-            autoCapitalize="none"
-            className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-          />
-          {link?.site !== 'chesscom' && (
-            <button type="submit" data-testid="link-import" disabled={!linkDraft.trim() || linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
+  /** On a phone the field for a link stands right under the board until there is a game, then below the moves. */
+  const linkFirst = narrow && analysis.moves.length === 0;
+  const linkForm = (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void importLink();
+      }}
+    >
+      <label htmlFor="tb-link" className="text-sm font-bold text-white">
+        Link to a game on Chess.com or Lichess
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="tb-link"
+          data-testid="link-input"
+          value={linkDraft}
+          onChange={(e) => changeLink(e.target.value)}
+          placeholder="https://www.chess.com/game/live/..."
+          inputMode="url"
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="none"
+          className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+        />
+        {link?.site !== 'chesscom' && (
+          <button type="submit" data-testid="link-import" disabled={!linkDraft.trim() || linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
+            {linkBusy ? 'Loading...' : 'Open'}
+          </button>
+        )}
+      </div>
+      {link?.site === 'chesscom' && (
+        <>
+          <label htmlFor="tb-link-name" className="text-xs font-semibold text-white/80">
+            Username of one of the two players
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="tb-link-name"
+              data-testid="link-name"
+              value={linkName}
+              onChange={(e) => {
+                setLinkName(e.target.value);
+                setLinkError(null);
+              }}
+              spellCheck={false}
+              autoComplete="off"
+              autoCapitalize="none"
+              maxLength={40}
+              className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-sm font-semibold text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+            />
+            <button type="submit" data-testid="link-import" disabled={linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
               {linkBusy ? 'Loading...' : 'Open'}
             </button>
-          )}
-        </div>
-        {link?.site === 'chesscom' && (
-          <>
-            <label htmlFor="tb-link-name" className="text-xs font-semibold text-white/80">
-              Username of one of the two players
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="tb-link-name"
-                data-testid="link-name"
-                value={linkName}
-                onChange={(e) => {
-                  setLinkName(e.target.value);
-                  setLinkError(null);
-                }}
-                spellCheck={false}
-                autoComplete="off"
-                autoCapitalize="none"
-                maxLength={40}
-                className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-sm font-semibold text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-              />
-              <button type="submit" data-testid="link-import" disabled={linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
-                {linkBusy ? 'Loading...' : 'Open'}
-              </button>
-            </div>
-          </>
-        )}
-        {linkError && (
-          <p role="alert" data-testid="link-error" className="text-sm font-semibold text-[#ff7a7a]">
-            {linkError}
-          </p>
-        )}
-      </form>
+          </div>
+        </>
+      )}
+      {linkError && (
+        <p role="alert" data-testid="link-error" className="text-sm font-semibold text-[#ff7a7a]">
+          {linkError}
+        </p>
+      )}
+      {reviews.most !== Infinity && !linkError && (
+        <p className="text-xs font-semibold text-white/65 tabular-nums" data-testid="reviews-left">
+          {tier === 'free' ? `Games analyzed today: ${reviews.used} of ${reviews.most}` : reviews.used === 0 ? 'Your first game is free, no account needed.' : `A free account analyzes ${ACCESS.free.reviews.most} games a day.`}
+        </p>
+      )}
+    </form>
+  );
 
+  const sharePanel = (
+    <div className={COMPACT_CARD_CLASS} data-testid="share-panel">
+      {!linkFirst && linkForm}
       <div className="flex flex-col gap-2">
         <label htmlFor="tb-pgn" className="text-sm font-bold text-white">
           Game (PGN)
@@ -536,7 +585,7 @@ export default function AnalysisPage() {
             data-testid="pgn-copy"
             disabled={analysis.moves.length === 0}
             onClick={async () => {
-              if (await copyText(exportPgn(analysis))) flash('pgn');
+              if (await copyText(exportPgn(analysis, 'Analysis', players))) flash('pgn');
             }}
             className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2`}
           >
@@ -588,6 +637,14 @@ export default function AnalysisPage() {
           </p>
         )}
       </div>
+      <a
+        href="/games"
+        data-testid="analysis-games"
+        className="flex items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#0d0d0d] px-3 py-2.5 text-sm font-bold text-white no-underline hover:border-[#39ff88] hover:text-[#39ff88] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+      >
+        What do you miss in your own games?
+        <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </a>
     </div>
   );
 
@@ -597,6 +654,8 @@ export default function AnalysisPage() {
       appearance={appearance}
       onAppearanceChange={setAppearance}
       board={
+        <div className="flex flex-col gap-1.5">
+        {players && <PlayerName players={players} side={orientation === 'white' ? 'black' : 'white'} />}
         <div className="flex items-stretch gap-1.5 sm:gap-2">
           {/* The evaluation bar while the engine is on. */}
           {engineOn && engineAllowed && <EvalBar line={engine.lines[0] ?? null} orientation={orientation} won={chess.isCheckmate() ? (turn === 'w' ? 'black' : 'white') : undefined} />}
@@ -624,6 +683,8 @@ export default function AnalysisPage() {
         />
           </div>
         </div>
+        {players && <PlayerName players={players} side={orientation} />}
+        </div>
       }
       panel={
         <div className="flex flex-col gap-4 lg:gap-2.5">
@@ -637,6 +698,7 @@ export default function AnalysisPage() {
             </button>
           </div>
         )}
+        {linkFirst && <div className={COMPACT_CARD_CLASS}>{linkForm}</div>}
         {(narrow || !loading) && (
         <div className={COMPACT_CARD_CLASS} data-testid="analysis-panel">
           {/* Beside the board the two tabs above stand for the heading. */}
@@ -716,7 +778,13 @@ export default function AnalysisPage() {
             )}
           </div>
 
-          {reviewing && analysis.moves.length >= SUMMARY_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} />}
+          {closed &&
+            (tier === 'guest' ? (
+              <GuestTrialEnd tight path="/analysis" text={`You have used your free game. With a free account the moves of ${ACCESS.free.reviews.most} games a day get their marks.`} />
+            ) : (
+              <PremiumOffer tight from="analysis" text={`You have analyzed ${ACCESS.free.reviews.most} games today, and ${ACCESS.free.reviews.most} more are free tomorrow. Premium analyzes as many as you like.`} />
+            ))}
+          {reviewing && !closed && analysis.moves.length >= REVIEW_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} players={players} />}
 
           <div className="grid grid-cols-3 gap-2">
             <button

@@ -3,6 +3,7 @@ import AppShell from '../components/AppShell';
 import BarChart, { type BarDatum } from '../components/BarChart';
 import DailyGoalCard from '../components/DailyGoalCard';
 import DailyPuzzleMini from '../components/DailyPuzzleMini';
+import GameLinkBox from '../components/GameLinkBox';
 import GamesCard from '../components/GamesCard';
 import PremiumCard from '../components/PremiumCard';
 import ContinueCard from '../components/ContinueCard';
@@ -126,6 +127,7 @@ export default function HomePage() {
               ) : (
                 <DailyPuzzleMini rating={rating} />
               )}
+              <GameLinkBox />
               <GamesCard loading={loadingResults} />
               {!loadingResults && <PremiumCard />}
             </div>

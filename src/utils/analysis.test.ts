@@ -205,3 +205,18 @@ test('exportPgn keeps a custom starting position in the headers', () => {
     assert.equal(again.moves.length, 2);
   }
 });
+
+test('the players come from the headers of a PGN, and go into the one that is copied', () => {
+  const read = (headers: string) => {
+    const result = parsePgn(`${headers}\n\n1. e4 e5 *`);
+    return result.ok ? result.players : null;
+  };
+  const players = read('[White "Hikaru"]\n[Black "petr"]\n[WhiteElo "3440"]\n[BlackElo "?"]');
+  assert.deepEqual(players, { white: { name: 'Hikaru', rating: '3440' }, black: { name: 'petr' } });
+  assert.deepEqual(read('[White "?"]\n[Black "petr"]'), { white: { name: '' }, black: { name: 'petr' } });
+  assert.equal(read('[White "?"]\n[Black "?"]'), undefined);
+  assert.equal(read('[Event "x"]'), undefined);
+  const game = parsePgn('1. e4 e5 *');
+  assert.ok(game.ok);
+  if (game.ok) assert.match(exportPgn({ startFen: game.startFen, moves: game.moves, index: 0 }, 'Analysis', players!), /\[White "Hikaru"\]\n\[Black "petr"\]/);
+});

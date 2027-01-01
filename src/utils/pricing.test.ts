@@ -53,6 +53,10 @@ describe('pricing table', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
     assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 2142 puzzles']);
   });
+  it('whole games in Board Analysis: one for a guest, 5 a day with a free account, no limit with Premium', () => {
+    const r = find(/Whole games analyzed/);
+    assert.deepEqual([r.guest, r.free, r.premium], ['1 game to try', '5 a day', 'As many as you like']);
+  });
   it('Chess Eval: one round for a guest, one a day with a free account, no limit with Premium', () => {
     const r = find(/Rounds of 10/);
     assert.deepEqual([r.guest, r.free, r.premium], ['1 round to try', '1 a day', 'As many as you like']);

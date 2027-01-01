@@ -127,8 +127,26 @@ export function statusAt(analysis: Analysis): Status {
   return { text: `${side} to move${chess.inCheck() ? ', in check' : ''}`, over: false };
 }
 
+/** Who played the game, from the headers of its PGN. */
+export interface Players {
+  white: { name: string; rating?: string };
+  black: { name: string; rating?: string };
+}
+
+/** The names in the headers; undefined when there are none ("?" stands for an unknown player). */
+function playersOf(header: Record<string, string | null>): Players | undefined {
+  const one = (colour: 'White' | 'Black') => {
+    const name = (header[colour] ?? '').trim();
+    const rating = header[`${colour}Elo`] ?? '';
+    return { name: /^\?*$/.test(name) ? '' : name, ...(/^\d{3,4}$/.test(rating) ? { rating } : {}) };
+  };
+  const white = one('White');
+  const black = one('Black');
+  return white.name || black.name ? { white, black } : undefined;
+}
+
 /** `near`: the piece of the text where the reading stopped, shown as it was typed. */
-export type PgnResult = { ok: true; startFen: string; moves: AnalysisMove[] } | { ok: false; error: string; near?: string };
+export type PgnResult = { ok: true; startFen: string; moves: AnalysisMove[]; players?: Players } | { ok: false; error: string; near?: string };
 
 /**
  * Where a PGN could not be read. chess.js names an illegal move, and for a text it cannot parse it gives a list of what
@@ -172,7 +190,8 @@ export function parsePgn(text: string): PgnResult {
     const header = chess.header();
     const startFen = header.SetUp === '1' && header.FEN ? header.FEN : START_FEN;
     if (history.length === 0) return { ok: false, error: 'No moves were found in this PGN.' };
-    return { ok: true, startFen, moves: movesFromSans(startFen, history) };
+    const players = playersOf(header);
+    return { ok: true, startFen, moves: movesFromSans(startFen, history), ...(players ? { players } : {}) };
   } catch (error) {
     const near = pgnMistake(text, error);
     return near ? { ok: false, error: 'This PGN could not be read. The mistake is near:', near } : { ok: false, error: 'This PGN could not be read.' };
@@ -180,9 +199,11 @@ export function parsePgn(text: string): PgnResult {
 }
 
 /** The game as PGN text (with the starting position in the headers when it is not the usual one). */
-export function exportPgn(analysis: Analysis, title = 'Analysis'): string {
+export function exportPgn(analysis: Analysis, title = 'Analysis', players?: Players): string {
   const chess = new Chess(analysis.startFen);
   chess.setHeader('Event', title);
+  if (players?.white.name) chess.setHeader('White', players.white.name);
+  if (players?.black.name) chess.setHeader('Black', players.black.name);
   for (const move of analysis.moves) chess.move(move.san);
   return chess.pgn();
 }

@@ -20,6 +20,7 @@ import { TOUR_BOARDS } from '../utils/knightsTour.ts';
 import { QUEENS_KEY } from '../utils/queens.ts';
 import { CARDS_BEST_KEY } from '../utils/memoryCards.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
+import { REVIEWS_TODAY_KEY } from '../utils/gameReviews.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
 /** How the value of a key is merged. */
@@ -46,6 +47,8 @@ export const SYNCED: Array<{ key: string; kind: DataKind }> = [
   { key: OWN_GAMES_KEY, kind: 'games' },
   { key: MATE2_STORAGE_KEY, kind: 'mate2' },
   { key: MATE2_TODAY_KEY, kind: 'mate2-today' },
+  // The games of today analyzed in Board Analysis.
+  { key: REVIEWS_TODAY_KEY, kind: 'mate2-today' },
   // The Woodpecker sets put away to go on with later.
   { key: SAVED_SETS_KEY, kind: 'saved-sets' },
   // The endgames won or held in the Endgame Trainer: the same kind of list, name -> solved.

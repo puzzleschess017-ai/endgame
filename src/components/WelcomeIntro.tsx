@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, EyeOff } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
+import GameLinkBox from './GameLinkBox';
 import GamesSearch from './GamesSearch';
 import { MenuIcon } from './menuItems';
 import PricingPlans from './PricingPlans';
@@ -156,7 +157,10 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <div className="max-lg:order-4 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
 
-      <GamesSearch wide guest />
+      <div className="flex flex-col gap-4">
+        <GameLinkBox />
+        <GamesSearch wide guest />
+      </div>
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
         <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#171717] to-60% p-5 sm:p-8 flex flex-col gap-5">

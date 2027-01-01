@@ -2,8 +2,8 @@
 //   guest   - not signed in ("Play as a guest")
 //   free    - signed in, no premium
 //   premium - signed in and paid (until payment exists, the tier is set by hand in the database)
-// Board Editor, Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Sprint, Coordinate Training
-// and Statistics are for everybody. The limits below are for Woodpecker, Blindfold, Mate in 2, the puzzles from your own
+// Board Editor, the board of Board Analysis (with "Check with engine"), Puzzle Streak, Puzzle Sprint, Coordinate Training
+// and Statistics are for everybody. The limits below are for whole games in Board Analysis, Woodpecker, Blindfold, Mate in 2, the puzzles from your own
 // games, the lines of the Opening Trainer, the Endgame Trainer and Review Mistakes. The same rules are used in the browser (to
 // grey out choices) and on the server (to refuse a request that asks for more than the visitor may have).
 import type { CycleCountOption, Difficulty, PuzzleCountOption, PuzzleMode, TrainingConfig } from '../types';
@@ -78,6 +78,8 @@ export interface Access {
    * trial, new ones every `day` for an account. Infinity: all of them.
    */
   mate2: { most: number; per: 'ever' | 'day' };
+  /** Whole games brought into Board Analysis and marked move by move (utils/gameReviews.ts). */
+  reviews: { most: number; per: 'ever' | 'day' };
   /** Rounds of ten positions in Chess Eval (utils/chessEval.ts). */
   evalRounds: { most: number; per: 'ever' | 'day' };
   /** The same in Spot the Blunder (utils/spotBlunder.ts). */
@@ -98,6 +100,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: [6], memorize: [15], listMinutes: [], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: false, everyDays: 0, training: false },
     mate2: { most: 1, per: 'ever' },
+    reviews: { most: 1, per: 'ever' },
     evalRounds: { most: 1, per: 'ever' },
     blunderRounds: { most: 1, per: 'ever' },
     openingLines: 'first',
@@ -110,6 +113,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: [6, 7], memorize: [10, 15], listMinutes: [2, 3], mateIn: [1], drills: ['color'], drillLimits: ['minute'] },
     games: { counts: [10], solve: true, everyDays: 7, training: false },
     mate2: { most: 10, per: 'day' },
+    reviews: { most: 5, per: 'day' },
     evalRounds: { most: 1, per: 'day' },
     blunderRounds: { most: 1, per: 'day' },
     openingLines: 'all',
@@ -121,6 +125,7 @@ export const ACCESS: Record<Tier, Access> = {
     blindfold: { levels: ALL_LEVELS, memorize: ALL_MEMORIZE, listMinutes: ALL_LIST_MINUTES, mateIn: ALL_MATE_IN, drills: DRILL_KINDS, drillLimits: DRILL_LIMITS },
     games: { counts: ALL_GAMES_COUNTS, solve: true, everyDays: 0, training: true },
     mate2: { most: Infinity, per: 'ever' },
+    reviews: { most: Infinity, per: 'ever' },
     evalRounds: { most: Infinity, per: 'ever' },
     blunderRounds: { most: Infinity, per: 'ever' },
     openingLines: 'all',
