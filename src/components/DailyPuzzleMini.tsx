@@ -83,7 +83,7 @@ function DailySidePanel({ state, rating }: { state: MiniState; rating?: RatingSt
  * `card`: a wide card of its own (Home for someone signed in). `hero`: an upright one for beside the welcome text
  * (Home for a guest), where it takes the place of the phone screenshots: a puzzle to play beats a picture of one.
  */
-export default function DailyPuzzleMini({ variant = 'card', rating }: { variant?: 'card' | 'hero'; /** The player's own puzzle rating, once there is one: it stands in the same card. */ rating?: RatingState }) {
+export default function DailyPuzzleMini({ variant = 'card', rating }: { variant?: 'card' | 'hero'; /** The player's own puzzle rating: it stands in the same card. */ rating?: RatingState }) {
   const [state, setState] = useState<MiniState | null>(null);
   // "No account needed" is only for someone who has none yet.
   const signedIn = useAuth().session !== null;

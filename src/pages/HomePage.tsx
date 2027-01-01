@@ -124,7 +124,7 @@ export default function HomePage() {
               {loadingResults ? (
                 <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />
               ) : (
-                <DailyPuzzleMini rating={rating.games > 0 ? rating : undefined} />
+                <DailyPuzzleMini rating={rating} />
               )}
               <GamesCard loading={loadingResults} />
               {!loadingResults && <PremiumCard />}
