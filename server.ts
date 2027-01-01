@@ -690,7 +690,7 @@ async function startServer() {
     }
     try {
       const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? (req.body as Record<string, unknown>) : {};
-      res.json({ state: await dailyMails.tell(visitor.userId, body) });
+      res.json({ state: await dailyMails.tell(visitor.userId, body, visitor.tier === 'premium') });
     } catch (err) {
       console.error('[daily mail]', err instanceof Error ? err.message : err);
       res.status(502).json({ error: 'The account could not be reached.' });

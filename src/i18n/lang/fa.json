@@ -4699,7 +4699,6 @@
  "Nothing due today. Next review in": "امروز موعدی نیست. زمان مانده تا مرور بعدی",
  "Next review in": "زمان مانده تا مرور بعدی",
  "You have played your {n} free puzzles for today. Premium opens all {n} now.": "{n} معمای رایگان امروزتان را بازی کردید. پریمیوم همین حالا هر {n} معما را باز می‌کند.",
- "{n} new ones in": "{n} معمای جدید تا",
  "To keep solving, create a free account: {n} new puzzles every day, and your progress is saved on every device.": "برای ادامهٔ حل کردن، یک حساب رایگان بسازید: هر روز {n} معمای جدید، و پیشرفت شما در همه دستگاه‌ها ذخیره می‌شود.",
  "{n} of {n} free puzzles today.": "امروز {n} از {n} معمای رایگان.",
  "Premium opens all {n}": "پریمیوم هر {n} معما را باز می‌کند",
@@ -5289,5 +5288,9 @@
  "Fischer": "Fischer",
  "Carlsen": "Carlsen",
  "Gukesh": "Gukesh",
- "Euwe": "Euwe"
+ "Euwe": "Euwe",
+ "{n} new puzzles in": "{n} معمای جدید تا",
+ "Remind me by email": "با ایمیل یادآوری کنید",
+ "Mate in {n}: {n} new puzzles are waiting today": "مات در {n}: امروز {n} معمای جدید منتظر شماست",
+ "We'll email you in the morning": "ایمیل صبح می‌رسد"
 }

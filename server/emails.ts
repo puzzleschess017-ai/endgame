@@ -31,12 +31,14 @@ interface Parts {
   board?: Buffer;
   link: string;
   button: string;
+  /** One more thing to open, as a line of text under the button. */
+  more?: { text: string; url: string };
   /** The small print: why it comes, and the link that turns the daily puzzle off. */
   why: string;
   off?: { text: string; url: string };
 }
 
-function compose(lang: SiteLang, { subject, title, lines, board, link, button, why, off }: Parts): Email {
+function compose(lang: SiteLang, { subject, title, lines, board, link, button, more, why, off }: Parts): Email {
   const href = escapeHtml(link);
   const html = `<!doctype html>
 <html lang="${lang}" dir="${lang === 'fa' ? 'rtl' : 'ltr'}">
@@ -49,12 +51,12 @@ function compose(lang: SiteLang, { subject, title, lines, board, link, button, w
 <h1 style="margin:0 0 8px;font-size:23px;line-height:1.3;color:#0d0d0d">${escapeHtml(title)}</h1>
 ${lines.map((line) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.5;color:#3a3f47">${escapeHtml(line)}</p>`).join('\n')}
 ${board ? `<a href="${href}" style="display:block;margin:0 0 20px"><img src="cid:board" width="432" alt="${escapeHtml(`${title}. ${lines[0]}`)}" style="display:block;width:100%;max-width:432px;height:auto;border:0;border-radius:8px;margin:0 auto"></a>\n` : ''}<p style="margin:${board ? '0' : '6px'} 0 22px;text-align:center"><a href="${href}" style="display:inline-block;background:#39ff88;color:#0d0d0d;font-size:17px;font-weight:bold;text-decoration:none;padding:15px 40px;border-radius:10px">${escapeHtml(button)}</a></p>
-<p style="margin:0;padding-top:16px;border-top:1px solid #e3e6ea;font-size:13px;line-height:1.6;color:#6b717b;text-align:center">${escapeHtml(why)}${off ? ` <a href="${escapeHtml(off.url)}" style="color:#1a6b3f;white-space:nowrap">${escapeHtml(off.text)}</a>` : ''}</p>
+${more ? `<p style="margin:0 0 22px;text-align:center;font-size:16px;line-height:1.5"><a href="${escapeHtml(more.url)}" style="color:#1a6b3f;font-weight:bold">${escapeHtml(more.text)}</a></p>\n` : ''}<p style="margin:0;padding-top:16px;border-top:1px solid #e3e6ea;font-size:13px;line-height:1.6;color:#6b717b;text-align:center">${escapeHtml(why)}${off ? ` <a href="${escapeHtml(off.url)}" style="color:#1a6b3f;white-space:nowrap">${escapeHtml(off.text)}</a>` : ''}</p>
 </td></tr></table>
 </td></tr></table>
 </body>
 </html>`;
-  const text = [title, ...lines, link, why, ...(off ? [`${off.text}: ${off.url}`] : [])].join('\n\n');
+  const text = [title, ...lines, link, ...(more ? [`${more.text}: ${more.url}`] : []), why, ...(off ? [`${off.text}: ${off.url}`] : [])].join('\n\n');
   const logo = fs.readFileSync(new URL('../public/favicon-96.png', import.meta.url));
   return { subject, html, text, attachments: [picture('logo', logo), ...(board ? [picture('board', board)] : [])] };
 }
@@ -74,8 +76,8 @@ interface Links {
   offUrl: string;
 }
 
-/** The puzzle of a day, to solve on the site. */
-export function dailyEmail({ lang, siteUrl, mark, offUrl, day, puzzle }: Links & { day: string; puzzle: { fen: string; moves: string } }): Email {
+/** The puzzle of a day, to solve on the site. `mates`: so many new puzzles of Mate in 2 are open today for this player, a free account. */
+export function dailyEmail({ lang, siteUrl, mark, offUrl, day, puzzle, mates }: Links & { day: string; puzzle: { fen: string; moves: string }; mates?: number }): Email {
   const t = inLanguage(lang);
   const moves = puzzle.moves.trim().split(/\s+/);
   // The position as the player sees it, after the move of the opponent.
@@ -90,6 +92,9 @@ export function dailyEmail({ lang, siteUrl, mark, offUrl, day, puzzle }: Links &
     // The address of the day: today it opens the daily puzzle, later the same puzzle in the archive (server.ts).
     link: `${siteUrl}${localizedPath(lang, '/daily')}/${day}?utm_source=daily-mail&utm_medium=email#mail=${mark}`,
     button: t('Solve it'),
+    ...(mates
+      ? { more: { text: t(`Mate in 2: ${mates} new puzzles are waiting today`), url: `${siteUrl}${localizedPath(lang, '/mate-in-2')}?utm_source=daily-mail&utm_medium=email#mail=${mark}` } }
+      : {}),
     why: t('You get the daily puzzle with your account on Chess Tactics Guide.'),
     off: { text: t('Do not send me any more'), url: offUrl },
   });
