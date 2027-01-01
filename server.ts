@@ -63,6 +63,7 @@ import {
 } from './server/woodpecker.ts';
 import { motifPattern, type Motif } from './src/utils/motifs.ts';
 import { fetchOwnGames, parseOwnGamesQuery } from './server/ownGames.ts';
+import { fetchLinkedGame, parseGameLinkQuery } from './server/gameLink.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const FONTS_DIR = path.resolve(process.cwd(), 'public', 'fonts');
@@ -994,6 +995,22 @@ async function startServer() {
     }
     res.set('Cache-Control', 'private, max-age=60');
     res.json({ games: result.games });
+  });
+
+  // One game from its link on Chess.com or Lichess, for Board Analysis. Free, no account needed.
+  app.get('/api/game-link', async (req, res) => {
+    const query = parseGameLinkQuery(req.query);
+    if (!query.ok) {
+      res.status(400).json({ error: query.error });
+      return;
+    }
+    const result = await fetchLinkedGame(query.link, query.user, fetch);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.set('Cache-Control', 'private, max-age=60');
+    res.json({ pgn: result.pgn, white: result.white, black: result.black });
   });
 
   // The daily puzzle: the same mate in 2 for everybody today (UTC), a new one tomorrow. Free, no account needed.

@@ -47,6 +47,8 @@ import {
   type Analysis,
 } from '../utils/analysis';
 import { copyText } from '../utils/clipboard';
+import { looksLikeGameLink, readGameLink } from '../utils/gameLink';
+import { loadOwnGames } from '../utils/ownGames';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { buildFen, parseFen, validateFen } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
@@ -62,6 +64,17 @@ function readAutoplayOnImport(): boolean {
     return window.localStorage.getItem(AUTOPLAY_KEY) !== 'off';
   } catch {
     return true;
+  }
+}
+
+const CHESSCOM_NAME_KEY = 'analysis-chesscom-name';
+
+/** The player on Chess.com whose games are opened here: the one typed last, else the one of "Your Games". */
+function readChesscomName(): string {
+  try {
+    return window.localStorage.getItem(CHESSCOM_NAME_KEY) ?? loadOwnGames()?.players.chesscom?.user ?? '';
+  } catch {
+    return '';
   }
 }
 
@@ -122,6 +135,11 @@ export default function AnalysisPage() {
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
+  const [linkDraft, setLinkDraft] = useState('');
+  const [linkName, setLinkName] = useState(readChesscomName);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const link = readGameLink(linkDraft);
   const [copied, setCopied] = useState<'fen' | 'pgn' | null>(null);
   const [playing, setPlaying] = useState(false);
   const [autoplayOnImport, setAutoplayOnImport] = useState(readAutoplayOnImport);
@@ -297,12 +315,7 @@ export default function AnalysisPage() {
     setLoading(false);
   };
 
-  const importPgn = () => {
-    const result = parsePgn(pgnDraft);
-    if (!result.ok) {
-      setPgnError(result);
-      return;
-    }
+  const openGame = (result: { startFen: string; moves: Analysis['moves'] }) => {
     setPending(null);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
     setPlaying(autoplayOnImport && result.moves.length > 0);
@@ -311,9 +324,69 @@ export default function AnalysisPage() {
     setPgnError(null);
     setLoading(false);
     setPgnDraft('');
+    setLinkDraft('');
+    setLinkError(null);
     setFenDraft(null);
     setFenError(null);
     sync();
+    // On a phone the boxes are under the moves: back up to the board, where the game now plays.
+    if (narrow) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  const importPgn = () => {
+    const result = parsePgn(pgnDraft);
+    if (result.ok) openGame(result);
+    else setPgnError(result);
+  };
+
+  const changeLink = (text: string) => {
+    setLinkDraft(text);
+    setLinkError(null);
+    const named = readGameLink(text)?.player;
+    if (named) setLinkName(named);
+  };
+
+  const importLink = async () => {
+    if (linkBusy) return;
+    if (!link) {
+      setLinkError('That is not a link to a game on Chess.com or Lichess.');
+      return;
+    }
+    const user = link.site === 'chesscom' ? linkName.trim() : '';
+    if (link.site === 'chesscom' && !user) {
+      setLinkError('Type the username of one of the two players.');
+      return;
+    }
+    setLinkBusy(true);
+    setLinkError(null);
+    try {
+      const res = await fetch(`/api/game-link?${new URLSearchParams({ link: linkDraft.trim(), ...(user ? { user } : {}) })}`);
+      const body = (await res.json()) as { pgn?: string; white?: string; black?: string; error?: string };
+      if (!res.ok || !body.pgn) {
+        setLinkError(body.error ?? 'The game could not be loaded in time. Try again.');
+        return;
+      }
+      const result = parsePgn(body.pgn);
+      if (!result.ok) {
+        setLinkError(result.error);
+        return;
+      }
+      if (user) {
+        try {
+          window.localStorage.setItem(CHESSCOM_NAME_KEY, user);
+        } catch {
+          // Private mode: the name is typed again next time.
+        }
+      }
+      // The board stands on the side of the player whose game it is.
+      const mine = user || (loadOwnGames()?.players.lichess?.user ?? '');
+      setOrientation(link.side ?? (mine !== '' && body.black?.toLowerCase() === mine.toLowerCase() ? 'black' : 'white'));
+      openGame(result);
+    } catch {
+      setLinkError('The game could not be loaded in time. Try again.');
+    } finally {
+      setLinkBusy(false);
+    }
   };
 
   const moveButton = (san: string, index: number) => {
@@ -342,48 +415,67 @@ export default function AnalysisPage() {
 
   const sharePanel = (
     <div className={COMPACT_CARD_CLASS} data-testid="share-panel">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="tb-fen" className="text-sm font-bold text-white">
-          Position (FEN)
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void importLink();
+        }}
+      >
+        <label htmlFor="tb-link" className="text-sm font-bold text-white">
+          Link to a game on Chess.com or Lichess
         </label>
         <div className="flex gap-2">
           <input
-            id="tb-fen"
-            data-testid="fen-input"
-            value={fenDraft ?? fen}
-            onChange={(e) => {
-              setFenDraft(e.target.value);
-              setFenError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') loadFen();
-            }}
+            id="tb-link"
+            data-testid="link-input"
+            value={linkDraft}
+            onChange={(e) => changeLink(e.target.value)}
+            placeholder="https://www.chess.com/game/live/..."
+            inputMode="url"
             spellCheck={false}
             autoComplete="off"
-            className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+            autoCapitalize="none"
+            className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-white/60 min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
           />
-          <button type="button" data-testid="fen-load" onClick={loadFen} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
-            Load
-          </button>
-          <button
-            type="button"
-            data-testid="fen-copy"
-            aria-label="Copy FEN"
-            title="Copy FEN"
-            onClick={async () => {
-              if (await copyText(fen)) flash('fen');
-            }}
-            className={`${SECONDARY_BUTTON_CLASS} !w-auto !px-3`}
-          >
-            {copied === 'fen' ? <Check className="w-4 h-4 text-[#39ff88]" /> : <Copy className="w-4 h-4" />}
-          </button>
+          {link?.site !== 'chesscom' && (
+            <button type="submit" data-testid="link-import" disabled={!linkDraft.trim() || linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
+              {linkBusy ? 'Loading...' : 'Open'}
+            </button>
+          )}
         </div>
-        {fenError && (
-          <p role="alert" data-testid="fen-error" className="text-sm font-semibold text-[#ff7a7a]">
-            {fenError}
+        {link?.site === 'chesscom' && (
+          <>
+            <label htmlFor="tb-link-name" className="text-xs font-semibold text-white/80">
+              Username of one of the two players
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="tb-link-name"
+                data-testid="link-name"
+                value={linkName}
+                onChange={(e) => {
+                  setLinkName(e.target.value);
+                  setLinkError(null);
+                }}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="none"
+                maxLength={40}
+                className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-sm font-semibold text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+              />
+              <button type="submit" data-testid="link-import" disabled={linkBusy} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
+                {linkBusy ? 'Loading...' : 'Open'}
+              </button>
+            </div>
+          </>
+        )}
+        {linkError && (
+          <p role="alert" data-testid="link-error" className="text-sm font-semibold text-[#ff7a7a]">
+            {linkError}
           </p>
         )}
-      </div>
+      </form>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="tb-pgn" className="text-sm font-bold text-white">
@@ -394,8 +486,14 @@ export default function AnalysisPage() {
           data-testid="pgn-input"
           value={pgnDraft}
           onChange={(e) => {
-            setPgnDraft(e.target.value);
             setPgnError(null);
+            // A link pasted in the wrong box is still understood.
+            if (looksLikeGameLink(e.target.value)) {
+              setPgnDraft('');
+              changeLink(e.target.value.trim());
+              return;
+            }
+            setPgnDraft(e.target.value);
           }}
           rows={3}
           placeholder="Paste a game here, for example 1. e4 e5 2. Nf3 Nc6"
@@ -447,6 +545,49 @@ export default function AnalysisPage() {
           </button>
         </div>
       </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="tb-fen" className="text-sm font-bold text-white">
+          Position (FEN)
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="tb-fen"
+            data-testid="fen-input"
+            value={fenDraft ?? fen}
+            onChange={(e) => {
+              setFenDraft(e.target.value);
+              setFenError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') loadFen();
+            }}
+            spellCheck={false}
+            autoComplete="off"
+            className="min-w-0 flex-1 bg-[#0d0d0d] border border-white/20 rounded-lg px-3 py-2 text-xs font-mono text-white min-h-[42px] focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+          />
+          <button type="button" data-testid="fen-load" onClick={loadFen} className={`${SECONDARY_BUTTON_CLASS} !w-auto`}>
+            Load
+          </button>
+          <button
+            type="button"
+            data-testid="fen-copy"
+            aria-label="Copy FEN"
+            title="Copy FEN"
+            onClick={async () => {
+              if (await copyText(fen)) flash('fen');
+            }}
+            className={`${SECONDARY_BUTTON_CLASS} !w-auto !px-3`}
+          >
+            {copied === 'fen' ? <Check className="w-4 h-4 text-[#39ff88]" /> : <Copy className="w-4 h-4" />}
+          </button>
+        </div>
+        {fenError && (
+          <p role="alert" data-testid="fen-error" className="text-sm font-semibold text-[#ff7a7a]">
+            {fenError}
+          </p>
+        )}
+      </div>
     </div>
   );
 
@@ -491,8 +632,8 @@ export default function AnalysisPage() {
             <button type="button" aria-pressed={!loading} onClick={() => setLoading(false)} className={segmentClass(!loading, true)} data-testid="tab-analysis">
               Analysis
             </button>
-            <button type="button" aria-pressed={loading} onClick={() => setLoading(true)} className={segmentClass(loading, true)} data-testid="tab-load" translate="no">
-              FEN / PGN
+            <button type="button" aria-pressed={loading} onClick={() => setLoading(true)} className={segmentClass(loading, true)} data-testid="tab-load">
+              Import a game
             </button>
           </div>
         )}
