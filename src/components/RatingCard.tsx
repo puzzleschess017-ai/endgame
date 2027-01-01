@@ -1,5 +1,5 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { formatRating, isProvisional, ratingSeries, type RatingState } from '../utils/rating';
+import { formatRating, isProvisional, RATING_START, ratingSeries, type RatingState } from '../utils/rating';
 
 const DAYS = 30;
 
@@ -21,7 +21,7 @@ function Sparkline({ values }: { values: number[] }) {
 
 /**
  * Home, inside the card of the daily puzzle: the player's own puzzle rating, how it moved this week, and its line over the
- * last 30 days. It opens Rated Puzzles, where it can be moved. Shown only once a puzzle has been rated.
+ * last 30 days. It opens Rated Puzzles, where it can be moved. Before the first rated puzzle it is the one everybody starts with.
  */
 export default function RatingCard({ rating }: { rating: RatingState }) {
   const values = ratingSeries(rating, DAYS)
@@ -51,7 +51,11 @@ export default function RatingCard({ rating }: { rating: RatingState }) {
         )}
       </span>
       {moved && <Sparkline values={values} />}
-      {!moved && isProvisional(rating) && <span className="text-xs font-medium text-white/60 leading-snug">The question mark goes away after a few more puzzles.</span>}
+      {!moved && isProvisional(rating) && (
+        <span className="text-xs font-medium text-white/60 leading-snug" data-testid="rating-note">
+          {rating.games === 0 ? `Everybody starts at ${RATING_START}. After about ten puzzles you see how strong you are.` : 'The question mark goes away after a few more puzzles.'}
+        </span>
+      )}
     </a>
   );
 }
