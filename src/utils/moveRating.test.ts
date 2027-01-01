@@ -72,8 +72,12 @@ test('a pawn given for nothing is not a good move, a gambit is', () => {
   assert.equal(rate(better, 'd7d5', [line(1, 447, 'd7d6'), line(2, 442, 'g7g6')], [line(1, -371, 'c4d5')]).rating, 'inaccuracy');
   // The Queen's Gambit costs nothing by the engine.
   assert.equal(rate('rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2', 'c2c4', [line(1, 35, 'g1f3'), line(2, 32, 'e2e3')], [line(1, -28, 'e7e6')]).rating, 'excellent');
-  // A rook up, one pawn less is felt by nobody.
-  assert.notEqual(rate('4k3/8/8/3p4/8/8/2P5/R3K3 w Q - 0 1', 'c2c4', [line(1, 1000, 'a1a5'), line(2, 990, 'e1d2')], [line(1, -930, 'd5c4')]).rating, 'inaccuracy');
+  // Also a rook up, where one pawn less changes nothing.
+  const rookUp = '4k3/8/8/3p4/8/8/2P5/R3K3 w Q - 0 1';
+  assert.equal(rate(rookUp, 'c2c4', [line(1, 1000, 'a1a5'), line(2, 990, 'e1d2')], [line(1, -930, 'd5c4')]).rating, 'inaccuracy');
+  assert.equal(rate(rookUp, 'c2c3', [line(1, 1000, 'a1a5'), line(2, 990, 'e1d2')], [line(1, -930, 'e8d7')]).rating, 'excellent', 'nothing is given there');
+  // A little worse than the best, and the other side takes the pawn.
+  assert.equal(rate('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'f2f4', [line(1, 35, 'g1f3'), line(2, 25, 'b1c3')], [line(1, 0, 'e5f4')]).rating, 'inaccuracy');
 });
 
 test('great is the only move that keeps what the position gives', () => {

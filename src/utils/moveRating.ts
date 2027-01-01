@@ -47,8 +47,9 @@ export function scoreAt(fen: string, look: PositionLook): number {
   return new Chess(fen).isCheckmate() ? -10000 : 0;
 }
 
-/** What the other side can win at once after this move, less what the move itself took, in pawns. Pawns left hanging count only with `pawns`. */
-export function offered(before: string, uci: string, pawns = false): number {
+/** What the other side can win at once after this move, less what the move itself took, in pawns. Pawns left hanging count only with `pawns`;
+ * with `square` only what stands there counts. */
+export function offered(before: string, uci: string, pawns = false, square?: string): number {
   const chess = new Chess(before);
   const mine = chess.turn();
   const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -56,7 +57,7 @@ export function offered(before: string, uci: string, pawns = false): number {
   let most = 0;
   for (const row of chess.board()) {
     for (const piece of row) {
-      if (piece && piece.color === mine && (pawns || piece.type !== 'p') && piece.type !== 'k') most = Math.max(most, exchange(chess, piece.square));
+      if (piece && (!square || piece.square === square) && piece.color === mine && (pawns || piece.type !== 'p') && piece.type !== 'k') most = Math.max(most, exchange(chess, piece.square));
     }
   }
   return most - took;
@@ -93,11 +94,17 @@ export function rateMove({ before, look, uci, after, lookAfter, book = false, la
   const chances = isBest || mates ? 0 : Math.max(0, winChance(bestScore) - winChance(score));
   // Walking into a mate is never a small thing, also when the position was bad already (the limits of Lichess).
   const walkedIn = chances > 0 && score <= -MATE && bestScore > -MATE ? (bestScore < -999 ? INACCURACY_DROP : bestScore < -700 ? MISTAKE_DROP : BLUNDER_DROP) : 0;
-  // A knight left to be taken is no good move, also with a queen more: there the chance to win falls from 97% to 94% only.
-  // Nor is a pawn given for nothing, unless the game is so clearly won or lost that it changes nothing.
+  // A piece or a pawn given for nothing is never a good move, also where it changes little: with a queen more, a knight given takes
+  // the chance to win from 97% to 94% only. A gambit or a sacrifice that the engine finds worth it costs next to nothing and stays.
   const lost = isBest || mates || score >= MATE ? 0 : bestScore - score;
+  const reply = lost > 0 ? lookAfter.lines[0]?.pv[0] : undefined;
+  const taken = reply ? offered(before, uci, true, reply.slice(2, 4)) : 0;
   const gave =
-    (lost >= PIECE_GIVEN && offered(before, uci) >= OFFER) || (lost >= PAWN_GIVEN && chances >= EXCELLENT_DROP && offered(before, uci, true) >= 1) ? INACCURACY_DROP : 0;
+    (taken >= 1 && (chances >= EXCELLENT_DROP || lost >= (taken >= OFFER ? PIECE_GIVEN : PAWN_GIVEN))) ||
+    (lost >= PIECE_GIVEN && offered(before, uci) >= OFFER) ||
+    (lost >= PAWN_GIVEN && chances >= EXCELLENT_DROP && offered(before, uci, true) >= 1)
+      ? INACCURACY_DROP
+      : 0;
   const drop = Math.max(chances, walkedIn, gave);
   const accuracy = accuracyOf(drop);
   const better = isBest || mates || drop < INACCURACY_DROP ? undefined : best?.pv[0];
