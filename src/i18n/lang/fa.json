@@ -4696,7 +4696,6 @@
  "Next review in": "زمان مانده تا مرور بعدی",
  "You have played your {n} free puzzles for today. Premium opens all {n} now.": "{n} معمای رایگان امروزتان را بازی کردید. پریمیوم همین حالا هر {n} معما را باز می‌کند.",
  "To keep solving, create a free account: {n} new puzzles every day, and your progress is saved on every device.": "برای ادامهٔ حل کردن، یک حساب رایگان بسازید: هر روز {n} معمای جدید، و پیشرفت شما در همه دستگاه‌ها ذخیره می‌شود.",
- "{n} of {n} free puzzles today.": "امروز {n} از {n} معمای رایگان.",
  "Premium opens everything": "پریمیوم همه چیز را باز می‌کند",
  "{n} mates in {n} with no daily limit, {n} endgames against Stockfish and the last {n} of your own games.": "{n} مات در {n} بدون محدودیت روزانه، {n} آخر بازی در برابر Stockfish و {n} بازی آخر شما.",
  "Premium finds them and trains them with you. Also {n} mates in {n} and {n} endgames.": "پریمیوم آن‌ها را پیدا می‌کند و با شما تمرین می‌کند. به‌علاوه {n} مات در {n} و {n} آخر بازی.",
@@ -5324,5 +5323,8 @@
  "Games": "بازی‌ها",
  "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "معماها و چالش‌های شطرنج: {n} راه تمرین | Chess Tactics Guide",
  "Icons:": "آیکون‌ها:",
- "Your next mate in {n}": "مات در {n} بعدی شما"
+ "Your next mate in {n}": "مات در {n} بعدی شما",
+ "Free puzzle {n} of {n} today": "معمای رایگان {n} از {n} امروز",
+ "You have played this one before: it does not count.": "این را قبلاً بازی کرده‌اید، حساب نمی‌شود.",
+ "Open to everybody: it does not count.": "برای همه باز است، حساب نمی‌شود."
 }
