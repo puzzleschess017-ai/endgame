@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Cpu } from './icons';
 import MoveIcon from './MoveIcon';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
@@ -20,6 +21,9 @@ interface EnginePanelProps {
 /** The third line gives way on a low screen, so the whole card fits beside the board. */
 const SHORT_HIDES = 'lg:[@media(max-height:720px)]:hidden';
 
+/** How many lines the engine gives (src/engine/client.ts). */
+const LINES = 3;
+
 const STATUS_TEXT: Partial<Record<EngineState['status'], string>> = {
   loading: 'Starting the engine…',
   over: 'The game is over, there is nothing to calculate.',
@@ -37,8 +41,18 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
   const locks = useLocks(tier);
   const needs: Tier = ENGINE_TIER;
   const locked = locks.isLocked(needs);
-  const top = state.lines[0];
   const message = STATUS_TEXT[state.status];
+  const broken = state.status === 'missing' || state.status === 'error';
+  // The lines of the position before stay, dimmed, for the moment until those of the new one are there: an empty card at every move blinked.
+  const [last, setLast] = useState<{ fen: string; lines: EngineState['lines'] }>({ fen, lines: [] });
+  const fresh = state.lines.length > 0;
+  useEffect(() => {
+    if (fresh) setLast({ fen, lines: state.lines });
+    else if (!on || state.status === 'over') setLast({ fen, lines: [] });
+  }, [fresh, fen, state, on]);
+  const shown = fresh ? { fen, lines: state.lines } : last;
+  const stale = !fresh && last.lines.length > 0;
+  const top = shown.lines[0];
 
   return (
     <div className="flex flex-col gap-2" data-testid="engine">
@@ -76,48 +90,64 @@ export default function EnginePanel({ tier, fen, on, onToggle, state, onHover, o
       </button>
       <UnlockNotice notice={locks.notice} />
 
-      {on && message && (
-        <p
-          data-testid="engine-message"
-          role={state.status === 'error' || state.status === 'missing' ? 'alert' : 'status'}
-          className={`text-sm font-semibold leading-snug ${state.status === 'error' || state.status === 'missing' ? 'text-[#ff7a7a]' : 'text-white/70'}`}
-        >
+      {on && broken && (
+        <p data-testid="engine-message" role="alert" className="text-sm font-semibold leading-snug text-[#ff7a7a]">
           {message}
         </p>
       )}
 
-      {on && !message && (
+      {on && !broken && (
         <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] p-2.5" data-testid="engine-results" aria-live="polite">
-          <div className="flex items-center justify-between gap-3">
+          <div className={`flex items-center justify-between gap-3 ${stale ? 'opacity-50' : ''}`}>
             <span dir="ltr" data-testid="engine-score" className="text-lg lg:leading-5 font-bold tabular-nums text-white">
-              {top ? formatScore(top) : '…'}
+              {state.status === 'over' ? '\u00a0' : top && !message ? formatScore(top) : '…'}
             </span>
-            <span data-testid="engine-depth" className="text-xs font-semibold tabular-nums text-white/60">
-              {state.status === 'done' ? `Depth ${state.depth}` : `Depth ${state.depth} / ${ENGINE_DEPTH}`}
-            </span>
+            {!message && (
+              <span data-testid="engine-depth" className="text-xs font-semibold tabular-nums text-white/60">
+                {state.status === 'done' ? `Depth ${state.depth}` : `Depth ${state.depth} / ${ENGINE_DEPTH}`}
+              </span>
+            )}
           </div>
-          <ul className="flex flex-col gap-0.5" data-testid="engine-lines" dir="ltr">
-            {state.lines.map((line) => {
-              const san = pvToSan(fen, line.pv, 8);
-              return (
-                <li key={line.multipv} className={line.multipv > 2 ? SHORT_HIDES : undefined}>
-                  <button
-                    type="button"
-                    data-testid={`engine-line-${line.multipv}`}
-                    onClick={() => onPlay(line.pv[0])}
-                    onMouseEnter={() => onHover(line.pv[0])}
-                    onMouseLeave={() => onHover(null)}
-                    onFocus={() => onHover(line.pv[0])}
-                    onBlur={() => onHover(null)}
-                    className="flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left text-xs cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
-                  >
-                    <span className="w-10 shrink-0 font-bold tabular-nums text-white">{formatScore(line)}</span>
-                    <span className="min-w-0 flex-1 truncate font-semibold text-white/85">{numberMoves(fen, san)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {/* The height of three lines at every moment: while they are awaited, in a position with fewer moves, and when there is only
+              something to say. What stands under the card does not move from one position to the next. */}
+          <div className="grid grid-cols-[minmax(0,1fr)]">
+            <ul className={`[grid-area:1/1] flex flex-col gap-0.5 ${stale ? 'opacity-50' : ''}`} data-testid="engine-lines" dir="ltr">
+              {Array.from({ length: LINES }, (_, at) => {
+                const line = message ? undefined : shown.lines[at];
+                const hides = at > 1 ? SHORT_HIDES : undefined;
+                if (!line) {
+                  return (
+                    <li key={at} aria-hidden="true" className={`${hides ?? ''} px-1.5 py-1 text-xs`}>
+                      &nbsp;
+                    </li>
+                  );
+                }
+                return (
+                  <li key={at} className={hides}>
+                    <button
+                      type="button"
+                      data-testid={`engine-line-${line.multipv}`}
+                      disabled={stale}
+                      onClick={() => onPlay(line.pv[0])}
+                      onMouseEnter={() => onHover(line.pv[0])}
+                      onMouseLeave={() => onHover(null)}
+                      onFocus={() => onHover(line.pv[0])}
+                      onBlur={() => onHover(null)}
+                      className="flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left text-xs enabled:cursor-pointer enabled:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+                    >
+                      <span className="w-10 shrink-0 font-bold tabular-nums text-white">{formatScore(line)}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold text-white/85">{numberMoves(shown.fen, pvToSan(shown.fen, line.pv, 8))}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {message && (
+              <p data-testid="engine-message" role="status" className="[grid-area:1/1] px-1.5 py-0.5 text-sm font-semibold leading-snug text-white/70">
+                {message}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>
