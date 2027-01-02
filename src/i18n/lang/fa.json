@@ -5328,5 +5328,6 @@
  "A free board editor, a chess clock for games over the board, and short lessons on tactics and the world champions with their best games.": "ویرایشگر رایگان صفحه، ساعت شطرنج برای بازی‌های حضوری و درس‌های کوتاه دربارهٔ تاکتیک و قهرمانان جهان با بهترین بازی‌هایشان.",
  "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. The board and the engine are free for everybody. Your first whole game needs no account, and a free account analyzes {n} a day.": "هر وضعیت شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن‌ها را با موتور Stockfish بررسی کنید. یک بازی را بچسبانید: هر حرکت ارزیابی خود را می‌گیرد، از درخشان تا اشتباه بزرگ، و هر طرف دقت خود را. صفحه و موتور برای همه رایگان است. اولین بازی کامل شما به حساب نیاز ندارد و حساب رایگان روزانه {n} بازی را تحلیل می‌کند.",
  "Loading the game": "بازی در حال بارگذاری است",
- "Show the game now": "بازی را همین حالا نشان بده"
+ "Show the game now": "بازی را همین حالا نشان بده",
+ "See this game analyzed": "تحلیل این بازی را ببینید"
 }
