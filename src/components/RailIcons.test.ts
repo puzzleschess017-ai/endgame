@@ -4,19 +4,21 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NAV_GROUPS, REVIEW_ITEM } from './menuItems.tsx';
-import { Glyph, glyphColour, tilePaint } from './RailIcons.tsx';
+import { Glyph, glyphColour } from './RailIcons.tsx';
 import * as small from './icons.tsx';
 
-test('every card has a tile with a sign and a colour', () => {
+test('every card has an icon in the green of the logo, Premium in gold', () => {
   for (const { icon } of [...NAV_GROUPS.flatMap((group) => group.items), REVIEW_ITEM]) {
-    assert.match(renderToStaticMarkup(createElement(Glyph, { name: icon })), /class="tile".*<path[^>]* d="[Mm]/, icon);
-    assert.notEqual(glyphColour(icon), '#ffffff', icon);
+    assert.match(renderToStaticMarkup(createElement(Glyph, { name: icon })), /class="sign-soft[^>]* d="[Mm]/, icon);
+    assert.equal(glyphColour(icon), '#39ff88', icon);
   }
+  assert.equal(glyphColour('premium'), '#fbbf24');
+  assert.match(renderToStaticMarkup(createElement(Glyph, { name: 'premium' })), /sign-gold/);
 });
 
-test('the paint of a tile is a gradient of the colour itself', () => {
-  assert.match(tilePaint('#60a5fa'), /^linear-gradient\(165deg, hsl\(213 /);
-  assert.doesNotMatch(tilePaint('#808080'), /NaN/);
+test('the gradients of the icons are in the page', () => {
+  const page = readFileSync('index.html', 'utf8');
+  for (const id of ['sign-green', 'sign-gold']) assert.ok(page.includes(`id="${id}"`), id);
 });
 
 test('every small icon draws something and takes a class', () => {
