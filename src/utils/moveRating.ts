@@ -129,6 +129,18 @@ export function rateMove({ before, look, uci, after, lookAfter, book = false, la
 /** The position without the two move counters: the same one by another order of moves is the same. */
 export const positionKey = (fen: string): string => fen.split(' ').slice(0, 4).join(' ');
 
+/**
+ * How many of the first moves of a game are book: all up to the last position that is one of a known opening. So an opening reached by
+ * another order of moves is book from its start. `keys`: the positions after each move.
+ */
+export function bookMoves(keys: string[], known: { has(key: string): boolean }): number {
+  let last = 0;
+  keys.forEach((key, i) => {
+    if (known.has(key)) last = i + 1;
+  });
+  return last;
+}
+
 export interface SideSummary {
   /** 0..100, null when the side has not moved. */
   accuracy: number | null;

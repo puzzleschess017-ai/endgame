@@ -3,7 +3,8 @@ import { summarize, type MoveRating, type RatedMove } from '../utils/moveRating'
 import type { Players } from '../utils/analysis';
 import MoveIcon from './MoveIcon';
 
-/** Every kind but the only move, which nobody chose: the good ones first, then the ones to learn from. A kind nobody played is left out. */
+/** Every kind but the only move, which nobody chose: the good ones first, then the ones to learn from. A kind nobody played is left out,
+ * but for the brilliant ones: everybody looks for those first. */
 const COUNTED: MoveRating[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 
 /** This many moves may be waiting without a progress bar. */
@@ -28,14 +29,14 @@ export default function ReviewSummary({ ratings, blackFirst, players }: { rating
     { name: 'White', player: players?.white.name, dot: 'bg-white', summary: side(false) },
     { name: 'Black', player: players?.black.name, dot: 'bg-black border border-white/60', summary: side(true) },
   ];
-  const shown = COUNTED.filter((rating) => sides.some(({ summary }) => summary.counts[rating]));
+  const shown = COUNTED.filter((rating) => rating === 'brilliant' || sides.some(({ summary }) => summary.counts[rating]));
   return (
-    <table className="w-full rounded-xl bg-[#0d0d0d] border border-separate border-spacing-0 border-white/10 px-2.5 py-1 text-xs font-bold text-white tabular-nums" data-testid="review-summary">
+    <table className="w-full rounded-xl bg-[#0d0d0d] border border-separate border-spacing-0 border-white/10 px-1.5 sm:px-2.5 py-1 text-xs font-bold text-white tabular-nums" data-testid="review-summary">
       <thead>
         <tr>
           <th className="py-0.5 pr-2 text-left font-semibold text-white/60" colSpan={2}>Accuracy</th>
           {shown.map((rating) => (
-            <th key={rating} className="px-0.5 py-0.5">
+            <th key={rating} className="px-0 sm:px-0.5 py-0.5">
               <MoveIcon rating={rating} className="mx-auto w-4 h-4" />
             </th>
           ))}
@@ -44,15 +45,15 @@ export default function ReviewSummary({ ratings, blackFirst, players }: { rating
       <tbody>
         {sides.map(({ name, player, dot, summary }) => (
           <tr key={name}>
-            <th scope="row" className="pr-2 text-left font-bold">
+            <th scope="row" className="pr-1 sm:pr-2 text-left font-bold">
               <span className="flex items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-                {player ? <span className="block max-w-[88px] truncate" translate="no" title={player}>{player}</span> : name}
+                {player ? <span className="block max-w-[60px] min-[400px]:max-w-[76px] sm:max-w-[88px] truncate" translate="no" title={player}>{player}</span> : name}
               </span>
             </th>
-            <td className="pr-2 text-sm leading-5">{summary.accuracy === null ? '–' : `${summary.accuracy}%`}</td>
+            <td className="pr-1 sm:pr-2 text-sm leading-5">{summary.accuracy === null ? '–' : `${summary.accuracy}%`}</td>
             {shown.map((rating) => (
-              <td key={rating} className={`px-0.5 text-center ${summary.counts[rating] ? '' : 'text-white/40'}`}>{summary.counts[rating] ?? 0}</td>
+              <td key={rating} className={`px-0 sm:px-0.5 text-center ${summary.counts[rating] ? '' : 'text-white/40'}`}>{summary.counts[rating] ?? 0}</td>
             ))}
           </tr>
         ))}

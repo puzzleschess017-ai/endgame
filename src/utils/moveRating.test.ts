@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
 import type { EngineLine } from '../engine/uci.ts';
-import { accuracyOf, offered, positionKey, rateMove, summarize, type MoveToRate, type RatedMove } from './moveRating.ts';
-import { bookPositions } from './openingBook.ts';
+import { accuracyOf, bookMoves, offered, positionKey, rateMove, summarize, type MoveToRate, type RatedMove } from './moveRating.ts';
+import { openingBook } from './openingBook.ts';
+import { OPENING_ROWS } from './openingLines.ts';
 
 const line = (multipv: number, cp: number | null, pv: string, mate: number | null = null): EngineLine => ({ multipv, depth: 14, cp, mate, pv: pv.split(' ') });
 /** Scores are for the side to move: before the move for the player, after it for the other side. */
@@ -96,7 +97,7 @@ test('a chance of the other side not taken is a miss, unless the move loses', ()
 
 test('the only legal move and a book move have their own names', () => {
   assert.equal(rate('7k/8/6K1/8/8/8/8/R7 b - - 0 1', 'h8g8', [line(1, null, 'h8g8', -1)], [line(1, null, 'a1a8', 1)]).rating, 'forced');
-  const book = bookPositions();
+  const book = openingBook();
   const chess = new Chess();
   for (const san of ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']) {
     chess.move(san);
@@ -104,6 +105,27 @@ test('the only legal move and a book move have their own names', () => {
   }
   assert.equal(rate(START, 'e2e4', [line(1, 30, 'd2d4')], [line(1, -25, 'e7e5')], { book: true }).rating, 'book');
   assert.equal(rate(START, 'e2e4', [line(1, 300, 'd2d4')], [line(1, 300, 'e7e5')], { book: true }).rating, 'blunder', 'a trap in a line is not praised');
+});
+
+/** How many of the moves are book. */
+const inBook = (sans: string): number => {
+  const chess = new Chess();
+  return bookMoves(sans.split(' ').map((san) => (chess.move(san), positionKey(chess.fen()))), openingBook());
+};
+
+test('the known openings are book, by any order of moves, and what follows is not', () => {
+  assert.equal(inBook('d4 c6 c4 d5 Nc3 Nf6'), 6, 'the Slav, begun with 1... c6');
+  assert.equal(inBook('e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'), 10, 'the Najdorf');
+  assert.equal(inBook('d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5'), 12, "the King's Indian");
+  assert.equal(inBook('Nf3 d5 d4 Nf6 c4 e6 Nc3'), 7, 'the Queen\'s Gambit by another order');
+  assert.ok(inBook('e4 e5 a4 a5 h4 h5 Ra3 Ra6') <= 3, 'nobody plays that');
+});
+
+test('every line of the Opening Trainer is in the book (else run scripts/build-opening-book.ts)', () => {
+  for (const row of OPENING_ROWS.trim().split('\n')) {
+    const sans = (row.split('|')[3] ?? '').split(' ').map((move) => move.split(':')[1]).filter(Boolean);
+    assert.equal(inBook(sans.join(' ')), sans.length, row.slice(0, 40));
+  }
 });
 
 test('the accuracy of a side: 100 for best moves, and one blunder is felt', () => {
