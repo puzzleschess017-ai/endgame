@@ -20,7 +20,7 @@ test('the paint of a tile is a gradient of the colour itself', () => {
 });
 
 test('every small icon draws something and takes a class', () => {
-  for (const [name, Icon] of Object.entries(small)) assert.match(renderToStaticMarkup(createElement(Icon, { className: 'w-4' })), /class="w-4"><path d="[Mm]/, name);
+  for (const [name, Icon] of Object.entries(small)) assert.match(renderToStaticMarkup(createElement(Icon, { className: 'w-4' })), /class="icon w-4"><path d="[Mm]/, name);
 });
 
 test('the site has one set of icons', () => {

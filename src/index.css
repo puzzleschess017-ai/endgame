@@ -46,7 +46,7 @@
   }
 
   /* An icon beside a long word keeps its size: in a narrow button the word goes onto a second line instead. */
-  .lucide {
+  .icon {
     flex-shrink: 0;
   }
 

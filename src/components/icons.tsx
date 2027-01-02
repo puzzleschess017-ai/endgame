@@ -6,9 +6,9 @@ import { SMALL_SHAPES } from './iconPaths';
 export type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 function icon(name: keyof typeof SMALL_SHAPES): IconType {
-  return function Icon(props) {
+  return function Icon({ className, ...props }) {
     return (
-      <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 256 256" fill="currentColor" {...props}>
+      <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 256 256" fill="currentColor" {...props} className={className ? `icon ${className}` : 'icon'}>
         <path d={SMALL_SHAPES[name]} />
       </svg>
     );
