@@ -899,7 +899,7 @@ export default function OwnGamesPage() {
                   className={INPUT_CLASS}
                 />
               </label>
-              <SettingRow label="Number of games">
+              <SettingRow label="Games">
                 <div className={`grid grid-cols-3 ${SEGMENT_FRAME_CLASS}`}>
                   {ALL_GAMES_COUNTS.map((n) => {
                     const check = checkGamesCount(tier, n);
