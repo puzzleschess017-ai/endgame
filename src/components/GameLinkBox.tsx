@@ -1,4 +1,4 @@
-// A link to a game goes in here, on Home (AnalyzeShow.tsx) and on the Dashboard, and Board Analysis opens it (utils/gameReviews.ts). A game
+// A link to a game goes in here, on Home (AnalyzeShow.tsx) and on the Dashboard, and Board Analysis opens it (utils/gameLinkStart.ts). A game
 // on Chess.com needs the name of a player too: that page asks for it.
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -6,7 +6,7 @@ import { MenuIcon } from './menuItems';
 import MoveIcon from './MoveIcon';
 import type { MoveRating } from '../utils/moveRating';
 import { readGameLink } from '../utils/gameLink';
-import { leaveGameLink } from '../utils/gameReviews';
+import { leaveGameLink } from '../utils/gameLinkStart';
 import { goTo } from '../utils/goTo';
 
 /** `stacked`: the button under the field on a phone, in the big section of Home. */

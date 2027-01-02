@@ -25,7 +25,7 @@ import ReviewSummary from '../components/ReviewSummary';
 import { pvToSan } from '../engine/uci';
 import EvalBar from '../components/EvalBar';
 import { useAuth } from '../auth';
-import { ACCESS, canUseEngine } from '../utils/access';
+import { canUseEngine } from '../utils/access';
 import TrainerLayout from '../components/TrainerLayout';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppearance } from '../hooks/useAppearance';
@@ -50,9 +50,7 @@ import {
 import { copyText } from '../utils/clipboard';
 import { looksLikeGameLink, readGameLink } from '../utils/gameLink';
 import { loadOwnGames } from '../utils/ownGames';
-import { REVIEW_FROM, reviewsUsed, takeGameLink, takeReview } from '../utils/gameReviews';
-import GuestTrialEnd from '../components/GuestTrialEnd';
-import PremiumOffer from '../components/PremiumOffer';
+import { takeGameLink } from '../utils/gameLinkStart';
 import { getLegalDests, isPromotionMove } from '../utils/chessHelpers';
 import { buildFen, parseFen, validateFen } from '../utils/editor';
 import { readSavedUsername } from '../utils/profile';
@@ -101,6 +99,9 @@ function PlayerName({ players, side }: { players: Players; side: 'white' | 'blac
   );
 }
 
+/** From this many moves on (of both sides together) it is a game, and is summed up. */
+const REVIEW_FROM = 8;
+
 const NAV_BUTTON_CLASS =
   'py-1.5 rounded-xl bg-[#0d0d0d] border border-white/20 hover:border-[#39ff88] hover:text-[#39ff88] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-white/20 disabled:hover:text-white text-white flex items-center justify-center cursor-pointer min-h-[36px] focus-visible:outline-2 focus-visible:outline-[#39ff88]';
 
@@ -140,7 +141,7 @@ function isTyping(target: EventTarget | null): boolean {
 export default function AnalysisPage() {
   const [appearance, setAppearance] = useAppearance();
   const { tier, status: authStatus } = useAuth();
-  // ?review=1: the example of Home, whose moves are rated at once. It does not count as one of the visitor's games.
+  // ?review=1: the example of Home, whose moves are rated at once.
   const [asked] = useState(() => new URLSearchParams(window.location.search).get('review') === '1');
   const [engineOn, setEngineOn] = useState(asked);
   const [username] = useState(() => readSavedUsername());
@@ -155,8 +156,6 @@ export default function AnalysisPage() {
   const narrow = useMediaQuery('(max-width: 1023px)');
   /** Beside the board there is room for one card: the moves and the engine, or loading a position. A phone shows both. */
   const [loading, setLoading] = useState(() => !/[?&](pgn|fen)=/.test(window.location.search));
-  /** The game on the board came in when the visitor had none left: it opens, and its moves get no marks. */
-  const [closed, setClosed] = useState(false);
   /** A game has just come in and its moves are not all rated yet: until then it is being loaded, and the board waits. */
   const [fresh, setFresh] = useState(asked && analysis.moves.length > 0);
   const [fenError, setFenError] = useState<string | null>(null);
@@ -195,8 +194,8 @@ export default function AnalysisPage() {
   // The engine is limited by ENGINE_TIER (free for everybody now): a switch left on while a tier is not allowed does nothing.
   const engineAllowed = canUseEngine(tier);
   const reviewing = engineOn && engineAllowed;
-  const ratings = useMoveRatings(reviewing && !closed, analysis);
-  const loadingGame = fresh && reviewing && !closed && !ratings.failed && ratings.done < analysis.moves.length;
+  const ratings = useMoveRatings(reviewing, analysis);
+  const loadingGame = fresh && reviewing && !ratings.failed && ratings.done < analysis.moves.length;
   const waitingRef = useRef(false);
   waitingRef.current = loadingGame;
   // While a game is loading all the strength goes to its moves.
@@ -340,7 +339,6 @@ export default function AnalysisPage() {
     setPlaying(false);
     setPending(null);
     setAnalysis(createAnalysis(newFen));
-    setClosed(false);
     setFresh(false);
     setPlayers(undefined);
     setFenDraft(null);
@@ -360,7 +358,6 @@ export default function AnalysisPage() {
 
   const openGame = (result: { startFen: string; moves: Analysis['moves']; players?: Players }) => {
     setPending(null);
-    setClosed(!takeReview(tier, result));
     setPlayers(result.players);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
     setPlaying(false);
@@ -443,8 +440,6 @@ export default function AnalysisPage() {
     if (link && (link.site === 'lichess' || linkName.trim())) void importLink();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authStatus]);
-
-  const reviews = reviewsUsed(tier);
 
   const moveButton = (san: string, index: number) => {
     const current = analysis.index === index;
@@ -533,11 +528,7 @@ export default function AnalysisPage() {
           {linkError}
         </p>
       )}
-      {reviews.most !== Infinity && !linkError && (
-        <p className="text-xs font-semibold text-white/65 tabular-nums" data-testid="reviews-left">
-          {tier === 'free' ? `Games analyzed today: ${reviews.used} of ${reviews.most}` : reviews.used === 0 ? 'Your first game is free, no account needed.' : `A free account analyzes ${ACCESS.free.reviews.most} games a day.`}
-        </p>
-      )}
+      {!linkError && <p className="text-xs font-semibold text-white/65">Free and unlimited, no account needed.</p>}
     </form>
   );
 
@@ -816,13 +807,7 @@ export default function AnalysisPage() {
             )}
           </div>
 
-          {closed &&
-            (tier === 'guest' ? (
-              <GuestTrialEnd tight path="/analysis" text={`You have used your free game. With a free account the moves of ${ACCESS.free.reviews.most} games a day get their marks.`} />
-            ) : (
-              <PremiumOffer tight from="analysis" text={`You have analyzed ${ACCESS.free.reviews.most} games today, and ${ACCESS.free.reviews.most} more are free tomorrow. Premium analyzes as many as you like.`} />
-            ))}
-          {reviewing && !closed && !loadingGame && analysis.moves.length >= REVIEW_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} players={players} />}
+          {reviewing && !loadingGame && analysis.moves.length >= REVIEW_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} players={players} />}
 
           <div className="grid grid-cols-3 gap-2">
             <button
