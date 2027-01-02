@@ -5326,5 +5326,6 @@
  "Your next mate in {n}": "Sıradaki {n} hamlede mat",
  "Free puzzle {n} of {n} today": "Bugünkü {n#2} ücretsiz bulmacadan {n#1}.",
  "You have played this one before: it does not count.": "Bunu daha önce oynadınız, sayılmaz.",
- "Open to everybody: it does not count.": "Herkese açık, sayılmaz."
+ "Open to everybody: it does not count.": "Herkese açık, sayılmaz.",
+ "Email me tomorrow's puzzle": "Yarının bulmacasını e-postama gönder"
 }

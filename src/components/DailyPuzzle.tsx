@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { Key } from 'chessground/types';
 import { EMPTY_FEN } from '../utils/blindfold';
-import { ArrowRight, CalendarDays, CheckCircle2, Eye, XCircle } from './icons';
+import { ArrowRight, CalendarDays, CheckCircle2, Eye, Mail, XCircle } from './icons';
 import ChessboardPanel from './ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import TrainerLayout from './TrainerLayout';
@@ -12,7 +12,11 @@ import { readSavedUsername } from '../utils/profile';
 import ShareButton from './ShareButton';
 import FollowInstagram from './FollowInstagram';
 import GuestTrialEnd from './GuestTrialEnd';
+import RemindByEmail from './RemindByEmail';
 import { useAuth } from '../auth';
+import { resetIsOn } from '../auth/reset';
+import { dailyMailState, onDailyMailState } from '../utils/dailyMail';
+import { signUpHref } from '../utils/signup';
 import { dailyShareText, dailyStreak, finalPosition, loadDailyResult, loadDailyRevealed, loadDailyStore, saveDailyResult, saveDailyRevealed, sideToPlay, untilNextPuzzle } from '../utils/daily';
 import { markTrainingStart, recordActivity, recordSolvedPuzzle } from '../utils/activity';
 import { addXp, DAILY_BONUS_XP, levelFor, loadXp } from '../utils/xp';
@@ -220,6 +224,15 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
   }, [phase, puzzle]);
   // Until the puzzle is there the board is empty: another position on it, for a moment, looked like the puzzle itself.
   const waiting = phase === 'loading' && !puzzle;
+  const mail = useSyncExternalStore(onDailyMailState, dailyMailState);
+  /** The green button is the one for the email. */
+  const mailOffered = tier !== 'guest' && (mail === 'off' || mail === 'new');
+  // Only where the server can send emails.
+  const [guestMail, setGuestMail] = useState(false);
+  useEffect(() => {
+    if (tier === 'guest') void resetIsOn().then(setGuestMail);
+    else setGuestMail(false);
+  }, [tier]);
   const finished = phase === 'solved' || phase === 'failed' || phase === 'done' || phase === 'practiced';
   // Read again when the puzzle is played: the day just played counts.
   const streak = useMemo(() => (day ? dailyStreak(loadDailyStore(), day) : null), [day, phase]);
@@ -342,6 +355,15 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           </div>
         )}
 
+        {/* The moment somebody wants the next one: it comes by email. A guest needs an account for that, and the box for the emails is ticked
+            there, since this is what was asked for. */}
+        {finished && tier !== 'guest' && <RemindByEmail label="Email me tomorrow's puzzle" />}
+        {finished && guestMail && (
+          <a href={`${signUpHref('/daily')}&mail=1`} rel="nofollow" data-testid="daily-guest-mail" className={`${SECONDARY_BUTTON_CLASS} !px-2.5 !text-[15px] flex items-center justify-center gap-2 text-center no-underline`}>
+            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" /> <span>Email me tomorrow's puzzle</span>
+          </a>
+        )}
+
         {/* A guest who just solved it is at the best moment to hear what an account keeps. */}
         {tier === 'guest' && phase === 'solved' && (
           <GuestTrialEnd
@@ -356,7 +378,7 @@ export default function DailyPuzzle({ id = 'daily-puzzle' }: { id?: string }) {
           <div className="grid grid-cols-2 gap-2.5">
             <a
               href="/woodpecker"
-              className={`${tier === 'guest' && phase === 'solved' ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} !px-2.5 !text-sm flex items-center justify-center gap-1.5 text-center no-underline`}
+              className={`${(tier === 'guest' && phase === 'solved') || mailOffered ? SECONDARY_BUTTON_CLASS : PRIMARY_BUTTON_CLASS} !px-2.5 !text-sm flex items-center justify-center gap-1.5 text-center no-underline`}
             >
               Keep training <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </a>

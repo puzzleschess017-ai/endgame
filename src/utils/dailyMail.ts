@@ -1,5 +1,5 @@
 // The daily puzzle by email (server/dailyMail.ts), seen from the page: the answer given in the form that makes an account or at the end
-// of the free puzzles of the day (RemindByEmail), and telling the server that the player is here.
+// of the daily puzzle and of the free puzzles of the day (RemindByEmail), and telling the server that the player is here.
 import { auth, authHeaders } from '../auth';
 import { currentLang } from '../i18n';
 import { loadDailyResult, puzzleDay } from './daily';
