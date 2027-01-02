@@ -4345,7 +4345,6 @@
  "Chess tools: a free board editor, a free analysis board with the Stockfish engine, and trainers for openings and endgames.": "Satranç araçları: ücretsiz tahta editörü, Stockfish motorlu ücretsiz analiz tahtası, açılış ve oyun sonu antrenörleri.",
  "Free chess lessons with diagrams: openings, endgames, tactical motifs and the best games of the world champions.": "Diyagramlı ücretsiz satranç dersleri: açılışlar, oyun sonları, taktik motifler ve dünya şampiyonlarının en iyi oyunları.",
  "Icons": "Simgeler",
- "Icons by Lorc, Delapouite and others from": "Simgeler: Lorc, Delapouite ve diğerleri, kaynak:",
  "All endgames": "Tüm oyun sonları",
  "Pick an endgame and play it against Stockfish.": "Bir oyun sonu seçin ve Stockfish'e karşı oynayın.",
  "Hold the draw": "Beraberliği koruyun",
@@ -5323,5 +5322,6 @@
  "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free and unlimited for everybody, no account needed.": "Herhangi bir satranç konumunu kurun veya yükleyin, tahtada hamle yapın ve Stockfish motoruyla kontrol edin. Bir oyun yapıştırın: her hamle harikadan büyük hataya notunu, her taraf da isabet oranını alır. Herkese ücretsiz ve sınırsız, hesap gerekmez.",
  "Challenges": "Meydan okumalar",
  "Games": "Oyunlar",
- "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: {n} Çalışma Yolu | Chess Tactics Guide"
+ "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: {n} Çalışma Yolu | Chess Tactics Guide",
+ "Icons:": "Simgeler:"
 }

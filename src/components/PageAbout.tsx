@@ -1,7 +1,7 @@
 // What a training page is (src/utils/pageText.ts), under the trainer for a visitor without an account: it says what
 // the mode is and how it works, and it is the text search engines read after the page has run. Someone signed in
 // already knows, so it is left out for them.
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import type { PageText } from '../utils/pageText';
 import { appPathname } from '../i18n/paths';
 

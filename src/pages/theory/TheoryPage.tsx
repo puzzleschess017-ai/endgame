@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import LessonPuzzles from '../../components/LessonPuzzles';
 import type { Motif } from '../../utils/motifs';
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Check, Clock, Repeat, Swords, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Bot, Brain, Check, Clock, Repeat, Trophy } from '../../components/icons';
 import AppShell from '../../components/AppShell';
 import DiagramBoard from '../../components/DiagramBoard';
 import PageFaq from '../../components/PageFaq';
@@ -82,7 +82,7 @@ function Stop({ lesson, number, state, collection }: { lesson: Lesson; number: n
   const dot =
     state === 'read' ? (
       <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a] shadow-[0_0_0_5px_#0d0d0d]">
-        <Check className="h-5 w-5" strokeWidth={3} aria-label="Read" />
+        <Check className="h-5 w-5" aria-label="Read" />
       </span>
     ) : (
       <span
@@ -244,7 +244,7 @@ function PractiseButtons({ lesson, collection }: { lesson: Lesson; collection: T
       )}
       {lesson.trainer && (
         <a href={`/endgame-trainer?endgame=${lesson.trainer}`} className={`${SECONDARY_BUTTON_CLASS} relative flex items-center justify-center gap-2 no-underline`} data-testid="practise-endgame-trainer">
-          <Swords className="h-4 w-4" aria-hidden="true" />
+          <Bot className="h-4 w-4" aria-hidden="true" />
           Play it against Stockfish
           {!FREE_ENDGAMES.includes(lesson.trainer) && <PremiumBadge />}
         </a>

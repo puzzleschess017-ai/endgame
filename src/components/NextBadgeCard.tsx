@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Award, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight } from './icons';
 import BadgeIcon from './BadgeIcon';
 import type { Badge } from '../utils/badges';
 

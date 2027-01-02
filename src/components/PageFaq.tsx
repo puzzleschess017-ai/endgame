@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from './icons';
 import { FAQ } from '../utils/faq';
 
 const BOX_CLASS = 'mx-auto mt-10 xl:mt-5 mb-6 xl:mb-0 w-full max-w-[960px] rounded-2xl bg-[#0d0d0d] border border-white/10';

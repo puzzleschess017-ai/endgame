@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from './icons';
 import { canSpeak, loadSpeakMoves, saveSpeakMoves } from '../utils/speech';
 
 /** "Read moves aloud" on or off (blindfold training). Not shown in a browser that cannot speak. */

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import LevelBadge from './LevelBadge';
 import ReviewButton from './ReviewButton';
-import { ChevronLeft, ChevronRight, Crown, LogOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, LogOut } from './icons';
 import { useAuth } from '../auth';
 import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
@@ -64,7 +64,7 @@ function railItemState(active: boolean): string {
 function Rail({ path }: { path: string }) {
   const link = (href: string, label: string, icon: RailIconName, active: boolean) => (
     <a key={href} href={href} aria-current={active ? 'page' : undefined} className={`${RAIL_ITEM_CLASS} no-underline ${railState(active, icon)}`} style={railColours(icon)}>
-      <RailIcon name={icon} size={34} />
+      <RailIcon name={icon} size={38} />
       <RailLabel label={label} />
     </a>
   );
@@ -295,7 +295,7 @@ function MobileTabs({ path }: { path: string }) {
             return (
               <a key={tab.id} href={tab.href} aria-current={here ? 'page' : undefined} data-testid={`mobile-tab-${tab.id}`} className={`${TAB_CLASS} no-underline ${railItemState(here)}`}>
                 {here && <span ref={markRef} aria-hidden="true" data-testid="mobile-tab-mark" className="absolute -inset-px -z-10 rounded-2xl bg-[#171717] origin-left" />}
-                <RailIcon name={tab.icon} size={38} />
+                <RailIcon name={tab.icon} size={40} />
                 <span>{menuWord(tab.label)}</span>
               </a>
             );
@@ -305,12 +305,12 @@ function MobileTabs({ path }: { path: string }) {
       {/* The keyboard walks through the tabs themselves, so it does not need these two. */}
       {more.left && (
         <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => push(-1)} data-testid="mobile-tabs-left" className={`${PUSH_CLASS} -left-4`}>
-          <ChevronLeft className="w-5 h-5" strokeWidth={3} />
+          <ChevronLeft className="w-5 h-5" />
         </button>
       )}
       {more.right && (
         <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => push(1)} data-testid="mobile-tabs-right" className={`${PUSH_CLASS} -right-4`}>
-          <ChevronRight className="w-5 h-5" strokeWidth={3} />
+          <ChevronRight className="w-5 h-5" />
         </button>
       )}
     </nav>
@@ -369,7 +369,7 @@ export default function Sidebar({ username: savedName }: SidebarProps) {
               aria-label="Get Premium"
               className="sm:hidden max-[359px]:hidden w-9 h-9 inline-flex items-center justify-center shrink-0 rounded-full border border-amber-300/50 bg-amber-300/10 text-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300"
             >
-              <Crown className="w-[18px] h-[18px]" strokeWidth={2} aria-hidden="true" />
+              <Crown className="w-[18px] h-[18px]" aria-hidden="true" />
             </a>
           )}
           {session && <ReviewButton compact />}

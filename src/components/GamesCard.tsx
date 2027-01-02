@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import { useAuth } from '../auth';
 import { ACCESS } from '../utils/access';
 import { chances, loadOwnGames, loadShownGames, searchOpensAt } from '../utils/ownGames';
@@ -26,7 +26,7 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
   return (
     <section aria-label="Your Games" data-testid="games-card" className={`${GAMES_BOX_CLASS} p-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3`}>
       <div className="flex items-center gap-3 min-w-0">
-        <RailIcon name="games" size={34} />
+        <RailIcon name="games" size={42} />
         <div className="min-w-0">
           <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">Your Games</h2>
           <p className="flex flex-wrap gap-x-2 text-[13px] font-medium text-white/75">

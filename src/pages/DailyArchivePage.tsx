@@ -1,7 +1,7 @@
 // The archive of daily puzzles: /daily/archive lists every past day, /daily/<day> shows that day's puzzle with its
 // solution behind a button. Search engines read the same text from the server (server/prerender.ts).
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Eye } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Eye } from '../components/icons';
 import AppShell from '../components/AppShell';
 import DiagramBoard from '../components/DiagramBoard';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from '../components/panelUi';

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { Chess } from 'chess.js';
-import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, X } from '../components/icons';
 import { useAuth } from '../auth';
 import ChessboardPanel, { type BoardArrow } from '../components/ChessboardPanel';
 import GuestTrialEnd from '../components/GuestTrialEnd';

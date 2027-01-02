@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Flame } from 'lucide-react';
+import { Check, Flame } from './icons';
 import { lastDays, type ActivityLog } from '../utils/activity';
 import GoalPicker from './GoalPicker';
 import {
@@ -94,7 +94,7 @@ export default function DailyGoalCard({ log }: { log: ActivityLog }) {
                   reached ? 'bg-[#39ff88]' : some ? 'border-2 border-[#ffffff] bg-[#ffffff]/20' : 'bg-[#0d0d0d] border border-white/10'
                 } ${today ? 'ring-2 ring-white/50 ring-offset-2 ring-offset-[#171717]' : ''}`}
               >
-                {reached && <Check className="w-3 h-3 text-[#0a0a0a]" strokeWidth={3} aria-hidden="true" />}
+                {reached && <Check className="w-3 h-3 text-[#0a0a0a]" aria-hidden="true" />}
               </span>
               <span className={`text-[11px] font-semibold ${today ? 'text-white' : 'text-white/60'}`}>{weekday(day)}</span>
             </li>

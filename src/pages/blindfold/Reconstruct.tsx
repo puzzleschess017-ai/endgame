@@ -6,7 +6,7 @@ import { errorText } from '../../utils/errorText';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import type { Api } from 'chessground/api';
 import type { Key } from 'chessground/types';
-import { Eraser, Hand, Trash2 } from 'lucide-react';
+import { Eraser, Hand, Trash2 } from '../../components/icons';
 import ChessboardPanel from '../../components/ChessboardPanel';
 import {
   CARD_CLASS,

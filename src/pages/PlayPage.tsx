@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import type { Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from 'lucide-react';
+import { Bot, Cpu, Eye, EyeOff, Flag, FlipVertical2, Microscope, RotateCcw, Undo2 } from '../components/icons';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';

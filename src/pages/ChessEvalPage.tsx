@@ -2,7 +2,7 @@
 // board, the arrow and one line show what Stockfish says. The rules are in utils/chessEval.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, X } from '../components/icons';
 import { useAuth } from '../auth';
 import ChessboardPanel from '../components/ChessboardPanel';
 import EvalBar from '../components/EvalBar';

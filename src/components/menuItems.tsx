@@ -1,6 +1,6 @@
 // The entries of the menu, the pages that list them (src/pages/HubPage.tsx) and their icons. Apart from Sidebar.tsx, so that a page
 // (Home, Statistics) can use them without the menu itself.
-import { Glyph, RailIcon, glyphColour, type GlyphName, type RailIconName } from './RailIcons';
+import { Glyph, RailIcon, type GlyphName, type RailIconName } from './RailIcons';
 
 export interface NavItem {
   id: string;
@@ -146,15 +146,15 @@ export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === WOODPECKER_ITEM.id) return <RailIcon name="woodpecker" size={size} />;
   if (id === ENDGAME_ITEM.id) return <RailIcon name="endgameTrainer" size={size} />;
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
-  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour={glyphColour(REVIEW_ITEM.icon)} size={size} />;
+  if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} size={size} />;
   if (id === OPENING_ITEM.id) return <RailIcon name="openings" size={size} />;
   if (id === 'analyze' || id === ANALYSIS_ITEM.id) return <RailIcon name="analysis" size={size} />;
   const theory = [ENDGAME_THEORY, OPENING_THEORY].find((item) => item.id === id);
-  if (theory) return <Glyph name={theory.icon} colour={glyphColour(theory.icon)} size={size} />;
+  if (theory) return <Glyph name={theory.icon} size={size} />;
   // A group itself.
   const whole = NAV_GROUPS.find((g) => g.id === id);
   if (whole) return <RailIcon name={whole.icon} size={size} />;
   const group = NAV_GROUPS.find((g) => g.items.some((item) => item.id === id));
   const item = group?.items.find((entry) => entry.id === id);
-  return item ? <Glyph name={item.icon} colour={glyphColour(item.icon)} size={size} /> : null;
+  return item ? <Glyph name={item.icon} size={size} /> : null;
 }

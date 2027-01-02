@@ -1,6 +1,7 @@
 import { goTo } from '../utils/goTo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Crown, LogOut, UserRound } from 'lucide-react';
+import { Crown, LogOut, UserRound } from '../components/icons';
+import { Sign } from '../components/RailIcons';
 import LogoLoader from '../components/LogoLoader';
 import AppShell from '../components/AppShell';
 import PasswordField from '../components/PasswordField';
@@ -661,7 +662,7 @@ export default function LoginPage() {
               data-testid="lichess-signin"
               className={`${SECONDARY_BUTTON_CLASS} flex items-center justify-center gap-2 no-underline`}
             >
-              <span aria-hidden="true">♞</span> Continue with Lichess
+              <span aria-hidden="true" className="inline-flex w-[18px] h-[18px]"><Sign name="openings" /></span> Continue with Lichess
             </a>
 
             {mode === 'signin' && !buying && (

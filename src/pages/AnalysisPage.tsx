@@ -14,7 +14,7 @@ import {
   Play,
   PencilLine,
   RotateCcw,
-} from 'lucide-react';
+} from '../components/icons';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import { SEGMENT_FRAME_CLASS, segmentClass, COMPACT_CARD_CLASS, SECONDARY_BUTTON_CLASS, TRIO_BUTTON_CLASS } from '../components/panelUi';
 import EnginePanel, { bestEngineMove } from '../components/EnginePanel';

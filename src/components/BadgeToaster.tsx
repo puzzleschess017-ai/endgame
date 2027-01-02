@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import BadgeIcon from './BadgeIcon';
 import { collectBadgeStats, evaluateBadges, loadSeenBadges, newlyEarned, saveSeenBadges, type Badge } from '../utils/badges';
 import { levelFor, levelTitle, loadSeenLevel, loadXp, PROGRESS_EVENT, saveSeenLevel } from '../utils/xp';

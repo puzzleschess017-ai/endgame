@@ -1,6 +1,6 @@
 import { PhoneTask } from '../components/PhoneBar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, XCircle } from '../components/icons';
 import ChessboardPanel from '../components/ChessboardPanel';
 import PremiumOffer from '../components/PremiumOffer';
 import { useAuth } from '../auth';

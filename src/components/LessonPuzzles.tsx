@@ -1,6 +1,6 @@
 // "Try it yourself" at the end of a tactics lesson: three easy puzzles with the lesson's motif, played on the page.
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RotateCcw, XCircle } from './icons';
 import ChessboardPanel from './ChessboardPanel';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import { useAppearance } from '../hooks/useAppearance';

@@ -1,7 +1,7 @@
 // Choices a visitor may not use yet: they stay visible with a small lock, and clicking one says
 // what to do (sign in, or Premium). The rules themselves live in src/utils/access.ts.
 import { useState } from 'react';
-import { Crown, Lock, UserPlus } from 'lucide-react';
+import { Crown, Lock, UserPlus } from './icons';
 import { unlockHint, type Tier } from '../utils/access';
 import { appPathname } from '../i18n/paths.ts';
 

@@ -1,7 +1,7 @@
 // The page behind an entry of the menu that holds more than one training: Challenges, Blindfold and Tools. A card for each,
 // with what you do there and, once there are results, your best.
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '../components/icons';
 import AppShell from '../components/AppShell';
 import { groupById, MenuIcon, type NavItem } from '../components/menuItems';
 import { glyphColour, RailIcon } from '../components/RailIcons';
@@ -27,7 +27,7 @@ function Best({ line }: { line?: StatLine }) {
 function Card({ item, line, beside }: { item: NavItem; line?: StatLine; beside: boolean }) {
   return (
     <a href={item.href} data-testid={`hub-${item.id}`} style={{ ['--card' as string]: glyphColour(item.icon) }} className={`${CARD} flex sm:flex-col items-center sm:items-start gap-4 p-4 sm:p-5 ${beside ? 'lg:flex-row lg:items-center' : ''}`}>
-      <MenuIcon id={item.id} size={42} />
+      <MenuIcon id={item.id} size={beside ? 46 : 50} />
       <span className="min-w-0 flex-1 flex flex-col gap-1.5">
         <span className="text-lg font-bold leading-tight text-white">{item.label}</span>
         <span className="text-sm font-medium leading-snug text-white/65">{item.text}</span>
@@ -57,7 +57,7 @@ export default function HubPage({ id }: { id: string }) {
     <AppShell username={username}>
       <div className="w-full max-w-[960px] mx-auto flex flex-col gap-5 sm:gap-6" data-testid={`hub-page-${id}`}>
         <header className="flex items-center gap-4">
-          <RailIcon name={group.icon} size={48} />
+          <RailIcon name={group.icon} size={58} />
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{group.label}</h1>
             <p className="mt-0.5 text-[15px] font-medium text-white/70">{group.intro}</p>

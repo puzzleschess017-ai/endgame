@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Chess } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { BookOpen, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Lock, Search, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Lock, Search, XCircle } from '../components/icons';
 import ChessboardPanel from '../components/ChessboardPanel';
 import GuestTrialEnd from '../components/GuestTrialEnd';
 import PageFaq from '../components/PageFaq';

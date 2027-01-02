@@ -1,7 +1,7 @@
 // Rated Puzzles: puzzles at the player's level, one after another, with no clock and no end. Every one moves the puzzle rating
 // (utils/rating.ts), and the next ones follow it (utils/ratedFeed.ts). A wrong move ends the puzzle and shows the solution.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, TrendingDown, TrendingUp } from '../components/icons';
 import ChessboardPanel from '../components/ChessboardPanel';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, SEGMENT_FRAME_CLASS, segmentClass, StatTile } from '../components/panelUi';

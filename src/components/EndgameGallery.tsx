@@ -1,7 +1,7 @@
 // The Endgame Trainer before an endgame is chosen: the chapters side by side and, under them, every endgame of the open one as a
 // small board, so the position itself says what it is about.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock } from './icons';
 import DiagramBoard from './DiagramBoard';
 import { cardClass, DoneMark, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
 import { UnlockNotice, type Locks } from './locks';

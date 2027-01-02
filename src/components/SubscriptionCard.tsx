@@ -2,7 +2,7 @@
 // stops the next payment; Premium stays until the end of the period that is already paid. The server does the cancelling
 // (POST /api/subscription/cancel) and checks that the subscription is this person's own.
 import { useEffect, useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock } from './icons';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { authHeaders } from '../auth';
 import { errorText } from '../utils/errorText';

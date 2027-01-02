@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Lock, Zap } from 'lucide-react';
+import { Check, Crown, Lock, Zap } from '../components/icons';
 import AppShell from '../components/AppShell';
 import LevelCard from '../components/LevelCard';
 import { useAppearance } from '../hooks/useAppearance';
@@ -123,18 +123,14 @@ export default function LevelsPage() {
                   className={`${CARD_BASE} p-4 flex items-center gap-4 ${current ? 'border-amber-300/60 shadow-[0_0_0_1px_rgba(251,191,36,0.35),0_16px_44px_rgba(0,0,0,0.45)]' : ''}`}
                 >
                   <span
-                    className="relative inline-flex items-center justify-center w-16 h-16 rounded-2xl shrink-0"
-                    style={{
-                      background: reached ? 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)' : 'rgba(255,255,255,0.04)',
-                      boxShadow: reached ? 'inset 0 0 0 2px #fbbf24' : 'inset 0 0 0 2px rgba(255,255,255,0.1)',
-                    }}
+                    className={`relative inline-flex items-center justify-center w-16 h-16 rounded-2xl shrink-0 ${reached ? 'tile-gold' : 'tile-off'}`}
                   >
                     <img
                       src={`/pieces/${appearance.pieceSet}/${RANK_PIECE[rank.title]}.svg`}
                       alt=""
                       className={`w-11 h-11 ${reached ? '' : 'opacity-30 grayscale'}`}
                     />
-                    {rank.title === 'Grandmaster' && <span className="absolute -top-2 -right-2 text-lg" aria-hidden="true">👑</span>}
+                    {rank.title === 'Grandmaster' && <Crown className="absolute -top-2 -right-2 w-5 h-5 text-[#fbbf24]" aria-hidden="true" />}
                   </span>
                   <span className="flex flex-col gap-0.5 min-w-0 flex-1">
                     <span className={`text-lg font-bold ${reached ? 'text-white' : 'text-white/60'}`}>{rank.title}</span>

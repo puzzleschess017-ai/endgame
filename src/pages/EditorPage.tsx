@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import type { Api } from 'chessground/api';
 import type { Key } from 'chessground/types';
-import { Check, Copy, Cpu, Eraser, FlipVertical2, Hand, Trash2 } from 'lucide-react';
+import { Check, Copy, Cpu, Eraser, FlipVertical2, Hand, Trash2 } from '../components/icons';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { COMPACT_CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, segmentClass } from '../components/panelUi';
 import TrainerLayout from '../components/TrainerLayout';

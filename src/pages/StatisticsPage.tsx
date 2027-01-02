@@ -68,7 +68,7 @@ export default function StatisticsPage() {
               return (
                 <div key={item.id} data-testid={`section-${item.id}`} className="flex flex-col gap-2">
                   <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/60">
-                    <MenuIcon id={item.id} size={22} />
+                    <MenuIcon id={item.id} size={28} />
                     {item.label}
                   </h3>
                   {lines.length === 0 ? (

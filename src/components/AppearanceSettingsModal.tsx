@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X } from './icons';
 import type { AppearanceSettings } from '../types';
 import { BOARD_THEME_PALETTES, BOARD_THEMES, PIECE_SETS, saveAppearanceSettings } from '../utils/appearance';
 

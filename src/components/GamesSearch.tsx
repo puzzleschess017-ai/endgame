@@ -1,7 +1,7 @@
 // The username goes in here, on Home and on the Dashboard, and Your Games searches it at once (utils/gamesStart.ts). A visitor
 // sees something of their own before anybody asks for an account.
 import { useState, type FormEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Search } from './icons';
 import { SEGMENT_FRAME_CLASS, segmentClass } from './panelUi';
 import { RailIcon } from './RailIcons';
 import { leaveGamesStart } from '../utils/gamesStart';
@@ -70,7 +70,7 @@ export default function GamesSearch({ wide = false, guest = !wide }: { wide?: bo
     <section aria-labelledby="home-games-title" data-testid="home-games" className={`${GAMES_BOX_CLASS} p-4 flex flex-col gap-2.5 ${wide ? 'lg:flex-row lg:items-center lg:gap-5' : ''}`}>
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 ${wide ? 'lg:flex-1 lg:min-w-0' : ''}`}>
         <div className="flex items-center gap-3 min-w-0">
-          <RailIcon name="games" size={wide ? 34 : 28} />
+          <RailIcon name="games" size={wide ? 42 : 34} />
           <div className="min-w-0">
             <h2 id="home-games-title" className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">
               What do you miss in your own games?

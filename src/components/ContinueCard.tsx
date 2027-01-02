@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import { Glyph, glyphColour } from './RailIcons';
 import type { ResumeItem } from '../utils/resume';
 
@@ -18,9 +18,7 @@ export default function ContinueCard({ item }: { item: ResumeItem | null }) {
     >
       <h3 id="continue-card-title" className="text-sm font-semibold text-white/70">{item ? 'Continue where you left off' : 'Start training'}</h3>
       <div className="flex items-center gap-3">
-        <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl shrink-0" style={{ background: `${color}26` }} aria-hidden="true">
-          <Glyph name={icon} colour={color} size={28} />
-        </span>
+        <Glyph name={icon} size={44} />
         <div className="min-w-0">
           <p className="text-lg font-bold text-white leading-tight">{item ? item.title : 'Woodpecker Method'}</p>
           <p className="text-sm font-medium text-white/60 tabular-nums" data-testid="continue-detail">

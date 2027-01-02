@@ -15,7 +15,7 @@ import {
   Trophy,
   Lightbulb,
   Bookmark,
-} from 'lucide-react';
+} from './icons';
 import type { CycleResult, Puzzle, TrainingSession } from '../types';
 import { formatDuration } from '../utils/chessHelpers';
 import { cycleGoalMs } from '../utils/cycleGoal';

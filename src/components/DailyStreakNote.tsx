@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react';
+import { Flame } from './icons';
 import type { DailyStreak } from '../utils/daily';
 
 /**

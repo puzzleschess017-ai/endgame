@@ -1,4 +1,4 @@
-import { Cpu } from 'lucide-react';
+import { Cpu } from './icons';
 import MoveIcon from './MoveIcon';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from './locks';
 import { formatScore, numberMoves, pvToSan } from '../engine/uci';

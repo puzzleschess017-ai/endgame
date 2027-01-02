@@ -1,6 +1,6 @@
 // What the site is, what is on it (from the menu, so nothing is forgotten when a training is added) and whose work it uses.
 import { useEffect, type ReactNode } from 'react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from '../../components/icons';
 import AppShell from '../../components/AppShell';
 import { MenuIcon, SITE_PARTS, type SitePart } from '../../components/menuItems';
 import { ABOUT_PARAGRAPHS } from '../../utils/aboutText';
@@ -16,7 +16,7 @@ function Part({ part }: { part: SitePart }) {
   return (
     <li data-testid={`about-${part.id}`}>
       <a href={part.href} className="group h-full flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 -mx-2.5 no-underline hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#39ff88]">
-        <MenuIcon id={part.id} size={34} />
+        <MenuIcon id={part.id} size={42} />
         <span className="min-w-0 flex flex-col">
           <span className="text-base font-bold leading-snug text-white group-hover:text-[#39ff88]">{part.label}</span>
           <span className="text-sm font-medium leading-snug text-white/65">{part.text}</span>
@@ -114,8 +114,12 @@ export default function AboutPage() {
               The engine is Stockfish, free software under the GPL. <a href="https://github.com/nmrugg/stockfish.js" className="text-[#39ff88] underline underline-offset-2">Source code</a>
             </p>
             <p>
-              Icons by Lorc, Delapouite and others from <a href="https://game-icons.net" className="text-[#39ff88] underline underline-offset-2">game-icons.net</a>,{' '}
-              <a href="https://creativecommons.org/licenses/by/3.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 3.0</a>.
+              Icons:{' '}
+              <span translate="no">
+                <a href="https://phosphoricons.com" className="text-[#39ff88] underline underline-offset-2">Phosphor Icons</a> (MIT),{' '}
+                <a href="https://fontawesome.com" className="text-[#39ff88] underline underline-offset-2">Font Awesome Free</a> (<a href="https://creativecommons.org/licenses/by/4.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 4.0</a>),{' '}
+                Lorc, Delapouite, <a href="https://game-icons.net" className="text-[#39ff88] underline underline-offset-2">game-icons.net</a> (<a href="https://creativecommons.org/licenses/by/3.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 3.0</a>)
+              </span>
             </p>
             <p>
               Chess pieces: <span translate="no">{pieceCredits()}</span>. <a href="/pieces/licences.txt" className="text-[#39ff88] underline underline-offset-2">Licences</a>

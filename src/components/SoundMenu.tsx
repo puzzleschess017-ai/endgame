@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Volume1, Volume2, VolumeX } from 'lucide-react';
+import { Volume1, Volume2, VolumeX } from './icons';
 import { useSoundSettings } from '../hooks/useSoundSettings';
 import { isSilent, playSoundPreview, type SoundStyle } from '../utils/sound';
 

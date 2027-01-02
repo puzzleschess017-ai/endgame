@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { EyeOff } from 'lucide-react';
+import { EyeOff } from './icons';
 
 /**
  * One line above the board while a run is on, on phones and tablets only (`TrainerLayout phoneBar`). There the panel is

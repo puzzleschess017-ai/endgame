@@ -26,11 +26,14 @@ export const MOVE_LOOKS: Record<MoveRating, Look> = {
   forced: { color: '#7c8594', label: 'The only move', draw: <path {...line} d="M6.5 12h10M12.5 7.8l4.2 4.2-4.2 4.2" /> },
 };
 
+/** The colour of the mark, lit from above like the tiles of the menu. */
+const lit = (color: string) => `linear-gradient(165deg, color-mix(in srgb, ${color} 76%, white), ${color} 50%, color-mix(in srgb, ${color} 74%, black))`;
+
 export default function MoveIcon({ rating, className = 'w-4 h-4', title = true }: { rating: MoveRating; className?: string; /** Off where the name stands beside it. */ title?: boolean }) {
   const { color, label, sign, draw } = MOVE_LOOKS[rating];
   return (
-    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} role={title ? 'img' : undefined} aria-label={title ? label : undefined} aria-hidden={title ? undefined : true} data-rating={rating}>
-      <circle cx="12" cy="12" r="11.2" fill={color} stroke="#fff" strokeOpacity="0.9" strokeWidth="1.3" />
+    <svg viewBox="0 0 24 24" className={`shrink-0 rounded-full ${className}`} style={{ background: lit(color) }} role={title ? 'img' : undefined} aria-label={title ? label : undefined} aria-hidden={title ? undefined : true} data-rating={rating}>
+      <circle cx="12" cy="12" r="11.2" fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="1.3" />
       {sign ? (
         <text x="12" y="17.2" textAnchor="middle" fontSize="14.5" fontWeight="900" letterSpacing={sign.length > 1 ? '-0.8' : undefined} fill="#fff" fontFamily="'Inter Variable', Inter, system-ui, sans-serif" direction="ltr">
           {sign}

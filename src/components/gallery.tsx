@@ -1,7 +1,7 @@
 // What a page that starts with small boards is made of (components/EndgameGallery.tsx, components/OpeningGallery.tsx): the heading
 // with how much is done, the tabs, and the cards.
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check } from './icons';
 import { theoryOf } from '../utils/theoryLinks';
 
 export const FOCUS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#39ff88]';
@@ -114,7 +114,7 @@ export function Mark({ tone, children }: { tone: keyof typeof TONES; children: R
 export function DoneMark() {
   return (
     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#39ff88] text-[#0a0a0a]">
-      <Check className="h-3.5 w-3.5" strokeWidth={3.5} aria-label="Done" />
+      <Check className="h-3.5 w-3.5" aria-label="Done" />
     </span>
   );
 }
