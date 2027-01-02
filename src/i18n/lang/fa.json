@@ -5317,11 +5317,11 @@
  "Loading the game": "بازی در حال بارگذاری است",
  "Show the game now": "بازی را همین حالا نشان بده",
  "See this game analyzed": "تحلیل این بازی را ببینید",
- "Games": "بازی‌ها",
- "Number of games": "تعداد بازی‌ها",
- "Chess Puzzles and Games: {n} Ways to Train | Chess Tactics Guide": "معماها و بازی‌های شطرنج: {n} راه برای تمرین | Chess Tactics Guide",
  "A free account searches its games once a week.": "حساب رایگان هفته‌ای یک بار بازی‌های خود را جست‌وجو می‌کند.",
  "Free and unlimited, no account needed.": "رایگان و نامحدود، بدون حساب.",
  "Unlimited game analysis, every move marked": "تحلیل نامحدود بازی‌ها، با ارزیابی هر حرکت",
- "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free and unlimited for everybody, no account needed.": "هر وضعیت شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن‌ها را با موتور Stockfish بررسی کنید. یک بازی را بچسبانید: هر حرکت ارزیابی خود را می‌گیرد، از درخشان تا اشتباه بزرگ، و هر طرف دقت خود را. رایگان و نامحدود برای همه، بدون حساب."
+ "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free and unlimited for everybody, no account needed.": "هر وضعیت شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن‌ها را با موتور Stockfish بررسی کنید. یک بازی را بچسبانید: هر حرکت ارزیابی خود را می‌گیرد، از درخشان تا اشتباه بزرگ، و هر طرف دقت خود را. رایگان و نامحدود برای همه، بدون حساب.",
+ "Challenges": "چالش‌ها",
+ "Games": "بازی‌ها",
+ "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "معماها و چالش‌های شطرنج: {n} راه تمرین | Chess Tactics Guide"
 }

@@ -1,6 +1,6 @@
 // The titles and descriptions of the pages with cards (src/pages/HubPage.tsx), for the browser tab and the search engines (server/seo.ts).
 export const HUB_TITLES: Record<string, string> = {
-  '/puzzles': 'Chess Puzzles and Games: 10 Ways to Train | Chess Tactics Guide',
+  '/puzzles': 'Chess Puzzles and Challenges: 10 Ways to Train | Chess Tactics Guide',
   '/blindfold': 'Blindfold Chess Training: Tactics and Drills | Chess Tactics Guide',
   '/tools': 'Chess Tools: Board Editor, Clock and Lessons | Chess Tactics Guide',
 };

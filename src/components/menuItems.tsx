@@ -44,7 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'puzzles',
     href: '/puzzles',
-    label: 'Games',
+    label: 'Challenges',
     intro: 'Solve puzzles and beat your best score.',
     icon: 'puzzles',
     items: [

@@ -29,6 +29,7 @@ function railColours(name: RailIconName): CSSProperties {
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
 const RAIL_SHORT: Record<string, Record<string, string>> = {
   Blindfold: { ru: 'Вслепую', ja: 'ブラインド', tr: 'Kör' },
+  Challenges: { tr: 'Mücadele' },
   'Mate in 2': { tr: 'Mat 2' },
 };
 
@@ -57,7 +58,7 @@ function railItemState(active: boolean): string {
 }
 
 /**
- * The menu of big screens: a narrow rail of big icons. Every icon is a link: Games, Blindfold and Tools open a page
+ * The menu of big screens: a narrow rail of big icons. Every icon is a link: Challenges, Blindfold and Tools open a page
  * with a card for each of their trainings (src/pages/HubPage.tsx). The statistics are in the profile menu, "My statistics".
  */
 function Rail({ path }: { path: string }) {
