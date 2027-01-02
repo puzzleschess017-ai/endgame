@@ -59,7 +59,7 @@ export default defineConfig(() => {
               { name: 'react', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/, priority: 4 },
               { name: 'chess', test: /node_modules[\\/]chess\.js[\\/]/, priority: 3 },
               { name: 'board', test: /node_modules[\\/]chessground[\\/].*\.js$/, priority: 2 },
-              { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, priority: 1 },
+              { name: 'icons', test: /src[\\/]components[\\/](?:icons|iconPaths)\.tsx?$/, priority: 1 },
             ],
           },
         },
