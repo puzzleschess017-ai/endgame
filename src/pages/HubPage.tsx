@@ -1,4 +1,4 @@
-// The page behind an entry of the menu that holds more than one training: Challenges, Blindfold and Tools. A card for each,
+// The page behind an entry of the menu that holds more than one training: Games, Blindfold and Tools. A card for each,
 // with what you do there and, once there are results, your best.
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';

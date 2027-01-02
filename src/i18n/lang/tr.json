@@ -2101,7 +2101,6 @@
  "Your username on Chess.com": "Chess.com kullanıcı adınız",
  "Type your username on Lichess.": "Lichess kullanıcı adınızı yazın.",
  "Type your username on Chess.com.": "Chess.com kullanıcı adınızı yazın.",
- "Games": "Oyunlar",
  "Last {n}": "Son {n}",
  "Loading your games…": "Oyunlarınız yükleniyor…",
  "Game {n} of {n}, move {n} of {n}": "Oyun {n} / {n}, hamle {n} / {n}",
@@ -4804,7 +4803,6 @@
  "Do not send me the daily puzzle": "Günün bulmacasını göndermeyin",
  "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "Hoş geldiniz e-postası ve günün bulmacası da Resend aracılığıyla gönderilir ve her bulmaca e-postasında onu kapatan bir bağlantı vardır.",
  "Endgames": "Oyun sonu",
- "Challenges": "Meydan okumalar",
  "Solve puzzles and beat your best score.": "Bulmacaları çöz ve en iyi sonucunu geç.",
  "See them all on your home page": "Hepsini ana sayfanızda görün",
  "Chess Eval": "Konumu değerlendir",
@@ -5267,7 +5265,6 @@
  "Only Rated Puzzles and the daily puzzle, each puzzle once. The other modes, such as Puzzle Streak and Woodpecker, do not change it.": "Yalnızca Reytingli Bulmacalar ve günün bulmacası, her bulmaca bir kez. Bulmaca Serisi ve Woodpecker gibi diğer modlar onu değiştirmez.",
  "Are Rated Puzzles free?": "Reytingli Bulmacalar ücretsiz mi?",
  "Yes, with no daily limit. You can play without an account; a free account keeps your rating on every device.": "Evet, günlük sınır yok. Hesapsız oynayabilirsiniz; ücretsiz hesap reytinginizi her cihazda saklar.",
- "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "Satranç Bulmacaları ve Meydan Okumalar: {n} Çalışma Yolu | Chess Tactics Guide",
  "Free chess puzzles at your level, others that get harder, and games to play alone: Spot the Blunder, Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.": "Seviyenizde ya da giderek zorlaşan ücretsiz satranç bulmacaları ve tek kişilik oyunlar: Hatayı Bulun, Konumu değerlendir, Piyon Hafızası, 8 Vezir ve dahası.",
  "Rated Puzzles, Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle": "Reytingli Bulmacalar, Bulmaca Serisi, Bulmaca Hayatta Kalma, Puzzle Sprint, Woodpecker, İnceleme, kendi oyunlarınız ve günün bulmacası",
  "It goes up when you solve a puzzle and down when you miss one.": "Bir bulmacayı çözdüğünüzde yükselir, kaçırdığınızda düşer.",
@@ -5329,5 +5326,8 @@
  "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. The board and the engine are free for everybody. Your first whole game needs no account, and a free account analyzes {n} a day.": "Herhangi bir satranç konumunu kurun veya yükleyin, tahtada hamle yapın ve Stockfish motoruyla kontrol edin. Bir oyun yapıştırın: her hamle harikadan büyük hataya notunu, her taraf da isabet oranını alır. Tahta ve motor herkese ücretsizdir. İlk tam oyununuz için hesap gerekmez, ücretsiz bir hesap ise günde {n} oyun analiz eder.",
  "Loading the game": "Oyun yükleniyor",
  "Show the game now": "Oyunu şimdi göster",
- "See this game analyzed": "Bu oyunun analizini görün"
+ "See this game analyzed": "Bu oyunun analizini görün",
+ "Games": "Oyunlar",
+ "Number of games": "Oyun sayısı",
+ "Chess Puzzles and Games: {n} Ways to Train | Chess Tactics Guide": "Satranç bulmacaları ve oyunları: {n} antrenman yolu | Chess Tactics Guide"
 }
