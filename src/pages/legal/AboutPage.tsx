@@ -117,8 +117,7 @@ export default function AboutPage() {
               Icons:{' '}
               <span translate="no">
                 <a href="https://phosphoricons.com" className="text-[#39ff88] underline underline-offset-2">Phosphor Icons</a> (MIT),{' '}
-                <a href="https://fontawesome.com" className="text-[#39ff88] underline underline-offset-2">Font Awesome Free</a> (<a href="https://creativecommons.org/licenses/by/4.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 4.0</a>),{' '}
-                Lorc, Delapouite, <a href="https://game-icons.net" className="text-[#39ff88] underline underline-offset-2">game-icons.net</a> (<a href="https://creativecommons.org/licenses/by/3.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 3.0</a>)
+                <a href="https://fontawesome.com" className="text-[#39ff88] underline underline-offset-2">Font Awesome Free</a> (<a href="https://creativecommons.org/licenses/by/4.0/" className="text-[#39ff88] underline underline-offset-2">CC BY 4.0</a>)
               </span>
             </p>
             <p>

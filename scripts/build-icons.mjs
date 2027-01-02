@@ -1,12 +1,12 @@
 // Writes src/components/iconPaths.ts: the shapes of all icons of the site, taken from three free packs.
-//   npm i --no-save @iconify-json/ph @iconify-json/fa6-solid @iconify-json/game-icons && node scripts/build-icons.mjs
-// Phosphor Icons (MIT), chess pieces of Font Awesome Free (CC BY 4.0), game-icons.net (CC BY 3.0). The About page names them.
+//   npm i --no-save @iconify-json/ph @iconify-json/fa6-solid && node scripts/build-icons.mjs
+// Phosphor Icons (MIT), chess pieces of Font Awesome Free (CC BY 4.0). The About page names them.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 
 const require = createRequire(process.env.ICONS_FROM ? `${process.env.ICONS_FROM}/x.js` : import.meta.url);
 const pack = (name) => require(`@iconify-json/${name}/icons.json`);
-const packs = { ph: pack('ph'), fa: pack('fa6-solid'), gi: pack('game-icons') };
+const packs = { ph: pack('ph'), fa: pack('fa6-solid') };
 
 function shape(from) {
   const [name, icon] = from.split(':');
@@ -18,14 +18,28 @@ function shape(from) {
   return [found.width ?? p.width ?? 16, found.height ?? p.height ?? 16, d];
 }
 
-/** On the coloured tiles (RailIcons.tsx). */
-const TILES = {
-  home: 'ph:house-fill', games: 'ph:magnifying-glass-bold', analysis: 'ph:microscope-fill', puzzles: 'ph:puzzle-piece-fill',
-  training: 'ph:eye-slash-fill', endgameTrainer: 'fa:chess-rook', openings: 'fa:chess-knight', tools: 'ph:toolbox-fill',
-  premium: 'ph:crown-fill', streak: 'ph:fire-fill', survival: 'ph:heartbeat-fill', rated: 'ph:chart-line-up-bold',
-  eval: 'ph:scales-fill', memory: 'fa:chess-pawn', tour: 'gi:horse-head', queens: 'fa:chess-queen', cards: 'gi:card-random',
-  sprint: 'ph:timer-fill', blindfold: 'ph:eye-closed-bold', drills: 'ph:brain-fill', computer: 'ph:robot-fill',
-  editor: 'ph:checkerboard-fill', tactics: 'ph:lightning-fill', legends: 'ph:trophy-fill', review: 'ph:calendar-check-fill', goal: 'ph:target-bold', king: 'fa:chess-king',
+/** A soft shape under lines: the two layers of a duotone icon of Phosphor. */
+function layers(icon) {
+  const body = packs.ph.icons[`${icon}-duotone`].body;
+  const paths = [...body.matchAll(/<path[^>]*>/g)].map(([tag]) => [/ opacity=/.test(tag), tag.match(/ d="([^"]+)"/)[1]]);
+  if (!paths.some(([soft]) => soft)) throw new Error(`${icon} has one layer`);
+  return [true, false].map((wanted) => paths.filter(([soft]) => soft === wanted).map(([, d]) => d).join(''));
+}
+
+/** The icons of the menu and the cards (RailIcons.tsx). */
+const LINED = {
+  home: 'house', games: 'magnifying-glass', analysis: 'microscope', puzzles: 'puzzle-piece', training: 'eye-slash', tools: 'toolbox',
+  premium: 'crown', streak: 'fire', survival: 'heartbeat', rated: 'ranking', eval: 'scales', cards: 'cards', sprint: 'timer',
+  blindfold: 'eye-closed', drills: 'brain', computer: 'robot', editor: 'checkerboard', tactics: 'lightning', legends: 'trophy',
+  review: 'calendar-check', tour: 'horse',
+};
+
+/** The chess pieces, outlined by RailIcons.tsx itself. */
+const PIECES = { king: 'chess-king', queen: 'chess-queen', rook: 'chess-rook', knight: 'chess-knight', pawn: 'chess-pawn' };
+
+/** White on the medals (BadgeIcon.tsx). */
+const MEDALS = {
+  puzzles: 'puzzle-piece-fill', streak: 'fire-fill', daily: 'calendar-check-fill', level: 'lightning-fill', training: 'target-bold', blindfold: 'eye-slash-fill',
 };
 
 /** In buttons and lines of text (icons.tsx). */
@@ -54,14 +68,23 @@ writeFileSync(
   `// Made by scripts/build-icons.mjs; do not edit by hand.
 // Phosphor Icons, Copyright (c) 2020 Phosphor Icons, MIT License (https://phosphoricons.com)
 // Chess pieces: Font Awesome Free by Fonticons, Inc., CC BY 4.0 (https://fontawesome.com)
-// The horse and the cards: game-icons.net, CC BY 3.0 (https://game-icons.net)
 
 /** Width and height of the drawing, and its path. */
 export type Shape = readonly [number, number, string];
 
-export const TILE_SHAPES = {
-${rows(TILES, shape)}
+/** All of 256 by 256: the soft shape and the lines over it. */
+export const LINED_SHAPES = {
+${rows(LINED, layers)}
+} satisfies Record<string, readonly [string, string]>;
+
+export const PIECE_SHAPES = {
+${rows(PIECES, (icon) => shape(`fa:${icon}`))}
 } satisfies Record<string, Shape>;
+
+/** All of 256 by 256. */
+export const MEDAL_SHAPES = {
+${rows(MEDALS, (icon) => shape(`ph:${icon}`)[2])}
+} satisfies Record<string, string>;
 
 /** All of 256 by 256. */
 export const SMALL_SHAPES = {

@@ -677,19 +677,26 @@ input::-ms-clear {
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
 /* The page you are on in the menu of big screens: a light background in the colour of its icon and a bar on the edge of the window. */
-/* A coloured icon (src/components/RailIcons.tsx): light along the upper edge, a soft shadow under the tile and under the sign. */
+/* The icons of the menu and the cards (src/components/RailIcons.tsx): white lines, the green of the logo inside. Gold for Premium. The two
+   gradients are in index.html, once for the whole page; the plain colour stands in where they are missing. */
+.sign-soft { fill: url(#sign-green) #23cf6d; }
+.sign-gold .sign-soft { fill: url(#sign-gold) #f0a91b; }
+.sign-line { fill: #fff; }
+.sign-gold .sign-line { fill: #ffe9ad; }
+.sign-edge { stroke: #fff; stroke-linejoin: round; }
+.sign-dial { fill: #0d1f15; }
+
+/* A medal (src/components/BadgeIcon.tsx): light along the upper edge, a soft shadow under it and under the sign. */
 .tile {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
   width: var(--tile);
   height: var(--tile);
-  border-radius: 27%;
+  border-radius: 50%;
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
-.tile svg { width: 64%; height: 64%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
-.tile-round { border-radius: 50%; }
-.tile-round svg { width: 56%; height: 56%; }
+.tile svg { width: 56%; height: 56%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
 /* A badge not earned yet. */
 .tile-off { background: linear-gradient(165deg, #333, #1c1c1c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .tile-off svg { opacity: 0.35; filter: none; }
@@ -716,12 +723,12 @@ input::-ms-clear {
 @media (max-height: 800px) {
   .rail-nav { padding-block: 8px; }
   .rail-item { padding-block: 4px; gap: 3px; }
-  .rail-item .tile { --tile: 34px !important; }
+  .rail-item svg { width: 33px; height: 33px; }
 }
 @media (max-height: 650px) {
   .rail-nav { padding-block: 6px; gap: 0; }
   .rail-item { padding-block: 3px; gap: 1px; }
-  .rail-item .tile { --tile: 29px !important; }
+  .rail-item svg { width: 28px; height: 28px; }
 }
 /* In the open menu panel the entry under the mouse looks like the current page: green frame, green icon. */
 @media (hover: hover) {

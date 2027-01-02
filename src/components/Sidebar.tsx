@@ -7,7 +7,7 @@ import ProfileMenu from './ProfileMenu';
 import { signOutToHome } from '../utils/signOut';
 import SoundMenu from './SoundMenu';
 import ChristmasTree from './ChristmasTree';
-import { RailIcon, railColour, type RailIconName } from './RailIcons';
+import { RailIcon, glyphColour, type RailIconName } from './RailIcons';
 import { isHere, MENU, type MenuEntry } from './menuItems';
 import { currentLang, tr } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -23,7 +23,7 @@ const RAIL_ITEM_CLASS =
 
 /** The colour of an entry, for the page you are on (index.css). */
 function railColours(name: RailIconName): CSSProperties {
-  return { '--rail-colour': railColour(name) } as CSSProperties;
+  return { '--rail-colour': glyphColour(name) } as CSSProperties;
 }
 
 /** Shorter words for the menu where the usual translation is too long for one line of the narrow rail. */
