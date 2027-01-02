@@ -17,7 +17,7 @@ export interface GameLink {
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const CHESSCOM_ID = new RegExp(`/(?:game|live|daily)/(\\d{5,20}|${UUID})(?=[/?#]|$)`, 'i');
 const CHESSCOM_OLD_ID = /[#?&]g=(\d{5,20})\b/;
-const LICHESS_GAME = /^\/(?:embed\/(?:game\/)?|game\/export\/)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:\/(white|black))?\/?$/;
+const LICHESS_GAME = /^\/(?:embed\/(?:game\/)?|game\/(?:export\/)?)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:\/(white|black))?\/?$/;
 /** Pages of Lichess with names as long as the code of a game. */
 const LICHESS_PAGES = new Set(['analysis', 'training', 'practice', 'timeline', 'features', 'forecast']);
 
