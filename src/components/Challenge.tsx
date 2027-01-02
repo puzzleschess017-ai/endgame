@@ -1,5 +1,5 @@
 // "Challenge a friend" on the Sprint and Streak pages (utils/challenge.ts has the rules and the link).
-import { Swords } from 'lucide-react';
+import { Trophy } from './icons';
 import { currentLang } from '../i18n';
 import { translateString } from '../i18n/dom';
 import { localizedHref } from '../i18n/paths.ts';
@@ -20,7 +20,7 @@ export function ChallengeButton({ challenge }: { challenge: Challenge }) {
       <ShareButton
         text={`${translateString(challengeMessage(challenge))} ${pageLink(challenge, true)}`}
         label="Challenge a friend"
-        icon={Swords}
+        icon={Trophy}
         testId="challenge-send"
       />
       <p className="text-center text-[13px] font-semibold text-white/60">They get the same puzzles.</p>

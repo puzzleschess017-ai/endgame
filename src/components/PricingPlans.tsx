@@ -4,7 +4,7 @@
 // The Pricing page puts the buy buttons in it and the home page puts links to the Pricing page, so the buttons are handed in.
 // They stand under the price, over what the plan holds, so they are on the first screen of a laptop.
 import { useState, type ReactNode } from 'react';
-import { Check, Crown } from 'lucide-react';
+import { Check, Crown } from './icons';
 import {
   PREMIUM_MONTHLY_CENTS,
   PREMIUM_MONTHLY_LABEL,

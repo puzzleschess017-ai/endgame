@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Key } from 'chessground/types';
-import { Lock } from 'lucide-react';
+import { Lock } from '../../components/icons';
 import ChessboardPanel from '../../components/ChessboardPanel';
 import { LOCKED_CLASS, LockMark, UnlockNotice, useLocks } from '../../components/locks';
 import { SEGMENT_FRAME_CLASS, START_BUTTON_CLASS, segmentClass } from '../../components/panelUi';

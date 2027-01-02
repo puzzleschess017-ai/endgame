@@ -1,7 +1,7 @@
 // Knight's Tour: the knight goes over the whole board and stands on every square once. A jump can be taken back as often as one likes, so a
 // tour ends when it is whole or when the player stops. The rules are in utils/knightsTour.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Undo2 } from 'lucide-react';
+import { Undo2 } from '../components/icons';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, segmentClass, StatTile } from '../components/panelUi';

@@ -4,7 +4,7 @@
 // button of the browser leads one step back. The first line of every opening needs no account; a free account opens the rest.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
-import { ArrowRight, BookOpen, Repeat } from 'lucide-react';
+import { ArrowRight, BookOpen, Repeat } from '../components/icons';
 import ChessboardPanel from '../components/ChessboardPanel';
 import { BackButton, GalleryPage } from '../components/gallery';
 import GuestTrialEnd from '../components/GuestTrialEnd';

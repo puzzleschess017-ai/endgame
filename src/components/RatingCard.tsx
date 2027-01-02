@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from './icons';
 import { formatRating, isProvisional, RATING_START, ratingSeries, type RatingState } from '../utils/rating';
 
 const DAYS = 30;

@@ -1,7 +1,7 @@
 // The daily puzzle near the top of Home: today's position (after the opponent's move) in the player's own board
 // colours and pieces, who is to play, and a click opens /daily to solve it.
 import { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, EyeOff, History } from 'lucide-react';
+import { ArrowRight, CheckCircle2, EyeOff, History } from './icons';
 import { BOARD_THEME_PALETTES } from '../utils/appearance';
 import { piecesFromFen } from './DiagramBoard';
 import { useAppearance } from '../hooks/useAppearance';

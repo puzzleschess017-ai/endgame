@@ -2,7 +2,7 @@
 // everybody taps the own half after a move. The clock itself is in utils/chessClock.ts; it covers the whole window.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
+import { Minus, Pause, Play, Plus, RotateCcw, X } from '../components/icons';
 import AppShell from '../components/AppShell';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS } from '../components/panelUi';

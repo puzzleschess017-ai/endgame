@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Share2, type LucideIcon } from 'lucide-react';
+import { Check, Copy, Download, Share2, type IconType } from './icons';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 import { renderShareCard, shareFileName, type ShareCardSpec } from '../utils/shareCard';
 
@@ -55,7 +55,7 @@ function download(blob: Blob, name: string): void {
  * With a `card`, a picture of the result goes along on a phone (for an Instagram story), and "Save picture"
  * downloads it anywhere.
  */
-export default function ShareButton({ text, label = 'Share result', card, compact = false, icon: Icon = Share2, testId = 'share-result' }: { text: string; label?: string; card?: ShareCardSpec; compact?: boolean; icon?: LucideIcon; testId?: string }) {
+export default function ShareButton({ text, label = 'Share result', card, compact = false, icon: Icon = Share2, testId = 'share-result' }: { text: string; label?: string; card?: ShareCardSpec; compact?: boolean; icon?: IconType; testId?: string }) {
   const [copied, setCopied] = useState(false);
   const [showText, setShowText] = useState(false);
   const timer = useRef<number | null>(null);

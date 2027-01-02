@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from './icons';
 
 /**
  * "What is the Woodpecker method?" for the setup panel. Closed it is one line, so the Start button stays on the

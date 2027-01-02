@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from './icons';
 import { motifLabel } from '../utils/motifs';
 import { puzzleIds, type SavedSet } from '../utils/savedSets';
 

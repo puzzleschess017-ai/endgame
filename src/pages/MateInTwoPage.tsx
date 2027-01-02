@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lightbulb, Lock, Swords, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Lightbulb, Lock, Puzzle, XCircle } from '../components/icons';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import FollowInstagram, { SubscribeYouTube } from '../components/FollowInstagram';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, SETUP_CARD_CLASS } from '../components/panelUi';
@@ -535,7 +535,7 @@ export default function MateInTwoPage() {
           <div className="flex flex-col gap-2 border-t border-white/10 pt-4 lg:pt-3">
             <p className="flex items-center justify-between gap-3 text-sm font-bold text-white">
               <span className="flex items-center gap-2">
-                <Swords className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
+                <Puzzle className="w-4 h-4 text-[#39ff88]" aria-hidden="true" /> All puzzles
               </span>
               <span className="font-semibold text-white/60 tabular-nums" data-testid="mate2-count">{`${solvedCount} of ${MATE_POSITIONS.length} solved`}</span>
             </p>

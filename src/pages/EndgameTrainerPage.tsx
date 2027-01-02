@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { Key } from 'chessground/types';
-import { ArrowRight, BookOpen, Check, ChevronDown, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Lightbulb, RotateCcw, Undo2 } from '../components/icons';
 import ChessboardPanel, { type PendingPromotion } from '../components/ChessboardPanel';
 import EndgameGallery, { EndgameName } from '../components/EndgameGallery';
 import { BackButton, GalleryPage } from '../components/gallery';
@@ -406,7 +406,7 @@ export default function EndgameTrainerPage() {
             </div>
             <h2 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white tracking-tight">
               <span className="min-w-0 break-words text-balance"><EndgameName item={endgame} /></span>
-              {isDone(endgame.id) && <Check className="w-6 h-6 shrink-0 text-[#39ff88]" strokeWidth={3} aria-label="Done" />}
+              {isDone(endgame.id) && <Check className="w-6 h-6 shrink-0 text-[#39ff88]" aria-label="Done" />}
             </h2>
           </div>
 

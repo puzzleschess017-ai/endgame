@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookmarkCheck } from 'lucide-react';
+import { CalendarCheck } from './icons';
 import { useAuth } from '../auth';
 import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { useSyncVersion } from '../sync';
@@ -54,7 +54,7 @@ export default function ReviewButton({ compact = false }: { compact?: boolean })
       aria-label={label}
     >
       {/* The same bookmark icon on phones and big screens; the word is in the tooltip. */}
-      <BookmarkCheck className={`${compact ? 'w-[18px] h-[18px]' : 'w-6 h-6'} text-white`} strokeWidth={1.8} aria-hidden="true" />
+      <CalendarCheck className={`${compact ? 'w-[18px] h-[18px]' : 'w-6 h-6'} text-white`} aria-hidden="true" />
       {count > 0 && (
         <span
           // On the corner, like a notification on Instagram.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronFirst, HelpCircle, X, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronFirst, HelpCircle, X, ChevronLast, ChevronLeft, ChevronRight, Crown, Pause, Play, Repeat, RotateCcw, Sparkles } from '../components/icons';
 import AppShell from '../components/AppShell';
 import DiagramBoard from '../components/DiagramBoard';
 import { SECONDARY_BUTTON_CLASS, START_BUTTON_CLASS } from '../components/panelUi';

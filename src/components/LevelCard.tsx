@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react';
+import { Zap } from './icons';
 import { levelFor, xpInLastDays, type XpState } from '../utils/xp';
 
 /** Home: the level, its chess name, the bar to the next level and the XP of this week. */
@@ -14,11 +14,10 @@ export default function LevelCard({ xp }: { xp: XpState }) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <span
-            className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl shrink-0"
-            style={{ background: 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)', boxShadow: 'inset 0 0 0 2px #fbbf24, 0 0 18px #fbbf2440' }}
+            className="relative inline-flex items-center justify-center w-14 h-14 rounded-2xl shrink-0 tile-gold"
             aria-hidden="true"
           >
-            <span className="text-2xl font-extrabold text-amber-300 tabular-nums">{info.level}</span>
+            <span className="text-2xl font-extrabold tabular-nums">{info.level}</span>
           </span>
           <div>
             <h2 className="text-sm font-semibold text-white/70">{`Level ${info.level}`}</h2>

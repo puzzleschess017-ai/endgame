@@ -1,7 +1,7 @@
 // A link to a game goes in here, on Home (AnalyzeShow.tsx) and on the Dashboard, and Board Analysis opens it (utils/gameLinkStart.ts). A game
 // on Chess.com needs the name of a player too: that page asks for it.
 import { useState, type FormEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import { MenuIcon } from './menuItems';
 import MoveIcon from './MoveIcon';
 import type { MoveRating } from '../utils/moveRating';
@@ -70,7 +70,7 @@ export default function GameLinkBox() {
       className="rounded-2xl border border-[#39ff88]/45 bg-[#39ff88]/[0.08] p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6"
     >
       <div className="flex items-center gap-3 min-w-0 lg:flex-1">
-        <MenuIcon id="analyze" size={36} />
+        <MenuIcon id="analyze" size={42} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 id="home-link-title" className="text-[17px] sm:text-xl font-bold text-white tracking-tight leading-snug">

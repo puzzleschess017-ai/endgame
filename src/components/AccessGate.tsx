@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { LogIn, UserPlus } from 'lucide-react';
+import { LogIn, UserPlus } from './icons';
 import { useAuth } from '../auth';
 import { chooseGuest, useGuestChoice } from '../auth/guest';
 import { isInfoPath, WELCOME_WINDOW } from '../site';

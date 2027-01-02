@@ -2,7 +2,7 @@
 // After paying, Dodo sends the person back here (?purchase=premium&status=...); the plan arrives a moment later through the
 // webhook, so the page asks the account again every few seconds until Premium is there.
 import { useEffect, useState } from 'react';
-import { Check, Crown, Minus } from 'lucide-react';
+import { Check, Crown, Minus } from '../components/icons';
 import AppShell from '../components/AppShell';
 import PremiumBuy, { usePremiumOpen } from '../components/PremiumBuy';
 import PricingPlans from '../components/PricingPlans';

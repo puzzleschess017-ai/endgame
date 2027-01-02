@@ -1,7 +1,7 @@
 // What Home shows to a visitor without an account: what the site is, with the daily puzzle beside it, the
 // analysis of a game, the visitor's own games, the two main trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, EyeOff } from 'lucide-react';
+import { ArrowRight, Check, EyeOff } from './icons';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import AnalyzeShow from './AnalyzeShow';
 import GamesSearch from './GamesSearch';
@@ -77,7 +77,7 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
               onClick={() => document.querySelector('[data-testid="home-link"]')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
               className={`${SECONDARY_BUTTON_CLASS} max-sm:col-span-2 sm:w-auto max-sm:!px-2 px-6 flex items-center justify-center gap-2 text-center leading-tight`}
             >
-              <MenuIcon id="analyze" size={20} /> Analyze your game
+              <MenuIcon id="analyze" size={24} /> Analyze your game
             </button>
           </div>
           <ul className="max-lg:order-6 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">

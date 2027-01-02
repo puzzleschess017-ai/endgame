@@ -1,6 +1,6 @@
 // Board Analysis on Home, for a visitor: the field for a link, and under it what comes out of it, shown on Morphy's Opera Game. The marks
 // and the numbers are the ones Board Analysis gives that game (the engine may differ by a move or two from one look to the next).
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import { GameLinkForm } from './GameLinkBox';
 import MiniBoard from './MiniBoard';
 import MoveIcon, { BoardMark } from './MoveIcon';

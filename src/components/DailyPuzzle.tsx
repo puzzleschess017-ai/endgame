@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from 'chessground/types';
 import { EMPTY_FEN } from '../utils/blindfold';
-import { ArrowRight, CalendarDays, CheckCircle2, Eye, XCircle } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Eye, XCircle } from './icons';
 import ChessboardPanel from './ChessboardPanel';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
 import TrainerLayout from './TrainerLayout';

@@ -1,7 +1,7 @@
 // 8 Queens: as many queens as the board has rows, none of them attacking another. Every board has several solutions, and the ones found are
 // kept, so there is something left to look for after the first. The rules are in utils/queens.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '../components/icons';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, segmentClass, StatTile } from '../components/panelUi';

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '../components/icons';
 import LegalLayout from './legal/LegalLayout';
 import { BLINDFOLD_GUIDE } from '../utils/blindfoldGuide';
 

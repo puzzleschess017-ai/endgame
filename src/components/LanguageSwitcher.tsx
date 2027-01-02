@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Globe } from 'lucide-react';
+import { Check, Globe } from './icons';
 import { LANGUAGES, currentLang, setLang, tr } from '../i18n';
 import Flag from './Flag';
 

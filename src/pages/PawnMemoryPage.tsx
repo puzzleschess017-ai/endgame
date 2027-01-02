@@ -1,7 +1,7 @@
 // Pawn Memory: pawns show for a moment anywhere on the board, then the player taps every square they stood on. One more pawn on every
 // level, until one square is left empty: 4×4, 6×6 or the whole chessboard. The rules are in utils/pawnMemory.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EyeOff } from 'lucide-react';
+import { EyeOff } from '../components/icons';
 import CoordinateBoard, { type SquareMark } from '../components/CoordinateBoard';
 import PageFaq from '../components/PageFaq';
 import { CARD_CLASS, PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS, SEGMENT_FRAME_CLASS, segmentClass, SettingRow, StatTile } from '../components/panelUi';

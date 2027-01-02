@@ -2,7 +2,7 @@
 // account (name, email, plan), a way to change the name, and the places that belong to the account. A crown next to the
 // name shows that the account has Premium.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound } from 'lucide-react';
+import { ChartColumn, Check, Crown, LogOut, Pencil, UserRound } from './icons';
 import { auth, useAuth } from '../auth';
 import { signOutToHome } from '../utils/signOut';
 import { tr } from '../i18n';

@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Check, Mail } from 'lucide-react';
+import { Check, Mail } from './icons';
 import { answerDailyMail, dailyMailState, onDailyMailState } from '../utils/dailyMail';
 
 const SHAPE = 'w-full min-w-0 rounded-xl font-bold text-center flex items-center justify-center';

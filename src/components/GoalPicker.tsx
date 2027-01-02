@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Target } from 'lucide-react';
+import { Check, ChevronDown, Target } from './icons';
 import { GOAL_OPTIONS } from '../utils/goal';
 
 /**
@@ -71,7 +71,7 @@ export default function GoalPicker({ goal, onPick }: { goal: number; onPick: (go
                   }`}
                 >
                   {option}
-                  {chosen && <Check className="absolute top-1 right-1 w-3 h-3" strokeWidth={3} aria-hidden="true" />}
+                  {chosen && <Check className="absolute top-1 right-1 w-3 h-3" aria-hidden="true" />}
                 </button>
               );
             })}

@@ -1,7 +1,7 @@
 // The Opening Trainer before a line is on the board: the openings of a group as small boards (OpeningGallery) and, after a click on
 // one, its lines as small boards (OpeningLines).
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { BookOpen, Lock } from 'lucide-react';
+import { BookOpen, Lock } from './icons';
 import DiagramBoard from './DiagramBoard';
 import { BackButton, cardClass, DoneMark, FOCUS, GalleryHead, GalleryTabs, GRID_CLASS, Mark, showNotice } from './gallery';
 import { UnlockNotice, type Locks } from './locks';

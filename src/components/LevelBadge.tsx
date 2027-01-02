@@ -39,7 +39,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
         data-testid="level-badge-compact"
         title={`${info.title} · ${info.into} / ${info.needed} XP`}
       >
-        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full bg-amber-400 text-[#1a1300] text-xs font-extrabold tabular-nums" aria-hidden="true">
+        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1 rounded-full tile-gold text-xs font-extrabold tabular-nums" aria-hidden="true">
           {info.level}
         </span>
         <span className="max-md:hidden text-xs font-bold text-white/85 whitespace-nowrap">{info.title}</span>
@@ -49,8 +49,7 @@ export default function LevelBadge({ compact = false, hideUntilPlayed = false }:
   }
   const square = (
     <span
-      className={`inline-flex items-center justify-center rounded-xl shrink-0 font-extrabold text-amber-300 tabular-nums ${compact ? 'w-9 h-9 text-base' : 'w-10 h-10 text-lg'}`}
-      style={{ background: 'radial-gradient(circle at 30% 25%, #fbbf2455, #fbbf241a 70%)', boxShadow: 'inset 0 0 0 2px #fbbf24, 0 0 14px #fbbf2440' }}
+      className={`inline-flex items-center justify-center rounded-xl shrink-0 font-extrabold tile-gold tabular-nums ${compact ? 'w-9 h-9 text-base' : 'w-10 h-10 text-lg'}`}
       aria-hidden="true"
     >
       {info.level}

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from './icons';
 
 /** A password field with an eye at its end: crossed out while the password is hidden, open while it is shown. A click changes that. */
 export default function PasswordField({

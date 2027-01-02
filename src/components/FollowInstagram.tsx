@@ -1,4 +1,4 @@
-import { Camera, Play } from 'lucide-react';
+import { Camera, Play } from './icons';
 import { SOCIAL_LINKS } from '../site';
 import { SECONDARY_BUTTON_CLASS } from './panelUi';
 

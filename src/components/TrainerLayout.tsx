@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Minus, Plus, Settings } from 'lucide-react';
+import { Minus, Plus, Settings } from './icons';
 import type { AppearanceSettings } from '../types';
 import { boardSteps, clampBoardSize } from '../utils/appearance';
 import AppShell from './AppShell';

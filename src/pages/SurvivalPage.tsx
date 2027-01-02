@@ -28,6 +28,7 @@ import {
   strikesLeft,
   survivalAccuracy,
 } from '../utils/survival';
+import { Heart, HeartEmpty } from '../components/icons';
 import { setPageTitle } from '../utils/pageTitle';
 
 type Phase = 'setup' | 'loading' | 'running' | 'finished';
@@ -251,7 +252,7 @@ export default function SurvivalPage() {
       username={username}
       appearance={appearance}
       onAppearanceChange={setAppearance}
-      phoneBar={phase === 'running' ? <PhoneTask side={puzzle ? solver.playerColor : undefined} text={status || ' '} right={<span className="text-[#ff5c7a]">{'♥'.repeat(left)}</span>} /> : undefined}
+      phoneBar={phase === 'running' ? <PhoneTask side={puzzle ? solver.playerColor : undefined} text={status || ' '} right={<span className="inline-flex gap-0.5 text-[#ff5c7a]" aria-hidden="true">{Array.from({ length: left }, (_, i) => <Heart key={i} className="w-4 h-4" />)}</span>} /> : undefined}
       board={
         <ChessboardPanel
           {...solver.boardProps}
@@ -311,11 +312,9 @@ export default function SurvivalPage() {
                   role="img"
                   aria-label={`${left} of ${SURVIVAL_STRIKES} lives left`}
                 >
-                  {Array.from({ length: SURVIVAL_STRIKES }, (_, i) => (
-                    <span key={i} aria-hidden="true" className={i < left ? 'text-[#ff5c7a]' : 'text-white/20'}>
-                      {i < left ? '♥' : '♡'}
-                    </span>
-                  ))}
+                  {Array.from({ length: SURVIVAL_STRIKES }, (_, i) =>
+                    i < left ? <Heart key={i} aria-hidden="true" className="w-6 h-6 text-[#ff5c7a]" /> : <HeartEmpty key={i} aria-hidden="true" className="w-6 h-6 text-white/25" />,
+                  )}
                 </span>
               </div>
 

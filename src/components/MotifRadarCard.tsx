@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from './icons';
 import { MOTIFS } from '../utils/motifs';
 import { motifRows, type MotifRow, type MotifStats } from '../utils/motifStats';
 

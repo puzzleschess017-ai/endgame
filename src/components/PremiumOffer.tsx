@@ -3,7 +3,7 @@
 // with Premium sees nothing. `from` names the place in the address of the Pricing page, so the statistics of the site show
 // which place brings people there (and utils/offerCount.ts counts the people).
 import { useEffect, type ReactNode } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown } from './icons';
 import { useAuth } from '../auth';
 import { noteOffer } from '../utils/noteOffer';
 import { usePremiumOpen } from './PremiumBuy';
