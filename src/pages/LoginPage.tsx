@@ -306,7 +306,8 @@ export default function LoginPage() {
     const google = parseOAuthHash(window.location.hash);
     return (google !== null && !('error' in google)) || parseLichessHash(window.location.hash) !== null;
   });
-  const [wantsMail, setWantsMail] = useState(false);
+  // Ticked already for a guest who has just asked for tomorrow's puzzle by email (DailyPuzzle.tsx); empty for everybody else.
+  const [wantsMail, setWantsMail] = useState(() => new URLSearchParams(window.location.search).get('mail') === '1');
   // The box for the daily puzzle and "Forgot password?" are there when the server can send emails (null: not known yet). `forgot` holds
   // what to say first (the link has expired).
   const [canMail, setCanMail] = useState<boolean | null>(null);
