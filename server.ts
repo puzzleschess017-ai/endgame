@@ -19,6 +19,7 @@ import {
   trialDaysFor,
   verifyWebhook,
 } from './server/payments.ts';
+import { createGifts } from './server/gifts.ts';
 import { createTablebase } from './server/tablebase.ts';
 import { createTierLookup } from './server/tier.ts';
 import { DEFAULT_SUPABASE_KEY, DEFAULT_SUPABASE_URL } from './src/auth/project.ts';
@@ -720,6 +721,58 @@ async function startServer() {
   if (dailyMails) {
     setTimeout(() => void dailyMails.run(), 60_000).unref();
     setInterval(() => void dailyMails.run(), 30 * 60_000).unref();
+  }
+
+  // Premium as a gift by a link (see server/gifts.ts). The page /gift/<code> asks what there is, and takes it for the signed-in account.
+  const giftKey = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
+  const giftPlans = giftKey ? createPaymentStore({ url: supabaseUrl, serviceKey: giftKey }) : null;
+  const gifts = giftPlans
+    ? createGifts({
+        supabaseUrl,
+        serviceKey: giftKey,
+        setTier: async (userId, tier) => {
+          await giftPlans.apply({ kind: 'set-tier', userId, tier });
+          // The server remembers a plan for a minute.
+          tierOf.forget(userId);
+        },
+      })
+    : null;
+  for (const method of ['get', 'post'] as const) {
+    app[method]('/api/gift/:code', async (req, res) => {
+      res.set('Cache-Control', 'private, no-store');
+      if (!gifts) {
+        res.json({ state: 'unknown' });
+        return;
+      }
+      const visitor = await tierOf(req.headers.authorization);
+      if (!visitor.ok) {
+        res.status(visitor.status).json({ error: visitor.error });
+        return;
+      }
+      const { userId, tier } = visitor;
+      if (method === 'post' && !userId) {
+        // Not signed in, or Supabase could not be asked who this is.
+        res.status(tier === 'guest' ? 401 : 503).json({ error: tier === 'guest' ? 'Sign in first.' : 'Your account could not be checked just now. Please try again.' });
+        return;
+      }
+      try {
+        const answer = method === 'post' ? await gifts.take(req.params.code, { userId: userId!, tier }) : await gifts.look(req.params.code, { userId, tier });
+        if (method === 'post') console.log(`[gift] ${answer.state}`);
+        res.json(answer);
+      } catch (err) {
+        console.error('[gift]', err instanceof Error ? err.message : err);
+        res.status(502).json({ error: 'The account could not be reached.' });
+      }
+    });
+  }
+  const endGifts = () =>
+    void gifts?.expire().then(
+      (back) => back.length > 0 && console.log(`[gift] ended for ${back.length}`),
+      (err) => console.error('[gift] could not look for the ended ones:', err instanceof Error ? err.message : err),
+    );
+  if (gifts) {
+    setTimeout(endGifts, 45_000).unref();
+    setInterval(endGifts, 30 * 60_000).unref();
   }
 
   // What the Pricing page needs: which Get Premium buttons work (the monthly and the yearly product are set up), and the free

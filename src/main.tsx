@@ -58,6 +58,7 @@ const PAGES: Record<string, ComponentType> = {
   // The old address of the page (the server also redirects it; this keeps an old link working in the dev server).
   '/tablebase': lazy(() => import('./pages/AnalysisPage.tsx')),
   '/login': lazy(() => import('./pages/LoginPage.tsx')),
+  '/gift': lazy(() => import('./pages/GiftPage.tsx')),
   '/unsubscribe': lazy(() => import('./pages/UnsubscribePage.tsx')),
   '/endgames': lazy(() => import('./pages/theory/EndgameTheoryPage.tsx')),
   '/openings': lazy(() => import('./pages/theory/OpeningTheoryPage.tsx')),
@@ -85,6 +86,8 @@ function pageFor(pathname: string): ComponentType {
   const base = LESSON_BASES.find((b) => path.startsWith(`${b}/`));
   // A past daily puzzle (/daily/2026-12-07) is shown by the archive page.
   if (!PAGES[path] && path.startsWith('/daily/')) return PAGES['/daily/archive'];
+  // The link of a gift carries its code: /gift/<code>.
+  if (path.startsWith('/gift/')) return PAGES['/gift'];
   if (path === '/') return HomePage;
   return PAGES[path] ?? (base ? PAGES[base] : NotFoundPage);
 }
