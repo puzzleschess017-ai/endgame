@@ -22,11 +22,11 @@ export default function PremiumCard() {
       <div className="flex items-center gap-3 min-w-0 flex-1 basis-72">
         <RailIcon name="premium" size={34} />
         <div className="min-w-0">
-          <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">{personal ? `Your last ${games} games hide about ${expected} tactics` : 'Premium opens everything'}</h2>
+          <h2 className="text-[17px] sm:text-lg font-bold text-white tracking-tight leading-snug">{personal ? `Your last ${games} games hide about ${expected} tactics` : 'Unlimited game analysis with Premium'}</h2>
           <p className="text-[13px] font-medium text-white/75 leading-snug">
             {personal
-              ? `Premium finds them and trains them with you. Also ${MATE2_COUNT} mates in 2 and ${ENDGAMES_COUNT} endgames.`
-              : `${MATE2_COUNT} mates in 2 with no daily limit, ${ENDGAMES_COUNT} endgames against Stockfish and the last ${games} of your own games.`}
+              ? `Premium finds them and trains them with you. Also unlimited game analysis, ${MATE2_COUNT} mates in 2 and ${ENDGAMES_COUNT} endgames.`
+              : `Also ${MATE2_COUNT} mates in 2 with no daily limit, ${ENDGAMES_COUNT} endgames against Stockfish and the last ${games} of your own games.`}
           </p>
         </div>
       </div>

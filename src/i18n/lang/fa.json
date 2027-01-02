@@ -4698,9 +4698,6 @@
  "You have played your {n} free puzzles for today. Premium opens all {n} now.": "{n} معمای رایگان امروزتان را بازی کردید. پریمیوم همین حالا هر {n} معما را باز می‌کند.",
  "To keep solving, create a free account: {n} new puzzles every day, and your progress is saved on every device.": "برای ادامهٔ حل کردن، یک حساب رایگان بسازید: هر روز {n} معمای جدید، و پیشرفت شما در همه دستگاه‌ها ذخیره می‌شود.",
  "{n} of {n} free puzzles today.": "امروز {n} از {n} معمای رایگان.",
- "Premium opens everything": "پریمیوم همه چیز را باز می‌کند",
- "{n} mates in {n} with no daily limit, {n} endgames against Stockfish and the last {n} of your own games.": "{n} مات در {n} بدون محدودیت روزانه، {n} آخر بازی در برابر Stockfish و {n} بازی آخر شما.",
- "Premium finds them and trains them with you. Also {n} mates in {n} and {n} endgames.": "پریمیوم آن‌ها را پیدا می‌کند و با شما تمرین می‌کند. به‌علاوه {n} مات در {n} و {n} آخر بازی.",
  "Create your account": "حساب خود را بسازید",
  "Step {n} of {n}. The payment page comes next: Premium is free for {n} days, then ${n}.{n} a month. Cancel before that and you pay nothing.": "گام {n} از {n}. بعد صفحهٔ پرداخت است: پریمیوم {n} روز رایگان است، سپس ${n}.{n} در ماه. اگر پیش از آن لغو کنید چیزی نمی‌پردازید.",
  "Step {n} of {n}. The payment page comes next: Premium is free for {n} days, then ${n}.{n} a year. Cancel before that and you pay nothing.": "گام {n} از {n}. بعد صفحهٔ پرداخت است: پریمیوم {n} روز رایگان است، سپس ${n}.{n} در سال. اگر پیش از آن لغو کنید چیزی نمی‌پردازید.",
@@ -5330,5 +5327,8 @@
  "Games": "بازی‌ها",
  "Number of games": "تعداد بازی‌ها",
  "Chess Puzzles and Games: {n} Ways to Train | Chess Tactics Guide": "معماها و بازی‌های شطرنج: {n} راه برای تمرین | Chess Tactics Guide",
- "A free account searches its games once a week.": "حساب رایگان هفته‌ای یک بار بازی‌های خود را جست‌وجو می‌کند."
+ "A free account searches its games once a week.": "حساب رایگان هفته‌ای یک بار بازی‌های خود را جست‌وجو می‌کند.",
+ "Unlimited game analysis with Premium": "تحلیل نامحدود بازی‌ها با Premium",
+ "Also {n} mates in {n} with no daily limit, {n} endgames against Stockfish and the last {n} of your own games.": "همچنین {n} مات در {n} بدون محدودیت روزانه، {n} آخر بازی در برابر Stockfish و {n} بازی آخر شما.",
+ "Premium finds them and trains them with you. Also unlimited game analysis, {n} mates in {n} and {n} endgames.": "Premium آن‌ها را پیدا می‌کند و با شما تمرین می‌کند. همچنین تحلیل نامحدود بازی‌ها، {n} مات در {n} و {n} آخر بازی."
 }

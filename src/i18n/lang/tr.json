@@ -4698,9 +4698,6 @@
  "You have played your {n} free puzzles for today. Premium opens all {n} now.": "Bugünkü {n} ücretsiz bulmacanızı oynadınız. Premium {n} bulmacanın hepsini hemen açar.",
  "To keep solving, create a free account: {n} new puzzles every day, and your progress is saved on every device.": "Çözmeye devam etmek için ücretsiz bir hesap oluşturun: her gün {n} yeni bulmaca, ilerlemeniz de her cihazda saklanır.",
  "{n} of {n} free puzzles today.": "Bugün {n} / {n} ücretsiz bulmaca.",
- "Premium opens everything": "Premium her şeyi açar",
- "{n} mates in {n} with no daily limit, {n} endgames against Stockfish and the last {n} of your own games.": "Günlük sınır olmadan {n} adet {n} hamlede mat, Stockfish'e karşı {n} oyun sonu ve son {n} oyununuz.",
- "Premium finds them and trains them with you. Also {n} mates in {n} and {n} endgames.": "Premium onları bulur ve sizinle çalışır. Ayrıca {n} adet {n} hamlede mat ve {n} oyun sonu.",
  "Create your account": "Hesabınızı oluşturun",
  "Step {n} of {n}. The payment page comes next: Premium is free for {n} days, then ${n}.{n} a month. Cancel before that and you pay nothing.": "Adım {n} / {n}. Sırada ödeme sayfası var: Premium {n} gün ücretsiz, sonra ayda ${n}.{n}. Önceden iptal ederseniz hiçbir şey ödemezsiniz.",
  "Step {n} of {n}. The payment page comes next: Premium is free for {n} days, then ${n}.{n} a year. Cancel before that and you pay nothing.": "Adım {n} / {n}. Sırada ödeme sayfası var: Premium {n} gün ücretsiz, sonra yılda ${n}.{n}. Önceden iptal ederseniz hiçbir şey ödemezsiniz.",
@@ -5330,5 +5327,8 @@
  "Games": "Oyunlar",
  "Number of games": "Oyun sayısı",
  "Chess Puzzles and Games: {n} Ways to Train | Chess Tactics Guide": "Satranç bulmacaları ve oyunları: {n} antrenman yolu | Chess Tactics Guide",
- "A free account searches its games once a week.": "Ücretsiz bir hesap oyunlarını haftada bir kez tarar."
+ "A free account searches its games once a week.": "Ücretsiz bir hesap oyunlarını haftada bir kez tarar.",
+ "Unlimited game analysis with Premium": "Premium ile sınırsız oyun analizi",
+ "Also {n} mates in {n} with no daily limit, {n} endgames against Stockfish and the last {n} of your own games.": "Ayrıca günlük sınır olmadan {n} adet {n} hamlede mat, Stockfish'e karşı {n} oyun sonu ve son {n} oyununuz.",
+ "Premium finds them and trains them with you. Also unlimited game analysis, {n} mates in {n} and {n} endgames.": "Premium onları bulur ve sizinle çalışır. Ayrıca sınırsız oyun analizi, {n} adet {n} hamlede mat ve {n} oyun sonu."
 }
