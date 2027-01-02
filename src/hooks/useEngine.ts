@@ -25,6 +25,10 @@ export function useEngine(enabled: boolean, fen: string, factory?: WorkerFactory
   const [state, setState] = useState<EngineState>(IDLE);
   const engine = useRef<UciEngine | null>(null);
   const starting = useRef<Promise<void> | null>(null);
+  /** The engine answers: from now on a new position is only thought about, never "starting". */
+  const ready = useRef(false);
+  /** The position the lines belong to. */
+  const answered = useRef('');
 
   useEffect(() => () => {
     engine.current?.dispose();
@@ -57,7 +61,7 @@ export function useEngine(enabled: boolean, fen: string, factory?: WorkerFactory
 
     if (!engine.current) engine.current = new UciEngine(factory);
     const current = engine.current;
-    setState((s) => ({ status: s.lines.length > 0 ? 'thinking' : 'loading', lines: [], depth: 0 }));
+    setState({ status: ready.current ? 'thinking' : 'loading', lines: [], depth: 0 });
     if (!starting.current) {
       starting.current = current.start().catch((error) => {
         starting.current = null;
@@ -66,10 +70,12 @@ export function useEngine(enabled: boolean, fen: string, factory?: WorkerFactory
     }
     starting.current.then(
       () => {
+        ready.current = true;
         if (cancelled) return;
         setState({ status: 'thinking', lines: [], depth: 0 });
         current.analyse(fen, ENGINE_DEPTH, (update) => {
           if (cancelled) return;
+          answered.current = fen;
           setState({
             status: update.done ? 'done' : 'thinking',
             lines: update.lines.map((line) => forWhite(line, turn)),
@@ -87,5 +93,7 @@ export function useEngine(enabled: boolean, fen: string, factory?: WorkerFactory
     };
   }, [enabled, fen, factory]);
 
-  return enabled ? state : IDLE;
+  // For one moment after a move the lines are still those of the position before.
+  if (!enabled) return IDLE;
+  return answered.current === fen || state.lines.length === 0 ? state : { status: 'thinking', lines: [], depth: 0 };
 }
