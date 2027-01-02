@@ -142,6 +142,11 @@ export default function MateInTwoPage() {
   // The position is shown, but it can not be played or solved without an account (or, for more in a day, without Premium).
   const locked = isShut(index) && !(guest && begun);
   const start = useMemo(() => startFen(position), [position]);
+  /** The open puzzle became one of the day's while it was open. */
+  const [counted, setCounted] = useState(false);
+  // Which of the day's free puzzles this one is: the same number from its first move to its solution, and one more on the next new puzzle.
+  // 0: it takes nothing from them, because it was played before or is open to everybody.
+  const free = position.short || (!counted && (progress[position.setup] || played.today.has(position.setup))) ? 0 : played.today.size + (counted ? 0 : 1);
 
   const [board, setBoard] = useState<BoardState>({ fen: start });
   const [phase, setPhase] = useState<Phase>('first');
@@ -180,6 +185,7 @@ export default function MateInTwoPage() {
     setNote(null);
     setSolutionOpen(false);
     setHints({ first: false, second: false });
+    setCounted(false);
     // The address names the puzzle, so it can be shared and opened again.
     window.history.replaceState(window.history.state, '', `${window.location.pathname}?p=${to + 1}`);
   };
@@ -194,14 +200,18 @@ export default function MateInTwoPage() {
 
   /** One of the new puzzles of the day, for a free account. One it has played before, or of a YouTube Short, takes nothing from them. */
   const countToday = () => {
-    if (tier !== 'free' || position.short || progress[position.setup]) return;
+    if (tier !== 'free' || position.short || progress[position.setup] || played.today.has(position.setup)) return;
     const next = withPlayed(loadToday(), day, position.setup);
     saveToday(next);
     setToday(next);
+    setCounted(true);
   };
 
-  /** Counts a miss. The puzzle stays open, also when it was the last one: it can be tried again and solved. */
-  const miss = () => {
+  /**
+   * Counts the puzzle from its first move, right or wrong: whoever found the first move and went on with the arrow had played it too.
+   * It stays open, also when it was the last one: it can be tried again and solved.
+   */
+  const countPlayed = () => {
     countToday();
     if (!guest) return;
     const next = [...new Set([...loadMissed(), ...missed, position.setup])];
@@ -233,7 +243,7 @@ export default function MateInTwoPage() {
     if (phase === 'second') {
       if (chess.isCheckmate()) return solved();
       const before = board;
-      miss();
+      countPlayed();
       setPhase('wait');
       setNote({ kind: 'not-mate' });
       later(MISS_MS, () => {
@@ -252,11 +262,12 @@ export default function MateInTwoPage() {
         setBoard({ fen: answer.reply.after, lastMove: [answer.reply.from as Key, answer.reply.to as Key] });
       }
       if (answer.kind === 'right') {
+        countPlayed();
         setNote({ kind: 'right', reply: answer.reply.san });
         setPhase('second');
         return;
       }
-      miss();
+      countPlayed();
       setNote(answer.kind === 'stalemate' ? { kind: 'stalemate', first: move.san } : { kind: 'escape', first: move.san, reply: answer.reply.san });
       later(ESCAPE_MS, () => {
         show({ fen: start });
@@ -350,11 +361,14 @@ export default function MateInTwoPage() {
   // A free account sees the whole position of the next mate, so that it is something to want; the way on stands beside it. A guest
   // on a phone has the offer of an account over the board.
   const lockedNext = locked && !guest;
-  // How many of the day's free puzzles are played: always right under the buttons, while a puzzle is open, when it is solved and after its
-  // solution. Premium is offered only when all of them are played.
+  // Which of the day's free puzzles is open: always right under the buttons, while a puzzle is open, when it is solved and after its
+  // solution. One that does not count says so: the number stood still and looked broken. Premium is offered only when all of them are played.
   const todayLine = tier === 'free' && !locked && !(finished && lastOne) && (
     <p className="mt-2 text-center text-[13px] font-semibold text-white/65" data-testid="mate2-today">
-      {`${played.today.size} of ${A_DAY} free puzzles today.`}
+      {/* A key for each: a translated text is made anew. */}
+      <span key={free > 0 ? 'free' : 'extra'}>
+        {free > 0 ? `Free puzzle ${free} of ${A_DAY} today` : position.short ? 'Open to everybody: it does not count.' : 'You have played this one before: it does not count.'}
+      </span>
     </p>
   );
   // The buttons of an open puzzle: in the panel on a big screen, right under the board on a phone.

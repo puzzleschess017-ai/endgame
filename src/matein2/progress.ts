@@ -7,7 +7,7 @@ export const MATE2_STORAGE_KEY = 'ctg_mate2_v1';
 /** How many puzzles there are (positions.ts is too big to load for its length; a test compares the two). */
 export const MATE2_COUNT = 2142;
 
-/** What a visitor has played. A puzzle counts once it is solved, its solution is shown, or a wrong move is made. */
+/** What a visitor has played. A puzzle counts from its first move, right or wrong, or once its solution is shown. */
 export interface Played {
   /** On any day (of an account without the missed ones: only what is solved or shown is marked). */
   ever: ReadonlySet<string>;
