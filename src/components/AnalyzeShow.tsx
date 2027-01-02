@@ -23,7 +23,7 @@ export default function AnalyzeShow() {
     <section
       aria-labelledby="home-link-title"
       data-testid="home-link"
-      className="rounded-3xl border border-[#39ff88]/45 bg-gradient-to-br from-[#39ff88]/[0.14] to-[#171717] to-60% p-5 sm:p-8 lg:py-6 grid gap-7 scroll-mt-24 lg:gap-12 lg:grid-cols-[1.1fr_1fr] items-center"
+      className="rounded-3xl border border-[#39ff88]/45 bg-gradient-to-br from-[#39ff88]/[0.14] to-[#171717] to-60% p-5 sm:p-8 lg:py-6 grid gap-7 scroll-mt-24 lg:gap-12 lg:grid-cols-[1fr_1.1fr] items-center"
     >
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-2.5">
@@ -38,7 +38,8 @@ export default function AnalyzeShow() {
         </p>
       </div>
 
-      <div className="mx-auto flex w-full max-w-[420px] lg:max-w-[350px] flex-col gap-3" data-testid="analyze-example">
+      {/* On a big screen the board stands on the left: the one of the introduction over it is on the right. */}
+      <div className="lg:order-first mx-auto flex w-full max-w-[420px] lg:max-w-[350px] flex-col gap-3" data-testid="analyze-example">
         <div className="relative" aria-hidden="true">
           <MiniBoard fen={AFTER} lit={['b3', 'b8']} className="max-w-none" />
           <BoardMark rating="brilliant" square="b8" orientation="white" size={9} />
