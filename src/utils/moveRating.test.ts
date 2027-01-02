@@ -34,6 +34,21 @@ test('a blunder in a position that is won or lost anyway is none', () => {
   assert.equal(rate(START, 'a2a3', [line(1, 1900, 'e2e4'), line(2, 1800, 'd2d4')], [line(1, -1500, 'e7e5')]).rating, 'excellent');
 });
 
+test('in a lost game a bad move is still a bad move', () => {
+  // A whole exchange and a knight go in this game while the chance to win stays at 3%: every move of White was called excellent.
+  const lost = '3r1rk1/pb1p2bp/1p2p1p1/4qp2/2P5/4NR2/PP2N1PP/1R1Q3K w - - 8 25';
+  const lines = [line(1, -711, 'd1d2'), line(2, -746, 'd1b3')];
+  const played = rate(lost, 'b1c1', lines, [line(1, 807, 'b7f3')]);
+  assert.equal(played.rating, 'mistake', 'the rook on f3 is left to the bishop');
+  assert.equal(played.better, 'd1d2');
+  assert.equal(rate(lost, 'b1c1', lines, [line(1, 745, 'b7f3')]).rating, 'inaccuracy', 'also when the engine hardly feels it');
+  const other = (cp: number) => rate(lost, 'a2a3', [line(1, -700, 'd1e1')], [line(1, -cp, 'g8h8')]).rating;
+  assert.equal(other(-730), 'excellent', 'the scores of the engine wander by this much');
+  assert.equal(other(-760), 'good');
+  assert.equal(other(-900), 'mistake');
+  assert.equal(other(-1100), 'blunder');
+});
+
 test('walking into a mate is a mistake at least, also from a bad position', () => {
   const mated = [line(1, null, 'd8h4', 1)];
   assert.equal(rate(START, 'g2g4', [line(1, 0, 'e2e4')], mated).rating, 'blunder');
