@@ -559,6 +559,15 @@ export function guestGamesFor(account: unknown, guest: unknown): OwnGamesStore |
 const written = (p: OwnPuzzle) => JSON.stringify({ ...toStored(p), done: 0, out: 0 });
 
 /**
+ * What a guest has searched joins the account they sign in to. Not when that account has used its free search of the week: else signing out,
+ * searching as a guest and signing in again would be one more search.
+ */
+export function joinOwnGames(account: unknown, guest: unknown, everyDays: number, now = Date.now()): OwnGamesStore {
+  const own = parseOwnGames(account);
+  return own && searchOpensAt(own, everyDays, now) > 0 ? own : mergeOwnGames(account, guest);
+}
+
+/**
  * Two copies put together (this browser's and the account's, or a guest's and the account's): the games and puzzles of
  * both. When they are of different players on the same site, the name typed last stays. Merging twice changes nothing.
  */

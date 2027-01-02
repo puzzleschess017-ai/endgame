@@ -460,11 +460,13 @@ export default function OwnGamesPage() {
     async (where: GameSite, name: string, games: number): Promise<boolean> => {
       setError(null);
       setNote(null);
+      // The week counts for the account and not for the player: one taken away and typed again brings no new search.
+      if (searchOpensAt(storeRef.current, access.everyDays, Date.now()) > 0) return false;
       const searched = await run(where, name, games);
       if (searched === 0) setNote(NOTHING_NEW);
       return searched !== false;
     },
-    [run],
+    [run, access],
   );
 
   /** Looks for games of the player shown, played since the last search; `asked`: the button for it was pressed. */
@@ -846,7 +848,20 @@ export default function OwnGamesPage() {
             )}
           </div>
 
-          {phase === 'form' && !busy && (
+          {phase === 'form' && !busy && opensAt > 0 && (
+            <div className="flex flex-col gap-3" data-testid="own-closed">
+              <p className="text-base font-semibold text-white leading-snug">A free account searches its games once a week.</p>
+              <NextSearch at={opensAt} />
+              {tier === 'free' && <PremiumOffer from="games" text={offerText(EMPTY_STORE)} tight />}
+              {games > 0 && (
+                <button type="button" onClick={() => setPhase('list')} className={SECONDARY_BUTTON_CLASS}>
+                  Back to what was found
+                </button>
+              )}
+            </div>
+          )}
+
+          {phase === 'form' && !busy && opensAt === 0 && (
             <form className="flex flex-col gap-3" onSubmit={submit}>
               <p className="text-sm font-medium text-white/75 leading-snug">
                 Type your username. The engine goes through your newest games and turns the tactics in them into puzzles: those you missed, those you found and those your opponent had.
@@ -1055,11 +1070,7 @@ export default function OwnGamesPage() {
 
               {!busy && games > 0 && !removing && (
                 <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 lg:gap-y-1 ${opensAt > 0 ? 'justify-between' : ''} ${open ? GIVES_WAY : ''}`} data-testid="own-links">
-                  {opensAt > 0 && (
-                    <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
-                      <span>Next free search:</span> <span className="notranslate text-white">{new Date(opensAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long' })}</span>
-                    </p>
-                  )}
+                  {opensAt > 0 && <NextSearch at={opensAt} />}
                   {tier !== 'guest' && opensAt === 0 && !offerSearch && (
                     <button type="button" onClick={() => void searchNew(access.counts.at(-1)!, true)} disabled={search !== null} data-testid="own-newer" className={LINK_CLASS}>
                       {search ? LOOKING : 'Look for new games'}
@@ -1080,6 +1091,8 @@ export default function OwnGamesPage() {
                   <p className="text-sm font-semibold text-white leading-snug">
                     <span className="notranslate">{store.players[who]?.user}</span>: <span>remove this player and the puzzles from these games? This cannot be undone.</span>
                   </p>
+                  {/* Said before and not after: nobody can be searched until then, this player neither. */}
+                  {opensAt > 0 && <NextSearch at={opensAt} />}
                   <div className="flex gap-2.5">
                     <button type="button" onClick={() => void removeShown()} className={SECONDARY_BUTTON_CLASS} data-testid="own-remove-yes">
                       Remove
@@ -1174,6 +1187,15 @@ function offerText(store: OwnGamesStore): string {
     return `Premium searches your last ${most} games, any day you like: about ${expected} puzzles.`;
   }
   return `Premium searches your last ${most} games, any day you like.`;
+}
+
+/** The day a free account may search again. */
+function NextSearch({ at }: { at: number }) {
+  return (
+    <p className="text-[13px] font-semibold text-white/65" data-testid="own-next-search">
+      <span>Next free search:</span> <span className="notranslate text-white">{new Date(at).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long' })}</span>
+    </p>
+  );
 }
 
 /** Whose games these are. With a player on both sites it is a choice: one at a time. */
