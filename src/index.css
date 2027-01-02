@@ -690,8 +690,8 @@ input::-ms-clear {
   background-color: var(--rail-colour);
 }
 
-/* Nine entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
-@media (max-height: 740px) {
+/* Ten entries in the window of a laptop: smaller icons, so the last one, Premium, is not below the screen. */
+@media (max-height: 800px) {
   .rail-nav { padding-block: 8px; }
   .rail-item { padding-block: 4px; gap: 3px; }
   .rail-item svg { width: 31px; height: 31px; }

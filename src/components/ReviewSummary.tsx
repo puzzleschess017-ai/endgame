@@ -1,5 +1,6 @@
 import type { MoveRatings } from '../hooks/useMoveRatings';
 import { summarize, type MoveRating, type RatedMove } from '../utils/moveRating';
+import type { Players } from '../utils/analysis';
 import MoveIcon from './MoveIcon';
 
 /** Every kind but the only move, which nobody chose: the good ones first, then the ones to learn from. A kind nobody played is left out. */
@@ -9,7 +10,7 @@ const COUNTED: MoveRating[] = ['brilliant', 'great', 'best', 'excellent', 'good'
 const PENDING = 2;
 
 /** Under the moves of Board Analysis: how exactly each side played and how many moves of each kind it made, or how far the engine is. */
-export default function ReviewSummary({ ratings, blackFirst }: { ratings: MoveRatings; blackFirst: boolean }) {
+export default function ReviewSummary({ ratings, blackFirst, players }: { ratings: MoveRatings; blackFirst: boolean; players?: Players }) {
   const all = ratings.moves.length;
   // While somebody is playing moves on the board, each new one is rated in a moment: the table stays.
   if (all - ratings.done > PENDING) {
@@ -24,8 +25,8 @@ export default function ReviewSummary({ ratings, blackFirst }: { ratings: MoveRa
   }
   const side = (black: boolean) => summarize(ratings.moves.filter((m, i): m is RatedMove => m !== null && (i % 2 === 1) !== blackFirst === black));
   const sides = [
-    { name: 'White', dot: 'bg-white', summary: side(false) },
-    { name: 'Black', dot: 'bg-black border border-white/60', summary: side(true) },
+    { name: 'White', player: players?.white.name, dot: 'bg-white', summary: side(false) },
+    { name: 'Black', player: players?.black.name, dot: 'bg-black border border-white/60', summary: side(true) },
   ];
   const shown = COUNTED.filter((rating) => sides.some(({ summary }) => summary.counts[rating]));
   return (
@@ -41,11 +42,12 @@ export default function ReviewSummary({ ratings, blackFirst }: { ratings: MoveRa
         </tr>
       </thead>
       <tbody>
-        {sides.map(({ name, dot, summary }) => (
+        {sides.map(({ name, player, dot, summary }) => (
           <tr key={name}>
             <th scope="row" className="pr-2 text-left font-bold">
               <span className="flex items-center gap-1.5">
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" /> {name}
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                {player ? <span className="block max-w-[88px] truncate" translate="no" title={player}>{player}</span> : name}
               </span>
             </th>
             <td className="pr-2 text-sm leading-5">{summary.accuracy === null ? '–' : `${summary.accuracy}%`}</td>

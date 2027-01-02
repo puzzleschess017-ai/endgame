@@ -28,7 +28,7 @@ export interface NavGroup {
 /** Review Mistakes is not in the menu: it is the button beside the level in the top bar (ReviewButton), with the count due. */
 export const REVIEW_ITEM: NavItem = { id: 'review', href: '/review', label: 'Review Mistakes', text: 'Every puzzle you miss comes back: the next day, after 3 days and after a week.', icon: 'review' };
 
-/** Four entries that are pages themselves (Woodpecker, the puzzles of the reels, the endgames, the openings), and what you missed in your own games: a card in Tools. */
+/** Five entries that are pages themselves (Woodpecker, the puzzles of the reels, the endgames, the openings), and Board Analysis with what you missed in your own games. */
 const WOODPECKER_ITEM: NavItem = { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker Method', text: 'Solve one set again and again, faster each time, until you see the tactics at a glance.', icon: 'woodpecker' };
 const MATE_ITEM: NavItem = { id: 'mate-in-2', href: '/mate-in-2', label: 'Mate in 2 - Extreme', text: 'Hard mates in 2, among them the ones from our Instagram reels.', icon: 'mate' };
 const ENDGAME_ITEM: NavItem = { id: 'endgame-trainer', href: '/endgame-trainer', label: 'Endgame Trainer', text: 'Win or hold them against the computer', icon: 'endgameTrainer' };
@@ -37,6 +37,7 @@ const OPENING_ITEM: NavItem = { id: 'opening-trainer', href: '/opening-trainer',
 const ENDGAME_THEORY: NavItem = { id: 'endgames', href: '/endgames', label: 'Endgame Theory', text: 'The endgames you must know', icon: 'endgames' };
 const OPENING_THEORY: NavItem = { id: 'openings', href: '/openings', label: 'Opening Theory', text: 'The ideas behind the openings', icon: 'openings' };
 const GAMES_ITEM: NavItem = { id: 'games', href: '/games', label: 'Your Games', text: 'Type your username on Lichess or Chess.com and solve the chances you missed.', icon: 'games' };
+const ANALYSIS_ITEM: NavItem = { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' };
 
 /** The pages with cards. Their order in the menu is that of MENU. */
 export const NAV_GROUPS: NavGroup[] = [
@@ -76,11 +77,9 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'tools',
     href: '/tools',
     label: 'Tools',
-    intro: 'Look at your own games, check any position and read short lessons.',
+    intro: 'Set up any position, time a game and read short lessons.',
     icon: 'tools',
     items: [
-      GAMES_ITEM,
-      { id: 'analysis', href: '/analysis', label: 'Board Analysis', text: 'Play moves and check them with Stockfish', icon: 'analysis' },
       { id: 'editor', href: '/editor', label: 'Board Editor', text: 'Set up any position', icon: 'editor' },
       { id: 'clock', href: '/chess-clock', label: 'Chess Clock', text: 'For a game over the board', icon: 'clock' },
       { id: 'tactics', href: '/tactics', label: 'Chess Tactics', text: 'Forks, pins and the other tactics', icon: 'tactics' },
@@ -98,11 +97,12 @@ function groupEntry(groupId: string): MenuEntry {
 }
 
 /** The menu itself, in its order, on the rail of big screens and in the tabs of small ones. Every entry opens a page:
- * first the training, then the runs for a score and the tools. Your Games is a card of
- * Tools: its search field is on Home already. */
+ * first the training, then the runs for a score and the tools. Analyze is Board Analysis, high up because everybody has a game to
+ * look at; Your Games belongs to it (a link on that page), and its search field is on Home. */
 export const MENU: MenuEntry[] = [
   { id: 'woodpecker', href: '/woodpecker', label: 'Woodpecker', icon: 'woodpecker' },
   { id: 'mate', href: '/mate-in-2', label: 'Mate in 2', icon: 'mate' },
+  { id: 'analyze', href: '/analysis', label: 'Analyze', icon: 'analysis', items: [GAMES_ITEM] },
   { id: 'endgames', href: '/endgame-trainer', label: 'Endgames', icon: 'endgameTrainer', items: [ENDGAME_THEORY] },
   { id: 'openings', href: '/opening-trainer', label: 'Openings', icon: 'openings', items: [OPENING_THEORY] },
   groupEntry('training'),
@@ -119,7 +119,7 @@ export interface SitePart extends Omit<NavItem, 'icon'> {
 /** The whole site, from the menu itself: a page added there is on the About page too. */
 export const SITE_PARTS: SitePart[] = [
   ...MENU.filter((entry) => entry.id !== 'premium').map((entry) => {
-    const page = [WOODPECKER_ITEM, MATE_ITEM, ENDGAME_ITEM, OPENING_ITEM].find((item) => item.href === entry.href);
+    const page = [WOODPECKER_ITEM, MATE_ITEM, ANALYSIS_ITEM, ENDGAME_ITEM, OPENING_ITEM].find((item) => item.href === entry.href);
     if (page) return { ...page, items: entry.items ?? [] };
     const { id, href, label, intro, items } = groupById(entry.id);
     return { id, href, label, text: intro, items };
@@ -148,6 +148,7 @@ export function MenuIcon({ id, size = 30 }: { id: string; size?: number }) {
   if (id === GAMES_ITEM.id) return <RailIcon name="games" size={size} />;
   if (id === REVIEW_ITEM.id) return <Glyph name={REVIEW_ITEM.icon} colour={glyphColour(REVIEW_ITEM.icon)} size={size} />;
   if (id === OPENING_ITEM.id) return <RailIcon name="openings" size={size} />;
+  if (id === 'analyze' || id === ANALYSIS_ITEM.id) return <RailIcon name="analysis" size={size} />;
   const theory = [ENDGAME_THEORY, OPENING_THEORY].find((item) => item.id === id);
   if (theory) return <Glyph name={theory.icon} colour={glyphColour(theory.icon)} size={size} />;
   // A group itself.

@@ -106,7 +106,7 @@ export function moveLabel(ply: number, san: string): string {
 export function gamePgn(game: LegendGame): string {
   const parts: string[] = [];
   game.moves.forEach((san, ply) => parts.push(ply % 2 === 0 ? `${ply / 2 + 1}. ${san}` : san));
-  return `${parts.join(' ')} ${game.result}`;
+  return `[White "${game.white}"]\n[Black "${game.black}"]\n\n${parts.join(' ')} ${game.result}`;
 }
 
 const SUFFIX = ' | Chess Tactics Guide';
