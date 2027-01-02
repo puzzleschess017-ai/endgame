@@ -43,11 +43,12 @@ export default function MoveIcon({ rating, className = 'w-4 h-4', title = true }
 }
 
 /** The mark on the board, at the corner of the square the piece went to. It stays inside the board at its edges. */
-export function BoardMark({ rating, square, orientation, size: SIZE = 5.6 }: { rating: MoveRating; square: string; orientation: 'white' | 'black'; /** In percent of the board. */ size?: number }) {
+export function BoardMark({ rating, square, orientation }: { rating: MoveRating; square: string; orientation: 'white' | 'black' }) {
   const file = square.charCodeAt(0) - 97;
   const rank = Number(square[1]) - 1;
   const col = orientation === 'white' ? file : 7 - file;
   const row = orientation === 'white' ? 7 - rank : rank;
+  const SIZE = 5.6;
   const left = Math.min(100 - SIZE - 0.3, (col + 1) * 12.5 - SIZE * 0.68);
   const top = Math.max(0.3, row * 12.5 - SIZE * 0.32);
   return (
