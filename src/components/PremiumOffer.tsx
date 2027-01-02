@@ -2,11 +2,12 @@
 // free account first (GuestTrialEnd), except where a free account opens nothing (`guests`: the Endgame Trainer), and somebody
 // with Premium sees nothing. `from` names the place in the address of the Pricing page, so the statistics of the site show
 // which place brings people there (and utils/offerCount.ts counts the people).
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Crown } from './icons';
 import { useAuth } from '../auth';
 import { noteOffer } from '../utils/noteOffer';
-import { usePremiumOpen } from './PremiumBuy';
+import { startPremiumCheckout, usePremiumOpen } from './PremiumBuy';
+import { PREMIUM_MONTHLY_LABEL } from '../utils/premium';
 
 export type OfferPlace = 'home' | 'top' | 'games' | 'mate2' | 'review' | 'woodpecker' | 'woodpecker-save' | 'blindfold' | 'drills' | 'endgames' | 'eval' | 'blunder';
 
@@ -30,6 +31,62 @@ export function PremiumOfferButton({ from, className = '' }: { from: OfferPlace;
       {/* Until it is known whether this account gets the free days, the place of the words is empty: they do not change before the eyes. */}
       <span className={open ? undefined : 'opacity-0'}>{trialDays > 0 ? `Try Premium free for ${trialDays} days` : 'Get Premium'}</span>
     </a>
+  );
+}
+
+/**
+ * The offer at the moment somebody wants more: the free days start from here, without the Pricing page in between. It is the monthly plan, so
+ * that the first payment is a small one; what it costs afterwards stands under the button, with the way to the other plan. Without free
+ * days, or where nothing can be bought, it is the button to the Pricing page.
+ */
+export function PremiumTrialButton({ from, beside, className = '' }: { from: OfferPlace; /** In one row with the button. */ beside?: ReactNode; className?: string }) {
+  const href = useOffer(from);
+  const open = usePremiumOpen();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Back from the payment page with the button of the browser: the page is as it was left.
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => event.persisted && setBusy(false);
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
+  const direct = open !== null && open.monthly && open.trialDays > 0;
+  const start = async () => {
+    setBusy(true);
+    setError(null);
+    const problem = await startPremiumCheckout('monthly', true);
+    if (!problem) return;
+    setError(problem);
+    setBusy(false);
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <div className={beside ? 'grid grid-flow-col auto-cols-fr gap-2' : 'contents'}>
+        {beside}
+        {direct ? (
+          <button type="button" data-testid="premium-trial" disabled={busy} onClick={() => void start()} className={`${BUTTON_CLASS} cursor-pointer disabled:cursor-wait disabled:opacity-80 ${className}`}>
+            <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {/* A key for each: a translated text is made anew. */}
+            <span key={busy ? 'busy' : 'try'}>{busy ? 'Opening the payment page…' : `Try Premium free for ${open.trialDays} days`}</span>
+          </button>
+        ) : (
+          <PremiumOfferButton from={from} className={className} />
+        )}
+      </div>
+      {direct && (
+        <p data-testid="premium-trial-terms" className="text-center text-[12.5px] font-medium leading-snug text-white/65">
+          <span>{`Free for ${open.trialDays} days, then ${PREMIUM_MONTHLY_LABEL} a month.`}</span> <span>{`Cancel in the first ${open.trialDays} days and you pay nothing.`}</span>{' '}
+          <a href={href} className="whitespace-nowrap font-semibold text-white/85 underline underline-offset-2 hover:text-white">
+            Compare the plans
+          </a>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-center text-sm font-medium text-[#ff9a9a]">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
