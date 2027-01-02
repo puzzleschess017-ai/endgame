@@ -22,6 +22,12 @@ test('the player is taken from the link or the text shared with it', () => {
 test('a Lichess link gives the game and the side', () => {
   assert.deepEqual(readGameLink('https://lichess.org/q7ZvsdUF'), { site: 'lichess', id: 'q7ZvsdUF' });
   assert.deepEqual(readGameLink('https://lichess.org/q7ZvsdUF/black#20'), { site: 'lichess', id: 'q7ZvsdUF', side: 'black' });
+  assert.deepEqual(readGameLink('https://lichess.org/game/sNCm4rvl6pqS'), { site: 'lichess', id: 'sNCm4rvl' });
+  // The address Lichess shows since the end of 2026.
+  assert.deepEqual(readGameLink('https://lichess.org/game/sNCm4rvl/white'), { site: 'lichess', id: 'sNCm4rvl', side: 'white' });
+  assert.deepEqual(readGameLink('https://lichess.org/game/sNCm4rvl/black#31'), { site: 'lichess', id: 'sNCm4rvl', side: 'black' });
+  assert.deepEqual(readGameLink('https://lichess.org/game/export/q7ZvsdUF'), { site: 'lichess', id: 'q7ZvsdUF' });
+  assert.deepEqual(readGameLink('https://lichess.org/embed/game/q7ZvsdUF?theme=auto'), { site: 'lichess', id: 'q7ZvsdUF' });
   assert.deepEqual(readGameLink('lichess.org/q7ZvsdUFabcd'), { site: 'lichess', id: 'q7ZvsdUF' });
 });
 
