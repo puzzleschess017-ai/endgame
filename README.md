@@ -409,6 +409,13 @@ the daily puzzle. At most half as many thanks as daily puzzles go out in a day, 
 - **Who starts it**: the server looks every half hour. So that it also happens while nobody is on the site and the server sleeps,
   `.github/workflows/daily-mail.yml` calls `POST /api/daily-mail/run` every hour. Anybody may call it: it only sends what is due.
 
+## Premium as a gift, by a link
+
+`/gift/<code>` gives a signed-in account Premium for some days, without a card; it goes back to Free by itself. The gifts are the lines of
+`GIFTS` in `server/gifts.ts`: how many people, until when, for how many days, and the SHA-256 of the code in small letters (never the code
+itself, this repository is public). Who took one is kept with the account (`ctg_gift` in its app_metadata). It needs only
+`SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Sign in with Lichess
 
 The login page has "Continue with Lichess". Supabase has no Lichess provider, so `server/lichess.ts` does the OAuth 2 + PKCE

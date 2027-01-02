@@ -963,6 +963,14 @@ export const PAGES: PageMeta[] = [
     priority: 0.1,
   },
   {
+    path: '/gift',
+    title: 'A gift for you: Premium for 30 days | Chess Tactics Guide',
+    description: 'Every mate in 2, longer Woodpecker sets and all endgames, free for 30 days. No card needed.',
+    indexable: false,
+    kind: 'app',
+    priority: 0.1,
+  },
+  {
     path: '/levels',
     title: 'Levels | Chess Tactics Guide',
     description: 'Earn XP by solving chess puzzles and level up from Pawn to Grandmaster. See every level and how to earn XP.',
@@ -1042,7 +1050,8 @@ export function archivePage(day: string): PageMeta {
 /** The page at this path: a fixed page, or a past daily puzzle (today's and future days are not pages yet). */
 export function pageFor(pathname: string, now: Date = new Date()): PageMeta | undefined {
   const path = normalizePath(pathname);
-  const fixed = PAGES.find((page) => page.path === path);
+  // The link of a gift carries its code (/gift/<code>).
+  const fixed = PAGES.find((page) => page.path === (/^\/gift\/[A-Za-z0-9-]+$/.test(path) ? '/gift' : path));
   if (fixed) return fixed;
   const day = archiveDayOf(path);
   return day && isArchiveDay(day, now) ? archivePage(day) : undefined;

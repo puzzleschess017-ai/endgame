@@ -67,6 +67,7 @@ export const ROUTE_SOURCES: Record<string, string> = {
   '/terms': 'src/pages/legal/TermsPage.tsx',
   '/refunds': 'src/pages/legal/RefundPage.tsx',
   '/contact': 'src/pages/legal/ContactPage.tsx',
+  '/gift': 'src/pages/GiftPage.tsx',
   '/unsubscribe': 'src/pages/UnsubscribePage.tsx',
 };
 
@@ -86,6 +87,7 @@ export function readManifest(distDir: string): Manifest | undefined {
 export function routeSource(pathname: string): string | undefined {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (ROUTE_SOURCES[clean]) return ROUTE_SOURCES[clean];
+  if (clean.startsWith('/gift/')) return ROUTE_SOURCES['/gift'];
   const base = LESSON_BASES.find((b) => clean.startsWith(`${b}/`));
   return base ? ROUTE_SOURCES[base] : undefined;
 }
@@ -112,7 +114,7 @@ const SAFE_FILE = /^[A-Za-z0-9_./-]+\.js$/;
 const CONTENT_PAGES = /^\/(?:endgames|openings|tactics|guides|world-champions|opening-trainer)(?:\/|$)/;
 
 /** Big pages few people open from another page, and the legal ones: fetched only when somebody points at a link to them. */
-const NOT_AHEAD = /^\/(?:world-champions|play|about|privacy|terms|refunds|contact|unsubscribe)$/;
+const NOT_AHEAD = /^\/(?:world-champions|play|about|privacy|terms|refunds|contact|unsubscribe|gift)$/;
 
 /** The files the main bundle brings along by itself (index.html lists them): every page has them already. */
 function entryFiles(manifest: Manifest): Set<string> {

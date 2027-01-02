@@ -33,12 +33,12 @@ export function localizedPath(lang: SiteLang, path: string): string {
 // every day (the archive) or private to a visitor (sign-in, statistics). The server sends /ru/pricing to /pricing.
 const ENGLISH_ONLY = new Set([
   '/pricing', '/about', '/privacy', '/terms', '/refunds', '/contact', '/daily/archive',
-  '/login', '/statistics', '/badges', '/levels', '/review', '/unsubscribe',
+  '/login', '/statistics', '/badges', '/levels', '/review', '/unsubscribe', '/gift',
 ]);
 
 /** True for a page that has an address in every language: not the daily archive nor an annotated champion's game. */
 export function isTranslatedPath(path: string): boolean {
-  return !ENGLISH_ONLY.has(path) && !/^\/daily\/\d{4}-\d{2}-\d{2}$/.test(path) && !/^\/world-champions\/[^/]+\/./.test(path);
+  return !ENGLISH_ONLY.has(path) && !path.startsWith('/gift/') && !/^\/daily\/\d{4}-\d{2}-\d{2}$/.test(path) && !/^\/world-champions\/[^/]+\/./.test(path);
 }
 
 /** The page's own path, without the language: what the app uses to pick the page. */
