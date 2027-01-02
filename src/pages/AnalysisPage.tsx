@@ -155,6 +155,8 @@ export default function AnalysisPage() {
   const [loading, setLoading] = useState(() => !/[?&](pgn|fen)=/.test(window.location.search));
   /** The game on the board came in when the visitor had none left: it opens, and its moves get no marks. */
   const [closed, setClosed] = useState(false);
+  /** A game has just come in and its moves are not all rated yet: until then it is being loaded, and the board waits. */
+  const [fresh, setFresh] = useState(false);
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);
@@ -190,10 +192,13 @@ export default function AnalysisPage() {
 
   // The engine is limited by ENGINE_TIER (free for everybody now): a switch left on while a tier is not allowed does nothing.
   const engineAllowed = canUseEngine(tier);
-  const engine = useEngine(engineOn && engineAllowed, fen);
-
   const reviewing = engineOn && engineAllowed;
   const ratings = useMoveRatings(reviewing && !closed, analysis);
+  const loadingGame = fresh && reviewing && !closed && !ratings.failed && ratings.done < analysis.moves.length;
+  const waitingRef = useRef(false);
+  waitingRef.current = loadingGame;
+  // While a game is loading all the strength goes to its moves.
+  const engine = useEngine(reviewing && !loadingGame, fen);
   const rated = analysis.index > 0 ? ratings.moves[analysis.index - 1] : null;
   const better = rated?.better ? pvToSan(positionAt(analysis, analysis.index - 1), [rated.better], 1)[0] : undefined;
 
@@ -238,6 +243,7 @@ export default function AnalysisPage() {
   };
 
   const navigate = useCallback((next: (a: Analysis) => Analysis) => {
+    if (waitingRef.current) return;
     setPlaying(false);
     setPending(null);
     setAnalysis((a) => next(a));
@@ -249,7 +255,7 @@ export default function AnalysisPage() {
 
   const stepForward = useCallback(() => {
     const next = forward(analysisRef.current);
-    if (next === analysisRef.current) return;
+    if (waitingRef.current || next === analysisRef.current) return;
     setPending(null);
     setAnalysis(next);
     setSyncToken((t) => t + 1);
@@ -269,6 +275,7 @@ export default function AnalysisPage() {
 
   /** Play from where the board is; at the last move, start again from the first position. */
   const togglePlay = useCallback(() => {
+    if (waitingRef.current) return;
     if (playing) {
       setPlaying(false);
       return;
@@ -280,6 +287,13 @@ export default function AnalysisPage() {
     }
     setPlaying(true);
   }, [playing]);
+
+  // The game is loaded (or will not be): the board is free and the game plays by itself, if that is wanted.
+  useEffect(() => {
+    if (!fresh || loadingGame) return;
+    setFresh(false);
+    setPlaying(autoplayOnImport && analysisRef.current.moves.length > 0);
+  }, [fresh, loadingGame, autoplayOnImport]);
 
   // Arrow keys step through the game, Home and End jump to the ends.
   useEffect(() => {
@@ -325,6 +339,7 @@ export default function AnalysisPage() {
     setPending(null);
     setAnalysis(createAnalysis(newFen));
     setClosed(false);
+    setFresh(false);
     setPlayers(undefined);
     setFenDraft(null);
     setFenError(null);
@@ -346,7 +361,8 @@ export default function AnalysisPage() {
     setClosed(!takeReview(tier, result));
     setPlayers(result.players);
     setAnalysis({ startFen: result.startFen, moves: result.moves, index: 0 });
-    setPlaying(autoplayOnImport && result.moves.length > 0);
+    setPlaying(false);
+    setFresh(true);
     // Somebody who brings a game wants to know how it was played.
     if (engineAllowed) setEngineOn(true);
     setPgnError(null);
@@ -656,7 +672,7 @@ export default function AnalysisPage() {
       board={
         <div className="flex flex-col gap-1.5">
         {players && <PlayerName players={players} side={orientation === 'white' ? 'black' : 'white'} />}
-        <div className="flex items-stretch gap-1.5 sm:gap-2">
+        <div className="relative flex items-stretch gap-1.5 sm:gap-2">
           {/* The evaluation bar while the engine is on. */}
           {engineOn && engineAllowed && <EvalBar line={engine.lines[0] ?? null} orientation={orientation} won={chess.isCheckmate() ? (turn === 'w' ? 'black' : 'white') : undefined} />}
           <div className="flex-1 min-w-0">
@@ -668,7 +684,7 @@ export default function AnalysisPage() {
           lastMove={lastMove ? [lastMove.from as Key, lastMove.to as Key] : undefined}
           check={chess.inCheck() ? turnColor : false}
           hintArrow={hintArrow}
-          viewOnly={false}
+          viewOnly={loadingGame}
           syncToken={syncToken}
           boardTheme={appearance.boardTheme}
           pieceSet={appearance.pieceSet}
@@ -682,6 +698,26 @@ export default function AnalysisPage() {
           overlay={rated && lastMove ? <BoardMark key={`${analysis.index} ${fen}`} rating={rated.rating} square={lastMove.to} orientation={orientation} /> : undefined}
         />
           </div>
+          {loadingGame && (
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 rounded-xl bg-[#0d0d0d]/85 px-6 text-center" role="status" data-testid="game-loading">
+              <p className="text-xl sm:text-2xl font-bold text-white tracking-tight">Loading the game</p>
+              <div className="h-2.5 w-full max-w-[300px] overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div className="h-full rounded-full bg-[#39ff88] transition-[width] duration-300" style={{ width: `${(ratings.done / analysis.moves.length) * 100}%` }} />
+              </div>
+              <p className="text-sm font-semibold text-white/75 tabular-nums">{`Rating the moves: ${ratings.done} of ${analysis.moves.length}`}</p>
+              <button
+                type="button"
+                data-testid="game-loading-skip"
+                onClick={() => {
+                  setFresh(false);
+                  setPlaying(autoplayOnImport);
+                }}
+                className="min-h-[44px] px-3 text-sm font-semibold text-white/75 hover:text-white underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#39ff88]"
+              >
+                Show the game now
+              </button>
+            </div>
+          )}
         </div>
         {players && <PlayerName players={players} side={orientation} />}
         </div>
@@ -732,17 +768,17 @@ export default function AnalysisPage() {
           />
 
           <div className="grid grid-cols-5 gap-2" role="group" aria-label="Move navigation">
-            <button type="button" data-testid="nav-start" onClick={() => navigate(toStart)} disabled={atStart} className={NAV_BUTTON_CLASS} aria-label="First position" title="First position (Home)">
+            <button type="button" data-testid="nav-start" onClick={() => navigate(toStart)} disabled={atStart || loadingGame} className={NAV_BUTTON_CLASS} aria-label="First position" title="First position (Home)">
               <ChevronsLeft className="w-5 h-5" />
             </button>
-            <button type="button" data-testid="nav-back" onClick={() => navigate(back)} disabled={atStart} className={NAV_BUTTON_CLASS} aria-label="Previous move" title="Previous move (Left arrow)">
+            <button type="button" data-testid="nav-back" onClick={() => navigate(back)} disabled={atStart || loadingGame} className={NAV_BUTTON_CLASS} aria-label="Previous move" title="Previous move (Left arrow)">
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               type="button"
               data-testid="nav-autoplay"
               onClick={togglePlay}
-              disabled={analysis.moves.length === 0}
+              disabled={analysis.moves.length === 0 || loadingGame}
               aria-pressed={playing}
               className={`${NAV_BUTTON_CLASS} ${playing ? '!border-[#39ff88] !text-[#39ff88]' : ''}`}
               aria-label={playing ? 'Pause autoplay' : 'Autoplay, one move per second'}
@@ -750,10 +786,10 @@ export default function AnalysisPage() {
             >
               {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
             </button>
-            <button type="button" data-testid="nav-forward" onClick={() => { setPlaying(false); stepForward(); }} disabled={atEnd} className={NAV_BUTTON_CLASS} aria-label="Next move" title="Next move (Right arrow)">
+            <button type="button" data-testid="nav-forward" onClick={() => { setPlaying(false); stepForward(); }} disabled={atEnd || loadingGame} className={NAV_BUTTON_CLASS} aria-label="Next move" title="Next move (Right arrow)">
               <ChevronRight className="w-5 h-5" />
             </button>
-            <button type="button" data-testid="nav-end" onClick={() => navigate(toEnd)} disabled={atEnd} className={NAV_BUTTON_CLASS} aria-label="Last position" title="Last position (End)">
+            <button type="button" data-testid="nav-end" onClick={() => navigate(toEnd)} disabled={atEnd || loadingGame} className={NAV_BUTTON_CLASS} aria-label="Last position" title="Last position (End)">
               <ChevronsRight className="w-5 h-5" />
             </button>
           </div>
@@ -784,7 +820,7 @@ export default function AnalysisPage() {
             ) : (
               <PremiumOffer tight from="analysis" text={`You have analyzed ${ACCESS.free.reviews.most} games today, and ${ACCESS.free.reviews.most} more are free tomorrow. Premium analyzes as many as you like.`} />
             ))}
-          {reviewing && !closed && analysis.moves.length >= REVIEW_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} players={players} />}
+          {reviewing && !closed && !loadingGame && analysis.moves.length >= REVIEW_FROM && <ReviewSummary ratings={ratings} blackFirst={analysis.startFen.split(' ')[1] === 'b'} players={players} />}
 
           <div className="grid grid-cols-3 gap-2">
             <button
