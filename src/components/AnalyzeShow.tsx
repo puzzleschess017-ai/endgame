@@ -5,7 +5,6 @@ import { GameLinkForm } from './GameLinkBox';
 import MiniBoard from './MiniBoard';
 import MoveIcon, { BoardMark } from './MoveIcon';
 import type { MoveRating } from '../utils/moveRating';
-import { ACCESS } from '../utils/access';
 
 /** After 16. Qb8+, the queen sacrifice. */
 const AFTER = '1Q2kb1r/p2n1ppp/4q3/4p1B1/4P3/8/PPP2PPP/2KR4';
@@ -56,7 +55,7 @@ export default function AnalyzeShow() {
         <p className="text-base sm:text-lg font-medium text-white/75 leading-relaxed">Paste its link and see every move marked, from brilliant to blunder.</p>
         <GameLinkForm stacked />
         <p className="text-sm font-semibold text-white/65">
-          Your first game is free, no account needed. <span>{`A free account analyzes ${ACCESS.free.reviews.most} games a day.`}</span>
+          Free and unlimited, no account needed.
         </p>
       </div>
 

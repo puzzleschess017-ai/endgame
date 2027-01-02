@@ -60,6 +60,7 @@ export function pricingGroups(): PricingGroup[] {
         row('Pawn Memory, Coordinate Training and Blindfold vs Computer', () => true),
         row("Memory Cards, Knight's Tour and 8 Queens", () => true),
         row('Board Analysis with Stockfish and every lesson', canUseEngine),
+        row('Unlimited game analysis, every move marked', canUseEngine),
       ],
     },
     {
@@ -74,10 +75,6 @@ export function pricingGroups(): PricingGroup[] {
       id: 'games',
       title: 'Your own games',
       rows: [
-        row('Whole games analyzed move by move', (tier) => {
-          const { most, per } = ACCESS[tier].reviews;
-          return most === Infinity ? 'As many as you like' : per === 'day' ? `${most} a day` : `${most} game to try`;
-        }),
         row('Games searched for tactics', (tier) => {
           const { counts, everyDays, training } = ACCESS[tier].games;
           return training ? `Up to ${Math.max(...counts)}` : everyDays > 0 ? `Last ${Math.max(...counts)}, once a week` : `Last ${Math.max(...counts)}`;

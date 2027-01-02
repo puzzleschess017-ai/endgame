@@ -37,6 +37,7 @@ describe('pricing table', () => {
   it('what is open to everybody: a tick in every column, and the pages of these trainings know no plan', () => {
     const open = pricingGroups()[0];
     assert.equal(open.id, 'open');
+    assert.ok(open.rows.some((r) => /Unlimited game analysis/.test(r.label)));
     for (const r of open.rows) assert.deepEqual([r.guest, r.free, r.premium], [true, true, true], r.label);
     for (const page of ['StreakPage', 'SurvivalPage', 'SprintPage', 'DailyPage', 'CoordinatesPage', 'PlayPage', 'theory/TheoryPage']) {
       const code = readFileSync(new URL(`../pages/${page}.tsx`, import.meta.url), 'utf8');
@@ -52,10 +53,6 @@ describe('pricing table', () => {
   it('Mate in 2: one puzzle for a guest, 10 new ones a day with a free account, all of them with Premium', () => {
     const r = pricingGroups().find((group) => group.id === 'mate2')!.rows[0];
     assert.deepEqual([r.guest, r.free, r.premium], ['1 puzzle to try', '10 new ones a day', 'All 2142 puzzles']);
-  });
-  it('whole games in Board Analysis: one for a guest, 5 a day with a free account, no limit with Premium', () => {
-    const r = find(/Whole games analyzed/);
-    assert.deepEqual([r.guest, r.free, r.premium], ['1 game to try', '5 a day', 'As many as you like']);
   });
   it('Chess Eval: one round for a guest, one a day with a free account, no limit with Premium', () => {
     const r = find(/Rounds of 10/);

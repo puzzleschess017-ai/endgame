@@ -386,7 +386,7 @@ export const TRAINING_TEXTS: Record<string, PageText> = {
 
   '/analysis': {
     h1: 'Board Analysis',
-    paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. The board and the engine are free for everybody. Your first whole game needs no account, and a free account analyzes 5 a day.'],
+    paragraphs: ['Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. Free and unlimited for everybody, no account needed.'],
     start: { href: '/analysis', label: 'Open the analysis board' },
   },
   '/editor': {

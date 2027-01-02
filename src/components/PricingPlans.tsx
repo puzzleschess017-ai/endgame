@@ -26,7 +26,7 @@ const most = (list: number[]) => Math.max(...list);
 /** A few short lines a plan, so the two cards are on the first screen of a laptop; everything else is in the table under them. */
 const FREE_POINTS = [
   'Puzzle modes, analysis and every theory lesson',
-  `Whole games analyzed move by move: ${ACCESS.free.reviews.most} a day`,
+  'Unlimited game analysis, every move marked',
   `Your own games: ${most(ACCESS.free.games.counts)} a week, every chance to solve`,
   `Mate in 2: ${ACCESS.free.mate2.most} new puzzles a day`,
   `Endgame Trainer: ${ACCESS.free.endgames} endgames`,
@@ -37,7 +37,6 @@ const FREE_POINTS = [
 ];
 
 const PREMIUM_POINTS = [
-  'Whole games analyzed move by move: as many as you like',
   `Your own games: the last ${most(ACCESS.premium.games.counts)}, every chance to train`,
   `Mate in 2: all ${MATE2_COUNT} puzzles`,
   `Endgame Trainer: all ${ENDGAMES_COUNT} endgames`,
