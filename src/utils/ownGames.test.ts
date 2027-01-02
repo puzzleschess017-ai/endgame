@@ -32,6 +32,7 @@ import {
   chances,
   onlySite,
   removePlayer,
+  joinOwnGames,
   RULES,
   shownSite,
   withChecks,
@@ -376,4 +377,16 @@ describe('a new name on an account that had another one', () => {
     const ana = add(withPlayer(staff, 'lichess', 'ana', 5_000), 'n');
     assert.equal(mergeOwnGames(storedOwnGames(staff), storedOwnGames(ana)).players.lichess?.user, 'ana');
   });
+});
+
+test('the free search of the week stays used: after the player is taken away, and after a search as a guest', () => {
+  const now = new Date(2027, 0, 2, 12).getTime();
+  const used: OwnGamesStore = { ...withPlayer(EMPTY_STORE, 'lichess', 'marko', now - 50), freeSearchAt: now - 40 };
+  const gone = parseOwnGames(JSON.parse(JSON.stringify(removePlayer(used, 'lichess', now))))!;
+  assert.ok(searchOpensAt(gone, 7, now) > now, 'no player, and still closed');
+  assert.ok(searchOpensAt(withPlayer(gone, 'lichess', 'marko', now + 5), 7, now + 10) > now, 'the same one typed again');
+  const guest = withPlayer(EMPTY_STORE, 'lichess', 'ana', now + 20);
+  assert.equal(joinOwnGames(used, guest, 7, now + 30).players.lichess?.user, 'marko', 'what a guest searched brings nothing new');
+  assert.equal(joinOwnGames(used, guest, 7, now + 8 * 86_400_000).players.lichess?.user, 'ana', 'a week later it does');
+  assert.equal(joinOwnGames(null, guest, 7, now).players.lichess?.user, 'ana', 'a new account keeps what was found');
 });

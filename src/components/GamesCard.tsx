@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ACCESS } from '../utils/access';
-import { chances, loadShownGames, searchOpensAt } from '../utils/ownGames';
+import { chances, loadOwnGames, loadShownGames, searchOpensAt } from '../utils/ownGames';
 import GamesSearch, { GAMES_BOX_CLASS, GAMES_BUTTON_CLASS } from './GamesSearch';
 import { RailIcon } from './RailIcons';
 
@@ -13,6 +13,9 @@ export default function GamesCard({ loading = false }: { loading?: boolean }) {
   const { tier } = useAuth();
   const store = loadShownGames();
   const games = Object.keys(store?.games ?? {}).length;
+  // The player was taken away and the free search of the week is used: there is nothing to search until it opens again.
+  const every = ACCESS[tier].games.everyDays;
+  if (games === 0 && every > 0 && searchOpensAt(loadOwnGames(), every, Date.now()) > 0) return null;
   if (!store || games === 0) return loading ? <div className="min-h-[82px]" aria-hidden="true" /> : <GamesSearch wide />;
 
   const found = chances(store).length;

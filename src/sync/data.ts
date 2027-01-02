@@ -11,7 +11,7 @@ import { LESSONS_READ_KEY, mergeRead, parseRead } from '../utils/lessonsRead.ts'
 import { mergeMotifStats, MOTIF_STATS_KEY, parseMotifStats } from '../utils/motifStats.ts';
 import { mergeReview, parseReview, REVIEW_KEY, storedReview } from '../utils/mistakeReview.ts';
 import { mergeOpeningProgress, OPENING_PROGRESS_KEY, parseOpeningProgress } from '../utils/openingProgress.ts';
-import { mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
+import { joinOwnGames, mergeOwnGames, OWN_GAMES_KEY, parseOwnGames, storedOwnGames } from '../utils/ownGames.ts';
 import { MATE2_STORAGE_KEY, MATE2_TODAY_KEY, mergeMateProgress, mergeToday, parseToday } from '../matein2/progress.ts';
 import { BLUNDER_BEST_KEY, BLUNDER_SEEN_KEY, BLUNDER_TODAY_KEY } from '../utils/spotBlunder.ts';
 import { EVAL_BEST_KEY, EVAL_SEEN_KEY, EVAL_TODAY_KEY } from '../utils/chessEval.ts';
@@ -21,6 +21,7 @@ import { QUEENS_KEY } from '../utils/queens.ts';
 import { CARDS_BEST_KEY } from '../utils/memoryCards.ts';
 import { ENDGAME_STORAGE_KEY } from '../utils/endgameTrainer.ts';
 import { REVIEWS_TODAY_KEY } from '../utils/gameReviews.ts';
+import { ACCESS } from '../utils/access.ts';
 import { mergeSavedSets, parseSavedSets, SAVED_SETS_KEY } from '../utils/savedSets.ts';
 
 /** How the value of a key is merged. */
@@ -174,7 +175,7 @@ export function mergeData(kind: DataKind, a: Json, b: Json, mode: MergeMode): Js
     case 'openings':
       return mergeOpeningProgress(a, b) as unknown as Json;
     case 'games':
-      return storedOwnGames(mergeOwnGames(a, b));
+      return storedOwnGames(mode === 'combine' ? joinOwnGames(a, b, ACCESS.free.games.everyDays) : mergeOwnGames(a, b));
     case 'mate2':
       return mergeMateProgress(a, b);
     case 'mate2-today':
