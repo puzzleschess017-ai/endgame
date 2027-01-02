@@ -22,6 +22,18 @@ const WON_ANYWAY = 0.93;
 const PIECE_GIVEN = 100;
 /** The same for a pawn. */
 const PAWN_GIVEN = 50;
+/** From this far behind (centipawns) the chance to win hardly changes any more: a rook given there costs a few hundredths of it. There a move is
+ * also measured by what it gives away, and called at least what the list says. Less than the first step is the noise of the engine. */
+const BEHIND = -300;
+const GIVEN_BEHIND: ReadonlyArray<readonly [lost: number, drop: number]> = [
+  [300, BLUNDER_DROP],
+  [180, MISTAKE_DROP],
+  [90, INACCURACY_DROP],
+  [50, EXCELLENT_DROP],
+];
+/** There, a piece or a pawn that the other side takes at once: the engine feels so little of it that any loss at all counts (centipawns), and
+ * with a loss like a real one a piece is a mistake. */
+const TAKEN_BEHIND = 20;
 /** Miss: the chance the other side gave away was worth this much, and the position after it is not lost. */
 const HAD_CHANCE = 0.7;
 const NOT_LOST = 0.35;
@@ -105,7 +117,11 @@ export function rateMove({ before, look, uci, after, lookAfter, book = false, la
     (lost >= PAWN_GIVEN && chances >= EXCELLENT_DROP && offered(before, uci, true) >= 1)
       ? INACCURACY_DROP
       : 0;
-  const drop = Math.max(chances, walkedIn, gave);
+  // A mate on the board of one of the two scores is no number of pawns: `walkedIn` is the one that measures it.
+  const counted = bestScore <= BEHIND && bestScore > -MATE && score > -MATE;
+  const hangs = taken >= 1 && lost >= TAKEN_BEHIND ? (taken >= OFFER && lost >= GIVEN_BEHIND[2][0] ? MISTAKE_DROP : INACCURACY_DROP) : 0;
+  const behind = counted ? Math.max(hangs, GIVEN_BEHIND.find(([least]) => lost >= least)?.[1] ?? 0) : 0;
+  const drop = Math.max(chances, walkedIn, gave, behind);
   const accuracy = accuracyOf(drop);
   const better = isBest || mates || drop < INACCURACY_DROP ? undefined : best?.pv[0];
   const as = (rating: MoveRating): RatedMove => ({ rating, accuracy, drop, ...(better ? { better } : {}) });
