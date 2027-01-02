@@ -2101,7 +2101,6 @@
  "Your username on Chess.com": "نام کاربری شما در Chess.com",
  "Type your username on Lichess.": "نام کاربری Lichess خود را بنویسید.",
  "Type your username on Chess.com.": "نام کاربری Chess.com خود را بنویسید.",
- "Games": "بازی‌ها",
  "Last {n}": "{n} آخر",
  "Loading your games…": "در حال بارگذاری بازی‌های شما…",
  "Game {n} of {n}, move {n} of {n}": "بازی {n} از {n}، حرکت {n} از {n}",
@@ -4804,7 +4803,6 @@
  "Do not send me the daily puzzle": "معمای روز را نفرستید",
  "The welcome email and the daily puzzle are sent through Resend too, and every daily puzzle has a link that turns it off.": "ایمیل خوشامدگویی و معمای روز نیز از طریق Resend فرستاده می‌شوند و در هر ایمیل معمای روز پیوندی برای خاموش کردن آن هست.",
  "Endgames": "آخر بازی",
- "Challenges": "چالش‌ها",
  "Solve puzzles and beat your best score.": "معما حل کن و رکورد خودت را بشکن.",
  "See them all on your home page": "همه را در صفحهٔ خانهٔ خود ببینید",
  "Chess Eval": "ارزیابی وضعیت",
@@ -5267,7 +5265,6 @@
  "Only Rated Puzzles and the daily puzzle, each puzzle once. The other modes, such as Puzzle Streak and Woodpecker, do not change it.": "فقط معماهای ریتینگ‌دار و معمای روز، هر معما یک بار. حالت‌های دیگر، مانند زنجیره معما و دارکوب، آن را تغییر نمی‌دهند.",
  "Are Rated Puzzles free?": "آیا معماهای ریتینگ‌دار رایگان است؟",
  "Yes, with no daily limit. You can play without an account; a free account keeps your rating on every device.": "بله، بدون محدودیت روزانه. بدون حساب هم می‌توانید بازی کنید؛ حساب رایگان ریتینگ شما را در همه دستگاه‌ها نگه می‌دارد.",
- "Chess Puzzles and Challenges: {n} Ways to Train | Chess Tactics Guide": "معماها و چالش‌های شطرنج: {n} راه تمرین | Chess Tactics Guide",
  "Free chess puzzles at your level, others that get harder, and games to play alone: Spot the Blunder, Chess Eval, Pawn Memory, Memory Cards, Knight's Tour and 8 Queens.": "معماهای رایگان شطرنج در سطح شما یا هر بار سخت‌تر، و بازی‌های یک‌نفره: اشتباه را پیدا کنید، ارزیابی وضعیت، حافظه پیاده‌ها، گشت اسب و ۸ وزیر.",
  "Rated Puzzles, Puzzle Streak, Puzzle Survival, Puzzle Sprint, Woodpecker, Review, your own games and the daily puzzle": "معماهای ریتینگ‌دار، زنجیره معما، بقای معما، Puzzle Sprint، دارکوب، مرور، بازی‌های خودتان و معمای روز",
  "It goes up when you solve a puzzle and down when you miss one.": "با حل هر معما بالا می‌رود و با اشتباه پایین می‌آید.",
@@ -5329,5 +5326,8 @@
  "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. The board and the engine are free for everybody. Your first whole game needs no account, and a free account analyzes {n} a day.": "هر وضعیت شطرنجی را بچینید یا بارگذاری کنید، روی صفحه حرکت کنید و آن‌ها را با موتور Stockfish بررسی کنید. یک بازی را بچسبانید: هر حرکت ارزیابی خود را می‌گیرد، از درخشان تا اشتباه بزرگ، و هر طرف دقت خود را. صفحه و موتور برای همه رایگان است. اولین بازی کامل شما به حساب نیاز ندارد و حساب رایگان روزانه {n} بازی را تحلیل می‌کند.",
  "Loading the game": "بازی در حال بارگذاری است",
  "Show the game now": "بازی را همین حالا نشان بده",
- "See this game analyzed": "تحلیل این بازی را ببینید"
+ "See this game analyzed": "تحلیل این بازی را ببینید",
+ "Games": "بازی‌ها",
+ "Number of games": "تعداد بازی‌ها",
+ "Chess Puzzles and Games: {n} Ways to Train | Chess Tactics Guide": "معماها و بازی‌های شطرنج: {n} راه برای تمرین | Chess Tactics Guide"
 }

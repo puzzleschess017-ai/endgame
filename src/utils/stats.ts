@@ -105,7 +105,7 @@ export function collectHomeStats(): HomeStats {
   const bestBlunder = loadBlunderBest();
   const blunderLines: StatLine[] = bestBlunder > 0 ? [{ label: 'Best round', value: `${bestBlunder} / ${BLUNDER_ROUND}` }] : [];
 
-  // The largest board first: the card on the Challenges page shows the first line.
+  // The largest board first: the card on the Games page shows the first line.
   const memoryLines: StatLine[] = [...MEMORY_BOARDS]
     .reverse()
     .map((board) => ({ board, best: loadMemoryBest(board) }))
