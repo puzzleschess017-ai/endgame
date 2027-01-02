@@ -140,7 +140,9 @@ function isTyping(target: EventTarget | null): boolean {
 export default function AnalysisPage() {
   const [appearance, setAppearance] = useAppearance();
   const { tier, status: authStatus } = useAuth();
-  const [engineOn, setEngineOn] = useState(false);
+  // ?review=1: the example of Home, whose moves are rated at once. It does not count as one of the visitor's games.
+  const [asked] = useState(() => new URLSearchParams(window.location.search).get('review') === '1');
+  const [engineOn, setEngineOn] = useState(asked);
   const [username] = useState(() => readSavedUsername());
 
   const [analysis, setAnalysis] = useState<Analysis>(initialAnalysis);
@@ -156,7 +158,7 @@ export default function AnalysisPage() {
   /** The game on the board came in when the visitor had none left: it opens, and its moves get no marks. */
   const [closed, setClosed] = useState(false);
   /** A game has just come in and its moves are not all rated yet: until then it is being loaded, and the board waits. */
-  const [fresh, setFresh] = useState(false);
+  const [fresh, setFresh] = useState(asked && analysis.moves.length > 0);
   const [fenError, setFenError] = useState<string | null>(null);
   const [pgnDraft, setPgnDraft] = useState('');
   const [pgnError, setPgnError] = useState<{ error: string; near?: string } | null>(null);

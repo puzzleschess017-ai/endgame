@@ -122,12 +122,12 @@ export default function HomePage() {
           <>
             <h1 className="sr-only">Home</h1>
             <div className="flex flex-col gap-4 sm:gap-5">
+              <GameLinkBox />
               {loadingResults ? (
                 <div className={`${CARD_BASE} h-[220px] sm:h-[180px] animate-pulse`} aria-hidden="true" data-testid="daily-loading" />
               ) : (
                 <DailyPuzzleMini rating={rating} />
               )}
-              <GameLinkBox />
               <GamesCard loading={loadingResults} />
               {!loadingResults && <PremiumCard />}
             </div>

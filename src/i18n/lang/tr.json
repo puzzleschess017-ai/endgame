@@ -5328,5 +5328,6 @@
  "A free board editor, a chess clock for games over the board, and short lessons on tactics and the world champions with their best games.": "Ücretsiz bir tahta düzenleyici, tahta başı oyunlar için satranç saati ve taktikler ile dünya şampiyonları ve en iyi oyunları üzerine kısa dersler.",
  "Set up or load any chess position, play moves on the board and check them with the Stockfish engine. Paste a game and every move gets its mark, from brilliant to blunder, and each side its accuracy. The board and the engine are free for everybody. Your first whole game needs no account, and a free account analyzes {n} a day.": "Herhangi bir satranç konumunu kurun veya yükleyin, tahtada hamle yapın ve Stockfish motoruyla kontrol edin. Bir oyun yapıştırın: her hamle harikadan büyük hataya notunu, her taraf da isabet oranını alır. Tahta ve motor herkese ücretsizdir. İlk tam oyununuz için hesap gerekmez, ücretsiz bir hesap ise günde {n} oyun analiz eder.",
  "Loading the game": "Oyun yükleniyor",
- "Show the game now": "Oyunu şimdi göster"
+ "Show the game now": "Oyunu şimdi göster",
+ "See this game analyzed": "Bu oyunun analizini görün"
 }

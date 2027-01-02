@@ -1,93 +1,20 @@
 // What Home shows to a visitor without an account: what the site is, with the daily puzzle beside it, the
-// visitor's own games, the two main trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
-import { useEffect, useRef, useState } from 'react';
+// analysis of a game, the visitor's own games, the two main trainings, the other ways to train, the prices and the common questions. Log in and Sign up are in the top bar.
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, EyeOff } from 'lucide-react';
 import { PRIMARY_BUTTON_CLASS, SECONDARY_BUTTON_CLASS } from './panelUi';
-import GameLinkBox from './GameLinkBox';
+import AnalyzeShow from './AnalyzeShow';
 import GamesSearch from './GamesSearch';
 import { MenuIcon } from './menuItems';
+import MiniBoard from './MiniBoard';
 import PricingPlans from './PricingPlans';
 import PageFaq from './PageFaq';
-import { loadPieceSprites } from '../utils/forceDark';
-import { DEFAULT_APPEARANCE } from '../utils/appearance';
 import { wantToBuy } from '../utils/planChoice';
 import { PREMIUM_TRIAL_DAYS } from '../utils/premium';
 
 /** A mate in one for White (Qxf7#), the position of the blindfold example. */
 const MINI_FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR';
 const MINI_MATE = 'Qxf7#';
-
-// The small boards on Home use the default look of the site (Maple board, Merida pieces).
-const MINI_LIGHT = '#debd91';
-const MINI_DARK = '#b87541';
-
-/**
- * A small board for the example, drawn from a FEN (pieces only; "" for an empty one). Drawn on a canvas like the big
- * board: Samsung Internet's dark mode darkens CSS squares and turns <img> black pieces white, but leaves a canvas alone.
- */
-function MiniBoard({ fen, faded = false }: { fen: string; faded?: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [px, setPx] = useState(0);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const measure = () => setPx(canvas.clientWidth);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(canvas);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !px) return;
-    const squares: Array<string | null> = [];
-    for (const ch of fen) {
-      if (ch === '/') continue;
-      if (/\d/.test(ch)) for (let i = 0; i < Number(ch); i++) squares.push(null);
-      else squares.push(`${ch === ch.toUpperCase() ? 'w' : 'b'}${ch.toUpperCase()}`);
-    }
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const size = Math.round(px * dpr);
-    const sq = size / 8;
-    let cancelled = false;
-
-    const draw = (sprites: Map<string, HTMLCanvasElement>) => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx || cancelled) return;
-      canvas.width = size;
-      canvas.height = size;
-      for (let i = 0; i < 64; i++) {
-        const x = (i % 8) * sq;
-        const y = Math.floor(i / 8) * sq;
-        ctx.fillStyle = (Math.floor(i / 8) + (i % 8)) % 2 === 0 ? MINI_LIGHT : MINI_DARK;
-        ctx.fillRect(x, y, sq + 0.5, sq + 0.5);
-        const sprite = squares[i] ? sprites.get(squares[i]!) : undefined;
-        if (sprite) ctx.drawImage(sprite, x, y, sq, sq);
-      }
-    };
-
-    const codes = [...new Set(squares.filter((c): c is string => c !== null))];
-    draw(new Map());
-    if (codes.length > 0) {
-      loadPieceSprites(DEFAULT_APPEARANCE.pieceSet, codes, Math.max(24, Math.ceil(sq))).then(draw).catch(() => {});
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, [fen, px]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className={`block w-full max-w-[200px] aspect-square rounded-lg border border-white/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)] ${faded ? 'opacity-70' : ''}`}
-      aria-hidden="true"
-    />
-  );
-}
 
 /** A section's heading, centred: a small coloured word over it, and a line of text under it if there is one. */
 function SectionHead({ eyebrow, title, text, tone }: { eyebrow: string; title: string; text?: string; tone: string }) {
@@ -137,13 +64,21 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
           <p className="max-lg:order-2 max-lg:-mb-3 max-sm:order-5 max-sm:mb-0 max-w-[56ch] text-base sm:text-lg font-medium text-white/75 leading-relaxed">
             Repeat the same puzzles until the patterns are automatic. Then learn to find mates without seeing the pieces.
           </p>
-          <div className="max-lg:order-3 max-lg:-mb-2 grid grid-cols-2 sm:flex gap-2 sm:gap-3">
+          <div className="max-lg:order-3 max-lg:-mb-2 grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
             <a href="/woodpecker?start=1" data-testid="welcome-start" className={`${PRIMARY_BUTTON_CLASS} sm:w-auto max-sm:!px-2 px-7 flex items-center justify-center gap-2 text-center leading-tight no-underline`}>
               Start training <ArrowRight className="max-sm:hidden w-4 h-4" aria-hidden="true" />
             </a>
             <a href="/blindfold/tactics?start=1" data-testid="welcome-try-blindfold" className={`${SECONDARY_BUTTON_CLASS} sm:w-auto max-sm:!px-2 px-6 flex items-center justify-center gap-2 text-center leading-tight no-underline`}>
               <EyeOff className="max-sm:hidden w-4 h-4" aria-hidden="true" /> Try blindfold
             </a>
+            <button
+              type="button"
+              data-testid="welcome-analyze"
+              onClick={() => document.querySelector('[data-testid="home-link"]')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+              className={`${SECONDARY_BUTTON_CLASS} max-sm:col-span-2 sm:w-auto max-sm:!px-2 px-6 flex items-center justify-center gap-2 text-center leading-tight`}
+            >
+              <MenuIcon id="analyze" size={20} /> Analyze your game
+            </button>
           </div>
           <ul className="max-lg:order-6 max-lg:-mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/65">
             {HERO_POINTS.map((point) => (
@@ -157,10 +92,9 @@ export default function WelcomeIntro({ premium, heroAside }: { premium: boolean;
         <div className="max-lg:order-4 w-full max-lg:max-w-[520px] max-lg:mx-auto" data-testid="welcome-aside">{heroAside}</div>
       </section>
 
-      <div className="flex flex-col gap-4">
-        <GameLinkBox />
-        <GamesSearch wide guest />
-      </div>
+      <AnalyzeShow />
+
+      <GamesSearch wide guest />
 
       <section className="grid gap-4 sm:gap-5 lg:grid-cols-2" aria-label="The two main trainings" data-testid="welcome-trainings">
         <article className="rounded-3xl border border-white/25 bg-gradient-to-b from-white/[0.10] to-[#171717] to-60% p-5 sm:p-8 flex flex-col gap-5">
