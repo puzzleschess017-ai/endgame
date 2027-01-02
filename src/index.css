@@ -677,14 +677,11 @@ input::-ms-clear {
   .nav-item:hover .nav-chip svg { stroke: #39ff88; }
 }
 /* The page you are on in the menu of big screens: a light background in the colour of its icon and a bar on the edge of the window. */
-/* The icons of the menu and the cards (src/components/RailIcons.tsx): white lines, the green of the logo inside. Gold for Premium. The two
-   gradients are in index.html, once for the whole page; the plain colour stands in where they are missing. */
-.sign-soft { fill: url(#sign-green) #23cf6d; }
-.sign-gold .sign-soft { fill: url(#sign-gold) #f0a91b; }
-.sign-line { fill: #fff; }
-.sign-gold .sign-line { fill: #ffe9ad; }
-.sign-edge { stroke: #fff; stroke-linejoin: round; }
-.sign-dial { fill: #0d1f15; }
+/* The icons of the menu and the cards (src/components/RailIcons.tsx): lines in the colour of the icon, a little lighter, and the colour softly inside. */
+.sign-soft { fill: var(--sign); fill-opacity: 0.36; }
+.sign-line { fill: color-mix(in srgb, var(--sign) 80%, white); }
+.sign-edge { stroke: color-mix(in srgb, var(--sign) 80%, white); stroke-linejoin: round; }
+.sign-dial { fill: none; }
 
 /* A medal (src/components/BadgeIcon.tsx): light along the upper edge, a soft shadow under it and under the sign. */
 .tile {

@@ -7,18 +7,13 @@ import { NAV_GROUPS, REVIEW_ITEM } from './menuItems.tsx';
 import { Glyph, glyphColour } from './RailIcons.tsx';
 import * as small from './icons.tsx';
 
-test('every card has an icon in the green of the logo, Premium in gold', () => {
+test('every card has an icon in a colour of its own, and the amber is Premium alone', () => {
   for (const { icon } of [...NAV_GROUPS.flatMap((group) => group.items), REVIEW_ITEM]) {
-    assert.match(renderToStaticMarkup(createElement(Glyph, { name: icon })), /class="sign-soft[^>]* d="[Mm]/, icon);
-    assert.equal(glyphColour(icon), '#39ff88', icon);
+    const markup = renderToStaticMarkup(createElement(Glyph, { name: icon }));
+    assert.match(markup, /class="sign-(?:soft|line)[^>]* d="[Mm]/, icon);
+    assert.ok(markup.includes(`--sign:${glyphColour(icon)}`), icon);
+    assert.notEqual(glyphColour(icon), glyphColour('premium'), icon);
   }
-  assert.equal(glyphColour('premium'), '#fbbf24');
-  assert.match(renderToStaticMarkup(createElement(Glyph, { name: 'premium' })), /sign-gold/);
-});
-
-test('the gradients of the icons are in the page', () => {
-  const page = readFileSync('index.html', 'utf8');
-  for (const id of ['sign-green', 'sign-gold']) assert.ok(page.includes(`id="${id}"`), id);
 });
 
 test('every small icon draws something and takes a class', () => {
