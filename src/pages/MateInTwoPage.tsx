@@ -16,7 +16,7 @@ import { usePuzzleDay } from '../hooks/usePuzzleDay';
 import { MATE_POSITIONS } from '../matein2/positions';
 import GuestTrialEnd, { GuestButtons } from '../components/GuestTrialEnd';
 import NextPuzzleClock from '../components/NextPuzzleClock';
-import { PremiumOfferButton } from '../components/PremiumOffer';
+import { PremiumTrialButton } from '../components/PremiumOffer';
 import RemindByEmail from '../components/RemindByEmail';
 import { useAuth } from '../auth';
 import {
@@ -303,7 +303,8 @@ export default function MateInTwoPage() {
   const lastOne = isShut(upNext);
   // A solved puzzle goes on to the next one by itself, after a moment to see the mate. Any button stops it: "Show solution" to
   // read the lines, a number or an arrow to go elsewhere.
-  const goesOn = done && fresh && !lastOne;
+  // After the last one of the day a free account goes on too: to the next mate, which waits behind a lock.
+  const goesOn = done && fresh && (!lastOne || tier === 'free');
   const openRef = useRef(open);
   openRef.current = open;
   useEffect(() => {
@@ -333,20 +334,22 @@ export default function MateInTwoPage() {
   const lockedButtons = guest ? (
     <GuestButtons path="/mate-in-2" />
   ) : (
-    <div className="grid grid-flow-col auto-cols-fr gap-2" data-testid="mate2-way-on">
-      <RemindByEmail half />
-      <PremiumOfferButton from="mate2" className="min-w-0 !min-h-[42px] !gap-1.5 !px-2 !py-1 !text-sm !leading-[1.15]" />
+    <div data-testid="mate2-way-on">
+      <PremiumTrialButton from="mate2" beside={<RemindByEmail half />} className="min-w-0 !min-h-[42px] !gap-1.5 !px-2 !py-1 !text-sm !leading-[1.15]" />
     </div>
   );
   const lockedBox = guest ? (
     <GuestTrialEnd path="/mate-in-2" text={guestText} />
   ) : (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3.5" data-testid="mate2-way-on">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#39ff88]/40 bg-[#39ff88]/10 p-3" data-testid="mate2-way-on">
       <p>{lockedText}</p>
       <RemindByEmail />
-      <PremiumOfferButton from="mate2" className="!leading-tight" />
+      <PremiumTrialButton from="mate2" className="!leading-tight max-[374px]:!text-sm max-[374px]:!px-2" />
     </div>
   );
+  // A free account sees the whole position of the next mate, so that it is something to want; the way on stands beside it. A guest
+  // on a phone has the offer of an account over the board.
+  const lockedNext = locked && !guest;
   // How many of the day's free puzzles are played: always right under the buttons, while a puzzle is open, when it is solved and after its
   // solution. Premium is offered only when all of them are played.
   const todayLine = tier === 'free' && !locked && !(finished && lastOne) && (
@@ -409,10 +412,21 @@ export default function MateInTwoPage() {
   // What stands under the board when a puzzle is over may end below the edge of a phone: bring all of it into view.
   const underBoard = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!finished) return;
+    const box = underBoard.current;
+    if (!box || (!finished && !lockedNext)) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    underBoard.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-  }, [finished, lastOne]);
+    const show = () => box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    show();
+    // The price under the button of the free days comes a moment later: then the box is higher.
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(show);
+    watch.observe(box);
+    const stop = window.setTimeout(() => watch.disconnect(), 2500);
+    return () => {
+      window.clearTimeout(stop);
+      watch.disconnect();
+    };
+  }, [finished, lastOne, lockedNext, index]);
   const solvedCount = SETUPS.filter((setup) => progress[setup] === 'solved').length;
 
   // The numbers come 40 at a time, a page each, so the list never scrolls. The page with the open puzzle is shown until
@@ -453,7 +467,13 @@ export default function MateInTwoPage() {
             onSelectPromotion={(piece) => pending && play(pending.from, pending.to, piece)}
             onCancelPromotion={() => show(board)}
             overlay={
-              locked && !wide ? (
+              lockedNext ? (
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 pointer-events-none" data-testid="mate2-next-locked">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-[#101010]/95 px-4 py-2 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+                    <Lock className="w-4 h-4 shrink-0 text-amber-300" aria-hidden="true" /> <span>Your next mate in 2</span>
+                  </span>
+                </div>
+              ) : locked && !wide ? (
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 p-2.5" data-testid="mate2-wall">
                   <div className="w-full max-w-[340px] rounded-xl bg-[#101010] shadow-[0_12px_32px_rgba(0,0,0,0.6)]">{lockedBox}</div>
                 </div>
@@ -463,7 +483,7 @@ export default function MateInTwoPage() {
         </>
       }
       controlsFirst
-      belowBoard={wide ? undefined : finished ? <div ref={underBoard} className="scroll-mb-3">{next}</div> : actions}
+      belowBoard={wide ? undefined : finished || lockedNext ? <div ref={underBoard} className="scroll-mb-3">{lockedNext ? lockedBox : next}</div> : actions}
       footer={<PageFaq path="/mate-in-2" collapsible />}
       panel={
         <section aria-label="Mate in 2" data-testid="mate2" className={SETUP_CARD_CLASS}>

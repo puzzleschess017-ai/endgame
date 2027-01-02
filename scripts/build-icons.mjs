@@ -53,7 +53,7 @@ const SMALL = {
   Crown: 'crown-fill', Download: 'download-simple-bold', Eraser: 'eraser-fill', ExternalLink: 'arrow-square-out-bold', Eye: 'eye-fill',
   EyeOff: 'eye-slash-fill', Flag: 'flag-fill', Flame: 'fire-fill', FlipVertical2: 'arrows-down-up-bold', Globe: 'globe-bold', Hand: 'hand-grabbing-fill',
   Heart: 'heart-fill', HeartEmpty: 'heart-bold', HelpCircle: 'question-fill', History: 'clock-counter-clockwise-bold', Lightbulb: 'lightbulb-fill',
-  Lock: 'lock-simple-fill', LogIn: 'sign-in-bold', LogOut: 'sign-out-bold', Mail: 'envelope-simple-fill', Microscope: 'microscope-fill',
+  Lock: 'lock-key-fill', LogIn: 'sign-in-bold', LogOut: 'sign-out-bold', Mail: 'envelope-simple-fill', Microscope: 'microscope-fill',
   Minus: 'minus-bold', Pause: 'pause-fill', Pencil: 'pencil-simple-fill', PencilLine: 'note-pencil-fill', Play: 'play-fill', Plus: 'plus-bold',
   Puzzle: 'puzzle-piece-fill', Repeat: 'repeat-bold', RotateCcw: 'arrow-counter-clockwise-bold', Search: 'magnifying-glass-bold',
   Settings: 'gear-six-bold', Share2: 'share-network-fill', Sparkles: 'sparkle-fill', Target: 'target-bold',

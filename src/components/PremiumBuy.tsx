@@ -59,7 +59,7 @@ export function usePremiumOpen(): PremiumOpen | null {
 }
 
 /** Asks the server for a checkout of Premium and goes to its page. Returns an error message when that did not work. */
-async function startPremiumCheckout(plan: PremiumPlan, trial: boolean): Promise<string | null> {
+export async function startPremiumCheckout(plan: PremiumPlan, trial: boolean): Promise<string | null> {
   try {
     const res = await fetch('/api/checkout', {
       method: 'POST',
